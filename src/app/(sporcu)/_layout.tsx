@@ -10,6 +10,7 @@ const ITEMS: NavItem[] = [
   { href: '/program', label: 'Program', icon: 'calendar', tab: true },
   { href: '/testler', label: 'Testler', icon: 'chart', tab: true, also: ['/rozetler', '/gelisim'] },
   { href: '/durum', label: 'Durum', icon: 'pulse', tab: true, also: ['/sakatlik', '/sicrama'] },
+  { href: '/takibim', label: 'Takibim', icon: 'pulse' },
   { href: '/mesajlar', label: 'Mesajlar', icon: 'chat' },
   { href: '/kulup', label: 'Kulüp ve maç', icon: 'ball', also: ['/maclarim'] },
   { href: '/gps', label: 'GPS verilerim', icon: 'gps' },
