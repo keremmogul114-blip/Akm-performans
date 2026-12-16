@@ -8,6 +8,7 @@ const ITEMS: NavItem[] = [
   { href: '/program-yaz', label: 'Program', icon: 'calendar', tab: true, also: ['/dongu'] },
   { href: '/takvim', label: 'Takvim', icon: 'flag', tab: true },
   { href: '/gps-yukle', label: 'GPS', icon: 'gps', tab: true },
+  { href: '/yoklama', label: 'Yoklama', icon: 'check' },
   { href: '/takip', label: 'Takip ve rapor', icon: 'pulse' },
   { href: '/gelen-kutusu', label: 'Mesajlar', icon: 'chat' },
   { href: '/danisanlar', label: 'Paket ve randevu', icon: 'wallet' },

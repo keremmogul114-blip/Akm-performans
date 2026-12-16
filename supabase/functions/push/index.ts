@@ -1,6 +1,6 @@
 // Anlık bildirim gönderici. Yalnız veritabanı tetikleyicisi ve zamanlanmış görev çağırır (x-hook-secret).
 // { type: 'message', id } → mesajın alıcılarına; { type: 'daily' } → bugün günlük durumunu girmeyen sporculara;
-// { type: 'weekly' } → pazartesi antrenörlere haftalık özet.
+// { type: 'weekly' } → pazartesi antrenörlere haftalık özet; { type: 'monthly' } → ayın 1'i velilere ve sporculara aylık rapor.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -109,9 +109,28 @@ async function weekly() {
   return sendTo((coaches ?? []).map((c) => c.id), () => ({ title: 'Haftalık özet', body: parts.join(' · '), url: '/takip' }));
 }
 
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+// Ayın 1'i: geçen ayın raporu hazır → veliye (çocuğun adıyla) ve sporcuya
+async function monthly() {
+  const now = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  const [y, m] = now.split('-').map(Number);
+  const py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1;
+  const ay = `${py}-${String(pm).padStart(2, '0')}`, label = `${AYLAR[pm - 1]} ${py}`;
+  const { data: links } = await db.from('guardians').select('parent_id, athlete_id, profiles!guardians_athlete_id_fkey(full_name)');
+  const { data: ath } = await db.from('profiles').select('id').eq('role', 'sporcu').not('approved_at', 'is', null);
+  let sent = 0;
+  for (const g of (links ?? []) as unknown as { parent_id: string; athlete_id: string; profiles: { full_name: string } | null }[]) {
+    const name = g.profiles?.full_name?.split(' ')[0] ?? 'Çocuğunuzun';
+    sent += await sendTo([g.parent_id], () => ({ title: `${label} raporu hazır`, body: `${name} için aylık gelişim raporu: katılım, yük, sıçrama ve testler.`, url: `/aylik/${g.athlete_id}?ay=${ay}` }));
+  }
+  for (const a of ath ?? []) sent += await sendTo([a.id], () => ({ title: `${label} raporun hazır`, body: 'Bu ay ne kadar çalıştın, nerede geliştin? Aylık raporuna bak.', url: `/aylik/${a.id}?ay=${ay}` }));
+  return sent;
+}
+
 Deno.serve(async (req) => {
   if (req.headers.get('x-hook-secret') !== Deno.env.get('HOOK_SECRET')) return new Response('yetkisiz', { status: 401 });
   const p = await req.json().catch(() => ({}));
-  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : 0;
+  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : p.type === 'monthly' ? await monthly() : 0;
   return Response.json({ sent });
 });

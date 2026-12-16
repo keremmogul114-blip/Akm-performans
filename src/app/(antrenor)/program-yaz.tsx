@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, SubTabs } from '@/components/ui';
 import { C_PROG_TABS } from '@/data/tabs';
 import { WeekNav, WeekStrip } from '@/components/Week';
+import { ProgramLibrary } from '@/components/ProgramLibrary';
 import { GROUPS, loadMatches, Match, MD_LABELS, newItemId, PItem, Program, PROGRAM_COLS } from '@/data/program';
 import { useStore } from '@/data/store';
 import { addDays, dayShort, longDate, mdLabel, mondayOf, parseTr, today, trDate } from '@/lib/dates';
@@ -202,6 +203,7 @@ export default function ProgramYaz() {
             {aths.map((a) => <Chip key={a.id} text={`${a.athlete_no ?? ''} · ${a.full_name}`} on={draft.who === a.id} onPress={() => setDraft({ ...draft, who: a.id })} />)}
           </View>
           {aths.length === 0 && <Sub>Bu grupta kayıtlı sporcu yok; program gruba yazılır, sporcular kayıt olunca görür.</Sub>}
+          <ProgramLibrary current={draft} onLoad={(c) => setDraft({ ...draft, ...c, items: c.items.length ? c.items : [emptyItem()] })} />
           <Row style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <View style={{ flexBasis: 220, flexGrow: 2 }}><Field label="Başlık" value={draft.title} onChangeText={(t) => setDraft({ ...draft, title: t })} placeholder="Alt vücut kuvvet + güç" /></View>
             {!draft.md && <View style={{ flexBasis: 140, flexGrow: 1 }}><Field label="Tarih" value={draft.date} onChangeText={(t) => setDraft({ ...draft, date: t })} placeholder="GG.AA.YYYY" /></View>}

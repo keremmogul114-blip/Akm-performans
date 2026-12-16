@@ -15,6 +15,7 @@ export type Raw = {
   prog: { athlete_id: string; day: string; rpe: number | null; min: number }[];
   well: { athlete_id: string; day: string }[];
   appt: { athlete_id: string; day: string; status: string }[];
+  att: { athlete_id: string; day: string; status: string }[];
 };
 
 export type Bucket = {
@@ -23,6 +24,7 @@ export type Bucket = {
   sessions: number; minutes: number;
   wellDays: number; possibleDays: number;                    // durum girilen gün / girilebilecek gün
   progDone: number; apptDone: number; apptMissed: number;
+  attIn: number; attOut: number;                             // yoklama: geldi / gelmedi
   monotony: number | null; strain: number | null;           // yalnız haftalıkta
 };
 
@@ -32,13 +34,14 @@ export const minutesOf = (place: string | null | undefined) => {
 };
 
 export async function loadRaw(ids: string[], from: string, to: string): Promise<Raw> {
-  if (!ids.length) return { athletes: [], club: [], prog: [], well: [], appt: [] };
-  const [p, c, pc, w, a] = await Promise.all([
+  if (!ids.length) return { athletes: [], club: [], prog: [], well: [], appt: [], att: [] };
+  const [p, c, pc, w, a, at] = await Promise.all([
     supabase.from('profiles').select('id, created_at').in('id', ids),
     supabase.from('club_logs').select('athlete_id, day, kind, minutes, load_au').in('athlete_id', ids).gte('day', from).lte('day', to),
     supabase.from('program_complete').select('athlete_id, day, rpe, at, programs(place)').in('athlete_id', ids).gte('day', from).lte('day', to),
     supabase.from('wellness').select('athlete_id, day').in('athlete_id', ids).gte('day', from).lte('day', to),
     supabase.from('appointments').select('athlete_id, starts_at, status').in('athlete_id', ids).gte('starts_at', from).lte('starts_at', to + 'T23:59:59'),
+    supabase.from('attendance').select('athlete_id, day, status').in('athlete_id', ids).gte('day', from).lte('day', to),
   ]);
   type PC = { athlete_id: string; day: string | null; rpe: number | null; at: string; programs: { place: string | null } | null };
   return {
@@ -47,6 +50,7 @@ export async function loadRaw(ids: string[], from: string, to: string): Promise<
     prog: ((pc.data ?? []) as unknown as PC[]).map((x) => ({ athlete_id: x.athlete_id, day: x.day ?? x.at.slice(0, 10), rpe: x.rpe, min: minutesOf(x.programs?.place) })),
     well: (w.data ?? []) as Raw['well'],
     appt: ((a.data ?? []) as { athlete_id: string; starts_at: string; status: string }[]).map((x) => ({ athlete_id: x.athlete_id, day: x.starts_at.slice(0, 10), status: x.status })),
+    att: (at.data ?? []) as Raw['att'],
   };
 }
 
@@ -111,6 +115,7 @@ export function aggregate(r: Raw, period: Period, n: number, end = today()): Buc
       ...b, club: clubL / k, match: matchL / k, prog: progL / k, load: (clubL + matchL + progL) / k,
       sessions: (club.length + prog.length) / k, minutes: (club.reduce((s, c) => s + (c.minutes ?? 0), 0) + prog.reduce((s, p) => s + p.min, 0)) / k,
       wellDays: r.well.filter((w) => inB(w.day) && w.day <= end).length, possibleDays: possible,
+      attIn: r.att.filter((a) => inB(a.day) && a.status === 'geldi').length, attOut: r.att.filter((a) => inB(a.day) && a.status === 'gelmedi').length,
       progDone: prog.length / k, apptDone: appt.filter((a) => a.status === 'yapildi').length, apptMissed: appt.filter((a) => a.status === 'gelmedi').length,
       monotony, strain,
     };
@@ -130,7 +135,7 @@ export function perAthlete(r: Raw, from: string, to: string, end = today()) {
   return r.athletes.map((a) => {
     const one: Raw = {
       athletes: [a], club: r.club.filter((x) => x.athlete_id === a.id), prog: r.prog.filter((x) => x.athlete_id === a.id),
-      well: r.well.filter((x) => x.athlete_id === a.id), appt: r.appt.filter((x) => x.athlete_id === a.id),
+      well: r.well.filter((x) => x.athlete_id === a.id), appt: r.appt.filter((x) => x.athlete_id === a.id), att: r.att.filter((x) => x.athlete_id === a.id),
     };
     const inB = (d: string) => d >= from && d <= to;
     const load = one.club.filter((c) => inB(c.day)).reduce((s, c) => s + (c.load_au ?? 0), 0) + one.prog.filter((p) => inB(p.day)).reduce((s, p) => s + (p.rpe ?? 0) * p.min, 0);
@@ -139,7 +144,9 @@ export function perAthlete(r: Raw, from: string, to: string, end = today()) {
     return {
       id: a.id, load, sessions: one.club.filter((c) => inB(c.day)).length + one.prog.filter((p) => inB(p.day)).length,
       wellPct: possible ? one.well.filter((w) => inB(w.day)).length / possible : null,
-      progDone: one.prog.filter((p) => inB(p.day)).length, acwr: acwr(one, a.id, end)?.ratio ?? null,
+      progDone: one.prog.filter((p) => inB(p.day)).length,
+      attPct: (() => { const i = one.att.filter((x) => inB(x.day) && x.status === 'geldi').length, o = one.att.filter((x) => inB(x.day) && x.status === 'gelmedi').length; return i + o ? i / (i + o) : null; })(),
+      acwr: acwr(one, a.id, end)?.ratio ?? null,
     };
   });
 }

@@ -87,6 +87,7 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw }: {
       <Card style={{ gap: 10 }}>
         <H2>Katılım ve uyum</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {(cur.attIn + cur.attOut) > 0 && <Kpi l="Antrenmana katılım" v={pct(cur.attIn / (cur.attIn + cur.attOut))} s={`${cur.attIn} geldi · ${cur.attOut} gelmedi`} warn={cur.attOut / (cur.attIn + cur.attOut) > 0.2} />}
           <Kpi l="Günlük durum girişi" v={pct(cur.possibleDays ? cur.wellDays / cur.possibleDays : null)} s={team ? `${cur.wellDays} / ${cur.possibleDays} giriş` : `${cur.wellDays} / ${cur.possibleDays} gün`} warn={cur.possibleDays > 0 && cur.wellDays / cur.possibleDays < 0.6} />
           <Kpi l="Tamamlanan program" v={dec(cur.progDone, team ? 1 : 0)} s={team ? 'sporcu başına' : undefined} />
           {(cur.apptDone + cur.apptMissed) > 0 && <Kpi l="Randevu" v={`${cur.apptDone} geldi`} s={cur.apptMissed ? `${cur.apptMissed} gelmedi` : 'hepsine geldi'} warn={cur.apptMissed > 0} />}
@@ -116,7 +117,7 @@ function TeamTable({ raw, b, names }: { raw: Raw; b: Bucket; names: Record<strin
         <Text style={[hd, { width: 64, textAlign: 'right' }]}>YÜK</Text>
         <Text style={[hd, { width: 50, textAlign: 'right' }]}>A/K</Text>
         <Text style={[hd, { width: 58, textAlign: 'right' }]}>DURUM</Text>
-        <Text style={[hd, { width: 50, textAlign: 'right' }]}>PROG.</Text>
+        <Text style={[hd, { width: 50, textAlign: 'right' }]}>KATILIM</Text>
       </Row>
       {rows.map((r) => (
         <Pressable key={r.id} accessibilityRole="link" onPress={() => router.push(`/sporcu/${r.id}`)}
@@ -125,7 +126,7 @@ function TeamTable({ raw, b, names }: { raw: Raw; b: Bucket; names: Record<strin
           <Text style={{ width: 64, textAlign: 'right', fontFamily: F.b, fontSize: 14 }}>{fmt(Math.round(r.load))}</Text>
           <Text style={{ width: 50, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.acwr != null && (r.acwr > 1.5 || r.acwr < 0.8) ? C.bad : C.text2 }}>{r.acwr != null ? dec(r.acwr, 2) : '—'}</Text>
           <Text style={{ width: 58, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.wellPct != null && r.wellPct < 0.6 ? C.warn : C.text2 }}>{pct(r.wellPct)}</Text>
-          <Text style={{ width: 50, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: C.text2 }}>{r.progDone}</Text>
+          <Text style={{ width: 50, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.attPct != null && r.attPct < 0.8 ? C.warn : C.text2 }}>{pct(r.attPct)}</Text>
         </Pressable>
       ))}
       <Sub style={{ paddingTop: 8 }}>A/K: akut/kronik yük oranı (son 7 gün / son 4 hafta). 0,8–1,3 güvenli; 1,5 üstü sakatlık riski artar.</Sub>

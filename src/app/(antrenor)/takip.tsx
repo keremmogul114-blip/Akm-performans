@@ -69,7 +69,7 @@ function ExcelCard({ people, label }: { people: Profile[]; label: string }) {
   return (
     <Card style={{ gap: 10 }}>
       <H2>Excel'e aktar</H2>
-      <Sub style={{ fontSize: 14 }}>{label} · {trDate(from)} – {trDate(to)}. Sayfalar: Özet, Günlük durum, Antrenman yükü, Testler, CMJ, GPS, Randevular.</Sub>
+      <Sub style={{ fontSize: 14 }}>{label} · {trDate(from)} – {trDate(to)}. Sayfalar: Özet, Yoklama, Günlük durum, Antrenman yükü, Testler, CMJ, GPS, Randevular.</Sub>
       <Row style={{ flexWrap: 'wrap' }}>{RANGES.map((x, i) => <Chip key={x.label} text={x.label} on={r === i} onPress={() => setR(i)} />)}</Row>
       <Btn title={busy ? 'Hazırlanıyor…' : 'Excel dosyasını indir'} onPress={go} disabled={busy} />
       {msg ? <Text style={{ fontFamily: F.s, fontSize: 13, color: msg.startsWith('İndirildi') ? C.greenDark : C.bad }}>{msg}</Text> : null}

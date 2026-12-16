@@ -87,7 +87,8 @@ function ChildView({ c }: { c: Profile }) {
           <CmjStatus d={last} />
         </Card>
       )}
-      <Btn title="Test ve ölçüm raporu" onPress={() => router.push(`/rapor/${c.id}`)} />
+      <Btn title="Aylık gelişim raporu" onPress={() => router.push(`/aylik/${c.id}`)} />
+      <Btn title="Test ve ölçüm raporu" kind="ghost" onPress={() => router.push(`/rapor/${c.id}`)} />
       <Tracking ids={[c.id]} />
     </>
   );

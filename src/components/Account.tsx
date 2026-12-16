@@ -33,7 +33,7 @@ function InstallHint() {
 }
 
 // Anlık bildirim aç/kapat (web)
-function PushCard({ coach }: { coach: boolean }) {
+function PushCard({ coach, parent }: { coach: boolean; parent?: boolean }) {
   const [st, setSt] = useState<PushState>('yok');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,7 @@ function PushCard({ coach }: { coach: boolean }) {
   return (
     <Card style={{ gap: 8 }}>
       <H2>Bildirimler</H2>
-      <Sub style={{ fontSize: 14 }}>{coach ? 'Sporcudan mesaj gelince telefonuna bildirim düşer.' : 'Antrenörden mesaj/duyuru gelince ve sabah 09:00\'da günlük durum hatırlatması gelir.'}</Sub>
+      <Sub style={{ fontSize: 14 }}>{parent ? 'Her ayın 1\'inde çocuğunuzun aylık gelişim raporu hazır olunca bildirim gelir.' : coach ? 'Sporcudan mesaj gelince ve pazartesi sabahı haftalık özet hazır olunca telefonuna bildirim düşer.' : 'Antrenörden mesaj/duyuru gelince ve sabah 09:00\'da günlük durum hatırlatması gelir.'}</Sub>
       {st === 'ios-ekle' && <Text style={{ fontFamily: F.s, fontSize: 14, color: C.warn }}>iPhone'da bildirim için önce uygulamayı ana ekrana ekle (aşağıda anlatılıyor), sonra ana ekrandaki AKM simgesinden açıp buraya gel.</Text>}
       {st === 'engelli' && <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>Bildirim izni bu tarayıcıda engellenmiş. Tarayıcı/site ayarlarından izin ver.</Text>}
       {st === 'kapali' && <Btn title={busy ? 'Açılıyor…' : 'Bildirimleri aç'} onPress={on} disabled={busy} />}
@@ -132,7 +132,7 @@ export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: Reac
 
       {!demo && profile?.role === 'sporcu' && <ParentInvite athleteId={profile.id} />}
 
-      {!demo && profile?.role !== 'veli' && <PushCard coach={isCoach} />}
+      {!demo && <PushCard coach={isCoach} parent={profile?.role === 'veli'} />}
 
       <InstallHint />
 
