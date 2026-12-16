@@ -5,14 +5,12 @@ import { useStore } from '@/data/store';
 
 const ITEMS: NavItem[] = [
   { href: '/sporcular', label: 'Sporcular', icon: 'users', tab: true },
-  { href: '/program-yaz', label: 'Program', icon: 'calendar', tab: true },
+  { href: '/program-yaz', label: 'Program', icon: 'calendar', tab: true, also: ['/dongu'] },
   { href: '/takvim', label: 'Takvim', icon: 'flag', tab: true },
   { href: '/gps-yukle', label: 'GPS', icon: 'gps', tab: true },
   { href: '/gelen-kutusu', label: 'Mesajlar', icon: 'chat' },
   { href: '/danisanlar', label: 'Paket ve randevu', icon: 'wallet' },
-  { href: '/test-girisi', label: 'Test girişi', icon: 'table' },
-  { href: '/normlar', label: 'Test normları', icon: 'chart' },
-  { href: '/dongu', label: 'Haftalık döngü', icon: 'pulse' },
+  { href: '/test-girisi', label: 'Testler', icon: 'table', also: ['/normlar'] },
   { href: '/fitness-yaz', label: 'Fitness programı', icon: 'dumbbell' },
   { href: '/hesap', label: 'Hesap', icon: 'user', tab: true },
 ];

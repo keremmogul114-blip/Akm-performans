@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { BackBtn } from '@/components/Shell';
-import { Btn, Card, Choice, Field, H2, Row, Scale, Screen, Sub } from '@/components/ui';
+import { Btn, Card, Choice, Field, H2, Row, Scale, Screen, Sub, SubTabs } from '@/components/ui';
+import { KULUP_TABS } from '@/data/tabs';
 import { ClubLog, todayKey, useStore } from '@/data/store';
 import { C, F, fmt } from '@/theme';
 
@@ -37,6 +38,7 @@ export default function Kulup() {
 
   return (
     <Screen title="Kulüp antrenmanım" sub="Takımda yaptığını ve nasıl hissettiğini kaydet" back={<BackBtn to="/ana" />}>
+      <SubTabs items={KULUP_TABS} />
       <Row style={{ backgroundColor: C.border3, borderRadius: 14, padding: 4, gap: 4 }}>
         {(['Antrenman', 'Maç', 'Bireysel'] as const).map((t) => (
           <Pressable key={t} accessibilityRole="button" accessibilityState={{ selected: type === t }} onPress={() => setType(t)}

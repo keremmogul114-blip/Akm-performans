@@ -1,3 +1,4 @@
+import { Href, router, usePathname } from 'expo-router';
 import { ReactNode } from 'react';
 import {
   Pressable, ScrollView, StyleProp, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle,
@@ -182,6 +183,16 @@ export function Grid({ children, min = 320 }: { children: ReactNode; min?: numbe
       {Array.isArray(children)
         ? children.map((c, i) => <View key={i} style={{ flexGrow: 1, flexBasis: wide ? min : 'auto', width: wide ? undefined : '100%' }}>{c}</View>)
         : children}
+    </View>
+  );
+}
+
+// Birleştirilmiş sayfaların üstündeki sekmeler (ör. Kulüp antrenmanı | Maçlarım)
+export function SubTabs({ items }: { items: { label: string; href: string }[] }) {
+  const path = usePathname();
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {items.map((it) => <Chip key={it.href} text={it.label} on={path === it.href} onPress={() => path !== it.href && router.replace(it.href as Href)} />)}
     </View>
   );
 }

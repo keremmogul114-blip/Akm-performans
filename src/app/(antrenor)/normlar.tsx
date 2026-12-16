@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
-import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
+import { Btn, Card, Chip, H2, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { C_TEST_TABS } from '@/data/tabs';
 import { clearNormCache, LEVELS, NormRow, suggest } from '@/data/norms';
 import { CATS, TEST_CATALOG } from '@/data/tests';
 import { supabase, trError } from '@/lib/supabase';
@@ -79,6 +80,7 @@ export default function Normlar() {
   const has = new Set((all ?? []).map((r) => r.test_key));
   return (
     <Screen title="Test normları" sub="Her sonuç yaşa ve cinsiyete göre Çok iyi · İyi · Ortalama · Ort. altı · Zayıf olarak etiketlenir" maxWidth={1000}>
+      <SubTabs items={C_TEST_TABS} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {CATS.map((c) => <Chip key={c} text={c} on={cat === c} onPress={() => { setCat(c); const f = TEST_CATALOG.find((x) => x.cat === c); if (f) setKey(f.key); }} />)}
       </View>

@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
-import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
+import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { C_PROG_TABS } from '@/data/tabs';
 import { WeekNav, WeekStrip } from '@/components/Week';
 import { GROUPS, loadMatches, Match, MD_LABELS, newItemId, PItem, Program, PROGRAM_COLS } from '@/data/program';
 import { useStore } from '@/data/store';
@@ -145,6 +146,7 @@ export default function ProgramYaz() {
   if (demo) {
     return (
       <Screen title="Program yaz" sub="Örnek modda program yazılamaz">
+        <SubTabs items={C_PROG_TABS} />
         <Card><Sub style={{ fontSize: 14, lineHeight: 20 }}>Program yazmak için kendi antrenör hesabınla giriş yap. Örnek modda sporcu tarafındaki "Program" ekranından görünümü inceleyebilirsin.</Sub></Card>
       </Screen>
     );
@@ -152,6 +154,7 @@ export default function ProgramYaz() {
 
   return (
     <Screen title="Program yaz" sub="Gruba ya da tek sporcuya günlük program" maxWidth={900}>
+      <SubTabs items={C_PROG_TABS} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {GROUPS.map((g) => <Chip key={g} text={g} on={group === g} onPress={() => { setGroup(g); setDraft(null); }} />)}
       </View>

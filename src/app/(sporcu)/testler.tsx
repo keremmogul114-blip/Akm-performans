@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
-import { Btn, Card, Chip, Grid, H2, NormBadge, Row, Screen, Sub } from '@/components/ui';
+import { Btn, Card, Chip, Grid, H2, NormBadge, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { TEST_TABS } from '@/data/tabs';
 import { router } from 'expo-router';
 
 import { LAST_TEST_DAY, Norm, TEST_MONTHS, TESTS } from '@/data/mock';
@@ -72,6 +73,7 @@ export default function Testler() {
   if (series.length === 0) {
     return (
       <Screen title="Testlerim" sub="Test sonuçların burada görünecek">
+        <SubTabs items={TEST_TABS} />
         <Card>
           <H2>Henüz test sonucun yok</H2>
           <Sub style={{ fontSize: 14, lineHeight: 20 }}>Antrenörün test günü sonuçlarını girdiğinde gelişim grafiklerin burada çıkacak.</Sub>
@@ -91,10 +93,10 @@ export default function Testler() {
 
   return (
     <Screen title="Testlerim" sub={demo ? 'Son 6 ay · yaş ve cinsiyet normuna göre' : `${series.length} test · tüm ölçümler`}>
+      <SubTabs items={TEST_TABS} />
       {!demo && profile && (
         <Row style={{ flexWrap: 'wrap' }}>
           <Btn title="Ölçüm raporum (yazdır / PDF)" onPress={() => router.push(`/rapor/${profile.id}`)} />
-          <Btn title="Gelişim profilim" kind="ghost" onPress={() => router.push('/gelisim')} />
         </Row>
       )}
       {cats.length > 1 && (

@@ -10,7 +10,7 @@ import { useWide } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { C, F } from '@/theme';
 
-export type NavItem = { href: string; label: string; icon: IconName; tab?: boolean };
+export type NavItem = { href: string; label: string; icon: IconName; tab?: boolean; also?: string[] }; // also: bu menüye bağlı alt sayfalar
 
 export function Shell({ items }: { items: NavItem[] }) {
   const wide = useWide();
@@ -29,7 +29,7 @@ export function Shell({ items }: { items: NavItem[] }) {
           <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 150, height: 54, marginLeft: 8, marginBottom: 28 }} contentFit="contain" accessibilityLabel="AKM Atletik Performans" />
           <View style={{ gap: 4, flex: 1 }}>
             {items.map((it) => {
-              const on = path === it.href;
+              const on = path === it.href || !!it.also?.includes(path);
               return (
                 <Pressable
                   key={it.href}
@@ -78,7 +78,7 @@ export function Shell({ items }: { items: NavItem[] }) {
         paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 6,
       }}>
         {tabs.map((it) => {
-          const on = path === it.href;
+          const on = path === it.href || !!it.also?.includes(path);
           return (
             <Pressable key={it.href} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => go(it.href)}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 }}>

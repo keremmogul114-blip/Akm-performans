@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
-import { Btn, Card, Chip, Field, Row, Screen, Sub } from '@/components/ui';
+import { Btn, Card, Chip, Field, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { C_TEST_TABS } from '@/data/tabs';
 import { ATHLETES } from '@/data/mock';
 import { CATS, TEST_CATALOG } from '@/data/tests';
 import { todayKey, useStore } from '@/data/store';
@@ -84,6 +85,7 @@ export default function TestGirisi() {
 
   return (
     <Screen title="Test ve ölçüm girişi" sub="Ölçüm raporu ve antropometri bataryası" maxWidth={1200}>
+      <SubTabs items={C_TEST_TABS} />
       <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
         {['U15', 'U17', 'U19', 'Genel üye'].map((x) => <Chip key={x} text={x} on={group === x} onPress={() => setGroup(x)} />)}
         <View style={{ width: 160 }}>

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Btn, Card, Field, Row, Screen, Scale, Sub } from '@/components/ui';
+import { Btn, Card, Field, Row, Screen, Scale, Sub, SubTabs } from '@/components/ui';
+import { DURUM_TABS } from '@/data/tabs';
 import { todayKey, useStore, Wellness } from '@/data/store';
 import { C, F } from '@/theme';
 
@@ -32,6 +33,7 @@ export default function Durum() {
 
   return (
     <Screen title="Bugün nasılsın?" sub={`${date} · 30 saniyede doldur`}>
+      <SubTabs items={DURUM_TABS} />
       {Q.map((q) => (
         <Card key={q.key} style={{ gap: 10, padding: 14 }}>
           <Row style={{ justifyContent: 'space-between' }}>

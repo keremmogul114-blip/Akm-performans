@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { BackBtn } from '@/components/Shell';
-import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
+import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { KULUP_TABS } from '@/data/tabs';
 import { loadMatches, Match } from '@/data/program';
 import { useStore } from '@/data/store';
 import { addDays, daysToMatch, longDate, parseTr, today, trDate } from '@/lib/dates';
@@ -50,6 +51,7 @@ export default function Maclarim() {
   if (demo) {
     return (
       <Screen title="Maçlarım" back={<BackBtn to="/program" />}>
+        <SubTabs items={KULUP_TABS} />
         <Card><Sub style={{ fontSize: 14, lineHeight: 20 }}>Örnek modda maç eklenemez. Kendi hesabınla giriş yaptığında kulüp maçlarını buradan girersin.</Sub></Card>
       </Screen>
     );
@@ -62,6 +64,7 @@ export default function Maclarim() {
 
   return (
     <Screen title="Maçlarım" sub="Maçını gir; MD günlerin ve programın kendiliğinden ayarlansın" back={<BackBtn to="/program" />}>
+      <SubTabs items={KULUP_TABS} />
       <Card>
         <H2>Maç ekle</H2>
         <Row style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
