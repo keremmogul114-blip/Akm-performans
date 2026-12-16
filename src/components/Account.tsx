@@ -3,16 +3,36 @@ import { Href, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import type { NavItem } from '@/components/Shell';
 import { Btn, Card, Field, H2, Screen, Sub, useWide } from '@/components/ui';
 import { useStore } from '@/data/store';
+import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
 export function AccountScreen({ links }: { links: NavItem[] }) {
   const wide = useWide();
-  const { profile, demo, signOut } = useStore();
+  const { profile, demo, signOut, setAvatarPath } = useStore();
+  const [photoMsg, setPhotoMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+
+  const pickPhoto = async () => {
+    if (!profile) return;
+    setPhotoMsg(null); setPhotoBusy(true);
+    const r = await pickAndUploadAvatar(profile.id, profile.avatar_path);
+    setPhotoBusy(false);
+    if (!r) return;
+    if ('error' in r) return setPhotoMsg({ ok: false, t: r.error });
+    setAvatarPath(r.path); setPhotoMsg({ ok: true, t: 'Fotoğrafın güncellendi.' });
+  };
+  const dropPhoto = async () => {
+    if (!profile?.avatar_path) return;
+    const e = await removeAvatar(profile.id, profile.avatar_path);
+    if (e) return setPhotoMsg({ ok: false, t: e });
+    setAvatarPath(null); setPhotoMsg({ ok: true, t: 'Fotoğraf kaldırıldı.' });
+  };
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -35,6 +55,20 @@ export function AccountScreen({ links }: { links: NavItem[] }) {
 
   return (
     <Screen title="Hesabım" sub={[profile?.full_name, isCoach ? 'Antrenör' : `Sporcu No ${profile?.athlete_no ?? '—'}`, profile?.team_group].filter(Boolean).join(' · ')}>
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Avatar path={profile?.avatar_path} name={profile?.full_name} size={80} />
+        <View style={{ flex: 1, gap: 8 }}>
+          <H2>{profile?.full_name}</H2>
+          {demo ? <Sub>Örnek modda fotoğraf eklenemez.</Sub> : (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Btn title={photoBusy ? 'Yükleniyor…' : profile?.avatar_path ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'} onPress={pickPhoto} disabled={photoBusy} style={{ minHeight: 40, paddingHorizontal: 14 }} />
+              {profile?.avatar_path ? <Btn title="Kaldır" kind="ghost" onPress={dropPhoto} style={{ minHeight: 40, paddingHorizontal: 14 }} /> : null}
+            </View>
+          )}
+          {photoMsg ? <Text style={{ fontFamily: F.s, fontSize: 13, color: photoMsg.ok ? C.greenDark : C.bad }}>{photoMsg.t}</Text> : null}
+        </View>
+      </Card>
+
       {!wide && links.length > 0 && (
         <Card style={{ paddingVertical: 4, gap: 0 }}>
           {links.map((l, i) => (

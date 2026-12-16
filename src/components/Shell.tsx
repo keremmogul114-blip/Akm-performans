@@ -4,6 +4,7 @@ import { Href, router, Slot, usePathname } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
 import { useWide } from '@/components/ui';
 import { useStore } from '@/data/store';
@@ -46,9 +47,12 @@ export function Shell({ items }: { items: NavItem[] }) {
             })}
           </View>
           <View style={{ borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingTop: 14, paddingHorizontal: 8, gap: 10 }}>
-            <View>
-              <Text style={{ fontFamily: F.b, fontSize: 13, color: C.white }}>{who}</Text>
-              <Text style={{ fontFamily: F.r, fontSize: 12, color: C.onDark }}>{whoSub}{demo ? ' · örnek' : ''}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Avatar path={profile?.avatar_path} name={who} size={38} dark />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text numberOfLines={1} style={{ fontFamily: F.b, fontSize: 13, color: C.white }}>{who}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: F.r, fontSize: 12, color: C.onDark }}>{whoSub}{demo ? ' · örnek' : ''}</Text>
+              </View>
             </View>
             <Pressable accessibilityRole="button" onPress={exit} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
               <Icon name="logout" size={16} color={C.onDark} />

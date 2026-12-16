@@ -3,6 +3,7 @@ import { Href, router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
 import { Btn, Card, H2, Pill, Row, Sub, useWide } from '@/components/ui';
 import { GPS_SESSIONS, PROGRAM } from '@/data/mock';
@@ -61,9 +62,9 @@ export default function Ana() {
           {!wide && (
             <Row style={{ justifyContent: 'space-between' }}>
               <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 110, height: 40 }} contentFit="contain" accessibilityLabel="AKM" />
-              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="bell" size={20} color={C.white} />
-              </View>
+              <Pressable accessibilityRole="link" accessibilityLabel="Hesabım" onPress={() => router.push('/hesabim')}>
+                <Avatar path={profile?.avatar_path} name={profile?.full_name} size={44} dark />
+              </Pressable>
             </Row>
           )}
           <View>

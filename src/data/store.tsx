@@ -48,6 +48,7 @@ export type SignUpInput = {
 type Local = { demoRole: Role | null; wellness: Wellness[]; clubLogs: ClubLog[]; done: Record<string, boolean> };
 
 type Ctx = {
+  setAvatarPath: (path: string | null) => void;
   ready: boolean;
   demo: boolean;
   signedIn: boolean;
@@ -105,7 +106,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [local, loaded]);
 
   const loadMine = useCallback(async (uid: string) => {
-    const { data: p, error: pe } = await supabase.from('profiles').select('id, role, athlete_no, full_name, team_group, position, birth_year, sex').eq('id', uid).single();
+    const { data: p, error: pe } = await supabase.from('profiles').select('*').eq('id', uid).single();
     setProfile((p as Profile) ?? null);
     setProfileError(pe ? trError(pe.message) : '');
     setProfileTried(true);
@@ -130,6 +131,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const ready = loaded && authReady && (!session || profileTried);
 
   const value: Ctx = {
+    setAvatarPath: (path) => setProfile((p) => (p ? { ...p, avatar_path: path } : p)),
     ready,
     demo,
     signedIn: !!session,

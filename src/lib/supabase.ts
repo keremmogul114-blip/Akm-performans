@@ -18,6 +18,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 
 export type Profile = {
   id: string;
+  avatar_path?: string | null;
   role: 'sporcu' | 'antrenor';
   athlete_no: number | null;
   full_name: string;

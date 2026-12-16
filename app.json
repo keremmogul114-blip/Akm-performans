@@ -43,6 +43,13 @@
           "image": "./assets/brand/akm_white.png",
           "imageWidth": 200
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Profil fotoğrafını seçmek için galerine erişim gerekiyor.",
+          "cameraPermission": "Profil fotoğrafı çekmek için kameraya erişim gerekiyor."
+        }
       ]
     ],
     "experiments": {

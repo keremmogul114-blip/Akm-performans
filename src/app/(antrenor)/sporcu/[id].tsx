@@ -3,10 +3,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Card, Chip, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { TEST_COLUMNS } from '@/data/mock';
 import { GROUPS } from '@/data/program';
+import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
 import { addDays, dateOf, today, trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
 import { C, dec, F, fmt } from '@/theme';
@@ -39,7 +41,7 @@ export default function SporcuDetay() {
     (async () => {
       const from28 = addDays(today(), -27);
       const [a, b, c, d, e, f] = await Promise.all([
-        supabase.from('profiles').select('id, role, athlete_no, full_name, team_group, position, birth_year, sex').eq('id', id).maybeSingle(),
+        supabase.from('profiles').select('*').eq('id', id).maybeSingle(),
         supabase.from('wellness').select('day, sleep, energy, soreness, stress, mood, sleep_hours, prev_rpe').eq('athlete_id', id).order('day', { ascending: false }).limit(28),
         supabase.from('club_logs').select('id, day, kind, minutes, rpe, feel, content, pain, note, load_au').eq('athlete_id', id).gte('day', from28).order('day', { ascending: false }),
         supabase.from('test_results').select('test_key, value, tested_on').eq('athlete_id', id).order('tested_on', { ascending: false }),
@@ -51,6 +53,23 @@ export default function SporcuDetay() {
       setGps((e.data as unknown as G[]) ?? []); setPcs((f.data as unknown as PC[]) ?? []); setLoading(false);
     })();
   }, [id]);
+
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const pickPhoto = async () => {
+    if (!p) return;
+    setGroupMsg(''); setPhotoBusy(true);
+    const r = await pickAndUploadAvatar(p.id, p.avatar_path);
+    setPhotoBusy(false);
+    if (!r) return;
+    if ('error' in r) return setGroupMsg(r.error);
+    setP({ ...p, avatar_path: r.path }); setGroupMsg('Fotoğraf güncellendi.');
+  };
+  const dropPhoto = async () => {
+    if (!p?.avatar_path) return;
+    const e = await removeAvatar(p.id, p.avatar_path);
+    if (e) return setGroupMsg(e);
+    setP({ ...p, avatar_path: null }); setGroupMsg('Fotoğraf kaldırıldı.');
+  };
 
   const setGroup = async (g: string) => {
     if (!p || g === p.team_group) return;
@@ -97,6 +116,19 @@ export default function SporcuDetay() {
       <Sub>Yük = kulüp antrenmanı süresi × zorluk (RPE). Yük oranı 0,8–1,3 arası dengeli; 1,5 üstü ani artış.</Sub>
 
       <Card>
+        <Row style={{ gap: 14 }}>
+          <Avatar path={p.avatar_path} name={p.full_name} size={64} />
+          <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <Pressable accessibilityRole="button" onPress={pickPhoto} disabled={photoBusy} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, justifyContent: 'center' }}>
+              <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{photoBusy ? 'Yükleniyor…' : p.avatar_path ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}</Text>
+            </Pressable>
+            {p.avatar_path ? (
+              <Pressable accessibilityRole="button" onPress={dropPhoto} style={{ minHeight: 40, paddingHorizontal: 14, justifyContent: 'center' }}>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.bad }}>Kaldır</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </Row>
         <H2>Grup</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {GROUPS.map((g) => <Chip key={g} text={g} on={p.team_group === g} onPress={() => setGroup(g)} />)}
