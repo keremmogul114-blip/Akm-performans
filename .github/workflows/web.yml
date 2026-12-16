@@ -1,4 +1,5 @@
-# main dalına her gönderimde web sürümünü derleyip GitHub Pages'te yayınlar.
+# main dalına her gönderimde web sürümünü derler ve gh-pages dalına koyar.
+# GitHub Pages ayarı: Source = "Deploy from a branch", dal = gh-pages, klasör = / (root).
 name: Web sürümünü yayınla
 
 on:
@@ -7,9 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -34,16 +33,12 @@ jobs:
           touch dist/.nojekyll
           cp dist/index.html dist/404.html
           python3 tools/add-pwa.py dist /${{ github.event.repository.name }}
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: gh-pages dalına gönder
+        run: |
+          cd dist
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Yayın: ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
