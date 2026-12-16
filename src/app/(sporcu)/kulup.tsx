@@ -11,7 +11,7 @@ const RPE_TXT = ['', 'Çok hafif', 'Hafif', 'Hafif', 'Orta', 'Orta', 'Zor', 'Ço
 const FEEL = ['Çok kötü', 'Kötü', 'Normal', 'İyi', 'Çok iyi'];
 
 export default function Kulup() {
-  const { clubLogs, addClubLog } = useStore();
+  const { clubLogs, addClubLog, profile } = useStore();
   const [type, setType] = useState<ClubLog['type']>('Antrenman');
   const [minutes, setMinutes] = useState('90');
   const [content, setContent] = useState<string[]>(['Isınma', 'Rondo']);
@@ -26,9 +26,13 @@ export default function Kulup() {
   const weekTotal = clubLogs.slice(0, 6).reduce((s, c) => s + c.minutes * c.rpe, 0) + (saved ? 0 : load);
   const ok = min > 0 && rpe > 0 && feel > 0;
 
-  const save = () => {
-    addClubLog({ date: todayKey(), type, minutes: min, rpe, feel, content, pain, note });
-    setSaved(true);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true); setErr('');
+    const e = await addClubLog({ date: todayKey(), type, minutes: min, rpe, feel, content, pain, note });
+    setBusy(false);
+    if (e) setErr(e); else setSaved(true);
   };
 
   return (
@@ -45,7 +49,7 @@ export default function Kulup() {
       <Card>
         <Row style={{ alignItems: 'flex-start' }}>
           <Field label="Süre (dk)" keyboardType="number-pad" value={minutes} onChangeText={(t) => setMinutes(t.replace(/[^0-9]/g, '').slice(0, 3))} />
-          <Field label="Mevki" value="Kanat" editable={false} />
+          <Field label="Mevki" value={profile?.position || '—'} editable={false} />
         </Row>
       </Card>
 
@@ -84,7 +88,7 @@ export default function Kulup() {
           <Choice label="Yok" on={!pain} onPress={() => setPain(false)} tone="dark" style={{ width: 64 }} />
           <Choice label="Var" on={pain} onPress={() => setPain(true)} tone="dark" style={{ width: 64 }} />
         </Row>
-        {pain && <Sub style={{ color: C.warn }}>Antrenörüne bildirim gidecek. Bölgeyi nota yaz.</Sub>}
+        {pain && <Sub style={{ color: C.warn }}>Antrenörünün sporcu listesinde işaretlenecek. Ağrıyan bölgeyi nota yaz.</Sub>}
       </Card>
 
       <Card>
@@ -108,7 +112,10 @@ export default function Kulup() {
           </Pressable>
         </View>
       ) : (
-        <Btn title={ok ? 'Kaydet' : 'Süre, RPE ve hissini seç'} disabled={!ok} onPress={save} />
+        <>
+          {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{err}</Text> : null}
+          <Btn title={busy ? 'Kaydediliyor…' : ok ? 'Kaydet' : 'Süre, RPE ve hissini seç'} disabled={!ok || busy} onPress={save} />
+        </>
       )}
     </Screen>
   );

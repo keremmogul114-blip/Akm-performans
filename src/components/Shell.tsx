@@ -11,13 +11,15 @@ import { C, F } from '@/theme';
 
 export type NavItem = { href: string; label: string; icon: IconName; tab?: boolean };
 
-export function Shell({ items, who, whoSub }: { items: NavItem[]; who: string; whoSub: string }) {
+export function Shell({ items }: { items: NavItem[] }) {
   const wide = useWide();
   const path = usePathname();
   const insets = useSafeAreaInsets();
-  const { signOut } = useStore();
+  const { signOut, profile, demo } = useStore();
+  const who = profile?.full_name || '—';
+  const whoSub = profile?.role === 'antrenor' ? 'Antrenör' : `Sporcu No ${profile?.athlete_no ?? '—'} · ${profile?.team_group ?? ''}`;
   const go = (h: string) => router.navigate(h as Href);
-  const exit = () => { signOut(); router.replace('/'); };
+  const exit = async () => { await signOut(); router.replace('/'); };
 
   if (wide) {
     return (
@@ -46,7 +48,7 @@ export function Shell({ items, who, whoSub }: { items: NavItem[]; who: string; w
           <View style={{ borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingTop: 14, paddingHorizontal: 8, gap: 10 }}>
             <View>
               <Text style={{ fontFamily: F.b, fontSize: 13, color: C.white }}>{who}</Text>
-              <Text style={{ fontFamily: F.r, fontSize: 12, color: C.onDark }}>{whoSub}</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 12, color: C.onDark }}>{whoSub}{demo ? ' · örnek' : ''}</Text>
             </View>
             <Pressable accessibilityRole="button" onPress={exit} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
               <Icon name="logout" size={16} color={C.onDark} />

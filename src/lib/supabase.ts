@@ -1,0 +1,41 @@
+// Supabase bağlantısı. Bu anahtar herkese açık (publishable); verileri veritabanındaki kurallar korur.
+import 'react-native-url-polyfill/auto';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
+
+export const SUPABASE_URL = 'https://dnormylfnhyefgbtouwx.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_P9eW1weaBCp-TKlI-eNqFA_ol2x_TNH';
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: Platform.OS === 'web',
+  },
+});
+
+export type Profile = {
+  id: string;
+  role: 'sporcu' | 'antrenor';
+  athlete_no: number | null;
+  full_name: string;
+  team_group: string | null;
+  position: string | null;
+  birth_year: number | null;
+  sex: 'E' | 'K' | null;
+};
+
+// Supabase hata mesajlarını Türkçeleştir
+export function trError(msg: string) {
+  const m = msg.toLowerCase();
+  if (m.includes('invalid login')) return 'E-posta veya şifre hatalı.';
+  if (m.includes('email not confirmed')) return 'E-postanı henüz onaylamadın. Gelen kutuna gönderilen bağlantıya tıkla.';
+  if (m.includes('already registered')) return 'Bu e-postayla zaten kayıt var. Giriş yapmayı dene.';
+  if (m.includes('password should be')) return 'Şifre en az 6 karakter olmalı.';
+  if (m.includes('rate limit')) return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.';
+  if (m.includes('invalid') && m.includes('email')) return 'E-posta adresi geçerli değil.';
+  if (m.includes('network') || m.includes('fetch')) return 'İnternet bağlantısı yok gibi görünüyor.';
+  return 'Bir sorun oluştu: ' + msg;
+}

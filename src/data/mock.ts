@@ -82,15 +82,16 @@ export const LAST_TEST_DAY = {
 };
 
 // Antrenör test girişi tablosu
+// Test bataryası: antrenör girişi ve sporcunun gerçek test ekranı bunu kullanır
 export const TEST_COLUMNS = [
-  { key: 'sr', name: 'Otur-uzan', unit: 'cm' },
-  { key: 'cmj', name: 'Dikey sıçrama', unit: 'cm' },
-  { key: 'slj', name: 'Durarak uzun a.', unit: 'cm' },
-  { key: 's30', name: '30 m sprint', unit: 'sn' },
-  { key: 'ill', name: 'Illinois', unit: 'sn' },
-  { key: 'hex', name: 'Hexagon', unit: 'sn' },
-  { key: 'ift', name: '30-15 IFT', unit: 'km/sa' },
-];
+  { key: 'sr', name: 'Otur-uzan', unit: 'cm', cat: 'ESNEKLİK', dp: 0 },
+  { key: 'cmj', name: 'Dikey sıçrama', unit: 'cm', cat: 'PATLAYICI KUVVET', dp: 0 },
+  { key: 'slj', name: 'Durarak uzun atlama', unit: 'cm', cat: 'PATLAYICI KUVVET', dp: 0 },
+  { key: 's30', name: '30 m sprint', unit: 'sn', cat: 'SÜRAT', dp: 2, lowBetter: true },
+  { key: 'ill', name: 'Illinois', unit: 'sn', cat: 'ÇEVİKLİK', dp: 1, lowBetter: true },
+  { key: 'hex', name: 'Hexagon', unit: 'sn', cat: 'ÇEVİKLİK', dp: 1, lowBetter: true },
+  { key: 'ift', name: '30-15 IFT', unit: 'km/sa', cat: 'DAYANIKLILIK', dp: 1 },
+] as { key: string; name: string; unit: string; cat: string; dp: number; lowBetter?: boolean }[];
 
 // GPS — yalnızca antrenörün onayladığı veriler sporcuya gösterilir
 export type GpsSession = {

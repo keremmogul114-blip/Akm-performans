@@ -12,5 +12,5 @@ const ITEMS: NavItem[] = [
 export default function AntrenorLayout() {
   const { role } = useStore();
   if (role !== 'antrenor') return <Redirect href="/" />;
-  return <Shell items={ITEMS} who="Kerem M." whoSub="Performans antrenörü" />;
+  return <Shell items={ITEMS} />;
 }

@@ -1,8 +1,8 @@
 // Giriş (kapak) ekranı
 import { Image } from 'expo-image';
-import { Redirect, router } from 'expo-router';
+import { Href, Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Btn, useWide } from '@/components/ui';
@@ -14,17 +14,26 @@ const DRIPS = [
 ] as const;
 
 export default function Login() {
-  const { role, signIn } = useStore();
+  const { role, signIn, startDemo, signedIn, profileError, signOut } = useStore();
   const wide = useWide();
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
 
   if (role === 'sporcu') return <Redirect href="/ana" />;
   if (role === 'antrenor') return <Redirect href="/sporcular" />;
 
-  const enter = (r: 'sporcu' | 'antrenor') => {
-    signIn(r);
+  const login = async () => {
+    if (!email.trim() || !pass) { setErr('E-posta ve şifreni yaz.'); return; }
+    setBusy(true); setErr('');
+    const e = await signIn(email, pass);
+    setBusy(false);
+    if (e) setErr(e);
+  };
+  const demo = (r: 'sporcu' | 'antrenor') => {
+    startDemo(r);
     router.replace(r === 'sporcu' ? '/ana' : '/sporcular');
   };
 
@@ -49,23 +58,39 @@ export default function Login() {
             MAKSİMUM <Text style={{ color: C.emerald }}>PERFORMANS</Text>
           </Text>
           <View style={{ gap: 10 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 1, color: C.white }}>KULLANICI ADI</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 1, color: C.white }}>E-POSTA</Text>
             <TextInput value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" placeholderTextColor="#7E8984"
               autoCapitalize="none" keyboardType="email-address" autoComplete="email" style={input} />
             <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 1, color: C.white, marginTop: 6 }}>ŞİFRE</Text>
             <TextInput value={pass} onChangeText={setPass} placeholder="••••••••" placeholderTextColor="#7E8984" secureTextEntry autoComplete="password" style={input} />
           </View>
           <View style={{ gap: 14 }}>
-            <Btn title="GİRİŞ YAP" kind="emerald" onPress={() => enter('sporcu')} style={{ minHeight: 56 }} />
+            {signedIn && profileError ? (
+              <View style={{ gap: 8 }}>
+                <Text style={{ fontFamily: F.s, fontSize: 14, color: '#FFB4B4' }}>Profilin okunamadı. {profileError}</Text>
+                <Pressable onPress={signOut}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.emerald }}>Çıkış yap</Text></Pressable>
+              </View>
+            ) : null}
+            {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: '#FFB4B4' }}>{err}</Text> : null}
+            <Btn title={busy ? 'GİRİŞ YAPILIYOR…' : 'GİRİŞ YAP'} kind="emerald" onPress={login} disabled={busy}
+              icon={busy ? <ActivityIndicator color={C.black} /> : undefined} style={{ minHeight: 56 }} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontFamily: F.m, fontSize: 14, color: C.onDark }}>Şifremi unuttum</Text>
-              <Pressable accessibilityRole="button" onPress={() => enter('antrenor')} hitSlop={10}>
-                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.emerald }}>Antrenör girişi</Text>
+              <Text style={{ fontFamily: F.m, fontSize: 14, color: C.onDark }}>Hesabın yok mu?</Text>
+              <Pressable accessibilityRole="link" onPress={() => router.push('/kayit' as Href)} hitSlop={10}>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.emerald }}>Sporcu kaydı oluştur</Text>
               </Pressable>
             </View>
-            <Text style={{ fontFamily: F.r, fontSize: 12, color: '#7E8984', textAlign: 'center', marginTop: 8 }}>
-              Deneme sürümü: şimdilik bilgi girmeden giriş yapılabilir.
-            </Text>
+            <View style={{ borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingTop: 14, gap: 8, marginTop: 6 }}>
+              <Text style={{ fontFamily: F.r, fontSize: 12, color: '#7E8984', textAlign: 'center' }}>Hesap açmadan örnek verilerle gez:</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 24 }}>
+                <Pressable accessibilityRole="button" onPress={() => demo('sporcu')} hitSlop={8}>
+                  <Text style={{ fontFamily: F.b, fontSize: 13, color: C.onDark }}>Sporcu örneği</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" onPress={() => demo('antrenor')} hitSlop={8}>
+                  <Text style={{ fontFamily: F.b, fontSize: 13, color: C.onDark }}>Antrenör örneği</Text>
+                </Pressable>
+              </View>
+            </View>
           </View>
         </View>
       </ScrollView>

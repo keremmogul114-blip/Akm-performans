@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { BackBtn } from '@/components/Shell';
 import { Card, Grid, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { GPS_SESSIONS, GPS_WEEK, PERSONAL_VMAX } from '@/data/mock';
+import { useStore } from '@/data/store';
+import { supabase } from '@/lib/supabase';
 import { C, dec, F, fmt } from '@/theme';
 
 const ZC = ['#E6F6EF', '#BFE7D5', '#5CCB9F', '#00805A', '#0B3D2C'];
@@ -25,7 +27,61 @@ function Kpi({ l, v, u }: { l: string; v: string; u?: string }) {
   );
 }
 
+type Row = {
+  session_date: string; duration_min: number | null; total_distance: number | null; hsr: number | null; sprint_distance: number | null;
+  max_velocity: number | null; accelerations: number | null; decelerations: number | null; player_load: number | null; high_metabolic_load: number | null;
+  gps_documents: { session_kind: string; md_label: string | null } | null;
+};
+const v = (n: number | null, d = 0, u = '') => (n == null ? 'Belgede yok' : `${d ? dec(n, d) : fmt(Math.round(n))}${u ? ' ' + u : ''}`);
+
+// Gerçek mod: yalnızca antrenörün onayladığı GPS verileri
+function RealGps() {
+  const { profile } = useStore();
+  const [rows, setRows] = useState<Row[] | null>(null);
+  useEffect(() => {
+    if (!profile) return;
+    supabase.from('gps_data')
+      .select('session_date, duration_min, total_distance, hsr, sprint_distance, max_velocity, accelerations, decelerations, player_load, high_metabolic_load, gps_documents(session_kind, md_label)')
+      .eq('athlete_id', profile.id).order('session_date', { ascending: false }).limit(20)
+      .then(({ data }) => setRows((data as unknown as Row[]) ?? []));
+  }, [profile]);
+  return (
+    <Screen title="GPS verilerim" sub="Yalnızca antrenörünün onayladığı veriler" back={<BackBtn to="/ana" />}>
+      {!rows ? <ActivityIndicator color={C.green} /> : rows.length === 0 ? (
+        <Card>
+          <H2>Henüz onaylı GPS verin yok</H2>
+          <Sub style={{ fontSize: 14, lineHeight: 20 }}>Antrenörün GPS raporunu yükleyip onayladığında mesafe, yüksek hızda koşu, sprint ve hız verilerin burada görünecek.</Sub>
+        </Card>
+      ) : rows.map((r, k) => (
+        <Card key={k}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <H2>{new Date(r.session_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</H2>
+            <Pill text={[r.gps_documents?.session_kind, r.gps_documents?.md_label].filter(Boolean).join(' · ')} tone={r.gps_documents?.session_kind === 'Maç' ? 'solid' : 'ok'} />
+          </Row>
+          {[
+            ['Süre', v(r.duration_min, 0, 'dk')], ['Toplam mesafe', v(r.total_distance, 0, 'm')], ['HSR', v(r.hsr, 0, 'm')],
+            ['Sprint', v(r.sprint_distance, 0, 'm')], ['Maks. hız', v(r.max_velocity, 1, 'km/sa')],
+            ['İvme / Yavaşlama', r.accelerations == null && r.decelerations == null ? 'Belgede yok' : `${r.accelerations ?? '—'} / ${r.decelerations ?? '—'}`],
+            ['Player Load', v(r.player_load, 0, 'AU')], ['High Metabolic Load', v(r.high_metabolic_load, 0, 'm')],
+          ].map(([l, val]) => (
+            <Row key={l} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingTop: 8 }}>
+              <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text2 }}>{l}</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 14, color: val === 'Belgede yok' ? C.text4 : C.text }}>{val}</Text>
+            </Row>
+          ))}
+        </Card>
+      ))}
+    </Screen>
+  );
+}
+
 export default function Gps() {
+  const { demo } = useStore();
+  if (!demo) return <RealGps />;
+  return <DemoGps />;
+}
+
+function DemoGps() {
   const [i, setI] = useState(0);
   const s = GPS_SESSIONS[i];
   const match = GPS_SESSIONS.find((x) => x.match)!;

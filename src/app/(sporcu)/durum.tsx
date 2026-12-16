@@ -18,6 +18,14 @@ export default function Durum() {
   const existing = wellness.find((w) => w.date === todayKey());
   const [v, setV] = useState<Wellness>(existing ?? { date: todayKey(), sleep: 0, energy: 0, soreness: 0, stress: 0, mood: 0, hours: '', rpe: '' });
   const [sent, setSent] = useState(!!existing);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true); setErr('');
+    const e = await addWellness(v);
+    setBusy(false);
+    if (e) setErr(e); else setSent(true);
+  };
   const complete = Q.every((q) => (v[q.key] as number) > 0);
   const score = Q.reduce((s, q) => s + (v[q.key] as number), 0);
   const date = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
@@ -43,7 +51,10 @@ export default function Durum() {
           <Sub>Antrenörün bugünkü durumunu görebilir. Değiştirmek istersen seçimlerini düzeltip tekrar gönder.</Sub>
         </View>
       ) : (
-        <Btn title={complete ? 'Gönder' : 'Tüm soruları yanıtla'} disabled={!complete} onPress={() => { addWellness(v); setSent(true); }} />
+        <>
+          {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{err}</Text> : null}
+          <Btn title={busy ? 'Gönderiliyor…' : complete ? 'Gönder' : 'Tüm soruları yanıtla'} disabled={!complete || busy} onPress={send} />
+        </>
       )}
     </Screen>
   );

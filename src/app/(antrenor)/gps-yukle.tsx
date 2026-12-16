@@ -1,10 +1,14 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { GPS_DOCS } from '@/data/mock';
+import { useStore } from '@/data/store';
+import { supabase } from '@/lib/supabase';
+
+const ST: Record<string, string> = { yuklendi: 'Yüklendi', okunuyor: 'Okunuyor', kontrol: 'Kontrol bekliyor', onaylandi: 'Onaylandı', okunamadi: 'Okunamadı · yeniden yükle' };
 import { C, F } from '@/theme';
 
 type Picked = { name: string; size: number; dup: boolean };
@@ -19,6 +23,16 @@ export default function GpsYukle() {
   const [session, setSession] = useState('MD-3');
   const [files, setFiles] = useState<Picked[]>([]);
   const [err, setErr] = useState('');
+  const { demo } = useStore();
+  const [docs, setDocs] = useState(demo ? GPS_DOCS : []);
+  useEffect(() => {
+    if (demo) return;
+    supabase.from('gps_documents').select('file_name, team_group, session_kind, md_label, created_at, status').order('created_at', { ascending: false }).limit(30)
+      .then(({ data }) => setDocs((data ?? []).map((d) => ({
+        name: d.file_name, team: d.team_group, session: [d.session_kind, d.md_label].filter(Boolean).join(' · '),
+        at: new Date(d.created_at).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }), by: '—', status: ST[d.status] ?? d.status,
+      }))));
+  }, [demo]);
 
   const pick = async () => {
     setErr('');
@@ -29,7 +43,7 @@ export default function GpsYukle() {
       const ext = a.name.split('.').pop()?.toLowerCase() ?? '';
       if (!EXT.includes(ext)) { setErr(`${a.name}: desteklenmeyen biçim. PDF, XLSX, XLS, CSV, JPG veya PNG yükle.`); continue; }
       // Mükerrer kontrolü: aynı ad ve boyut, ya da daha önce yüklenmiş belge
-      const dup = next.some((f) => f.name === a.name && f.size === (a.size ?? 0)) || GPS_DOCS.some((d) => d.name === a.name);
+      const dup = next.some((f) => f.name === a.name && f.size === (a.size ?? 0)) || docs.some((d) => d.name === a.name);
       next.push({ name: a.name, size: a.size ?? 0, dup });
     }
     setFiles(next);
@@ -100,7 +114,8 @@ export default function GpsYukle() {
                 <Text key={h} style={{ width: w as number, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{h}</Text>
               ))}
             </View>
-            {GPS_DOCS.map((d) => (
+            {docs.length === 0 && <Text style={{ padding: 16, fontFamily: F.r, fontSize: 14, color: C.text3 }}>Henüz yüklenmiş belge yok.</Text>}
+            {docs.map((d) => (
               <View key={d.name} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderTopWidth: 1, borderColor: C.border3 }}>
                 <Text style={{ width: 260, fontFamily: F.b, fontSize: 13, color: C.text }} numberOfLines={1}>{d.name}</Text>
                 <Text style={{ width: 70, fontFamily: F.r, fontSize: 13 }}>{d.team}</Text>

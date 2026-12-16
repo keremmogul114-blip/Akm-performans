@@ -8,14 +8,14 @@ import { useStore } from '@/data/store';
 import { C, F } from '@/theme';
 
 export default function Program() {
-  const { done, toggleDone } = useStore();
+  const { done, toggleDone, demo } = useStore();
   const [day, setDay] = useState(TODAY_INDEX);
   const [finished, setFinished] = useState(false);
   const isToday = day === TODAY_INDEX;
   const count = PROGRAM.items.filter((e) => done[e.id]).length;
 
   return (
-    <Screen title="Programım" sub="Hafta 6 / 16 · Yüklenme">
+    <Screen title="Programım" sub={demo ? 'Hafta 6 / 16 · Yüklenme' : 'Örnek program · antrenör programları bir sonraki adımda bağlanacak'}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {MD_DAYS.map((d, i) => {
           const on = i === day;
@@ -61,7 +61,7 @@ export default function Program() {
           </Row>
           {finished ? (
             <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14 }}>
-              <Text style={{ fontFamily: F.b, fontSize: 14, color: C.greenDark }}>Antrenman kaydedildi · {count} / {PROGRAM.items.length} hareket. Antrenörüne iletildi.</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 14, color: C.greenDark }}>Antrenman işaretlendi · {count} / {PROGRAM.items.length} hareket.</Text>
             </View>
           ) : (
             <Btn title="Antrenmanı tamamladım" onPress={() => setFinished(true)} />

@@ -1,7 +1,12 @@
-// Uygulama durumu. Şimdilik cihazda saklanır (telefonda depolama, webde tarayıcı).
-// Supabase bağlanınca kayıtlar veritabanına gidecek.
+// Uygulama durumu.
+// Gerçek mod: giriş Supabase ile, veriler veritabanında.
+// Örnek mod: hesap açmadan örnek verilerle gezinmek için; kayıtlar yalnızca bu cihazda kalır.
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+
+import { ME } from '@/data/mock';
+import { Profile, supabase, trError } from '@/lib/supabase';
 
 export type Role = 'sporcu' | 'antrenor';
 
@@ -27,51 +32,172 @@ export type ClubLog = {
   note: string;
 };
 
-type State = {
+export type SignUpInput = {
+  email: string;
+  password: string;
+  full_name: string;
+  team_group: string;
+  position: string;
+  birth_year: string;
+  sex: 'E' | 'K';
+  kvkk_consent: boolean;
+  parent_consent: boolean;
+};
+
+type Local = { demoRole: Role | null; wellness: Wellness[]; clubLogs: ClubLog[]; done: Record<string, boolean> };
+
+type Ctx = {
+  ready: boolean;
+  demo: boolean;
+  signedIn: boolean;
+  profileError: string;
   role: Role | null;
+  profile: Profile | null;
   wellness: Wellness[];
   clubLogs: ClubLog[];
   done: Record<string, boolean>;
-};
-
-type Ctx = State & {
-  ready: boolean;
-  signIn: (r: Role) => void;
-  signOut: () => void;
-  addWellness: (w: Wellness) => void;
-  addClubLog: (c: ClubLog) => void;
+  signIn: (email: string, password: string) => Promise<string | null>;
+  signUp: (v: SignUpInput) => Promise<string | null>;
+  startDemo: (r: Role) => void;
+  signOut: () => Promise<void>;
+  addWellness: (w: Wellness) => Promise<string | null>;
+  addClubLog: (c: ClubLog) => Promise<string | null>;
   toggleDone: (id: string) => void;
 };
 
-const KEY = 'akm-state-v1';
-const initial: State = { role: null, wellness: [], clubLogs: [], done: { fs: true, ht: true } };
+const KEY = 'akm-state-v2';
+const initial: Local = { demoRole: null, wellness: [], clubLogs: [], done: { fs: true, ht: true } };
 const StoreCtx = createContext<Ctx | null>(null);
 
+export const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const DEMO_PROFILE: Profile = {
+  id: 'demo', role: 'sporcu', athlete_no: ME.no, full_name: ME.name, team_group: ME.group, position: ME.position, birth_year: 2009, sex: 'E',
+};
+
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [s, setS] = useState<State>(initial);
-  const [ready, setReady] = useState(false);
+  const [local, setLocal] = useState<Local>(initial);
+  const [loaded, setLoaded] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileTried, setProfileTried] = useState(false);
+  const [profileError, setProfileError] = useState('');
+  const [remoteWellness, setRemoteWellness] = useState<Wellness[]>([]);
+  const [remoteLogs, setRemoteLogs] = useState<ClubLog[]>([]);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
-      .then((raw) => {
-        if (raw) setS({ ...initial, ...JSON.parse(raw) });
-      })
+      .then((raw) => { if (raw) setLocal({ ...initial, ...JSON.parse(raw) }); })
       .catch(() => {})
-      .finally(() => setReady(true));
+      .finally(() => setLoaded(true));
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthReady(true); });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (ready) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
-  }, [s, ready]);
+    if (loaded) AsyncStorage.setItem(KEY, JSON.stringify(local)).catch(() => {});
+  }, [local, loaded]);
+
+  const loadMine = useCallback(async (uid: string) => {
+    const { data: p, error: pe } = await supabase.from('profiles').select('id, role, athlete_no, full_name, team_group, position, birth_year, sex').eq('id', uid).single();
+    setProfile((p as Profile) ?? null);
+    setProfileError(pe ? trError(pe.message) : '');
+    setProfileTried(true);
+    const { data: w } = await supabase.from('wellness').select('*').eq('athlete_id', uid).order('day', { ascending: false }).limit(30);
+    setRemoteWellness((w ?? []).map((r) => ({
+      date: r.day, sleep: r.sleep, energy: r.energy, soreness: r.soreness, stress: r.stress, mood: r.mood,
+      hours: r.sleep_hours == null ? '' : String(r.sleep_hours).replace('.', ','), rpe: r.prev_rpe == null ? '' : String(r.prev_rpe),
+    })));
+    const { data: c } = await supabase.from('club_logs').select('*').eq('athlete_id', uid).order('created_at', { ascending: false }).limit(20);
+    setRemoteLogs((c ?? []).map((r) => ({
+      date: r.day, type: r.kind, minutes: r.minutes, rpe: r.rpe, feel: r.feel, content: r.content ?? [], pain: r.pain, note: r.note ?? '',
+    })));
+  }, []);
+
+  useEffect(() => {
+    if (session?.user) loadMine(session.user.id);
+    else { setProfile(null); setProfileTried(false); setProfileError(''); setRemoteWellness([]); setRemoteLogs([]); }
+  }, [session, loadMine]);
+
+  const demo = !session && !!local.demoRole;
+  const role: Role | null = session ? (profile?.role ?? null) : local.demoRole;
+  const ready = loaded && authReady && (!session || profileTried);
 
   const value: Ctx = {
-    ...s,
     ready,
-    signIn: (role) => setS((p) => ({ ...p, role })),
-    signOut: () => setS((p) => ({ ...p, role: null })),
-    addWellness: (w) => setS((p) => ({ ...p, wellness: [w, ...p.wellness.filter((x) => x.date !== w.date)] })),
-    addClubLog: (c) => setS((p) => ({ ...p, clubLogs: [c, ...p.clubLogs] })),
-    toggleDone: (id) => setS((p) => ({ ...p, done: { ...p.done, [id]: !p.done[id] } })),
+    demo,
+    signedIn: !!session,
+    profileError,
+    role,
+    profile: session ? profile : demo ? (local.demoRole === 'sporcu' ? DEMO_PROFILE : { ...DEMO_PROFILE, role: 'antrenor', full_name: 'Kerem M.', athlete_no: null }) : null,
+    wellness: session ? remoteWellness : local.wellness,
+    clubLogs: session ? remoteLogs : local.clubLogs,
+    done: local.done,
+
+    signIn: async (email, password) => {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) return trError(error.message);
+      setLocal((p) => ({ ...p, demoRole: null }));
+      return null;
+    },
+
+    signUp: async (v) => {
+      const { data, error } = await supabase.auth.signUp({
+        email: v.email.trim(),
+        password: v.password,
+        options: {
+          data: {
+            full_name: v.full_name.trim(), team_group: v.team_group, position: v.position.trim(), birth_year: v.birth_year,
+            sex: v.sex, kvkk_consent: v.kvkk_consent, parent_consent: v.parent_consent,
+          },
+        },
+      });
+      if (error) return trError(error.message);
+      if (!data.session) return 'ONAY'; // e-posta onayı bekleniyor
+      return null;
+    },
+
+    startDemo: (r) => setLocal((p) => ({ ...p, demoRole: r })),
+
+    signOut: async () => {
+      setLocal((p) => ({ ...p, demoRole: null }));
+      if (session) await supabase.auth.signOut();
+    },
+
+    addWellness: async (w) => {
+      if (!session) {
+        setLocal((p) => ({ ...p, wellness: [w, ...p.wellness.filter((x) => x.date !== w.date)] }));
+        return null;
+      }
+      const { error } = await supabase.from('wellness').upsert({
+        athlete_id: session.user.id, day: w.date, sleep: w.sleep, energy: w.energy, soreness: w.soreness, stress: w.stress, mood: w.mood,
+        sleep_hours: w.hours ? Number(w.hours.replace(',', '.')) : null, prev_rpe: w.rpe ? Number(w.rpe) : null,
+      }, { onConflict: 'athlete_id,day' });
+      if (error) return trError(error.message);
+      setRemoteWellness((p) => [w, ...p.filter((x) => x.date !== w.date)]);
+      return null;
+    },
+
+    addClubLog: async (c) => {
+      if (!session) {
+        setLocal((p) => ({ ...p, clubLogs: [c, ...p.clubLogs] }));
+        return null;
+      }
+      const { error } = await supabase.from('club_logs').insert({
+        athlete_id: session.user.id, day: c.date, kind: c.type, minutes: c.minutes, rpe: c.rpe, feel: c.feel,
+        content: c.content, pain: c.pain, note: c.note || null,
+      });
+      if (error) return trError(error.message);
+      setRemoteLogs((p) => [c, ...p]);
+      return null;
+    },
+
+    toggleDone: (id) => setLocal((p) => ({ ...p, done: { ...p.done, [id]: !p.done[id] } })),
   };
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
@@ -81,5 +207,3 @@ export function useStore() {
   if (!c) throw new Error('StoreProvider eksik');
   return c;
 }
-
-export const todayKey = () => new Date().toISOString().slice(0, 10);
