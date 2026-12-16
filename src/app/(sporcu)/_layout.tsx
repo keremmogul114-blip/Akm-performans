@@ -1,5 +1,7 @@
 import { Redirect } from 'expo-router';
 
+import { Pending } from '@/components/Pending';
+
 import { NavItem, Shell } from '@/components/Shell';
 import { useStore } from '@/data/store';
 
@@ -17,7 +19,8 @@ const ITEMS: NavItem[] = [
 export const SPORCU_LINKS = ITEMS.filter((i) => !i.tab);
 
 export default function SporcuLayout() {
-  const { role } = useStore();
+  const { role, demo, profile } = useStore();
   if (role !== 'sporcu') return <Redirect href="/" />;
+  if (!demo && profile?.approved_at === null) return <Pending />;
   return <Shell items={ITEMS} />;
 }

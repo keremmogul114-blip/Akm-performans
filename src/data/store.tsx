@@ -48,6 +48,7 @@ export type SignUpInput = {
 type Local = { demoRole: Role | null; wellness: Wellness[]; clubLogs: ClubLog[]; done: Record<string, boolean> };
 
 type Ctx = {
+  refreshProfile: () => Promise<void>;
   setAvatarPath: (path: string | null) => void;
   ready: boolean;
   demo: boolean;
@@ -131,6 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const ready = loaded && authReady && (!session || profileTried);
 
   const value: Ctx = {
+    refreshProfile: async () => { if (session?.user) await loadMine(session.user.id); },
     setAvatarPath: (path) => setProfile((p) => (p ? { ...p, avatar_path: path } : p)),
     ready,
     demo,

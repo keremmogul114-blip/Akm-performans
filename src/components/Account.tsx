@@ -1,7 +1,7 @@
 // Hesabım: kişisel bilgiler, şifre değiştirme, çıkış. Telefonda alt çubukta olmayan sayfaların bağlantıları da burada.
 import { Href, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
@@ -11,6 +11,24 @@ import { useStore } from '@/data/store';
 import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
+
+// Web'de, ana ekrana eklenmemişse nasıl ekleneceğini göster
+function InstallHint() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone;
+  if (standalone) return null;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1);
+  return (
+    <Card style={{ backgroundColor: C.greenLight, gap: 6 }}>
+      <H2 style={{ color: C.greenDark }}>Uygulama gibi kullan</H2>
+      <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: C.greenDark }}>
+        {ios
+          ? 'Safari\'de alttaki Paylaş düğmesine dokun → "Ana Ekrana Ekle". AKM simgesi ana ekranına gelir, tam ekran açılır.'
+          : 'Tarayıcı menüsünden (⋮) "Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç. AKM simgesi ana ekranına gelir, tam ekran açılır.'}
+      </Text>
+    </Card>
+  );
+}
 
 export function AccountScreen({ links }: { links: NavItem[] }) {
   const wide = useWide();
@@ -81,6 +99,8 @@ export function AccountScreen({ links }: { links: NavItem[] }) {
           ))}
         </Card>
       )}
+
+      <InstallHint />
 
       <Card>
         <H2>Şifre değiştir</H2>

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
-import { Card, Chip, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
+import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { TEST_COLUMNS } from '@/data/mock';
 import { GROUPS } from '@/data/program';
 import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
@@ -136,6 +136,8 @@ export default function SporcuDetay() {
         {groupMsg ? <Sub>{groupMsg}</Sub> : null}
       </Card>
 
+      <ResetPassword id={p.id} name={p.full_name} />
+
       <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
         <Row style={{ justifyContent: 'space-between', padding: 16 }}><H2>Günlük durum</H2><Sub>Son {Math.min(ws.length, 14)} giriş · 5 en iyi</Sub></Row>
         {ws.length === 0 ? <Sub style={{ paddingHorizontal: 16, paddingBottom: 16, fontSize: 14 }}>Henüz durum girişi yok.</Sub> : (
@@ -238,6 +240,53 @@ function Stat({ l, v, tone }: { l: string; v: string; tone?: 'ok' | 'warn' | 'ba
     <Card style={{ flexGrow: 1, flexBasis: 150, gap: 2, padding: 14 }}>
       <Text style={{ fontFamily: F.h, fontSize: 20, color }}>{v}</Text>
       <Sub>{l}</Sub>
+    </Card>
+  );
+}
+
+// Şifresini unutan sporcuya geçici şifre verilir; sporcu girince Hesabım'dan değiştirir.
+const tempPassword = () => {
+  const L = 'ABCDEFGHJKLMNPRSTUVYZ';
+  const pick = (k: string, n: number) => Array.from({ length: n }, () => k[Math.floor(Math.random() * k.length)]).join('');
+  return `AKM${pick('23456789', 4)}${pick(L, 2)}`;
+};
+
+function ResetPassword({ id, name }: { id: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setMsg(null);
+    if (pw.trim().length < 6) return setMsg({ ok: false, t: 'Şifre en az 6 karakter olmalı.' });
+    setBusy(true);
+    const { error } = await supabase.rpc('coach_set_password', { target: id, new_password: pw.trim() });
+    setBusy(false);
+    if (error) return setMsg({ ok: false, t: 'Şifre değiştirilemedi. 0006 dosyasının çalıştırıldığından emin ol.' });
+    setMsg({ ok: true, t: `Yeni şifre: ${pw.trim()} — ${name.split(' ')[0]} bu şifreyle girip Hesabım'dan kendi şifresini belirlesin.` });
+    setOpen(false);
+  };
+  return (
+    <Card>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <H2>Şifre</H2>
+        {!open && (
+          <Pressable accessibilityRole="button" onPress={() => { setPw(tempPassword()); setMsg(null); setOpen(true); }} hitSlop={6}>
+            <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>Şifreyi sıfırla</Text>
+          </Pressable>
+        )}
+      </Row>
+      {!open && !msg && <Sub>Sporcu şifresini unutursa buradan geçici şifre verirsin.</Sub>}
+      {open && (
+        <>
+          <Field label="Geçici şifre" value={pw} onChangeText={setPw} autoCapitalize="characters" autoCorrect={false} />
+          <Row>
+            <Btn title={busy ? 'Kaydediliyor…' : 'Şifreyi ayarla'} onPress={save} disabled={busy} style={{ flex: 1 }} />
+            <Btn title="Vazgeç" kind="ghost" onPress={() => setOpen(false)} style={{ flex: 1 }} />
+          </Row>
+        </>
+      )}
+      {msg ? <Text selectable style={{ fontFamily: F.s, fontSize: 14, lineHeight: 20, color: msg.ok ? C.greenDark : C.bad }}>{msg.t}</Text> : null}
     </Card>
   );
 }

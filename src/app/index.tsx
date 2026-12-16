@@ -21,6 +21,7 @@ export default function Login() {
   const [pass, setPass] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   if (role === 'sporcu') return <Redirect href="/ana" />;
   if (role === 'antrenor') return <Redirect href="/sporcular" />;
@@ -63,6 +64,14 @@ export default function Login() {
               autoCapitalize="none" keyboardType="email-address" autoComplete="email" style={input} />
             <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 1, color: C.white, marginTop: 6 }}>ŞİFRE</Text>
             <TextInput value={pass} onChangeText={setPass} placeholder="••••••••" placeholderTextColor="#7E8984" secureTextEntry autoComplete="password" style={input} />
+            <Pressable accessibilityRole="button" onPress={() => setForgot(!forgot)} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+              <Text style={{ fontFamily: F.s, fontSize: 13, color: C.onDark }}>Şifremi unuttum</Text>
+            </Pressable>
+            {forgot && (
+              <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 19, color: C.onDark, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, padding: 12 }}>
+                Antrenörüne haber ver; sana geçici bir şifre verir. O şifreyle girdikten sonra Hesabım sayfasından kendi şifreni belirlersin.
+              </Text>
+            )}
           </View>
           <View style={{ gap: 14 }}>
             {signedIn && profileError ? (
