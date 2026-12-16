@@ -19,3 +19,7 @@ create policy cmj_insert on public.cmj_checks for insert with check (athlete_id 
 drop policy if exists cmj_delete on public.cmj_checks;
 create policy cmj_delete on public.cmj_checks for delete using (created_by = auth.uid() or public.is_coach());
 grant select, insert, delete on public.cmj_checks to authenticated;
+
+-- Pazartesi 09:27 (İstanbul): antrenörlere haftalık özet bildirimi
+select cron.unschedule('haftalik-ozet') where exists (select 1 from cron.job where jobname = 'haftalik-ozet');
+select cron.schedule('haftalik-ozet', '27 6 * * 1', $$select public.call_push('{"type":"weekly"}'::jsonb)$$);

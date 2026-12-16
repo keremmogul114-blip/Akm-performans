@@ -1,5 +1,6 @@
 // Anlık bildirim gönderici. Yalnız veritabanı tetikleyicisi ve zamanlanmış görev çağırır (x-hook-secret).
-// { type: 'message', id } → mesajın alıcılarına; { type: 'daily' } → bugün günlük durumunu girmeyen sporculara.
+// { type: 'message', id } → mesajın alıcılarına; { type: 'daily' } → bugün günlük durumunu girmeyen sporculara;
+// { type: 'weekly' } → pazartesi antrenörlere haftalık özet.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -61,9 +62,56 @@ async function daily() {
   return sendTo(to, () => ({ title: 'Günaydın 💪', body: 'Bugünkü durumunu 30 saniyede gir: uyku, enerji, ağrı.', url: '/durum' }));
 }
 
+// Pazartesi özeti: geçen 7 gün; yorgunluk, yük artışı, veri girmeyenler → antrenörlere
+async function weekly() {
+  const day = (n: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(Date.now() - n * 86400000));
+  const from7 = day(7), from28 = day(28), end = day(1);
+  const { data: ath } = await db.from('profiles').select('id, full_name').eq('role', 'sporcu').not('approved_at', 'is', null);
+  const A = ath ?? [];
+  if (!A.length) return 0;
+  const ids = A.map((a) => a.id);
+  const [w, l, pc, cj, inj] = await Promise.all([
+    db.from('wellness').select('athlete_id, day, sleep, energy, soreness, stress, mood').in('athlete_id', ids).gte('day', from7).lte('day', end),
+    db.from('club_logs').select('athlete_id, day, load_au').in('athlete_id', ids).gte('day', from28).lte('day', end),
+    db.from('program_complete').select('athlete_id, day, rpe').in('athlete_id', ids).gte('day', from28).lte('day', end),
+    db.from('cmj_checks').select('athlete_id, day, height_cm').in('athlete_id', ids).gte('day', day(49)).lte('day', end),
+    db.from('injuries').select('athlete_id').in('athlete_id', ids).neq('status', 'iyilesti'),
+  ]);
+  const first = (n: string) => n.split(' ')[0];
+  const tired = new Set<string>(), load = new Set<string>(), quiet: string[] = [];
+  for (const a of A) {
+    const ws = (w.data ?? []).filter((x) => x.athlete_id === a.id);
+    if (ws.length <= 2) quiet.push(first(a.full_name));
+    const low = ws.filter((x) => x.sleep + x.energy + x.soreness + x.stress + x.mood < 13).length;
+    if (low >= 2) tired.add(first(a.full_name));
+    // CMJ: son 7 günün en iyisi, önceki günlerin ortalamasının %10 altındaysa
+    const c = (cj.data ?? []).filter((x) => x.athlete_id === a.id);
+    const best = Math.max(0, ...c.filter((x) => x.day >= from7).map((x) => Number(x.height_cm)));
+    const byDay = new Map<string, number>();
+    for (const x of c.filter((x) => x.day < from7)) byDay.set(x.day, Math.max(byDay.get(x.day) ?? 0, Number(x.height_cm)));
+    const prev = [...byDay.values()].slice(-6);
+    if (best && prev.length >= 3 && best < 0.9 * (prev.reduce((s, x) => s + x, 0) / prev.length)) tired.add(first(a.full_name));
+    // Yük: son 7 gün / 4 haftalık ortalama > 1,5
+    const L = (d0: string) => (l.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.load_au ?? 0), 0)
+      + (pc.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.rpe ?? 0) * 60, 0);
+    const acute = L(from7), chronic = L(from28) / 4;
+    if (chronic > 0 && acute / chronic > 1.5) load.add(first(a.full_name));
+  }
+  const injured = new Set((inj.data ?? []).map((x) => x.athlete_id)).size;
+  const list = (s: Iterable<string>) => { const a = [...s]; return a.slice(0, 4).join(', ') + (a.length > 4 ? ` +${a.length - 4}` : ''); };
+  const parts = [
+    tired.size ? `Yorgun: ${list(tired)}` : 'Yorgun sporcu yok',
+    load.size ? `Yükü ani arttı: ${list(load)}` : '',
+    quiet.length ? `Veri girmeyen: ${list(quiet)}` : '',
+    injured ? `${injured} aktif sakatlık` : '',
+  ].filter(Boolean);
+  const { data: coaches } = await db.from('profiles').select('id').eq('role', 'antrenor');
+  return sendTo((coaches ?? []).map((c) => c.id), () => ({ title: 'Haftalık özet', body: parts.join(' · '), url: '/takip' }));
+}
+
 Deno.serve(async (req) => {
   if (req.headers.get('x-hook-secret') !== Deno.env.get('HOOK_SECRET')) return new Response('yetkisiz', { status: 401 });
   const p = await req.json().catch(() => ({}));
-  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'daily' ? await daily() : 0;
+  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : 0;
   return Response.json({ sent });
 });
