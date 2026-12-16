@@ -3,6 +3,7 @@
 // Örnek mod: hesap açmadan örnek verilerle gezinmek için; kayıtlar yalnızca bu cihazda kalır.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 import { ME } from '@/data/mock';
@@ -151,6 +152,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         email: v.email.trim(),
         password: v.password,
         options: {
+          // Web'de onay bağlantısı uygulamanın kendi adresine dönsün (Supabase'de izinli adres olmalı).
+          emailRedirectTo: Platform.OS === 'web' && typeof location !== 'undefined' ? new URL('.', location.href).href : undefined,
           data: {
             full_name: v.full_name.trim(), team_group: v.team_group, position: v.position.trim(), birth_year: v.birth_year,
             sex: v.sex, kvkk_consent: v.kvkk_consent, parent_consent: v.parent_consent,
