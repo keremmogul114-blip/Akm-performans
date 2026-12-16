@@ -7,6 +7,8 @@ import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { Athlete, ATHLETES } from '@/data/mock';
 import { todayKey, useStore } from '@/data/store';
+import { injuryTitle } from '@/data/injury';
+import { sendReminders, useMessages } from '@/data/messages';
 import { addDays } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
@@ -52,7 +54,10 @@ export default function Sporcular() {
   const [loading, setLoading] = useState(!demo);
   const [filledToday, setFilledToday] = useState(0);
   const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [missing, setMissing] = useState<string[]>([]);
+  const [missing, setMissing] = useState<{ id: string; name: string }[]>([]);
+  const [remind, setRemind] = useState('');
+  const { profile } = useStore();
+  const inbox = useMessages(demo ? undefined : profile?.id, { coach: true });
   const [pending, setPending] = useState<Pending[]>([]);
   const [reload, setReload] = useState(0);
   const [pMsg, setPMsg] = useState('');
@@ -62,11 +67,13 @@ export default function Sporcular() {
     (async () => {
       const t = todayKey();
       const from28 = addDays(t, -27);
-      const [{ data: ps }, { data: ws }, { data: logs }] = await Promise.all([
+      const [{ data: ps }, { data: ws }, { data: logs }, { data: inj }] = await Promise.all([
         supabase.from('profiles').select('*').eq('role', 'sporcu').order('athlete_no', { ascending: false }),
         supabase.from('wellness').select('athlete_id, sleep, energy, soreness, stress, mood').eq('day', t),
         supabase.from('club_logs').select('athlete_id, day, load_au, pain, note').gte('day', from28),
+        supabase.from('injuries').select('athlete_id, region, side, status, rtp_stage').neq('status', 'iyilesti'),
       ]);
+      const INJ = (inj ?? []) as { athlete_id: string; region: string; side: string | null; status: string; rtp_stage: number }[];
       // approved_at hiç yoksa (0006 çalıştırılmadı) herkes onaylı sayılır
       const all = ps ?? [];
       setPending(all.filter((p) => p.approved_at === null).map((p) => ({ id: p.id, name: p.full_name || '—', group: p.team_group ?? '—', year: p.birth_year, at: p.created_at })));
@@ -74,7 +81,7 @@ export default function Sporcular() {
       const L = logs ?? [];
       const al: Alert[] = [];
       setFilledToday((ws ?? []).filter((w) => active.some((p) => p.id === w.athlete_id)).length);
-      setMissing(active.filter((p) => !(ws ?? []).some((w) => w.athlete_id === p.id)).map((p) => p.full_name));
+      setMissing(active.filter((p) => !(ws ?? []).some((w) => w.athlete_id === p.id)).map((p) => ({ id: p.id, name: p.full_name })));
       setList(active.map((p) => {
         const w = (ws ?? []).find((x) => x.athlete_id === p.id);
         const score = w ? w.sleep + w.energy + w.soreness + w.stress + w.mood : 0;
@@ -85,6 +92,11 @@ export default function Sporcular() {
         const acwr = load28 > 0 ? load7 / (load28 / 4) : null;
         const reasons: { t: string; bad?: boolean }[] = [];
         if (pain.length) reasons.push({ t: `Ağrı${pain[0].note ? `: ${pain[0].note}` : ''}`, bad: true });
+        for (const i of INJ.filter((x) => x.athlete_id === p.id)) {
+          const where = injuryTitle(i);
+          if (i.status === 'bildirildi') reasons.push({ t: `Yeni sakatlık bildirimi: ${where}`, bad: true });
+          else reasons.push({ t: `${i.status === 'rehab' ? 'Rehab' : 'Sakat'}: ${where} · dönüş ${i.rtp_stage}/6` });
+        }
         if (w && score < 13) reasons.push({ t: `Durum düşük ${score}/25`, bad: true });
         else if (w && w.soreness <= 2) reasons.push({ t: 'Kas ağrısı yüksek' });
         if (w && w.sleep <= 2) reasons.push({ t: 'Kötü uyku' });
@@ -93,6 +105,7 @@ export default function Sporcular() {
         let status: Athlete['status'] = !w ? 'Durum yok' : score >= 18 ? 'Hazır' : score >= 13 ? 'Yorgun' : 'Dikkat';
         let note: string | undefined = w ? `${score}/25` : undefined;
         if (pain.length) { status = 'Dikkat'; note = 'Ağrı bildirdi'; }
+        if (INJ.some((x) => x.athlete_id === p.id && x.status !== 'rehab')) { status = 'Dikkat'; note = 'Sakatlık'; }
         return { id: p.id, avatar: p.avatar_path ?? null, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '—', position: p.position || '—', status, note: note && status !== 'Hazır' ? note : status === 'Hazır' ? `Hazır · ${note}` : note };
       }));
       setAlerts(al.sort((x, y) => Number(y.reasons.some((r) => r.bad)) - Number(x.reasons.some((r) => r.bad))));
@@ -150,6 +163,15 @@ export default function Sporcular() {
           <Row><Btn title="Ekle" onPress={add} disabled={!newName.trim()} style={{ flex: 1 }} /><Btn title="Vazgeç" kind="ghost" onPress={() => setAdding(false)} style={{ flex: 1 }} /></Row>
         </Card>
       )}
+      {!demo && inbox.unread.length > 0 && (
+        <Pressable accessibilityRole="link" onPress={() => router.push('/gelen-kutusu')}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderColor: C.greenLine }}>
+            <Icon name="chat" size={22} color={C.green} />
+            <Text style={{ flex: 1, fontFamily: F.b, fontSize: 15, color: C.text }}>{inbox.unread.length} okunmamış mesaj</Text>
+            <Icon name="chevron" size={18} color={C.text4} />
+          </Card>
+        </Pressable>
+      )}
       {!demo && (pending.length > 0 || pMsg) && (
         <Card style={{ borderWidth: 2, borderColor: C.greenLine }}>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -184,7 +206,16 @@ export default function Sporcular() {
             </Pressable>
           ))}
           {missing.length > 0 && (
-            <Sub style={{ fontSize: 13 }}>Bugün durum girmeyen ({missing.length}): {missing.slice(0, 8).join(', ')}{missing.length > 8 ? '…' : ''}</Sub>
+            <View style={{ gap: 8, borderTopWidth: 1, borderColor: C.border3, paddingTop: 10 }}>
+              <Sub style={{ fontSize: 13 }}>Bugün durum girmeyen ({missing.length}): {missing.slice(0, 8).map((x) => x.name).join(', ')}{missing.length > 8 ? '…' : ''}</Sub>
+              <Row style={{ flexWrap: 'wrap' }}>
+                <Btn title={`Hepsine hatırlat (${missing.length})`} kind="ghost" disabled={!!remind} style={{ minHeight: 40 }} onPress={async () => {
+                  const e = await sendReminders(profile!.id, missing.map((x) => x.id), 'Bugünkü günlük durumunu henüz girmedin. 30 saniye sürüyor 💪');
+                  setRemind(e ? 'Gönderilemedi. 0009 dosyasının çalıştırıldığından emin ol.' : `${missing.length} sporcuya hatırlatma gönderildi.`);
+                }} />
+                {remind ? <Text style={{ fontFamily: F.s, fontSize: 13, color: remind.startsWith('Gönderilemedi') ? C.bad : C.greenDark }}>{remind}</Text> : null}
+              </Row>
+            </View>
           )}
         </Card>
       )}

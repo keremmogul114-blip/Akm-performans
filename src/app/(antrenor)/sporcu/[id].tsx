@@ -5,8 +5,11 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
-import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
+import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
+import { Achievements } from '@/components/Achievements';
 import { DevProfileView } from '@/components/DevProfile';
+import { InjuryPanel } from '@/components/Injuries';
+import { gradeOf, useNorms } from '@/data/norms';
 import { TEST_CATALOG } from '@/data/tests';
 import { GROUPS } from '@/data/program';
 import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
@@ -36,6 +39,7 @@ export default function SporcuDetay() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
   const [groupMsg, setGroupMsg] = useState('');
+  const norms = useNorms();
 
   useEffect(() => {
     if (!id) return;
@@ -155,7 +159,11 @@ export default function SporcuDetay() {
 
       <ResetPassword id={p.id} name={p.full_name} />
 
+      <InjuryPanel athleteId={p.id} coach />
+
       <DevProfileView athleteId={p.id} coach />
+
+      <Achievements athleteId={p.id} compact />
 
       <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
         <Row style={{ justifyContent: 'space-between', padding: 16 }}><H2>Günlük durum</H2><Sub>Son {Math.min(ws.length, 14)} giriş · 5 en iyi</Sub></Row>
@@ -219,6 +227,7 @@ export default function SporcuDetay() {
                     <Sub>{c.cat} · {trDate(last!.tested_on)}</Sub>
                   </View>
                   <Text style={{ fontFamily: F.b, fontSize: 15 }}>{dec(last!.value, c.dp)} {c.unit}</Text>
+                  {(() => { const g = gradeOf(norms, c.key, Number(last!.value), p.sex, p.birth_year ? Number(last!.tested_on.slice(0, 4)) - p.birth_year : null); return g ? <NormBadge norm={g} /> : null; })()}
                   {better != null && <Text style={{ fontFamily: F.b, fontSize: 13, color: better ? C.green : C.bad, width: 64, textAlign: 'right' }}>{diff! > 0 ? '+' : ''}{dec(diff!, c.dp)}</Text>}
                 </Row>
               );

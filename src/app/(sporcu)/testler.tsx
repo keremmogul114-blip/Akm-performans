@@ -6,6 +6,7 @@ import { Btn, Card, Chip, Grid, H2, NormBadge, Row, Screen, Sub } from '@/compon
 import { router } from 'expo-router';
 
 import { LAST_TEST_DAY, Norm, TEST_MONTHS, TESTS } from '@/data/mock';
+import { gradeOf, useNorms } from '@/data/norms';
 import { TEST_CATALOG } from '@/data/tests';
 import { useStore } from '@/data/store';
 import { supabase } from '@/lib/supabase';
@@ -43,6 +44,7 @@ export default function Testler() {
   const [cat, setCat] = useState('');
   const [w, setW] = useState(0);
   const [real, setReal] = useState<Series[] | null>(null);
+  const norms = useNorms();
 
   useEffect(() => {
     if (demo || !profile) return;
@@ -62,7 +64,9 @@ export default function Testler() {
       });
   }, [demo, profile]);
 
-  const series: Series[] | null = demo ? TESTS.map((t) => ({ ...t, labels: TEST_MONTHS })) : real;
+  const age = profile?.birth_year ? new Date().getFullYear() - profile.birth_year : null;
+  const series: Series[] | null = demo ? TESTS.map((t) => ({ ...t, labels: TEST_MONTHS }))
+    : real?.map((x) => ({ ...x, norm: gradeOf(norms, x.key, x.vals[x.vals.length - 1], profile?.sex, age) ?? undefined })) ?? null;
 
   if (!series) return <Screen title="Testlerim"><ActivityIndicator color={C.green} /></Screen>;
   if (series.length === 0) {
@@ -142,9 +146,10 @@ export default function Testler() {
               <Row key={s.key} style={{ justifyContent: 'space-between', paddingVertical: 11, borderTopWidth: 1, borderColor: C.border3 }}>
                 <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text, flex: 1 }}>{s.name}</Text>
                 <Text style={{ fontFamily: F.b, fontSize: 14 }}>{dec(s.vals[s.vals.length - 1], s.dp)} {s.unit}</Text>
+                {s.norm && <NormBadge norm={s.norm} />}
               </Row>
             ))}
-            <Sub style={{ marginTop: 8 }}>Norm tabloları eklenince her sonuç yaşına ve cinsiyetine göre değerlendirilecek.</Sub>
+            <Sub style={{ marginTop: 8 }}>{inCat.some((x) => x.norm) ? 'Etiketler yaşına ve cinsiyetine göre antrenörünün belirlediği normlardan.' : 'Antrenörün bu testlere norm girdiğinde sonuçların yaşına ve cinsiyetine göre değerlendirilecek.'}</Sub>
           </Card>
         )}
       </Grid>

@@ -5,6 +5,9 @@ import { Image } from 'expo-image';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { Norm } from '@/data/mock';
+import { insights } from '@/data/insight';
+import { gradeOf, useNorms } from '@/data/norms';
 import { useStore } from '@/data/store';
 import {
   asrZones, bmi, CATS, fatFromSkinfolds, fmsTotal, hrZones, Latest, masZones, TEST_CATALOG, TestDef, waistHip,
@@ -25,6 +28,7 @@ export default function Rapor() {
   const [tests, setTests] = useState<T[]>([]);
   const [notes, setNotes] = useState<N[]>([]);
   const [state, setState] = useState<'load' | 'ok' | 'err'>('load');
+  const norms = useNorms();
 
   useEffect(() => {
     if (!id) return;
@@ -70,6 +74,7 @@ export default function Rapor() {
   const fms = fmsTotal(L);
   const hr = hrZones(L), mas = masZones(L), asr = asrZones(L);
   const note = notes[0];
+  const ins = tests.length ? insights(tests, L, norms, p.sex, p.birth_year, { bmi: bmi(L), fat }) : null;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, alignItems: 'center' }}>
@@ -118,7 +123,8 @@ export default function Rapor() {
             if (!items.length) return null;
             return (
               <Sec key={cat} title={cat}>
-                {items.map((t, i) => <Line key={t.key} t={t} v={L[t.key]!} odd={i % 2 === 1} />)}
+                {items.map((t, i) => <Line key={t.key} t={t} v={L[t.key]!} odd={i % 2 === 1}
+                  g={gradeOf(norms, t.key, L[t.key]!.value, p.sex, p.birth_year ? Number(L[t.key]!.on.slice(0, 4)) - p.birth_year : null)} />)}
               </Sec>
             );
           })}
@@ -136,6 +142,19 @@ export default function Rapor() {
           {asr && (
             <Sec title="ANAEROBİK SPRİNT REZERVİ (ASR) BÖLGELERİ · MAS + %ASR">
               <Zones head={['% ASR', 'km/sa', 'm / 15 sn']} rows={asr.map((z) => [pct(z.p), dec(z.kmh, 1), String(Math.round(z.m15))])} />
+            </Sec>
+          )}
+
+          {ins && (
+            <Sec title="OTOMATİK DEĞERLENDİRME">
+              <View style={{ padding: 12, gap: 8 }}>
+                <Text style={{ fontFamily: F.s, fontSize: 14, lineHeight: 21, color: C.text }}>{ins.summary}</Text>
+                <Bullets t="Güçlü yanlar" items={ins.strengths} color={C.greenDark} />
+                <Bullets t="Gelişim alanları" items={ins.focus} color={C.warn} />
+                <Bullets t="İlk ölçüme göre değişim" items={ins.trend} color={C.text2} />
+                <Bullets t="Önerilen çalışmalar" items={ins.advice} color={C.green} />
+                <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>Bu bölüm ölçümlerden ve antrenörün girdiği normlardan otomatik oluşturulur; antrenörün yorumuyla birlikte değerlendirilmelidir.</Text>
+              </View>
             </Sec>
           )}
 
@@ -187,10 +206,12 @@ const Kpi = ({ l, v, u }: { l: string; v: string; u?: string }) => (
   </View>
 );
 
-const Line = ({ t, v, odd }: { t: TestDef; v: { value: number; on: string }; odd: boolean }) => (
+const NC: Record<Norm, string> = { 'Çok iyi': C.greenDark, 'İyi': C.green, 'Ortalama': C.text2, 'Ort. altı': C.warn, 'Zayıf': C.bad };
+const Line = ({ t, v, odd, g }: { t: TestDef; v: { value: number; on: string }; odd: boolean; g: Norm | null }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7, backgroundColor: odd ? C.bg : C.white }}>
     <Text style={{ flex: 1, fontFamily: F.r, fontSize: 13, color: C.text }}>{t.name}</Text>
     <Text style={{ width: 110, textAlign: 'right', fontFamily: F.b, fontSize: 13, color: C.text }}>{dec(v.value, t.dp)} <Text style={{ fontFamily: F.r, color: C.text3 }}>{t.unit}</Text></Text>
+    <Text style={{ width: 76, textAlign: 'right', fontFamily: F.b, fontSize: 11, color: g ? NC[g] : C.border }}>{g ?? ''}</Text>
     <Text style={{ width: 84, textAlign: 'right', fontFamily: F.r, fontSize: 11, color: C.text4 }}>{trDate(v.on)}</Text>
   </View>
 );
@@ -207,3 +228,10 @@ const Zones = ({ head, rows }: { head: string[]; rows: string[][] }) => (
     ))}
   </View>
 );
+
+const Bullets = ({ t, items, color }: { t: string; items: string[]; color: string }) => (items.length ? (
+  <View style={{ gap: 2 }}>
+    <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.4, color }}>{t.toLocaleUpperCase('tr')}</Text>
+    {items.map((x) => <Text key={x} style={{ fontFamily: F.r, fontSize: 13, lineHeight: 19, color: C.text }}>• {x}</Text>)}
+  </View>
+) : null);

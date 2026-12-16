@@ -33,9 +33,9 @@ export default function FitnessYaz() {
 
   useEffect(() => {
     if (demo) return;
-    supabase.from('profiles').select('id, full_name, team_group').eq('role', 'sporcu').order('full_name')
+    supabase.from('profiles').select('*').eq('role', 'sporcu').order('full_name')
       .then(({ data }) => {
-        const ps = (data ?? []).map((x) => ({ id: x.id as string, name: (x.full_name as string) || '—', group: (x.team_group as string) ?? '' }));
+        const ps = (data ?? []).filter((x) => x.approved_at !== null).map((x) => ({ id: x.id as string, name: (x.full_name as string) || '—', group: (x.team_group as string) ?? '' }));
         setPeople(ps);
         if (a) { const p = ps.find((x) => x.id === a); if (p) setGroup(p.group); }
       });

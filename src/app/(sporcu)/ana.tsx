@@ -7,10 +7,13 @@ import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
 import { Btn, Card, H2, Pill, Row, Sub, useWide } from '@/components/ui';
 import { GPS_SESSIONS, PROGRAM } from '@/data/mock';
+import { useAchievements } from '@/data/badges';
+import { injuryTitle, RTP, useInjuries } from '@/data/injury';
+import { useMessages } from '@/data/messages';
 import { useAthleteDays } from '@/data/program';
 import { todayKey, useStore } from '@/data/store';
-import { daysToMatch, today } from '@/lib/dates';
-import { C, F, fmt } from '@/theme';
+import { addDays, daysToMatch, today } from '@/lib/dates';
+import { C, dec, F, fmt } from '@/theme';
 
 function Stat({ v, l }: { v: string; l: string }) {
   return (
@@ -43,7 +46,7 @@ function Quick({ icon, title, sub, href, accent }: { icon: IconName; title: stri
 export default function Ana() {
   const wide = useWide();
   const insets = useSafeAreaInsets();
-  const { wellness, done, profile, demo } = useStore();
+  const { wellness, clubLogs, done, profile, demo } = useStore();
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Günaydın,' : hour < 18 ? 'İyi günler,' : 'İyi akşamlar,';
   const filled = wellness.some((w) => w.date === todayKey());
@@ -54,6 +57,23 @@ export default function Ana() {
   const md = w.mdOf(t);
   const toMatch = daysToMatch(t, w.matchDays);
   const prog = w.dayPrograms(t)[0];
+  const me = demo ? undefined : profile?.id;
+  const inbox = useMessages(me);
+  const ach = useAchievements(me);
+  const inj = useInjuries(me);
+
+  // Uygulama içi hatırlatmalar
+  const y = addDays(t, -1);
+  const todo: { icon: IconName; t: string; s: string; href: string }[] = [];
+  if (!demo) {
+    if (!filled) todo.push({ icon: 'pulse', t: 'Günlük durumunu gir', s: '30 saniye · antrenörün bugünkü hazır olma durumunu görsün', href: '/durum' });
+    if (w.matchDays.includes(y) && !clubLogs.some((l) => l.date === y)) todo.push({ icon: 'ball', t: 'Dünkü maçını kaydet', s: 'Süre ve zorluk · yük hesabı için gerekli', href: '/kulup' });
+    if (inbox.unread.length) todo.push({ icon: 'chat', t: `${inbox.unread.length} yeni mesaj`, s: inbox.unread[inbox.unread.length - 1].body.slice(0, 60), href: '/mesajlar' });
+    for (const i of (inj.list ?? []).filter((x) => x.status === 'aktif' || x.status === 'rehab')) {
+      todo.push({ icon: 'plus', t: `${injuryTitle(i)} · dönüş ${i.rtp_stage}/6`, s: RTP[i.rtp_stage] + (i.coach_note ? ` · ${i.coach_note}` : ''), href: '/sakatlik' });
+    }
+  }
+  const fresh = ach?.prs.filter((p) => p.isNew) ?? [];
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 32 }}>
@@ -82,13 +102,37 @@ export default function Ana() {
             <Row>
               <Stat v={md ?? '—'} l={toMatch === 0 ? 'Maç günü' : toMatch != null ? `Maça ${toMatch} gün` : 'Maç girilmedi'} />
               <Stat v={prog ? `${prog.items.filter((e) => w.done.has(`${prog.id}:${t}:${e.id}`)).length}/${prog.items.length}` : '—'} l="Bugünkü hareket" />
-              <Stat v={filled ? '✓' : '—'} l="Bugün durum" />
+              <Stat v={ach ? `${ach.streak} 🔥` : filled ? '✓' : '—'} l={ach ? 'Gün seri' : 'Bugün durum'} />
             </Row>
           )}
         </View>
       </View>
 
       <View style={{ maxWidth: 784, width: '100%', paddingHorizontal: wide ? 32 : 20, paddingTop: 16, gap: 12 }}>
+        {todo.length > 0 && (
+          <Card style={{ gap: 0, paddingVertical: 4, borderWidth: 2, borderColor: C.greenLine }}>
+            {todo.map((x, i) => (
+              <Pressable key={x.t} accessibilityRole="link" onPress={() => router.push(x.href as Href)}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
+                <Icon name={x.icon} size={20} color={C.green} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{x.t}</Text>
+                  <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }} numberOfLines={1}>{x.s}</Text>
+                </View>
+                <Icon name="chevron" size={16} color={C.text4} />
+              </Pressable>
+            ))}
+          </Card>
+        )}
+        {fresh.length > 0 && (
+          <Pressable accessibilityRole="link" onPress={() => router.push('/rozetler')}>
+            <Card style={{ backgroundColor: C.black }}>
+              <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.emerald }}>🎉 YENİ REKOR</Text>
+              <Text style={{ fontFamily: F.h, fontSize: 18, color: C.white }}>{fresh[0].name}: {dec(fresh[0].best, fresh[0].dp)} {fresh[0].unit}</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>Önceki en iyin {dec(fresh[0].prev!, fresh[0].dp)} · rozetlerini gör →</Text>
+            </Card>
+          </Pressable>
+        )}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           <Quick icon="pulse" title="Günlük durum" sub={filled ? 'Bugün gönderildi ✓' : '30 sn · henüz girilmedi'} href="/durum" accent={!filled} />
           <Quick icon="ball" title="Kulüp antrenmanı" sub="Antrenman / maç kaydı" href="/kulup" />
