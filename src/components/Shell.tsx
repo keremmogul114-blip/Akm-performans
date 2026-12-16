@@ -18,7 +18,7 @@ export function Shell({ items }: { items: NavItem[] }) {
   const insets = useSafeAreaInsets();
   const { signOut, profile, demo } = useStore();
   const who = profile?.full_name || '—';
-  const whoSub = profile?.role === 'antrenor' ? 'Antrenör' : `Sporcu No ${profile?.athlete_no ?? '—'} · ${profile?.team_group ?? ''}`;
+  const whoSub = profile?.role === 'antrenor' ? 'Antrenör' : profile?.role === 'veli' ? 'Veli' : `Sporcu No ${profile?.athlete_no ?? '—'} · ${profile?.team_group ?? ''}`;
   const go = (h: string) => router.navigate(h as Href);
   const exit = async () => { await signOut(); router.replace('/'); };
 

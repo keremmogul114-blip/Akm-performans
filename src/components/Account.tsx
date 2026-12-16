@@ -1,9 +1,10 @@
 // Hesabım: kişisel bilgiler, şifre değiştirme, çıkış. Telefonda alt çubukta olmayan sayfaların bağlantıları da burada.
 import { Href, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { ParentInvite } from '@/components/ParentInvite';
 import { Icon } from '@/components/Icon';
 import type { NavItem } from '@/components/Shell';
 import { Btn, Card, Field, H2, Screen, Sub, useWide } from '@/components/ui';
@@ -57,7 +58,7 @@ function PushCard({ coach }: { coach: boolean }) {
   );
 }
 
-export function AccountScreen({ links }: { links: NavItem[] }) {
+export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: ReactNode }) {
   const wide = useWide();
   const { profile, demo, signOut, setAvatarPath } = useStore();
   const [photoMsg, setPhotoMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -99,7 +100,7 @@ export function AccountScreen({ links }: { links: NavItem[] }) {
   const isCoach = profile?.role === 'antrenor';
 
   return (
-    <Screen title="Hesabım" sub={[profile?.full_name, isCoach ? 'Antrenör' : `Sporcu No ${profile?.athlete_no ?? '—'}`, profile?.team_group].filter(Boolean).join(' · ')}>
+    <Screen title="Hesabım" sub={[profile?.full_name, isCoach ? 'Antrenör' : profile?.role === 'veli' ? 'Veli' : `Sporcu No ${profile?.athlete_no ?? '—'}`, profile?.team_group].filter(Boolean).join(' · ')}>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Avatar path={profile?.avatar_path} name={profile?.full_name} size={80} />
         <View style={{ flex: 1, gap: 8 }}>
@@ -127,7 +128,11 @@ export function AccountScreen({ links }: { links: NavItem[] }) {
         </Card>
       )}
 
-      {!demo && <PushCard coach={isCoach} />}
+      {extra}
+
+      {!demo && profile?.role === 'sporcu' && <ParentInvite athleteId={profile.id} />}
+
+      {!demo && profile?.role !== 'veli' && <PushCard coach={isCoach} />}
 
       <InstallHint />
 

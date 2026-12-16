@@ -9,6 +9,7 @@ import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Sub, useWide 
 import { Achievements } from '@/components/Achievements';
 import { DevProfileView } from '@/components/DevProfile';
 import { InjuryPanel } from '@/components/Injuries';
+import { ParentInvite } from '@/components/ParentInvite';
 import { CmjStatus, CmjTrend } from '@/components/CmjPanel';
 import { useCmj } from '@/data/fatigue';
 import { gradeOf, useNorms } from '@/data/norms';
@@ -165,6 +166,8 @@ export default function SporcuDetay() {
       <InjuryPanel athleteId={p.id} coach />
 
       <CmjCard id={p.id} />
+
+      <ParentInvite athleteId={p.id} coach />
 
       <DevProfileView athleteId={p.id} coach />
 

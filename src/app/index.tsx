@@ -25,6 +25,7 @@ export default function Login() {
 
   if (role === 'sporcu') return <Redirect href="/ana" />;
   if (role === 'antrenor') return <Redirect href="/sporcular" />;
+  if (role === 'veli') return <Redirect href="/cocugum" />;
 
   const login = async () => {
     if (!email.trim() || !pass) { setErr('E-posta ve şifreni yaz.'); return; }
@@ -87,6 +88,12 @@ export default function Login() {
               <Text style={{ fontFamily: F.m, fontSize: 14, color: C.onDark }}>Hesabın yok mu?</Text>
               <Pressable accessibilityRole="link" onPress={() => router.push('/kayit' as Href)} hitSlop={10}>
                 <Text style={{ fontFamily: F.b, fontSize: 14, color: C.emerald }}>Sporcu kaydı oluştur</Text>
+              </Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={{ fontFamily: F.m, fontSize: 14, color: C.onDark }}>Veli misiniz?</Text>
+              <Pressable accessibilityRole="link" onPress={() => router.push('/veli-kayit' as Href)} hitSlop={10}>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.emerald }}>Veli kaydı oluştur</Text>
               </Pressable>
             </View>
             <View style={{ borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingTop: 14, gap: 8, marginTop: 6 }}>

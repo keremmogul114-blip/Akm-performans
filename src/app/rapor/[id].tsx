@@ -57,7 +57,7 @@ export default function Rapor() {
     return () => { el.remove(); };
   }, []);
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace(role === 'antrenor' ? `/sporcu/${id}` : '/testler'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace(role === 'antrenor' ? `/sporcu/${id}` : role === 'veli' ? '/cocugum' : '/testler'));
 
   if (state === 'load') return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: C.bg }}><ActivityIndicator color={C.green} /></View>;
   if (state === 'err' || !p) {

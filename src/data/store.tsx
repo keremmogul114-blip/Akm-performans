@@ -9,7 +9,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 import { ME } from '@/data/mock';
 import { Profile, supabase, trError } from '@/lib/supabase';
 
-export type Role = 'sporcu' | 'antrenor';
+export type Role = 'sporcu' | 'antrenor' | 'veli';
 
 export type Wellness = {
   date: string;
@@ -43,6 +43,7 @@ export type SignUpInput = {
   sex: 'E' | 'K';
   kvkk_consent: boolean;
   parent_consent: boolean;
+  role?: 'veli';
 };
 
 type Local = { demoRole: Role | null; wellness: Wellness[]; clubLogs: ClubLog[]; done: Record<string, boolean> };
@@ -160,7 +161,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           emailRedirectTo: Platform.OS === 'web' && typeof location !== 'undefined' ? new URL('.', location.href).href : undefined,
           data: {
             full_name: v.full_name.trim(), team_group: v.team_group, position: v.position.trim(), birth_year: v.birth_year,
-            sex: v.sex, kvkk_consent: v.kvkk_consent, parent_consent: v.parent_consent,
+            sex: v.sex, kvkk_consent: v.kvkk_consent, parent_consent: v.parent_consent, ...(v.role ? { role: v.role } : {}),
           },
         },
       });

@@ -20,7 +20,7 @@ export type Profile = {
   id: string;
   avatar_path?: string | null;
   approved_at?: string | null; // null: antrenör onayı bekleniyor
-  role: 'sporcu' | 'antrenor';
+  role: 'sporcu' | 'antrenor' | 'veli';
   athlete_no: number | null;
   full_name: string;
   team_group: string | null;
