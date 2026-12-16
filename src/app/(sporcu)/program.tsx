@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { Btn, Card, Choice, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { MD_DAYS, PROGRAM, TODAY_INDEX } from '@/data/mock';
 import { CycleCard } from '@/components/CycleCard';
-import { CYCLE_DAYS, useCycle } from '@/data/cycle';
+import { CYCLE_DAYS, resolveCycle, useCycle } from '@/data/cycle';
 import { Program as P, useAthleteDays } from '@/data/program';
 import { useStore } from '@/data/store';
 import { WeekNav, WeekStrip } from '@/components/Week';
@@ -96,12 +96,13 @@ function RealProgram() {
   const start = addDays(mondayOf(today()), offset * 7);
   const [sel, setSel] = useState(today());
   useEffect(() => { setSel(offset === 0 ? today() : start); }, [offset]); // eslint-disable-line react-hooks/exhaustive-deps
-  const w = useAthleteDays(profile?.id, profile?.team_group, start, 7);
+  const w = useAthleteDays(profile?.id, profile?.team_group, start, 7, profile?.squad);
   const dayPrograms = w.dayPrograms(sel);
   const match = w.matches.find((m) => m.match_date === sel);
   const md = w.mdOf(sel);
   const cyc = useCycle(profile?.team_group);
-  const cd = md && md !== 'MD' && CYCLE_DAYS.includes(md) ? cyc.rows[md] : null;
+  const rc = md && md !== 'MD' && CYCLE_DAYS.includes(md)
+    ? resolveCycle(cyc.segs, md, { position: profile?.position, squad: profile?.squad, ...w.cycleCtx(sel) }) : null;
 
   return (
     <Screen title="Programım" sub="Maç günlerine göre otomatik düzenlenir"
@@ -124,7 +125,7 @@ function RealProgram() {
           <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>{[match.athlete_id ? 'Senin girdiğin maç' : 'Takım maçı', match.home == null ? null : match.home ? 'İç saha' : 'Deplasman'].filter(Boolean).join(' · ')}</Text>
         </Card>
       )}
-      {cd && <CycleCard md={md!} f={cd} />}
+      {rc && <CycleCard md={md!} f={rc.f} used={rc.used} />}
       {w.loading ? <ActivityIndicator color={C.green} /> : dayPrograms.length === 0 ? (
         !match && <Card><Sub style={{ fontSize: 14 }}>{sel > today() ? 'Bu günün programını antrenörün henüz yayınlamadı.' : 'Bu gün için program yok.'}</Sub></Card>
       ) : dayPrograms.map((p) => <ProgramCard key={p.id} p={p} day={sel} w={w} canMark={sel <= today()} />)}

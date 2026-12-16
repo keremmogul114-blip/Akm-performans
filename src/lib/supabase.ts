@@ -27,6 +27,7 @@ export type Profile = {
   position: string | null;
   birth_year: number | null;
   sex: 'E' | 'K' | null;
+  squad?: 'A' | 'B' | null; // alt takım (0008)
 };
 
 // Supabase hata mesajlarını Türkçeleştir

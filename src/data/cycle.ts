@@ -46,18 +46,95 @@ export const CYCLE_DEFAULTS: Record<string, CycleFields> = {
   'MD-1': D('PRİMİNG', 'Reaksiyon', '50', '+', '+', 'Opsiyonel', 'Bireysel seçim', 'Alt', 'TAPER'),
 };
 
-// Grubun döngüsü: kaydedilen alanlar varsayılanların üzerine yazılır
+// Takım içi bölmeler. "Tümü" temel plan; diğerleri yalnızca farklı olan alanları tutar.
+// Sporcuya uygulanma sırası: Tümü → alt takım → mevki → kulüp maçı → oynamayan (sonraki öncekini ezer).
+export const BASE = 'Tümü';
+export const SEGMENTS: { k: string; l: string; hint: string }[] = [
+  { k: BASE, l: 'Tümü', hint: 'Takımın temel haftalık planı.' },
+  { k: 'oynamayan', l: 'Oynamayanlar (kompanse)', hint: 'Son maçta 45 dakikadan az oynayan ya da oynamayanlar. Antrenör Takvim’de işaretler; sporcunun kulüp formundaki maç süresi de sayılır. MD+1 ve MD+2’de uygulanır.' },
+  { k: 'poz:Kaleci', l: 'Kaleci', hint: 'Mevkisi kaleci olanlar.' },
+  { k: 'poz:Savunma', l: 'Savunma', hint: 'Stoper, bek, libero.' },
+  { k: 'poz:Orta saha', l: 'Orta saha', hint: 'Orta saha, ön libero, 6-8-10 numaralar.' },
+  { k: 'poz:Hücum', l: 'Hücum', hint: 'Kanat ve forvetler.' },
+  { k: 'kulup', l: 'Kulüp maçı olanlar', hint: 'Kendi kulüp maçını giren sporcular. MD günleri zaten kendi maçlarına göre kayar; burada o hafta için farklı bir şey yazabilirsin (ör. takım yoğun antrenmanından muaf).' },
+  { k: 'takim:A', l: 'A takım', hint: 'Profilinde A takım seçili olanlar.' },
+  { k: 'takim:B', l: 'B takım', hint: 'Profilinde B takım seçili olanlar.' },
+];
+export const segLabel = (k: string) => SEGMENTS.find((x) => x.k === k)?.l ?? k;
+
+// Mevki metninden bölme (kayıtta serbest yazılıyor)
+export function posGroup(pos?: string | null) {
+  const p = (pos ?? '').toLocaleLowerCase('tr');
+  if (!p.trim()) return null;
+  if (/kaleci|kale|gk/.test(p)) return 'Kaleci';
+  if (/stoper|bek|savun|libero|defans|cb|lb|rb/.test(p)) return 'Savunma';
+  if (/orta|6 numara|8 numara|10 numara|ön libero|cm|dm|am/.test(p)) return 'Orta saha';
+  if (/kanat|forvet|santrfor|hücum|golcü|fw|st|lw|rw/.test(p)) return 'Hücum';
+  return null;
+}
+
+// Varsayılan bölme farkları
+export const SEGMENT_DEFAULTS: Record<string, Record<string, CycleFields>> = {
+  oynamayan: {
+    'MD+1': { tur: 'KOMPANSE', odak: 'Maç yükünü telafi', sure: '60', saha: '+', salon: '+', gelisim: 'Kondisyon + sürat (oynanmayan maç yükü)', mesafe: '60', hsr: '70', sprint: '70', plan: 'YÜKLENME', not: 'Maçta 45 dk’dan az oynayanlar toparlanma yerine telafi yüklemesi yapar.' },
+    'MD+2': { not: 'Kompanse grubunda dinlenme günü korunur.' },
+  },
+  'poz:Kaleci': {
+    'MD-3': { gelisim: 'Lateral güç + dikey sıçrama (kaleciye özel)' },
+    'MD-2': { gelisim: 'Reaksiyon + kısa mesafe patlayıcılık' },
+  },
+};
+
+export type CycleSegs = Record<string, Record<string, CycleFields>>; // segment → md → alanlar (yalnız farklar)
+
+const clean = (f: CycleFields) => Object.fromEntries(Object.entries(f).filter(([, v]) => v != null && String(v).trim() !== ''));
+
+// Grubun bütün bölmeleri
 export function useCycle(group: string | null | undefined) {
-  const [rows, setRows] = useState<Record<string, CycleFields>>(CYCLE_DEFAULTS);
-  const [saved, setSaved] = useState(false);
+  const [segs, setSegs] = useState<CycleSegs>(() => defaultsAll());
+  const [savedSegs, setSaved] = useState<string[]>([]);
   useEffect(() => {
     if (!group) return;
-    supabase.from('cycle_days').select('md_label, fields').eq('team_group', group).then(({ data }) => {
-      const out: Record<string, CycleFields> = {};
-      for (const d of CYCLE_DAYS) out[d] = { ...CYCLE_DEFAULTS[d] };
-      for (const r of (data ?? []) as { md_label: string; fields: CycleFields }[]) out[r.md_label] = { ...out[r.md_label], ...r.fields };
-      setRows(out); setSaved((data ?? []).length > 0);
+    supabase.from('cycle_days').select('*').eq('team_group', group).then(({ data }) => {
+      const out = defaultsAll();
+      const rows = (data ?? []) as { segment?: string; md_label: string; fields: CycleFields }[];
+      const seen = [...new Set(rows.map((r) => r.segment ?? BASE))];
+      // Kaydedilmiş bölme varsayılanların yerine geçer
+      for (const seg of seen) if (seg !== BASE) out[seg] = {};
+      for (const r of rows) {
+        const seg = r.segment ?? BASE;
+        out[seg][r.md_label] = seg === BASE ? { ...CYCLE_DEFAULTS[r.md_label], ...r.fields } : clean(r.fields);
+      }
+      setSegs(out); setSaved(seen);
     });
   }, [group]);
-  return { rows, setRows, saved };
+  return { segs, setSegs, savedSegs, rows: segs[BASE] };
+}
+
+export function defaultsAll(): CycleSegs {
+  const out: CycleSegs = {};
+  for (const s of SEGMENTS) out[s.k] = {};
+  for (const d of CYCLE_DAYS) out[BASE][d] = { ...CYCLE_DEFAULTS[d] };
+  for (const [k, v] of Object.entries(SEGMENT_DEFAULTS)) out[k] = JSON.parse(JSON.stringify(v));
+  return out;
+}
+
+export type CycleCtx = { position?: string | null; squad?: string | null; clubMatch?: boolean; lowMinutes?: boolean };
+
+// Sporcuya o MD günü uygulanacak plan ve devreye giren bölmeler
+export function resolveCycle(segs: CycleSegs, md: string, ctx: CycleCtx) {
+  const order = [BASE];
+  if (ctx.squad) order.push(`takim:${ctx.squad}`);
+  const pg = posGroup(ctx.position); if (pg) order.push(`poz:${pg}`);
+  if (ctx.clubMatch) order.push('kulup');
+  if (ctx.lowMinutes && (md === 'MD+1' || md === 'MD+2')) order.push('oynamayan');
+  let f: CycleFields = {}; const used: string[] = [];
+  for (const k of order) {
+    const add = segs[k]?.[md];
+    if (!add) continue;
+    const c = k === BASE ? add : clean(add);
+    if (k !== BASE && Object.keys(c).length) used.push(k);
+    f = { ...f, ...c };
+  }
+  return { f, used };
 }

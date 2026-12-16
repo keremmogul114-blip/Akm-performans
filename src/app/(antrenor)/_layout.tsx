@@ -10,6 +10,7 @@ const ITEMS: NavItem[] = [
   { href: '/gps-yukle', label: 'GPS', icon: 'gps', tab: true },
   { href: '/test-girisi', label: 'Test girişi', icon: 'table' },
   { href: '/dongu', label: 'Haftalık döngü', icon: 'pulse' },
+  { href: '/fitness-yaz', label: 'Fitness programı', icon: 'dumbbell' },
   { href: '/hesap', label: 'Hesap', icon: 'user', tab: true },
 ];
 // Telefonda alt çubukta olmayan sayfalar Hesap ekranında listelenir

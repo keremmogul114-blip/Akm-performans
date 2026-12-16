@@ -79,6 +79,13 @@ export default function SporcuDetay() {
     setP({ ...p, team_group: g }); setGroupMsg(`Grup ${g} olarak değişti.`);
   };
 
+  const setSquad = async (q: 'A' | 'B' | null) => {
+    if (!p || q === (p.squad ?? null)) return;
+    const { error } = await supabase.from('profiles').update({ squad: q }).eq('id', p.id);
+    if (error) return setGroupMsg('Alt takım kaydedilemedi. 0008 dosyasının çalıştırıldığından emin ol.');
+    setP({ ...p, squad: q }); setGroupMsg(q ? `${q} takıma alındı.` : 'Alt takım kaldırıldı.');
+  };
+
   const back = (
     <Pressable accessibilityRole="button" accessibilityLabel="Sporcu listesine dön" onPress={() => (router.canGoBack() ? router.back() : router.replace('/sporcular'))}
       style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
@@ -134,11 +141,16 @@ export default function SporcuDetay() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {GROUPS.map((g) => <Chip key={g} text={g} on={p.team_group === g} onPress={() => setGroup(g)} />)}
         </View>
+        <H2>Alt takım</H2>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {([null, 'A', 'B'] as const).map((q) => <Chip key={q ?? 'yok'} text={q ? `${q} takım` : 'Yok'} on={(p.squad ?? null) === q} onPress={() => setSquad(q)} />)}
+        </View>
         {groupMsg ? <Sub>{groupMsg}</Sub> : null}
       </Card>
 
       <Row style={{ flexWrap: 'wrap' }}>
         <Btn title="Ölçüm raporu (yazdır / PDF)" onPress={() => router.push(`/rapor/${p.id}`)} />
+        <Btn title="Fitness programı" kind="ghost" onPress={() => router.push({ pathname: '/fitness-yaz', params: { a: p.id } })} />
       </Row>
 
       <ResetPassword id={p.id} name={p.full_name} />

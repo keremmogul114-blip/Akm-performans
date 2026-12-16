@@ -2,12 +2,13 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'home' | 'calendar' | 'chart' | 'pulse' | 'gps' | 'ball' | 'users' | 'table'
-  | 'upload' | 'back' | 'check' | 'logout' | 'sparkle' | 'file' | 'chevron' | 'bell' | 'user' | 'flag';
+  | 'upload' | 'back' | 'check' | 'logout' | 'sparkle' | 'file' | 'chevron' | 'bell' | 'user' | 'flag' | 'dumbbell';
 
 export function Icon({ name, size = 22, color = '#111413', stroke = 2 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
   const p = { fill: 'none', stroke: color, strokeWidth: stroke, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
+      {name === 'dumbbell' && <Path {...p} d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" />}
       {name === 'home' && <Path {...p} d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />}
       {name === 'calendar' && (<><Rect {...p} x={3} y={4} width={18} height={18} rx={2} /><Path {...p} d="M16 2v4M8 2v4M3 10h18" /></>)}
       {name === 'chart' && (<><Path {...p} d="M3 3v18h18" /><Path {...p} d="m7 15 4-4 3 3 5-6" /></>)}
