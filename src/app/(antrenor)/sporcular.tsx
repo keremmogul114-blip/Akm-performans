@@ -6,6 +6,7 @@ import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { Athlete, ATHLETES } from '@/data/mock';
+import { teamCmj } from '@/data/fatigue';
 import { todayKey, useStore } from '@/data/store';
 import { injuryTitle } from '@/data/injury';
 import { sendReminders, useMessages } from '@/data/messages';
@@ -78,6 +79,7 @@ export default function Sporcular() {
       const all = ps ?? [];
       setPending(all.filter((p) => p.approved_at === null).map((p) => ({ id: p.id, name: p.full_name || '—', group: p.team_group ?? '—', year: p.birth_year, at: p.created_at })));
       const active = all.filter((p) => p.approved_at !== null);
+      const cmj = await teamCmj(active.map((p) => p.id), addDays(t, -1)).catch(() => new Map());
       const L = logs ?? [];
       const al: Alert[] = [];
       setFilledToday((ws ?? []).filter((w) => active.some((p) => p.id === w.athlete_id)).length);
@@ -100,6 +102,8 @@ export default function Sporcular() {
         if (w && score < 13) reasons.push({ t: `Durum düşük ${score}/25`, bad: true });
         else if (w && w.soreness <= 2) reasons.push({ t: 'Kas ağrısı yüksek' });
         if (w && w.sleep <= 2) reasons.push({ t: 'Kötü uyku' });
+        const cj = cmj.get(p.id);
+        if (cj && (cj.level === 'yorgun' || cj.level === 'dikkat')) reasons.push({ t: `CMJ ${cj.level === 'yorgun' ? 'belirgin' : 'hafif'} düşüş ${dec(cj.best, 1)} cm (−%${dec(Math.abs(cj.pct ?? 0) * 100, 0)})`, bad: cj.level === 'yorgun' });
         if (acwr != null && acwr > 1.5 && load28 >= 1000) reasons.push({ t: `Yük ani arttı (${dec(acwr, 2)})`, bad: acwr > 1.8 });
         if (reasons.length) al.push({ id: p.id, name: p.full_name, avatar: p.avatar_path ?? null, group: p.team_group ?? '—', reasons });
         let status: Athlete['status'] = !w ? 'Durum yok' : score >= 18 ? 'Hazır' : score >= 13 ? 'Yorgun' : 'Dikkat';

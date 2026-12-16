@@ -9,6 +9,8 @@ import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Sub, useWide 
 import { Achievements } from '@/components/Achievements';
 import { DevProfileView } from '@/components/DevProfile';
 import { InjuryPanel } from '@/components/Injuries';
+import { CmjStatus, CmjTrend } from '@/components/CmjPanel';
+import { useCmj } from '@/data/fatigue';
 import { gradeOf, useNorms } from '@/data/norms';
 import { TEST_CATALOG } from '@/data/tests';
 import { GROUPS } from '@/data/program';
@@ -21,7 +23,7 @@ type W = { day: string; sleep: number; energy: number; soreness: number; stress:
 type L = { id: number; day: string; kind: string; minutes: number; rpe: number; feel: number; content: string[]; pain: boolean; note: string | null; load_au: number };
 type T = { test_key: string; value: number; tested_on: string };
 type G = { session_date: string; total_distance: number | null; hsr: number | null; sprint_distance: number | null; max_velocity: number | null; gps_documents: { session_kind: string; md_label: string | null } | null };
-type PC = { program_id: number; rpe: number | null; at: string; programs: { title: string; day: string } | null };
+type PC = { program_id: number; day?: string; rpe: number | null; at: string; programs: { title: string; day: string | null } | null };
 
 const short = (k: string) => trDate(k).slice(0, 5);
 const wTone = (score: number) => (score >= 18 ? 'ok' : score >= 13 ? 'warn' : 'bad') as 'ok' | 'warn' | 'bad';
@@ -51,7 +53,7 @@ export default function SporcuDetay() {
         supabase.from('club_logs').select('id, day, kind, minutes, rpe, feel, content, pain, note, load_au').eq('athlete_id', id).gte('day', from28).order('day', { ascending: false }),
         supabase.from('test_results').select('test_key, value, tested_on').eq('athlete_id', id).order('tested_on', { ascending: false }),
         supabase.from('gps_data').select('session_date, total_distance, hsr, sprint_distance, max_velocity, gps_documents(session_kind, md_label)').eq('athlete_id', id).order('session_date', { ascending: false }).limit(6),
-        supabase.from('program_complete').select('program_id, rpe, at, programs(title, day)').eq('athlete_id', id).order('at', { ascending: false }).limit(10),
+        supabase.from('program_complete').select('program_id, day, rpe, at, programs(title, day)').eq('athlete_id', id).order('at', { ascending: false }).limit(10),
       ]);
       if (a.error || !a.data) { setErr('Sporcu bulunamadı.'); setLoading(false); return; }
       setP(a.data as Profile); setWs((b.data as W[]) ?? []); setLogs((c.data as L[]) ?? []); setTests((d.data as T[]) ?? []);
@@ -161,6 +163,8 @@ export default function SporcuDetay() {
 
       <InjuryPanel athleteId={p.id} coach />
 
+      <CmjCard id={p.id} />
+
       <DevProfileView athleteId={p.id} coach />
 
       <Achievements athleteId={p.id} compact />
@@ -251,7 +255,7 @@ export default function SporcuDetay() {
             <H2>Tamamladığı programlar</H2>
             {pcs.length === 0 ? <Sub style={{ fontSize: 14 }}>Henüz tamamlanan program yok.</Sub> : pcs.map((c) => (
               <Row key={c.program_id} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingTop: 8 }}>
-                <Text style={{ fontFamily: F.s, fontSize: 14, flex: 1 }} numberOfLines={1}>{c.programs ? `${short(c.programs.day)} · ${c.programs.title}` : 'Program'}</Text>
+                <Text style={{ fontFamily: F.s, fontSize: 14, flex: 1 }} numberOfLines={1}>{c.programs ? `${short(c.programs.day ?? c.day ?? c.at.slice(0, 10))} · ${c.programs.title}` : 'Program'}</Text>
                 <Sub>{c.rpe ? `zorluk ${c.rpe}/10` : ''}</Sub>
               </Row>
             ))}
@@ -315,6 +319,21 @@ function ResetPassword({ id, name }: { id: string; name: string }) {
         </>
       )}
       {msg ? <Text selectable style={{ fontFamily: F.s, fontSize: 14, lineHeight: 20, color: msg.ok ? C.greenDark : C.bad }}>{msg.t}</Text> : null}
+    </Card>
+  );
+}
+
+// CMJ yorgunluk özeti
+function CmjCard({ id }: { id: string }) {
+  const { days } = useCmj(id);
+  const last = days.at(-1);
+  return (
+    <Card style={{ gap: 10 }}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <H2>Yorgunluk (CMJ)</H2>
+        <Btn title="Ölç" kind="ghost" onPress={() => router.push({ pathname: '/cmj', params: { a: id } })} style={{ minHeight: 36, paddingHorizontal: 14 }} />
+      </Row>
+      {last ? <><Sub>{trDate(last.day)} · {last.tries} deneme</Sub><CmjStatus d={last} /><CmjTrend days={days} /></> : <Sub style={{ fontSize: 14 }}>Henüz CMJ ölçümü yok.</Sub>}
     </Card>
   );
 }
