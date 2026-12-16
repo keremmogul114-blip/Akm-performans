@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
@@ -15,7 +16,7 @@ const initials = (n: string) => n.split(' ').map((p) => p[0]).join('').slice(0, 
 export default function Sporcular() {
   const wide = useWide();
   const { demo } = useStore();
-  const [list, setList] = useState<Athlete[]>(demo ? ATHLETES : []);
+  const [list, setList] = useState<(Athlete & { id?: string })[]>(demo ? ATHLETES : []);
   const [loading, setLoading] = useState(!demo);
   const [filledToday, setFilledToday] = useState(0);
 
@@ -33,7 +34,7 @@ export default function Sporcular() {
         let status: Athlete['status'] = !w ? 'Durum yok' : score >= 18 ? 'Hazır' : score >= 13 ? 'Yorgun' : 'Dikkat';
         let note: string | undefined = w ? `${score}/25` : undefined;
         if (painSet.has(p.id)) { status = 'Dikkat'; note = 'Ağrı bildirdi'; }
-        return { no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '—', position: p.position || '—', status, note: note && status !== 'Hazır' ? note : status === 'Hazır' ? `Hazır · ${note}` : note };
+        return { id: p.id, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '—', position: p.position || '—', status, note: note && status !== 'Hazır' ? note : status === 'Hazır' ? `Hazır · ${note}` : note };
       }));
       setLoading(false);
     })();
@@ -85,7 +86,8 @@ export default function Sporcular() {
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {shown.map((a) => (
-          <Pressable key={a.no} accessibilityRole="button" style={{ flexBasis: wide ? '48%' : '100%', flexGrow: 1 }}>
+          <Pressable key={a.id ?? a.no} accessibilityRole="button" disabled={!a.id} onPress={() => a.id && router.push({ pathname: '/sporcu/[id]', params: { id: a.id } })}
+            style={({ pressed }) => ({ flexBasis: wide ? '48%' : '100%', flexGrow: 1, opacity: pressed ? 0.85 : 1 })}>
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
               <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontFamily: F.h, fontSize: 14, color: C.greenDark }}>{initials(a.name)}</Text>

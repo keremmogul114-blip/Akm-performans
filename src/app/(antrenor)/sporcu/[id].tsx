@@ -1,0 +1,211 @@
+// Antrenör: tek sporcunun tüm kayıtları (durum, kulüp antrenmanı, yük, test, GPS, program).
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+
+import { Icon } from '@/components/Icon';
+import { Card, Chip, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
+import { TEST_COLUMNS } from '@/data/mock';
+import { GROUPS } from '@/data/program';
+import { addDays, dateOf, today, trDate } from '@/lib/dates';
+import { Profile, supabase } from '@/lib/supabase';
+import { C, dec, F, fmt } from '@/theme';
+
+type W = { day: string; sleep: number; energy: number; soreness: number; stress: number; mood: number; sleep_hours: number | null; prev_rpe: number | null };
+type L = { id: number; day: string; kind: string; minutes: number; rpe: number; feel: number; content: string[]; pain: boolean; note: string | null; load_au: number };
+type T = { test_key: string; value: number; tested_on: string };
+type G = { session_date: string; total_distance: number | null; hsr: number | null; sprint_distance: number | null; max_velocity: number | null; gps_documents: { session_kind: string; md_label: string | null } | null };
+type PC = { program_id: number; rpe: number | null; at: string; programs: { title: string; day: string } | null };
+
+const short = (k: string) => trDate(k).slice(0, 5);
+const wTone = (score: number) => (score >= 18 ? 'ok' : score >= 13 ? 'warn' : 'bad') as 'ok' | 'warn' | 'bad';
+const cellBg = (v: number) => (v >= 4 ? C.greenLight : v === 3 ? C.white : v === 2 ? C.warnBg : C.badBg);
+
+export default function SporcuDetay() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const wide = useWide();
+  const [p, setP] = useState<Profile | null>(null);
+  const [ws, setWs] = useState<W[]>([]);
+  const [logs, setLogs] = useState<L[]>([]);
+  const [tests, setTests] = useState<T[]>([]);
+  const [gps, setGps] = useState<G[]>([]);
+  const [pcs, setPcs] = useState<PC[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState('');
+  const [groupMsg, setGroupMsg] = useState('');
+
+  useEffect(() => {
+    if (!id) return;
+    (async () => {
+      const from28 = addDays(today(), -27);
+      const [a, b, c, d, e, f] = await Promise.all([
+        supabase.from('profiles').select('id, role, athlete_no, full_name, team_group, position, birth_year, sex').eq('id', id).maybeSingle(),
+        supabase.from('wellness').select('day, sleep, energy, soreness, stress, mood, sleep_hours, prev_rpe').eq('athlete_id', id).order('day', { ascending: false }).limit(28),
+        supabase.from('club_logs').select('id, day, kind, minutes, rpe, feel, content, pain, note, load_au').eq('athlete_id', id).gte('day', from28).order('day', { ascending: false }),
+        supabase.from('test_results').select('test_key, value, tested_on').eq('athlete_id', id).order('tested_on', { ascending: false }),
+        supabase.from('gps_data').select('session_date, total_distance, hsr, sprint_distance, max_velocity, gps_documents(session_kind, md_label)').eq('athlete_id', id).order('session_date', { ascending: false }).limit(6),
+        supabase.from('program_complete').select('program_id, rpe, at, programs(title, day)').eq('athlete_id', id).order('at', { ascending: false }).limit(10),
+      ]);
+      if (a.error || !a.data) { setErr('Sporcu bulunamadı.'); setLoading(false); return; }
+      setP(a.data as Profile); setWs((b.data as W[]) ?? []); setLogs((c.data as L[]) ?? []); setTests((d.data as T[]) ?? []);
+      setGps((e.data as unknown as G[]) ?? []); setPcs((f.data as unknown as PC[]) ?? []); setLoading(false);
+    })();
+  }, [id]);
+
+  const setGroup = async (g: string) => {
+    if (!p || g === p.team_group) return;
+    const { error } = await supabase.from('profiles').update({ team_group: g }).eq('id', p.id);
+    if (error) return setGroupMsg('Grup değiştirilemedi.');
+    setP({ ...p, team_group: g }); setGroupMsg(`Grup ${g} olarak değişti.`);
+  };
+
+  const back = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Sporcu listesine dön" onPress={() => (router.canGoBack() ? router.back() : router.replace('/sporcular'))}
+      style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="back" size={20} />
+    </Pressable>
+  );
+
+  if (loading) return <Screen title="Sporcu" back={back}><ActivityIndicator color={C.green} /></Screen>;
+  if (err || !p) return <Screen title="Sporcu" back={back}><Card><Sub style={{ fontSize: 14 }}>{err || 'Sporcu bulunamadı.'}</Sub></Card></Screen>;
+
+  // Yük: kulüp antrenmanı dakika × RPE
+  const t = today();
+  const load7 = logs.filter((l) => l.day > addDays(t, -7)).reduce((s, l) => s + l.load_au, 0);
+  const load28 = logs.reduce((s, l) => s + l.load_au, 0);
+  const chronic = load28 / 4;
+  const acwr = chronic > 0 ? load7 / chronic : null;
+  const w7 = ws.filter((w) => w.day > addDays(t, -7));
+  const wAvg = w7.length ? w7.reduce((s, w) => s + w.sleep + w.energy + w.soreness + w.stress + w.mood, 0) / w7.length : null;
+  const pains = logs.filter((l) => l.pain);
+  const age = p.birth_year ? dateOf(t).getFullYear() - p.birth_year : null;
+
+  // Her testin son ve bir önceki değeri
+  const testRows = TEST_COLUMNS.map((c) => {
+    const vals = tests.filter((x) => x.test_key === c.key);
+    return { c, last: vals[0], prev: vals[1] };
+  }).filter((r) => r.last);
+
+  return (
+    <Screen title={p.full_name || 'Sporcu'} sub={[`No ${p.athlete_no ?? '—'}`, p.team_group, p.position, age ? `${age} yaş` : null, p.sex === 'K' ? 'Kadın' : p.sex === 'E' ? 'Erkek' : null].filter(Boolean).join(' · ')} back={back} maxWidth={1000}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Stat l="Son 7 gün yük" v={`${fmt(load7)} AU`} />
+        <Stat l="Yük oranı (7 / 28 gün)" v={acwr == null ? '—' : dec(acwr, 2)} tone={acwr == null ? undefined : acwr > 1.5 ? 'bad' : acwr < 0.8 ? 'warn' : 'ok'} />
+        <Stat l="7 gün ort. durum" v={wAvg == null ? '—' : `${dec(wAvg, 1)} / 25`} tone={wAvg == null ? undefined : wTone(wAvg)} />
+        <Stat l="Ağrı bildirimi (28 gün)" v={String(pains.length)} tone={pains.length ? 'bad' : 'ok'} />
+      </View>
+      <Sub>Yük = kulüp antrenmanı süresi × zorluk (RPE). Yük oranı 0,8–1,3 arası dengeli; 1,5 üstü ani artış.</Sub>
+
+      <Card>
+        <H2>Grup</H2>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {GROUPS.map((g) => <Chip key={g} text={g} on={p.team_group === g} onPress={() => setGroup(g)} />)}
+        </View>
+        {groupMsg ? <Sub>{groupMsg}</Sub> : null}
+      </Card>
+
+      <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
+        <Row style={{ justifyContent: 'space-between', padding: 16 }}><H2>Günlük durum</H2><Sub>Son {Math.min(ws.length, 14)} giriş · 5 en iyi</Sub></Row>
+        {ws.length === 0 ? <Sub style={{ paddingHorizontal: 16, paddingBottom: 16, fontSize: 14 }}>Henüz durum girişi yok.</Sub> : (
+          <ScrollView horizontal>
+            <View style={{ minWidth: '100%' }}>
+              <View style={{ flexDirection: 'row', backgroundColor: C.bg, paddingVertical: 8, paddingHorizontal: 12 }}>
+                {[['Tarih', 64], ['Uyku', 52], ['Enerji', 56], ['Kas', 48], ['Stres', 52], ['Mod', 48], ['Toplam', 64], ['Uyku sa', 64], ['Önceki RPE', 84]].map(([h, w]) => (
+                  <Text key={h} style={{ width: w as number, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{h}</Text>
+                ))}
+              </View>
+              {ws.slice(0, 14).map((w) => {
+                const sc = w.sleep + w.energy + w.soreness + w.stress + w.mood;
+                return (
+                  <View key={w.day} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingHorizontal: 12, borderTopWidth: 1, borderColor: C.border3 }}>
+                    <Text style={{ width: 64, fontFamily: F.s, fontSize: 13 }}>{short(w.day)}</Text>
+                    {[[w.sleep, 52], [w.energy, 56], [w.soreness, 48], [w.stress, 52], [w.mood, 48]].map(([v, wd], i) => (
+                      <View key={i} style={{ width: wd, paddingRight: 8 }}>
+                        <Text style={{ fontFamily: F.b, fontSize: 13, textAlign: 'center', backgroundColor: cellBg(v), borderRadius: 6, paddingVertical: 3 }}>{v}</Text>
+                      </View>
+                    ))}
+                    <View style={{ width: 64 }}><Pill text={String(sc)} tone={wTone(sc)} /></View>
+                    <Text style={{ width: 64, fontFamily: F.r, fontSize: 13 }}>{w.sleep_hours != null ? dec(w.sleep_hours, 1) : '—'}</Text>
+                    <Text style={{ width: 84, fontFamily: F.r, fontSize: 13 }}>{w.prev_rpe ?? '—'}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          </ScrollView>
+        )}
+      </Card>
+
+      <View style={{ flexDirection: wide ? 'row' : 'column', gap: 12, alignItems: 'flex-start' }}>
+        <Card style={{ flex: wide ? 1 : undefined, width: wide ? undefined : '100%' }}>
+          <H2>Kulüp antrenmanı · 28 gün</H2>
+          {logs.length === 0 ? <Sub style={{ fontSize: 14 }}>Kayıt yok.</Sub> : logs.slice(0, 12).map((l) => (
+            <View key={l.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 2 }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Text style={{ fontFamily: F.b, fontSize: 14 }}>{short(l.day)} · {l.kind}</Text>
+                <Row style={{ gap: 6 }}>
+                  {l.pain && <Pill text="Ağrı" tone="bad" />}
+                  <Pill text={`${fmt(l.load_au)} AU`} tone="mute" />
+                </Row>
+              </Row>
+              <Sub>{l.minutes} dk · RPE {l.rpe} · his {l.feel}/5{l.content.length ? ` · ${l.content.join(', ')}` : ''}</Sub>
+              {l.note ? <Text style={{ fontFamily: F.r, fontSize: 13, color: l.pain ? C.bad : C.text2 }}>{l.note}</Text> : null}
+            </View>
+          ))}
+        </Card>
+
+        <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : '100%', gap: 12 }}>
+          <Card>
+            <H2>Testler · son değer</H2>
+            {testRows.length === 0 ? <Sub style={{ fontSize: 14 }}>Test sonucu yok.</Sub> : testRows.map(({ c, last, prev }) => {
+              const diff = prev ? last!.value - prev.value : null;
+              const better = diff == null || diff === 0 ? null : c.lowBetter ? diff < 0 : diff > 0;
+              return (
+                <Row key={c.key} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingTop: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontFamily: F.s, fontSize: 14 }}>{c.name}</Text>
+                    <Sub>{trDate(last!.tested_on)}</Sub>
+                  </View>
+                  <Text style={{ fontFamily: F.b, fontSize: 15 }}>{dec(last!.value, c.dp)} {c.unit}</Text>
+                  {better != null && <Text style={{ fontFamily: F.b, fontSize: 13, color: better ? C.green : C.bad, width: 64, textAlign: 'right' }}>{diff! > 0 ? '+' : ''}{dec(diff!, c.dp)}</Text>}
+                </Row>
+              );
+            })}
+          </Card>
+
+          <Card>
+            <H2>GPS · son seanslar</H2>
+            {gps.length === 0 ? <Sub style={{ fontSize: 14 }}>GPS verisi yok.</Sub> : gps.map((g, k) => (
+              <View key={k} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 2 }}>
+                <Text style={{ fontFamily: F.b, fontSize: 14 }}>{short(g.session_date)} · {[g.gps_documents?.session_kind, g.gps_documents?.md_label].filter(Boolean).join(' · ')}</Text>
+                <Sub>
+                  {[g.total_distance != null ? `${fmt(Math.round(g.total_distance))} m` : null, g.hsr != null ? `HSR ${fmt(Math.round(g.hsr))} m` : null,
+                    g.sprint_distance != null ? `Sprint ${fmt(Math.round(g.sprint_distance))} m` : null, g.max_velocity != null ? `Maks ${dec(g.max_velocity, 1)} km/sa` : null].filter(Boolean).join(' · ') || 'Değer yok'}
+                </Sub>
+              </View>
+            ))}
+          </Card>
+
+          <Card>
+            <H2>Tamamladığı programlar</H2>
+            {pcs.length === 0 ? <Sub style={{ fontSize: 14 }}>Henüz tamamlanan program yok.</Sub> : pcs.map((c) => (
+              <Row key={c.program_id} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingTop: 8 }}>
+                <Text style={{ fontFamily: F.s, fontSize: 14, flex: 1 }} numberOfLines={1}>{c.programs ? `${short(c.programs.day)} · ${c.programs.title}` : 'Program'}</Text>
+                <Sub>{c.rpe ? `zorluk ${c.rpe}/10` : ''}</Sub>
+              </Row>
+            ))}
+          </Card>
+        </View>
+      </View>
+    </Screen>
+  );
+}
+
+function Stat({ l, v, tone }: { l: string; v: string; tone?: 'ok' | 'warn' | 'bad' }) {
+  const color = tone === 'bad' ? C.bad : tone === 'warn' ? C.warn : tone === 'ok' ? C.greenDark : C.text;
+  return (
+    <Card style={{ flexGrow: 1, flexBasis: 150, gap: 2, padding: 14 }}>
+      <Text style={{ fontFamily: F.h, fontSize: 20, color }}>{v}</Text>
+      <Sub>{l}</Sub>
+    </Card>
+  );
+}

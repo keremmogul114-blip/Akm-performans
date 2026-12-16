@@ -1,7 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { GpsManual } from '@/components/GpsManual';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { GPS_DOCS } from '@/data/mock';
@@ -24,15 +25,25 @@ export default function GpsYukle() {
   const [files, setFiles] = useState<Picked[]>([]);
   const [err, setErr] = useState('');
   const { demo } = useStore();
-  const [docs, setDocs] = useState(demo ? GPS_DOCS : []);
-  useEffect(() => {
+  const [docs, setDocs] = useState<{ id?: number; name: string; team: string; session: string; at: string; by: string; status: string }[]>(demo ? GPS_DOCS : []);
+  const [mode, setMode] = useState<'elle' | 'belge'>(demo ? 'belge' : 'elle');
+  const [ask, setAsk] = useState<number | null>(null);
+  const [listMsg, setListMsg] = useState('');
+  const loadDocs = useCallback(() => {
     if (demo) return;
-    supabase.from('gps_documents').select('file_name, team_group, session_kind, md_label, created_at, status').order('created_at', { ascending: false }).limit(30)
+    supabase.from('gps_documents').select('id, file_name, team_group, session_kind, session_date, md_label, created_at, status').order('created_at', { ascending: false }).limit(30)
       .then(({ data }) => setDocs((data ?? []).map((d) => ({
-        name: d.file_name, team: d.team_group, session: [d.session_kind, d.md_label].filter(Boolean).join(' · '),
+        id: d.id, name: d.file_name, team: d.team_group, session: [d.session_date.split('-').reverse().join('.'), d.session_kind, d.md_label].filter(Boolean).join(' · '),
         at: new Date(d.created_at).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }), by: '—', status: ST[d.status] ?? d.status,
       }))));
   }, [demo]);
+  useEffect(() => { loadDocs(); }, [loadDocs]);
+  const removeDoc = async (id: number) => {
+    const { error } = await supabase.from('gps_documents').delete().eq('id', id);
+    setAsk(null);
+    setListMsg(error ? 'Silinemedi. 0003 dosyasının çalıştırıldığından emin ol.' : 'Seans ve verileri silindi.');
+    loadDocs();
+  };
 
   const pick = async () => {
     setErr('');
@@ -52,7 +63,14 @@ export default function GpsYukle() {
   const ok = files.filter((f) => !f.dup).length;
 
   return (
-    <Screen title="GPS belgesi yükle" sub="GPS sisteminden aldığın raporu yükle. Yapay zekâ okur, sen kontrol edip onaylarsın." maxWidth={1100}>
+    <Screen title="GPS verileri" sub={mode === 'elle' ? 'Seans değerlerini elle gir; sporcular kendi ekranında görür.' : 'GPS sisteminden aldığın raporu yükle. Yapay zekâ okur, sen kontrol edip onaylarsın.'} maxWidth={1100}>
+      {!demo && (
+        <Row>
+          <Chip text="Elle gir" on={mode === 'elle'} onPress={() => setMode('elle')} />
+          <Chip text="Belge yükle (yakında)" on={mode === 'belge'} onPress={() => setMode('belge')} />
+        </Row>
+      )}
+      {mode === 'elle' ? <GpsManual onSaved={loadDocs} /> : (
       <Card>
         <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>TAKIM</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -101,28 +119,39 @@ export default function GpsYukle() {
         </View>
         <Btn title={files.length ? `Yapay zekâ ile oku (${ok} belge)` : 'Yapay zekâ ile oku'} disabled icon={<Icon name="sparkle" size={18} color={C.white} />} />
       </Card>
+      )}
 
       <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
         <Row style={{ justifyContent: 'space-between', padding: 16 }}>
-          <H2>Yüklenen belgeler</H2>
-          <Sub>Son 30 gün</Sub>
+          <H2>Kayıtlı seanslar</H2>
+          <Sub>Son 30 kayıt</Sub>
         </Row>
+        {listMsg ? <Text style={{ paddingHorizontal: 16, paddingBottom: 8, fontFamily: F.s, fontSize: 13, color: listMsg.startsWith('Silinemedi') ? C.bad : C.greenDark }}>{listMsg}</Text> : null}
         <ScrollView horizontal>
           <View style={{ minWidth: '100%' }}>
             <View style={{ flexDirection: 'row', backgroundColor: C.bg, paddingVertical: 10, paddingHorizontal: 16 }}>
-              {[['Belge', 260], ['Takım', 70], ['Seans', 150], ['Yüklenme', 140], ['Yükleyen', 90], ['Durum', 190]].map(([h, w]) => (
+              {[['Belge', 260], ['Takım', 70], ['Seans', 210], ['Kayıt', 140], ['Durum', 150], ['', 90]].map(([h, w]) => (
                 <Text key={h} style={{ width: w as number, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{h}</Text>
               ))}
             </View>
             {docs.length === 0 && <Text style={{ padding: 16, fontFamily: F.r, fontSize: 14, color: C.text3 }}>Henüz yüklenmiş belge yok.</Text>}
             {docs.map((d) => (
-              <View key={d.name} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderTopWidth: 1, borderColor: C.border3 }}>
+              <View key={d.id ?? d.name} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderTopWidth: 1, borderColor: C.border3 }}>
                 <Text style={{ width: 260, fontFamily: F.b, fontSize: 13, color: C.text }} numberOfLines={1}>{d.name}</Text>
                 <Text style={{ width: 70, fontFamily: F.r, fontSize: 13 }}>{d.team}</Text>
-                <Text style={{ width: 150, fontFamily: F.r, fontSize: 13 }}>{d.session}</Text>
+                <Text style={{ width: 210, fontFamily: F.r, fontSize: 13 }}>{d.session}</Text>
                 <Text style={{ width: 140, fontFamily: F.r, fontSize: 13 }}>{d.at}</Text>
-                <Text style={{ width: 90, fontFamily: F.r, fontSize: 13 }}>{d.by}</Text>
-                <View style={{ width: 190 }}><Pill text={d.status} tone={statusTone(d.status)} /></View>
+                <View style={{ width: 150 }}><Pill text={d.status} tone={statusTone(d.status)} /></View>
+                <View style={{ width: 90 }}>
+                  {d.id != null && (ask === d.id ? (
+                    <Row style={{ gap: 10 }}>
+                      <Pressable accessibilityRole="button" onPress={() => removeDoc(d.id!)} hitSlop={6}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.bad }}>Sil</Text></Pressable>
+                      <Pressable accessibilityRole="button" onPress={() => setAsk(null)} hitSlop={6}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>Vazgeç</Text></Pressable>
+                    </Row>
+                  ) : (
+                    <Pressable accessibilityRole="button" accessibilityLabel="Seansı sil" onPress={() => setAsk(d.id!)} hitSlop={8}><Text style={{ fontFamily: F.b, fontSize: 18, color: C.text4 }}>×</Text></Pressable>
+                  ))}
+                </View>
               </View>
             ))}
           </View>

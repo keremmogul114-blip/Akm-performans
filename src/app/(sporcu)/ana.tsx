@@ -6,7 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/components/Icon';
 import { Btn, Card, H2, Pill, Row, Sub, useWide } from '@/components/ui';
 import { GPS_SESSIONS, PROGRAM } from '@/data/mock';
+import { useAthleteDays } from '@/data/program';
 import { todayKey, useStore } from '@/data/store';
+import { daysToMatch, mdLabel, today } from '@/lib/dates';
 import { C, F, fmt } from '@/theme';
 
 function Stat({ v, l }: { v: string; l: string }) {
@@ -46,6 +48,11 @@ export default function Ana() {
   const filled = wellness.some((w) => w.date === todayKey());
   const last = GPS_SESSIONS[0];
   const doneCount = PROGRAM.items.filter((e) => done[e.id]).length;
+  const w = useAthleteDays(demo ? undefined : profile?.id, profile?.team_group, today(), 1);
+  const matchDays = w.matches.map((m) => m.match_date);
+  const md = mdLabel(today(), matchDays);
+  const toMatch = daysToMatch(today(), matchDays);
+  const prog = w.programs[0];
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 32 }}>
@@ -72,7 +79,8 @@ export default function Ana() {
             </Row>
           ) : (
             <Row>
-              <Stat v={String(wellness.length)} l="Durum girişi" />
+              <Stat v={md ?? '—'} l={toMatch === 0 ? 'Maç günü' : toMatch != null ? `Maça ${toMatch} gün` : 'Maç girilmedi'} />
+              <Stat v={prog ? `${prog.items.filter((e) => w.done.has(`${prog.id}:${e.id}`)).length}/${prog.items.length}` : '—'} l="Bugünkü hareket" />
               <Stat v={filled ? '✓' : '—'} l="Bugün durum" />
             </Row>
           )}
@@ -86,27 +94,58 @@ export default function Ana() {
           <Quick icon="gps" title="GPS verilerim" sub={demo ? `Son: ${last.day} · ${fmt(last.dist)} m` : 'Onaylı seans verilerin'} href="/gps" />
         </View>
 
-        <Card>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <H2 style={{ fontSize: 17 }}>Bugünkü antrenman</H2>
-            <Pill text={demo ? PROGRAM.place : 'Örnek program'} />
-          </Row>
-          {PROGRAM.items.slice(0, 3).map((e) => (
-            <Row key={e.id} style={{ justifyContent: 'space-between', paddingVertical: 4 }}>
-              <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text, flex: 1 }}>{e.name}</Text>
-              <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text3 }}>{e.dose.replace(' · ', ' · ')}</Text>
-            </Row>
-          ))}
-          <Sub>{doneCount} / {PROGRAM.items.length} hareket tamamlandı</Sub>
-          <Btn title="Antrenmana başla" onPress={() => router.push('/program')} />
-        </Card>
-
-        <Card>
-          <H2 style={{ fontSize: 17 }}>Antrenörden not</H2>
-          <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 21, color: C.text2 }}>
-            {demo ? 'Sprint çıkışların gelişiyor. Bu hafta hamstring esnetmelerini ihmal etme.' : 'Antrenörün henüz not bırakmadı.'}
-          </Text>
-        </Card>
+        {demo ? (
+          <>
+            <Card>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <H2 style={{ fontSize: 17 }}>Bugünkü antrenman</H2>
+                <Pill text={PROGRAM.place} />
+              </Row>
+              {PROGRAM.items.slice(0, 3).map((e) => (
+                <Row key={e.id} style={{ justifyContent: 'space-between', paddingVertical: 4 }}>
+                  <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text, flex: 1 }}>{e.name}</Text>
+                  <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text3 }}>{e.dose}</Text>
+                </Row>
+              ))}
+              <Sub>{doneCount} / {PROGRAM.items.length} hareket tamamlandı</Sub>
+              <Btn title="Antrenmana başla" onPress={() => router.push('/program')} />
+            </Card>
+            <Card>
+              <H2 style={{ fontSize: 17 }}>Antrenörden not</H2>
+              <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 21, color: C.text2 }}>Sprint çıkışların gelişiyor. Bu hafta hamstring esnetmelerini ihmal etme.</Text>
+            </Card>
+          </>
+        ) : (
+          <>
+            <Card>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <H2 style={{ fontSize: 17, flex: 1 }}>{prog ? prog.title : 'Bugünkü antrenman'}</H2>
+                {prog?.place ? <Pill text={prog.place} /> : md ? <Pill text={md} tone="mute" /> : null}
+              </Row>
+              {w.loading ? <Sub>Yükleniyor…</Sub> : !prog ? (
+                <Sub style={{ fontSize: 14 }}>{toMatch === 0 ? 'Bugün maç günü. Başarılar!' : 'Bugün için antrenörünün yazdığı program yok.'}</Sub>
+              ) : (
+                <>
+                  {prog.items.slice(0, 4).map((e) => (
+                    <Row key={e.id} style={{ justifyContent: 'space-between', paddingVertical: 4 }}>
+                      <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text, flex: 1 }}>{w.done.has(`${prog.id}:${e.id}`) ? '✓ ' : ''}{e.name}</Text>
+                      {e.dose ? <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text3 }}>{e.dose}</Text> : null}
+                    </Row>
+                  ))}
+                  {prog.items.length > 4 && <Sub>+{prog.items.length - 4} hareket daha</Sub>}
+                  {w.complete.has(prog.id) ? <Pill text="Tamamlandı" /> : null}
+                </>
+              )}
+              <Btn title={prog && !w.complete.has(prog.id) ? 'Antrenmana başla' : 'Programı aç'} kind={prog ? 'primary' : 'ghost'} onPress={() => router.push('/program')} />
+            </Card>
+            {prog?.note ? (
+              <Card>
+                <H2 style={{ fontSize: 17 }}>Antrenörden not</H2>
+                <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 21, color: C.text2 }}>{prog.note}</Text>
+              </Card>
+            ) : null}
+          </>
+        )}
       </View>
     </ScrollView>
   );
