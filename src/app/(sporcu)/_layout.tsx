@@ -13,6 +13,7 @@ const ITEMS: NavItem[] = [
   { href: '/maclarim', label: 'Maçlarım', icon: 'flag' },
   { href: '/kulup', label: 'Kulüp antrenmanı', icon: 'ball' },
   { href: '/gps', label: 'GPS verilerim', icon: 'gps' },
+  { href: '/gelisim', label: 'Gelişim profilim', icon: 'sparkle' },
   { href: '/hesabim', label: 'Hesabım', icon: 'user', tab: true },
 ];
 // Telefonda alt çubukta olmayan sayfalar Hesabım ekranında listelenir

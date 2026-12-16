@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
-import { Card, Chip, Grid, H2, NormBadge, Row, Screen, Sub } from '@/components/ui';
-import { LAST_TEST_DAY, Norm, TEST_COLUMNS, TEST_MONTHS, TESTS } from '@/data/mock';
+import { Btn, Card, Chip, Grid, H2, NormBadge, Row, Screen, Sub } from '@/components/ui';
+import { router } from 'expo-router';
+
+import { LAST_TEST_DAY, Norm, TEST_MONTHS, TESTS } from '@/data/mock';
+import { TEST_CATALOG } from '@/data/tests';
 import { useStore } from '@/data/store';
 import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
@@ -37,6 +40,7 @@ const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl',
 export default function Testler() {
   const { demo, profile } = useStore();
   const [k, setK] = useState(0);
+  const [cat, setCat] = useState('');
   const [w, setW] = useState(0);
   const [real, setReal] = useState<Series[] | null>(null);
 
@@ -45,7 +49,7 @@ export default function Testler() {
     supabase.from('test_results').select('test_key, value, tested_on').eq('athlete_id', profile.id).order('tested_on')
       .then(({ data }) => {
         const out: Series[] = [];
-        for (const t of TEST_COLUMNS) {
+        for (const t of TEST_CATALOG) {
           const rows = (data ?? []).filter((r) => r.test_key === t.key);
           if (!rows.length) continue;
           out.push({
@@ -72,7 +76,10 @@ export default function Testler() {
     );
   }
 
-  const t = series[Math.min(k, series.length - 1)];
+  const cats = [...new Set(series.map((x) => x.cat))];
+  const curCat = cats.includes(cat) ? cat : cats[0];
+  const inCat = series.filter((x) => x.cat === curCat);
+  const t = inCat[Math.min(k, inCat.length - 1)];
   const last = t.vals[t.vals.length - 1];
   const diff = last - t.vals[0];
   const unit = t.unit === '/ 21' ? 'puan' : t.unit;
@@ -80,8 +87,19 @@ export default function Testler() {
 
   return (
     <Screen title="Testlerim" sub={demo ? 'Son 6 ay · yaş ve cinsiyet normuna göre' : `${series.length} test · tüm ölçümler`}>
+      {!demo && profile && (
+        <Row style={{ flexWrap: 'wrap' }}>
+          <Btn title="Ölçüm raporum (yazdır / PDF)" onPress={() => router.push(`/rapor/${profile.id}`)} />
+          <Btn title="Gelişim profilim" kind="ghost" onPress={() => router.push('/gelisim')} />
+        </Row>
+      )}
+      {cats.length > 1 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {cats.map((c) => <Chip key={c} text={c} on={c === curCat} onPress={() => { setCat(c); setK(0); }} />)}
+        </View>
+      )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {series.map((x, i) => <Chip key={x.key} text={x.name} on={x.key === t.key} onPress={() => setK(i)} />)}
+        {inCat.map((x, i) => <Chip key={x.key} text={x.name} on={x.key === t.key} onPress={() => setK(i)} />)}
       </View>
       <Grid>
         <Card>
@@ -119,8 +137,8 @@ export default function Testler() {
           </Card>
         ) : (
           <Card style={{ gap: 0, paddingVertical: 8 }}>
-            <H2 style={{ marginVertical: 8 }}>Son ölçümler</H2>
-            {series.map((s) => (
+            <H2 style={{ marginVertical: 8 }}>Son ölçümler · {curCat}</H2>
+            {inCat.map((s) => (
               <Row key={s.key} style={{ justifyContent: 'space-between', paddingVertical: 11, borderTopWidth: 1, borderColor: C.border3 }}>
                 <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text, flex: 1 }}>{s.name}</Text>
                 <Text style={{ fontFamily: F.b, fontSize: 14 }}>{dec(s.vals[s.vals.length - 1], s.dp)} {s.unit}</Text>

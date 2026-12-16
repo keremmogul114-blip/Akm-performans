@@ -9,6 +9,7 @@ const ITEMS: NavItem[] = [
   { href: '/takvim', label: 'Takvim', icon: 'flag', tab: true },
   { href: '/gps-yukle', label: 'GPS', icon: 'gps', tab: true },
   { href: '/test-girisi', label: 'Test girişi', icon: 'table' },
+  { href: '/dongu', label: 'Haftalık döngü', icon: 'pulse' },
   { href: '/hesap', label: 'Hesap', icon: 'user', tab: true },
 ];
 // Telefonda alt çubukta olmayan sayfalar Hesap ekranında listelenir

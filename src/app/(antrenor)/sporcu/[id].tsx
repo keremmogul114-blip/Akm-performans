@@ -6,7 +6,8 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
-import { TEST_COLUMNS } from '@/data/mock';
+import { DevProfileView } from '@/components/DevProfile';
+import { TEST_CATALOG } from '@/data/tests';
 import { GROUPS } from '@/data/program';
 import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
 import { addDays, dateOf, today, trDate } from '@/lib/dates';
@@ -100,7 +101,7 @@ export default function SporcuDetay() {
   const age = p.birth_year ? dateOf(t).getFullYear() - p.birth_year : null;
 
   // Her testin son ve bir önceki değeri
-  const testRows = TEST_COLUMNS.map((c) => {
+  const testRows = TEST_CATALOG.map((c) => {
     const vals = tests.filter((x) => x.test_key === c.key);
     return { c, last: vals[0], prev: vals[1] };
   }).filter((r) => r.last);
@@ -136,7 +137,13 @@ export default function SporcuDetay() {
         {groupMsg ? <Sub>{groupMsg}</Sub> : null}
       </Card>
 
+      <Row style={{ flexWrap: 'wrap' }}>
+        <Btn title="Ölçüm raporu (yazdır / PDF)" onPress={() => router.push(`/rapor/${p.id}`)} />
+      </Row>
+
       <ResetPassword id={p.id} name={p.full_name} />
+
+      <DevProfileView athleteId={p.id} coach />
 
       <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
         <Row style={{ justifyContent: 'space-between', padding: 16 }}><H2>Günlük durum</H2><Sub>Son {Math.min(ws.length, 14)} giriş · 5 en iyi</Sub></Row>
@@ -197,7 +204,7 @@ export default function SporcuDetay() {
                 <Row key={c.key} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingTop: 8 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: F.s, fontSize: 14 }}>{c.name}</Text>
-                    <Sub>{trDate(last!.tested_on)}</Sub>
+                    <Sub>{c.cat} · {trDate(last!.tested_on)}</Sub>
                   </View>
                   <Text style={{ fontFamily: F.b, fontSize: 15 }}>{dec(last!.value, c.dp)} {c.unit}</Text>
                   {better != null && <Text style={{ fontFamily: F.b, fontSize: 13, color: better ? C.green : C.bad, width: 64, textAlign: 'right' }}>{diff! > 0 ? '+' : ''}{dec(diff!, c.dp)}</Text>}

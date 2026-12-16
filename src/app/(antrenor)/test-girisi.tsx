@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { Btn, Card, Chip, Field, Row, Screen, Sub } from '@/components/ui';
-import { ATHLETES, TEST_COLUMNS } from '@/data/mock';
+import { ATHLETES } from '@/data/mock';
+import { CATS, TEST_CATALOG } from '@/data/tests';
 import { todayKey, useStore } from '@/data/store';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
@@ -12,6 +13,11 @@ type R = { id: string; no: number; name: string; group: string };
 const START: Record<number, Record<string, string>> = {
   11: { sr: '27', cmj: '44', slj: '226', s30: '4,41', ill: '16,1', hex: '11,9', ift: '18,5' },
 };
+const NOTES = 'NOTLAR';
+const NOTE_COLS = [
+  { key: 'injury', name: 'Sakatlık durumu', w: 220 },
+  { key: 'notes', name: 'Gözlem ve yorumlar', w: 320 },
+];
 
 // GG.AA.YYYY -> YYYY-AA-GG
 const toIso = (t: string) => {
@@ -25,6 +31,8 @@ export default function TestGirisi() {
   const [people, setPeople] = useState<R[]>([]);
   const [vals, setVals] = useState<Record<number, Record<string, string>>>(demo ? START : {});
   const [date, setDate] = useState(todayKey().split('-').reverse().join('.'));
+  const [cat, setCat] = useState<string>('SÜRAT · ÇEVİKLİK');
+  const [notes, setNotes] = useState<Record<number, Record<string, string>>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -42,40 +50,62 @@ export default function TestGirisi() {
     setMsg('');
     setVals({ ...vals, [no]: { ...(vals[no] ?? {}), [k]: v.replace('.', ',').replace(/[^0-9,]/g, '') } });
   };
-  const filled = rows.reduce((s, a) => s + Object.values(vals[a.no] ?? {}).filter(Boolean).length, 0);
+  const setNote = (no: number, k: string, v: string) => { setMsg(''); setNotes({ ...notes, [no]: { ...(notes[no] ?? {}), [k]: v } }); };
+  const cols = TEST_CATALOG.filter((c) => c.cat === cat);
+  const noteRows = rows.filter((a) => notes[a.no]?.injury?.trim() || notes[a.no]?.notes?.trim());
+  const filled = rows.reduce((s, a) => s + Object.values(vals[a.no] ?? {}).filter(Boolean).length, 0) + noteRows.length;
+  const catCount = (c: string) => c === NOTES ? noteRows.length
+    : rows.reduce((s, a) => s + TEST_CATALOG.filter((t) => t.cat === c && vals[a.no]?.[t.key]).length, 0);
 
   const save = async () => {
     const iso = toIso(date);
     if (!iso) return setMsg('Tarihi GG.AA.YYYY biçiminde yaz.');
     if (!filled) return setMsg('Kaydedilecek değer yok.');
     if (demo) return setMsg(`${filled} değer kaydedildi (örnek modda kayıt bu cihazda kalır).`);
-    const inserts = rows.flatMap((a) => TEST_COLUMNS.filter((c) => vals[a.no]?.[c.key]).map((c) => ({
+    const inserts = rows.flatMap((a) => TEST_CATALOG.filter((c) => vals[a.no]?.[c.key]).map((c) => ({
       athlete_id: a.id, test_key: c.key, value: Number(vals[a.no][c.key].replace(',', '.')), unit: c.unit, tested_on: iso,
     }))).filter((x) => Number.isFinite(x.value));
     setBusy(true);
-    const { error } = await supabase.from('test_results').insert(inserts);
+    if (inserts.length) {
+      const { error } = await supabase.from('test_results').insert(inserts);
+      if (error) { setBusy(false); return setMsg(trError(error.message)); }
+    }
+    if (noteRows.length) {
+      const { data: u } = await supabase.auth.getUser();
+      const { error } = await supabase.from('measurement_notes').upsert(noteRows.map((a) => ({
+        athlete_id: a.id, measured_on: iso, injury: notes[a.no]?.injury?.trim() || null, notes: notes[a.no]?.notes?.trim() || null, created_by: u.user?.id ?? null,
+      })), { onConflict: 'athlete_id,measured_on' });
+      if (error) { setBusy(false); return setMsg(trError(error.message)); }
+    }
     setBusy(false);
-    if (error) return setMsg(trError(error.message));
-    setVals({});
-    setMsg(`${inserts.length} değer kaydedildi. Sporcular kendi Testler ekranında görebilir.`);
+    setVals({}); setNotes({});
+    setMsg(`${inserts.length + noteRows.length} değer kaydedildi. Sporcular kendi Testler ekranında görebilir.`);
   };
 
   return (
-    <Screen title="Takım test girişi" sub="Alt yaş test bataryası" maxWidth={1200}>
+    <Screen title="Test ve ölçüm girişi" sub="Ölçüm raporu ve antropometri bataryası" maxWidth={1200}>
       <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
         {['U15', 'U17', 'U19', 'Genel üye'].map((x) => <Chip key={x} text={x} on={group === x} onPress={() => setGroup(x)} />)}
         <View style={{ width: 160 }}>
           <Field label="Test tarihi" value={date} onChangeText={setDate} placeholder="GG.AA.YYYY" />
         </View>
       </Row>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {[...CATS, NOTES].map((c) => {
+          const n = catCount(c);
+          return <Chip key={c} text={n ? `${c} · ${n}` : c} on={cat === c} onPress={() => setCat(c)} />;
+        })}
+      </View>
       <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
         <ScrollView horizontal>
           <View>
             <View style={{ flexDirection: 'row', backgroundColor: C.bg, borderBottomWidth: 1, borderColor: C.border2, paddingVertical: 10 }}>
               <Text style={{ width: 50, paddingLeft: 14, fontFamily: F.b, fontSize: 12, color: C.text3 }}>No</Text>
               <Text style={{ width: 150, fontFamily: F.b, fontSize: 12, color: C.text3 }}>Sporcu</Text>
-              {TEST_COLUMNS.map((c) => (
-                <Text key={c.key} style={{ width: 100, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{c.name}{'\n'}<Text style={{ fontFamily: F.r }}>{c.unit}</Text></Text>
+              {cat === NOTES ? NOTE_COLS.map((c) => (
+                <Text key={c.key} style={{ width: c.w, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{c.name}</Text>
+              )) : cols.map((c) => (
+                <Text key={c.key} style={{ width: 100, paddingRight: 8, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{c.short ?? c.name}{'\n'}<Text style={{ fontFamily: F.r }}>{c.unit}</Text></Text>
               ))}
             </View>
             {rows.length === 0 && <Text style={{ padding: 16, fontFamily: F.r, fontSize: 14, color: C.text3 }}>Bu grupta kayıtlı sporcu yok.</Text>}
@@ -83,7 +113,20 @@ export default function TestGirisi() {
               <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: C.border3, paddingVertical: 8 }}>
                 <Text style={{ width: 50, paddingLeft: 14, fontFamily: F.m, fontSize: 13, color: C.text3 }}>{a.no}</Text>
                 <Text style={{ width: 150, fontFamily: F.b, fontSize: 14, color: C.text }} numberOfLines={1}>{a.name}</Text>
-                {TEST_COLUMNS.map((c) => {
+                {cat === NOTES && NOTE_COLS.map((c) => (
+                  <View key={c.key} style={{ width: c.w }}>
+                    <TextInput
+                      accessibilityLabel={`${a.name} ${c.name}`}
+                      value={notes[a.no]?.[c.key] ?? ''}
+                      onChangeText={(t) => setNote(a.no, c.key, t)}
+                      placeholder="—"
+                      placeholderTextColor={C.border}
+                      multiline
+                      style={{ width: c.w - 16, minHeight: 40, borderRadius: 8, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 10, paddingVertical: 8, fontFamily: F.r, fontSize: 14, color: C.text }}
+                    />
+                  </View>
+                ))}
+                {cat !== NOTES && cols.map((c) => {
                   const val = vals[a.no]?.[c.key] ?? '';
                   return (
                     <View key={c.key} style={{ width: 100 }}>
@@ -104,7 +147,9 @@ export default function TestGirisi() {
           </View>
         </ScrollView>
       </Card>
-      <Sub>Norm tabloları (Çok iyi / İyi / Ortalama / Ortalama altı / Zayıf) eklendiğinde her değer yaş ve cinsiyete göre otomatik değerlendirilecek.</Sub>
+      <Sub>{cat === 'HAREKET KALİTESİ (FMS)' ? 'FMS: her hareket 0–3 puan. Toplam (/21) sağ ve sol puanın düşüğüyle raporda otomatik hesaplanır.'
+        : cat === 'ANTROPOMETRİ' ? 'VKİ ve bel-kalça oranı raporda otomatik hesaplanır. Yağ oranı boş bırakılırsa deri kıvrımından (Jackson-Pollock 3) hesaplanır.'
+        : 'Kategoriler arasında geçebilirsin; Kaydet hepsini birlikte kaydeder.'}</Sub>
       <Row style={{ flexWrap: 'wrap' }}>
         <Btn title={busy ? 'Kaydediliyor…' : `Kaydet (${filled} değer)`} onPress={save} disabled={busy} style={{ minWidth: 220 }} />
         {msg ? <Text style={{ fontFamily: F.b, fontSize: 14, color: msg.includes('kaydedildi') ? C.green : C.bad }}>{msg}</Text> : null}
