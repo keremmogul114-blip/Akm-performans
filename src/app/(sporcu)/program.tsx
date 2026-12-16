@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -7,7 +8,7 @@ import { MD_DAYS, PROGRAM, TODAY_INDEX } from '@/data/mock';
 import { Program as P, useAthleteDays } from '@/data/program';
 import { useStore } from '@/data/store';
 import { WeekNav, WeekStrip } from '@/components/Week';
-import { addDays, dayShort, longDate, mdLabel, mondayOf, today } from '@/lib/dates';
+import { addDays, dayShort, longDate, mondayOf, today } from '@/lib/dates';
 import { C, F } from '@/theme';
 
 function DemoProgram() {
@@ -94,59 +95,64 @@ function RealProgram() {
   const [sel, setSel] = useState(today());
   useEffect(() => { setSel(offset === 0 ? today() : start); }, [offset]); // eslint-disable-line react-hooks/exhaustive-deps
   const w = useAthleteDays(profile?.id, profile?.team_group, start, 7);
-  const matchDays = w.matches.map((m) => m.match_date);
-  const dayPrograms = w.programs.filter((p) => p.day === sel);
+  const dayPrograms = w.dayPrograms(sel);
   const match = w.matches.find((m) => m.match_date === sel);
+  const md = w.mdOf(sel);
 
   return (
-    <Screen title="Programım" sub={profile?.team_group ? `${profile.team_group} · antrenörünün yazdığı program` : 'Antrenörünün yazdığı program'}>
+    <Screen title="Programım" sub="Maç günlerine göre otomatik düzenlenir"
+      right={<Btn title="Maçlarım" kind="ghost" onPress={() => router.push('/maclarim')} style={{ minHeight: 40, paddingHorizontal: 14 }} />}>
       <WeekNav start={start} offset={offset} setOffset={setOffset} />
       <WeekStrip start={start} sel={sel} onSel={setSel}
-        label={(k) => mdLabel(k, matchDays) ?? dayShort(k)}
+        label={(k) => w.mdOf(k) ?? dayShort(k)}
         mark={(k) => {
-          if (matchDays.includes(k)) return 'match';
-          const ps = w.programs.filter((p) => p.day === k);
+          if (w.matchDays.includes(k)) return 'match';
+          const ps = w.dayPrograms(k);
           if (!ps.length) return null;
-          return ps.every((p) => w.complete.has(p.id)) ? 'done' : 'has';
+          return ps.every((p) => w.complete.has(`${p.id}:${k}`)) ? 'done' : 'has';
         }} />
-      <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text3 }}>{longDate(sel)}{mdLabel(sel, matchDays) ? ` · ${mdLabel(sel, matchDays)}` : ''}</Text>
+      <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text3 }}>{longDate(sel)}{md ? ` · ${md}` : ''}</Text>
       {w.error ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.bad }}>{w.error}</Text> : null}
       {match && (
         <Card style={{ backgroundColor: C.black }}>
           <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.emerald }}>MAÇ GÜNÜ</Text>
           <Text style={{ fontFamily: F.h, fontSize: 20, color: C.white }}>{match.opponent ? `Rakip: ${match.opponent}` : 'Maç'}</Text>
-          {match.home != null && <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>{match.home ? 'İç saha' : 'Deplasman'}</Text>}
+          <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>{[match.athlete_id ? 'Senin girdiğin maç' : 'Takım maçı', match.home == null ? null : match.home ? 'İç saha' : 'Deplasman'].filter(Boolean).join(' · ')}</Text>
         </Card>
       )}
       {w.loading ? <ActivityIndicator color={C.green} /> : dayPrograms.length === 0 ? (
         !match && <Card><Sub style={{ fontSize: 14 }}>{sel > today() ? 'Bu günün programını antrenörün henüz yayınlamadı.' : 'Bu gün için program yok.'}</Sub></Card>
-      ) : dayPrograms.map((p) => <ProgramCard key={p.id} p={p} w={w} canMark={sel <= today()} />)}
+      ) : dayPrograms.map((p) => <ProgramCard key={p.id} p={p} day={sel} w={w} canMark={sel <= today()} />)}
+      <Sub>Kulüp maçın varsa "Maçlarım"dan ekle; MD günlerin ve programın ona göre kendiliğinden ayarlanır.</Sub>
     </Screen>
   );
 }
 
-function ProgramCard({ p, w, canMark }: { p: P; w: ReturnType<typeof useAthleteDays>; canMark: boolean }) {
+function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<typeof useAthleteDays>; canMark: boolean }) {
   const [asking, setAsking] = useState(false);
   const [rpe, setRpe] = useState(0);
   const [busy, setBusy] = useState(false);
-  const count = p.items.filter((e) => w.done.has(`${p.id}:${e.id}`)).length;
-  const completed = w.complete.has(p.id);
+  const count = p.items.filter((e) => w.done.has(`${p.id}:${day}:${e.id}`)).length;
+  const completed = w.complete.has(`${p.id}:${day}`);
   return (
     <>
       <View style={{ gap: 2 }}>
         {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.green }}>{p.focus.toLocaleUpperCase('tr-TR')}</Text> : null}
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text, flex: 1 }}>{p.title}</Text>
-          {p.athlete_id ? <Pill text="Sana özel" tone="run" /> : null}
+          <Row style={{ gap: 6 }}>
+            {!p.day && p.md_label ? <Pill text={`${p.md_label} programı`} tone="mute" /> : null}
+            {p.athlete_id ? <Pill text="Sana özel" tone="run" /> : null}
+          </Row>
         </Row>
         {p.place ? <Sub style={{ fontSize: 13 }}>{p.place}</Sub> : null}
       </View>
       {p.items.length > 0 && (
         <Card style={{ paddingVertical: 4, gap: 0 }}>
           {p.items.map((e, i) => {
-            const on = w.done.has(`${p.id}:${e.id}`);
+            const on = w.done.has(`${p.id}:${day}:${e.id}`);
             return (
-              <Pressable key={e.id} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: !canMark }} disabled={!canMark} onPress={() => w.toggle(p.id, e.id)}
+              <Pressable key={e.id} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: !canMark }} disabled={!canMark} onPress={() => w.toggle(p.id, day, e.id)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
                 {canMark && (
                   <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: on ? 0 : 1.5, borderColor: C.border, backgroundColor: on ? C.green : C.white, alignItems: 'center', justifyContent: 'center' }}>
@@ -172,7 +178,7 @@ function ProgramCard({ p, w, canMark }: { p: P; w: ReturnType<typeof useAthleteD
       {completed ? (
         <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14 }}>
           <Text style={{ fontFamily: F.b, fontSize: 14, color: C.greenDark }}>
-            Antrenman tamamlandı · {count} / {p.items.length} hareket{w.complete.get(p.id) ? ` · zorluk ${w.complete.get(p.id)}/10` : ''}
+            Antrenman tamamlandı · {count} / {p.items.length} hareket{w.complete.get(`${p.id}:${day}`) ? ` · zorluk ${w.complete.get(`${p.id}:${day}`)}/10` : ''}
           </Text>
         </View>
       ) : !canMark ? null : asking ? (
@@ -188,7 +194,7 @@ function ProgramCard({ p, w, canMark }: { p: P; w: ReturnType<typeof useAthleteD
           </View>
           <Row>
             <Btn title={busy ? 'Kaydediliyor…' : 'Kaydet'} disabled={!rpe || busy} style={{ flex: 1 }}
-              onPress={async () => { setBusy(true); await w.finish(p.id, rpe); setBusy(false); }} />
+              onPress={async () => { setBusy(true); await w.finish(p.id, day, rpe); setBusy(false); }} />
             <Btn title="Vazgeç" kind="ghost" onPress={() => setAsking(false)} style={{ flex: 1 }} />
           </Row>
         </Card>

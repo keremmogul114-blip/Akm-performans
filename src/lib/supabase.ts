@@ -33,6 +33,8 @@ export function trError(msg: string) {
   if (m.includes('invalid login')) return 'E-posta veya şifre hatalı.';
   if (m.includes('email not confirmed')) return 'E-postanı henüz onaylamadın. Gelen kutuna gönderilen bağlantıya tıkla.';
   if (m.includes('already registered')) return 'Bu e-postayla zaten kayıt var. Giriş yapmayı dene.';
+  if (m.includes('different from the old')) return 'Yeni şifre eskisiyle aynı olamaz.';
+  if (m.includes('reauthentication') || m.includes('recent login')) return 'Güvenlik için çıkış yapıp tekrar giriş yap, sonra şifreni değiştir.';
   if (m.includes('password should be')) return 'Şifre en az 6 karakter olmalı.';
   if (m.includes('rate limit')) return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.';
   if (m.includes('invalid') && m.includes('email')) return 'E-posta adresi geçerli değil.';

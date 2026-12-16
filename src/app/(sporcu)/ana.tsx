@@ -8,7 +8,7 @@ import { Btn, Card, H2, Pill, Row, Sub, useWide } from '@/components/ui';
 import { GPS_SESSIONS, PROGRAM } from '@/data/mock';
 import { useAthleteDays } from '@/data/program';
 import { todayKey, useStore } from '@/data/store';
-import { daysToMatch, mdLabel, today } from '@/lib/dates';
+import { daysToMatch, today } from '@/lib/dates';
 import { C, F, fmt } from '@/theme';
 
 function Stat({ v, l }: { v: string; l: string }) {
@@ -49,10 +49,10 @@ export default function Ana() {
   const last = GPS_SESSIONS[0];
   const doneCount = PROGRAM.items.filter((e) => done[e.id]).length;
   const w = useAthleteDays(demo ? undefined : profile?.id, profile?.team_group, today(), 1);
-  const matchDays = w.matches.map((m) => m.match_date);
-  const md = mdLabel(today(), matchDays);
-  const toMatch = daysToMatch(today(), matchDays);
-  const prog = w.programs[0];
+  const t = today();
+  const md = w.mdOf(t);
+  const toMatch = daysToMatch(t, w.matchDays);
+  const prog = w.dayPrograms(t)[0];
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 32 }}>
@@ -80,7 +80,7 @@ export default function Ana() {
           ) : (
             <Row>
               <Stat v={md ?? '—'} l={toMatch === 0 ? 'Maç günü' : toMatch != null ? `Maça ${toMatch} gün` : 'Maç girilmedi'} />
-              <Stat v={prog ? `${prog.items.filter((e) => w.done.has(`${prog.id}:${e.id}`)).length}/${prog.items.length}` : '—'} l="Bugünkü hareket" />
+              <Stat v={prog ? `${prog.items.filter((e) => w.done.has(`${prog.id}:${t}:${e.id}`)).length}/${prog.items.length}` : '—'} l="Bugünkü hareket" />
               <Stat v={filled ? '✓' : '—'} l="Bugün durum" />
             </Row>
           )}
@@ -128,15 +128,15 @@ export default function Ana() {
                 <>
                   {prog.items.slice(0, 4).map((e) => (
                     <Row key={e.id} style={{ justifyContent: 'space-between', paddingVertical: 4 }}>
-                      <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text, flex: 1 }}>{w.done.has(`${prog.id}:${e.id}`) ? '✓ ' : ''}{e.name}</Text>
+                      <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text, flex: 1 }}>{w.done.has(`${prog.id}:${t}:${e.id}`) ? '✓ ' : ''}{e.name}</Text>
                       {e.dose ? <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text3 }}>{e.dose}</Text> : null}
                     </Row>
                   ))}
                   {prog.items.length > 4 && <Sub>+{prog.items.length - 4} hareket daha</Sub>}
-                  {w.complete.has(prog.id) ? <Pill text="Tamamlandı" /> : null}
+                  {w.complete.has(`${prog.id}:${t}`) ? <Pill text="Tamamlandı" /> : null}
                 </>
               )}
-              <Btn title={prog && !w.complete.has(prog.id) ? 'Antrenmana başla' : 'Programı aç'} kind={prog ? 'primary' : 'ghost'} onPress={() => router.push('/program')} />
+              <Btn title={prog && !w.complete.has(`${prog.id}:${t}`) ? 'Antrenmana başla' : 'Programı aç'} kind={prog ? 'primary' : 'ghost'} onPress={() => router.push('/program')} />
             </Card>
             {prog?.note ? (
               <Card>

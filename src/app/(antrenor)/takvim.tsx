@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
-import { GROUPS, Match } from '@/data/program';
+import { GROUPS, Match, MATCH_COLS } from '@/data/program';
 import { useStore } from '@/data/store';
 import { addDays, daysToMatch, longDate, parseTr, today, trDate } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
@@ -20,12 +20,21 @@ export default function Takvim() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [showPast, setShowPast] = useState(false);
+  const [own, setOwn] = useState<(Match & { name: string })[]>([]);
 
   const load = useCallback(async () => {
     if (demo) { setLoading(false); return; }
     setLoading(true);
-    const { data } = await supabase.from('matches').select('id, team_group, match_date, opponent, home').eq('team_group', group).order('match_date');
-    setList((data as Match[]) ?? []); setLoading(false);
+    const { data } = await supabase.from('matches').select(MATCH_COLS).eq('team_group', group).is('athlete_id', null).order('match_date');
+    // Bu gruptaki sporcuların kendi girdiği kulüp maçları
+    const { data: ps } = await supabase.from('profiles').select('id, full_name').eq('role', 'sporcu').eq('team_group', group);
+    const names = new Map((ps ?? []).map((x) => [x.id as string, x.full_name as string]));
+    const { data: om } = names.size
+      ? await supabase.from('matches').select(MATCH_COLS).in('athlete_id', [...names.keys()]).gte('match_date', addDays(today(), -7)).order('match_date')
+      : { data: [] };
+    setList((data as Match[]) ?? []);
+    setOwn(((om as Match[]) ?? []).map((m) => ({ ...m, name: names.get(m.athlete_id!) ?? 'Sporcu' })));
+    setLoading(false);
   }, [demo, group]);
   useEffect(() => { load(); }, [load]);
 
@@ -87,6 +96,22 @@ export default function Takvim() {
           {toNext != null && <Pill text={toNext === 0 ? 'Bugün maç' : `Sonraki maça ${toNext} gün`} tone={toNext <= 1 ? 'solid' : 'ok'} />}
         </Row>
         {loading ? <ActivityIndicator color={C.green} /> : upcoming.length === 0 ? <Sub style={{ paddingBottom: 10, fontSize: 14 }}>Yaklaşan maç yok.</Sub> : upcoming.map((m) => <MatchRow key={m.id} m={m} onDelete={() => remove(m.id)} />)}
+      </Card>
+
+      <Card style={{ gap: 0, paddingVertical: 6 }}>
+        <View style={{ paddingVertical: 10, gap: 2 }}>
+          <H2>Sporcuların girdiği kulüp maçları</H2>
+          <Sub>Bu sporcuların MD günleri ve programı kendi maçlarına göre ayarlanır.</Sub>
+        </View>
+        {own.length === 0 ? <Sub style={{ paddingBottom: 10, fontSize: 14 }}>{group} sporcularından maç giren yok.</Sub> : own.map((m) => (
+          <Row key={m.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 10 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{m.name}</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{[longDate(m.match_date), m.opponent ? `Rakip: ${m.opponent}` : null].filter(Boolean).join(' · ')}</Text>
+            </View>
+            {m.match_date < today() ? <Pill text="Oynandı" tone="mute" /> : null}
+          </Row>
+        ))}
       </Card>
 
       {past.length > 0 && (

@@ -8,9 +8,13 @@ const ITEMS: NavItem[] = [
   { href: '/program', label: 'Program', icon: 'calendar', tab: true },
   { href: '/testler', label: 'Testler', icon: 'chart', tab: true },
   { href: '/durum', label: 'Durum', icon: 'pulse', tab: true },
-  { href: '/gps', label: 'GPS verilerim', icon: 'gps' },
+  { href: '/maclarim', label: 'Maçlarım', icon: 'flag' },
   { href: '/kulup', label: 'Kulüp antrenmanı', icon: 'ball' },
+  { href: '/gps', label: 'GPS verilerim', icon: 'gps' },
+  { href: '/hesabim', label: 'Hesabım', icon: 'user', tab: true },
 ];
+// Telefonda alt çubukta olmayan sayfalar Hesabım ekranında listelenir
+export const SPORCU_LINKS = ITEMS.filter((i) => !i.tab);
 
 export default function SporcuLayout() {
   const { role } = useStore();

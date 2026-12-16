@@ -6,10 +6,13 @@ import { useStore } from '@/data/store';
 const ITEMS: NavItem[] = [
   { href: '/sporcular', label: 'Sporcular', icon: 'users', tab: true },
   { href: '/program-yaz', label: 'Program', icon: 'calendar', tab: true },
-  { href: '/takvim', label: 'Takvim', icon: 'ball', tab: true },
-  { href: '/test-girisi', label: 'Test girişi', icon: 'table', tab: true },
+  { href: '/takvim', label: 'Takvim', icon: 'flag', tab: true },
   { href: '/gps-yukle', label: 'GPS', icon: 'gps', tab: true },
+  { href: '/test-girisi', label: 'Test girişi', icon: 'table' },
+  { href: '/hesap', label: 'Hesap', icon: 'user', tab: true },
 ];
+// Telefonda alt çubukta olmayan sayfalar Hesap ekranında listelenir
+export const ANTRENOR_LINKS = ITEMS.filter((i) => !i.tab);
 
 export default function AntrenorLayout() {
   const { role } = useStore();
