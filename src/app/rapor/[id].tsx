@@ -29,6 +29,9 @@ export default function Rapor() {
   const [notes, setNotes] = useState<N[]>([]);
   const [state, setState] = useState<'load' | 'ok' | 'err'>('load');
   const norms = useNorms();
+  const [ai, setAi] = useState<{ body: string; created_at: string } | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiErr, setAiErr] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -38,6 +41,8 @@ export default function Rapor() {
         supabase.from('test_results').select('test_key, value, tested_on').eq('athlete_id', id).order('tested_on', { ascending: false }),
         supabase.from('measurement_notes').select('measured_on, injury, notes').eq('athlete_id', id).order('measured_on', { ascending: false }).limit(1),
       ]);
+      supabase.from('ai_reports').select('body, created_at').eq('athlete_id', id).order('created_at', { ascending: false }).limit(1)
+        .then(({ data }) => setAi((data?.[0] as { body: string; created_at: string }) ?? null));
       if (!a.data) return setState('err');
       setP(a.data as Profile); setTests((b.data as T[]) ?? []); setNotes(c.error ? [] : ((c.data as N[]) ?? [])); setState('ok');
     })();
@@ -75,6 +80,34 @@ export default function Rapor() {
   const hr = hrZones(L), mas = masZones(L), asr = asrZones(L);
   const note = notes[0];
   const ins = tests.length ? insights(tests, L, norms, p.sex, p.birth_year, { bmi: bmi(L), fat }) : null;
+
+  // Yapay zekâya giden özet: isim yok, yalnız yaş/cinsiyet/mevki ve ölçümler
+  const makeAi = async () => {
+    setAiBusy(true); setAiErr(null);
+    const first: Record<string, T> = {};
+    for (const t of tests) first[t.test_key] = t; // liste yeniden eskiye: son yazılan en eski
+    const lines = TEST_CATALOG.filter((t) => L[t.key]).map((t) => {
+      const v = L[t.key]!, f = first[t.key];
+      const g = gradeOf(norms, t.key, v.value, p.sex, p.birth_year ? Number(v.on.slice(0, 4)) - p.birth_year : null);
+      const ch = f && f.tested_on !== v.on ? ` (ilk: ${dec(Number(f.value), t.dp)} @ ${f.tested_on})` : '';
+      return `- [${t.cat}] ${t.name}: ${dec(v.value, t.dp)} ${t.unit} @ ${v.on}${ch}${g ? ` · norm: ${g}` : ''}${t.lowBetter ? ' · düşük daha iyi' : ''}`;
+    });
+    const summary = [
+      `Yaş: ${age ?? 'bilinmiyor'} · Cinsiyet: ${p.sex === 'K' ? 'Kız' : p.sex === 'E' ? 'Erkek' : 'belirtilmemiş'} · Branş: Futbol${p.position ? ` · Mevki: ${p.position}` : ''}${p.team_group ? ` · Grup: ${p.team_group}` : ''}`,
+      bmi(L) ? `VKİ: ${dec(bmi(L)!, 1)}` : '', fat ? `Yağ oranı: %${dec(fat, 1)}` : '', fms != null ? `FMS toplam: ${fms}/21` : '',
+      '', 'Ölçümler (son değer, varsa ilk değer ve norm seviyesi):', ...lines,
+      ins ? ['', 'Kural tabanlı ön değerlendirme:', ins.summary, ...ins.strengths.map((x) => `+ ${x}`), ...ins.focus.map((x) => `! ${x}`), ...ins.trend.map((x) => `~ ${x}`)].join('\n') : '',
+      note?.injury ? `\nAntrenör notu (sakatlık): ${note.injury}` : '', note?.notes ? `Antrenör notu: ${note.notes}` : '',
+    ].filter((x) => x !== '').join('\n');
+    const { data, error } = await supabase.functions.invoke('ai-rapor', { body: { athlete_id: id, summary } });
+    setAiBusy(false);
+    if (error) {
+      let m = 'Yorum oluşturulamadı.';
+      try { m = (await (error as { context?: Response }).context?.json())?.error ?? m; } catch {}
+      return setAiErr(m);
+    }
+    setAi(data as { body: string; created_at: string });
+  };
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, alignItems: 'center' }}>
@@ -157,6 +190,24 @@ export default function Rapor() {
               </View>
             </Sec>
           )}
+
+          {(ai || role === 'antrenor') && tests.length > 0 ? (
+            <Sec title={`ANTRENÖR DEĞERLENDİRMESİ${ai ? ` · ${trDate(ai.created_at.slice(0, 10))}` : ''}`}>
+              <View style={{ padding: 12, gap: 8 }}>
+                {ai ? ai.body.split('\n').filter((x) => x.trim()).map((x, i) => {
+                  const head = /^[^-•].{0,30}:$/.test(x.trim());
+                  return <Text key={i} style={{ fontFamily: head ? F.b : F.r, fontSize: head ? 12 : 14, lineHeight: 20, letterSpacing: head ? 0.4 : 0, color: head ? C.greenDark : C.text, marginTop: head && i ? 4 : 0 }}>{head ? x.trim().toLocaleUpperCase('tr') : x}</Text>;
+                }) : <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text3 }}>Ölçümlerden yapay zekâ destekli yazılı yorum oluştur; sporcu da raporunda görür.</Text>}
+                {role === 'antrenor' && (
+                  <View nativeID="noprint" style={{ gap: 6 }}>
+                    <Btn2 t={aiBusy ? 'Yazılıyor… (20-40 sn)' : ai ? 'Yorumu yeniden yaz' : 'Yapay zekâ yorumu oluştur'} onPress={aiBusy ? () => {} : makeAi} ghost={!!ai} />
+                    {aiErr ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.bad }}>{aiErr}</Text> : null}
+                    <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>Sporcunun adı gönderilmez; yalnız yaş, cinsiyet, mevki ve ölçümler. Yayınlamadan önce oku.</Text>
+                  </View>
+                )}
+              </View>
+            </Sec>
+          ) : null}
 
           {note && (note.injury || note.notes) ? (
             <Sec title={`GÖZLEM VE YORUMLAR · ${trDate(note.measured_on)}`}>

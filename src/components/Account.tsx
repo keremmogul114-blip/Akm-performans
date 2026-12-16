@@ -1,6 +1,6 @@
 // Hesabım: kişisel bilgiler, şifre değiştirme, çıkış. Telefonda alt çubukta olmayan sayfaların bağlantıları da burada.
 import { Href, router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -9,6 +9,7 @@ import type { NavItem } from '@/components/Shell';
 import { Btn, Card, Field, H2, Screen, Sub, useWide } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
+import { disablePush, enablePush, pushState, PushState } from '@/lib/push';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
@@ -26,6 +27,32 @@ function InstallHint() {
           ? 'Safari\'de alttaki Paylaş düğmesine dokun → "Ana Ekrana Ekle". AKM simgesi ana ekranına gelir, tam ekran açılır.'
           : 'Tarayıcı menüsünden (⋮) "Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç. AKM simgesi ana ekranına gelir, tam ekran açılır.'}
       </Text>
+    </Card>
+  );
+}
+
+// Anlık bildirim aç/kapat (web)
+function PushCard({ coach }: { coach: boolean }) {
+  const [st, setSt] = useState<PushState>('yok');
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { pushState().then(setSt).catch(() => setSt('yok')); }, []);
+  if (st === 'yok') return null;
+  const on = async () => {
+    setBusy(true); setMsg(null);
+    const e = await enablePush().catch((x: Error) => x.message);
+    setBusy(false); setMsg(e ?? 'Bildirimler açıldı.'); setSt(await pushState());
+  };
+  const off = async () => { setBusy(true); await disablePush().catch(() => {}); setBusy(false); setMsg('Bildirimler kapatıldı.'); setSt(await pushState()); };
+  return (
+    <Card style={{ gap: 8 }}>
+      <H2>Bildirimler</H2>
+      <Sub style={{ fontSize: 14 }}>{coach ? 'Sporcudan mesaj gelince telefonuna bildirim düşer.' : 'Antrenörden mesaj/duyuru gelince ve sabah 09:00\'da günlük durum hatırlatması gelir.'}</Sub>
+      {st === 'ios-ekle' && <Text style={{ fontFamily: F.s, fontSize: 14, color: C.warn }}>iPhone'da bildirim için önce uygulamayı ana ekrana ekle (aşağıda anlatılıyor), sonra ana ekrandaki AKM simgesinden açıp buraya gel.</Text>}
+      {st === 'engelli' && <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>Bildirim izni bu tarayıcıda engellenmiş. Tarayıcı/site ayarlarından izin ver.</Text>}
+      {st === 'kapali' && <Btn title={busy ? 'Açılıyor…' : 'Bildirimleri aç'} onPress={on} disabled={busy} />}
+      {st === 'acik' && <Btn title={busy ? 'Kapatılıyor…' : 'Bildirimleri kapat'} kind="ghost" onPress={off} disabled={busy} />}
+      {msg ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>{msg}</Text> : null}
     </Card>
   );
 }
@@ -99,6 +126,8 @@ export function AccountScreen({ links }: { links: NavItem[] }) {
           ))}
         </Card>
       )}
+
+      {!demo && <PushCard coach={isCoach} />}
 
       <InstallHint />
 
