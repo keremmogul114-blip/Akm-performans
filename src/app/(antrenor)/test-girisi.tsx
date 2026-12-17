@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
-import { Btn, Card, Chip, Field, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { GroupPicker } from '@/components/GroupPicker';
+import { Btn, Card, Chip, Field, Row, Screen, Segmented, Sub, SubTabs } from '@/components/ui';
 import { C_TEST_TABS } from '@/data/tabs';
 import { ATHLETES } from '@/data/mock';
-import { CATS, TEST_CATALOG } from '@/data/tests';
+import { catLabel, SectionKey, SECTIONS, TEST_CATALOG } from '@/data/tests';
 import { todayKey, useStore } from '@/data/store';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
@@ -28,21 +29,22 @@ const toIso = (t: string) => {
 
 export default function TestGirisi() {
   const { demo } = useStore();
-  const [group, setGroup] = useState('U19');
+  const [group, setGroup] = useState('U17');
   const [people, setPeople] = useState<R[]>([]);
   const [vals, setVals] = useState<Record<number, Record<string, string>>>(demo ? START : {});
   const [date, setDate] = useState(todayKey().split('-').reverse().join('.'));
   const [cat, setCat] = useState<string>('SÜRAT · ÇEVİKLİK');
+  const [sec, setSec] = useState<SectionKey>('performans');
   const [notes, setNotes] = useState<Record<number, Record<string, string>>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (demo) {
-      setPeople(ATHLETES.filter((a) => a.group !== 'Genel üye').map((a) => ({ id: String(a.no), no: a.no, name: a.name, group: a.group })));
+      setPeople(ATHLETES.map((a) => ({ id: String(a.no), no: a.no, name: a.name, group: a.group })));
       return;
     }
-    supabase.from('profiles').select('id, athlete_no, full_name, team_group').eq('role', 'sporcu').order('athlete_no')
+    supabase.from('profiles').select('id, athlete_no, full_name, team_group').eq('role', 'sporcu').not('approved_at', 'is', null).order('athlete_no')
       .then(({ data }) => setPeople((data ?? []).map((p) => ({ id: p.id, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '' }))));
   }, [demo]);
 
@@ -57,6 +59,9 @@ export default function TestGirisi() {
   const filled = rows.reduce((s, a) => s + Object.values(vals[a.no] ?? {}).filter(Boolean).length, 0) + noteRows.length;
   const catCount = (c: string) => c === NOTES ? noteRows.length
     : rows.reduce((s, a) => s + TEST_CATALOG.filter((t) => t.cat === c && vals[a.no]?.[t.key]).length, 0);
+
+  const secCats = (k: SectionKey) => [...SECTIONS.find((x) => x.k === k)!.cats, ...(k === 'diger' ? [NOTES] : [])];
+  const pickSec = (k: SectionKey) => { setSec(k); setCat(secCats(k)[0]); };
 
   const save = async () => {
     const iso = toIso(date);
@@ -87,15 +92,16 @@ export default function TestGirisi() {
     <Screen title="Test ve ölçüm girişi" sub="Ölçüm raporu ve antropometri bataryası" maxWidth={1200}>
       <SubTabs items={C_TEST_TABS} />
       <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
-        {['U15', 'U17', 'U19', 'Genel üye'].map((x) => <Chip key={x} text={x} on={group === x} onPress={() => setGroup(x)} />)}
-        <View style={{ width: 160 }}>
+        <View style={{ flexGrow: 1, flexBasis: 260 }}><GroupPicker value={group} onChange={setGroup} people={people.map((p) => p.group)} /></View>
+        <View style={{ width: 150 }}>
           <Field label="Test tarihi" value={date} onChangeText={setDate} placeholder="GG.AA.YYYY" />
         </View>
       </Row>
+      <Segmented items={SECTIONS.map((x) => ({ k: x.k, l: x.l, n: secCats(x.k).reduce((n, c) => n + catCount(c), 0) || undefined }))} value={sec} onChange={pickSec} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {[...CATS, NOTES].map((c) => {
+        {secCats(sec).map((c) => {
           const n = catCount(c);
-          return <Chip key={c} text={n ? `${c} · ${n}` : c} on={cat === c} onPress={() => setCat(c)} />;
+          return <Chip key={c} text={n ? `${catLabel(c)} · ${n}` : catLabel(c)} on={cat === c} onPress={() => setCat(c)} />;
         })}
       </View>
       <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
@@ -151,7 +157,7 @@ export default function TestGirisi() {
       </Card>
       <Sub>{cat === 'HAREKET KALİTESİ (FMS)' ? 'FMS: her hareket 0–3 puan. Toplam (/21) sağ ve sol puanın düşüğüyle raporda otomatik hesaplanır.'
         : cat === 'ANTROPOMETRİ' ? 'VKİ ve bel-kalça oranı raporda otomatik hesaplanır. Yağ oranı boş bırakılırsa deri kıvrımından (Jackson-Pollock 3) hesaplanır.'
-        : 'Kategoriler arasında geçebilirsin; Kaydet hepsini birlikte kaydeder.'}</Sub>
+        : 'Başlıklar ve kategoriler arasında geçebilirsin; girdiğin her şey kalır, Kaydet hepsini birlikte kaydeder.'}</Sub>
       <Row style={{ flexWrap: 'wrap' }}>
         <Btn title={busy ? 'Kaydediliyor…' : `Kaydet (${filled} değer)`} onPress={save} disabled={busy} style={{ minWidth: 220 }} />
         {msg ? <Text style={{ fontFamily: F.b, fontSize: 14, color: msg.includes('kaydedildi') ? C.green : C.bad }}>{msg}</Text> : null}

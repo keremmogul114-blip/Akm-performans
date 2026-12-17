@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Text } from 'react-native';
 
+import { GroupPicker } from '@/components/GroupPicker';
 import { Tracking } from '@/components/Tracking';
 import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
 import { addDays, mondayOf, today, trDate } from '@/lib/dates';
@@ -37,7 +38,7 @@ export default function Takip() {
 
   return (
     <Screen title="Takip" sub="Antrenman yükü ve katılım · günlük, haftalık, aylık" maxWidth={1000}>
-      <Row style={{ flexWrap: 'wrap' }}>{groups.map((g) => <Chip key={g} text={g} on={group === g} onPress={() => { setGroup(g); setOne(null); }} />)}</Row>
+      <GroupPicker value={group} onChange={(g) => { setGroup(g); setOne(null); }} people={people.map((p) => p.team_group)} all />
       <Row style={{ flexWrap: 'wrap' }}>
         <Chip text="Takım ortalaması" on={!one} onPress={() => setOne(null)} />
         {inGroup.map((p) => <Chip key={p.id} text={p.full_name} on={one === p.id} onPress={() => setOne(p.id)} />)}

@@ -196,3 +196,23 @@ export function SubTabs({ items }: { items: { label: string; href: string }[] })
     </View>
   );
 }
+
+// Seçenekleri tek satırda, eşit genişlikte gösteren seçici (az sayıda seçenek için)
+export function Segmented<T extends string>({ items, value, onChange }: { items: { k: T; l: string; n?: number }[]; value: T; onChange: (k: T) => void }) {
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.border2, borderRadius: 12, padding: 3, gap: 3, alignSelf: 'stretch' }}>
+      {items.map((it) => {
+        const on = it.k === value;
+        return (
+          <Pressable key={it.k} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(it.k)}
+            style={{ flex: 1, minHeight: 40, paddingHorizontal: 2, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent',
+              shadowColor: '#000', shadowOpacity: on ? 0.08 : 0, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }}>
+            <Text numberOfLines={1} style={{ fontFamily: on ? F.b : F.s, fontSize: 13.5, color: on ? C.text : C.text3 }}>
+              {it.l}{it.n != null ? <Text style={{ fontFamily: F.s, color: on ? C.green : C.text4 }}>{` ${it.n}`}</Text> : null}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}

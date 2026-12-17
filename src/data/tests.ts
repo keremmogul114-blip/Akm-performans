@@ -13,6 +13,23 @@ export const CATS = [
   'DENGE', 'SÜRAT · ÇEVİKLİK', 'GÜÇ', 'DAYANIKLILIK', 'MAKSİMAL KUVVET', 'BİREYSEL',
 ] as const;
 
+// Ekranda kategori adları (veride büyük harfle durur)
+export const CAT_LABEL: Record<string, string> = {
+  'ANTROPOMETRİ': 'Antropometri', 'ÇEVRE ÖLÇÜMLERİ': 'Çevre ölçümleri', 'DERİ KIVRIMI': 'Deri kıvrımı', 'FİZYOLOJİK': 'Fizyolojik',
+  'HAREKET KALİTESİ (FMS)': 'FMS', 'ESNEKLİK': 'Esneklik', 'DENGE': 'Denge', 'SÜRAT · ÇEVİKLİK': 'Sürat · çeviklik', 'GÜÇ': 'Güç',
+  'DAYANIKLILIK': 'Dayanıklılık', 'MAKSİMAL KUVVET': 'Maksimal kuvvet', 'BİREYSEL': 'Bireysel testler', 'NOTLAR': 'Notlar',
+};
+export const catLabel = (c: string) => CAT_LABEL[c] ?? c;
+// Kategoriler dört ana başlık altında
+export type SectionKey = 'performans' | 'vucut' | 'saglik' | 'diger';
+export const SECTIONS: { k: SectionKey; l: string; cats: string[] }[] = [
+  { k: 'performans', l: 'Performans', cats: ['SÜRAT · ÇEVİKLİK', 'GÜÇ', 'DAYANIKLILIK', 'MAKSİMAL KUVVET'] },
+  { k: 'vucut', l: 'Vücut', cats: ['ANTROPOMETRİ', 'ÇEVRE ÖLÇÜMLERİ', 'DERİ KIVRIMI'] },
+  { k: 'saglik', l: 'Sağlık', cats: ['FİZYOLOJİK', 'HAREKET KALİTESİ (FMS)', 'ESNEKLİK', 'DENGE'] },
+  { k: 'diger', l: 'Diğer', cats: ['BİREYSEL'] },
+];
+export const sectionOf = (cat: string) => SECTIONS.find((s) => s.cats.includes(cat))?.k ?? 'diger';
+
 const t = (cat: string, key: string, name: string, unit: string, dp = 0, extra: Partial<TestDef> = {}): TestDef => ({ key, name, unit, cat, dp, ...extra });
 const rl = (cat: string, key: string, name: string, unit: string, dp = 0, extra: Partial<TestDef> = {}) => [
   t(cat, `${key}_r`, `${name} (sağ)`, unit, dp, { short: `${extra.short ?? name} R`, ...extra }),

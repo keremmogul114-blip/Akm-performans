@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
+import { GroupPicker } from '@/components/GroupPicker';
 import { FitTracker } from '@/components/FitTracker';
 import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
 import { MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
@@ -90,9 +91,7 @@ export default function FitnessYaz() {
     <Screen title="Fitness programı" sub="Salon üyeleri için gün gün program · haftalık hacim ve kuvvet takibi" maxWidth={1100}>
       <Card>
         <H2>Üye seç</H2>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {GROUPS.map((g) => <Chip key={g} text={g} on={group === g} onPress={() => setGroup(g)} />)}
-        </View>
+        <GroupPicker value={group} onChange={setGroup} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {list.length === 0 ? <Sub>Bu grupta kayıtlı kişi yok.</Sub> : list.map((p) => <Chip key={p.id} text={p.name} on={who === p.id} onPress={() => { setWho(p.id); setDay(0); setMsg(null); }} />)}
         </View>

@@ -3,9 +3,11 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { GroupPicker } from '@/components/GroupPicker';
 import { Avatar } from '@/components/Avatar';
 import { CmjPanel } from '@/components/CmjPanel';
 import { Card, Chip, H2, Pill, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { groupLabel } from '@/data/groups';
 import { CmjDay, LEVEL_TEXT, teamCmj } from '@/data/fatigue';
 import { GROUPS } from '@/data/program';
 import { useStore } from '@/data/store';
@@ -47,9 +49,9 @@ export default function CmjCoach() {
       <SubTabs items={C_TEST_TABS} />
       {demo ? <Card><Sub style={{ fontSize: 14 }}>Örnek modda ölçüm yapılamaz.</Sub></Card> : (
         <>
-          <Row style={{ flexWrap: 'wrap' }}>{(groups.length ? groups : GROUPS).map((g) => <Chip key={g} text={g} on={group === g} onPress={() => { setGroup(g); setSel(null); }} />)}</Row>
+          <GroupPicker value={group} onChange={(g) => { setGroup(g); setSel(null); }} people={people.map((p) => p.team_group)} />
           <Card style={{ gap: 0, paddingVertical: 4 }}>
-            <H2 style={{ paddingVertical: 8 }}>Son 7 gün · {group}</H2>
+            <H2 style={{ paddingVertical: 8 }}>Son 7 gün · {groupLabel(group)}</H2>
             {inGroup.length === 0 && <Sub style={{ paddingBottom: 10 }}>Bu grupta sporcu yok.</Sub>}
             {inGroup.map((p, i) => {
               const d = stat.get(p.id);

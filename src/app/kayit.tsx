@@ -82,7 +82,7 @@ export default function Kayit() {
       <Card>
         <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Grup</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {GROUPS.map((g) => <Chip key={g} text={g} on={v.team_group === g} onPress={() => set('team_group', g)} />)}
+          {GROUPS.map((g) => <Chip key={g} text={g === 'Genel üye' ? 'Bireysel (takımda değilim)' : g} on={v.team_group === g} onPress={() => set('team_group', g)} />)}
         </View>
         <Row style={{ alignItems: 'flex-start' }}>
           <Field label="Doğum yılı" value={v.birth_year} onChangeText={(t) => set('birth_year', t.replace(/[^0-9]/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="2009" />

@@ -2,6 +2,9 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { useMode } from '@/data/mode';
+import { ALL_GROUPS, groupLabel, inGroup } from '@/data/groups';
+import { GroupPicker } from '@/components/GroupPicker';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
@@ -14,7 +17,6 @@ import { addDays } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
 
-const GROUPS = ['Tümü', 'U15', 'U17', 'U19', 'Genel üye'];
 type Alert = { id: string; name: string; avatar: string | null; group: string; reasons: { t: string; bad?: boolean }[] };
 type Pending = { id: string; name: string; group: string; year: number | null; at: string };
 
@@ -131,13 +133,14 @@ export default function Sporcular() {
   };
   const [q, setQ] = useState('');
   const [g, setG] = useState('Tümü');
+  const [mode] = useMode();
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState('');
   const [newGroup, setNewGroup] = useState('U17');
   const nextNo = Math.max(0, ...list.map((a) => a.no)) + 1; // sporcu numarası sırayla verilir
 
   const shown = list.filter((a) =>
-    (g === 'Tümü' || a.group === g) &&
+    inGroup(g, a.group, mode) &&
     (q.trim() === '' || a.name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || String(a.no) === q.trim()));
 
   const add = () => {
@@ -161,7 +164,7 @@ export default function Sporcular() {
           <Text style={{ fontFamily: F.h, fontSize: 16 }}>Yeni sporcu · No {nextNo}</Text>
           <Field label="Ad soyad" value={newName} onChangeText={setNewName} placeholder="Örn. Emir Aydın" autoFocus />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {GROUPS.slice(1).map((x) => <Chip key={x} text={x} on={newGroup === x} onPress={() => setNewGroup(x)} />)}
+            {ALL_GROUPS.map((x) => <Chip key={x} text={groupLabel(x)} on={newGroup === x} onPress={() => setNewGroup(x)} />)}
           </View>
           <Sub>Sporcu numarası otomatik verilir. T.C. kimlik numarası istenmez.</Sub>
           <Row><Btn title="Ekle" onPress={add} disabled={!newName.trim()} style={{ flex: 1 }} /><Btn title="Vazgeç" kind="ghost" onPress={() => setAdding(false)} style={{ flex: 1 }} /></Row>
@@ -201,7 +204,7 @@ export default function Sporcular() {
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 10, borderTopWidth: 1, borderColor: C.border3, opacity: pressed ? 0.8 : 1 })}>
               <Avatar path={a.avatar} name={a.name} size={38} />
               <View style={{ flex: 1, gap: 4 }}>
-                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{a.name} <Text style={{ fontFamily: F.r, color: C.text3 }}>· {a.group}</Text></Text>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{a.name} <Text style={{ fontFamily: F.r, color: C.text3 }}>· {groupLabel(a.group)}</Text></Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {a.reasons.map((r) => <Pill key={r.t} text={r.t} tone={r.bad ? 'bad' : 'warn'} />)}
                 </View>
@@ -228,9 +231,7 @@ export default function Sporcular() {
         <Icon name="users" size={18} color={C.text4} />
         <TextInput value={q} onChangeText={setQ} placeholder="İsim veya sporcu no ara" placeholderTextColor={C.text4} style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: C.text, minHeight: 48 }} />
       </Row>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {GROUPS.map((x) => <Chip key={x} text={x} on={g === x} onPress={() => setG(x)} />)}
-      </View>
+      <GroupPicker value={g} onChange={setG} people={list.map((a) => a.group)} all />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {shown.map((a) => (
           <Pressable key={a.id ?? a.no} accessibilityRole="button" disabled={!a.id} onPress={() => a.id && router.push({ pathname: '/sporcu/[id]', params: { id: a.id } })}
@@ -239,7 +240,7 @@ export default function Sporcular() {
               <Avatar path={a.avatar} name={a.name} size={44} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{a.name}</Text>
-                <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>No {a.no} · {a.group} · {a.position}</Text>
+                <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>No {a.no} · {groupLabel(a.group)} · {a.position}</Text>
               </View>
               <Pill text={a.note ?? a.status} tone={tone(a.status)} />
             </Card>

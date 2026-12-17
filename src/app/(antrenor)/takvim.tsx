@@ -2,7 +2,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
+import { GroupPicker } from '@/components/GroupPicker';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
+import { groupLabel } from '@/data/groups';
 import { GROUPS, Match, MATCH_COLS } from '@/data/program';
 import { useStore } from '@/data/store';
 import { addDays, daysToMatch, longDate, parseTr, today, trDate } from '@/lib/dates';
@@ -81,12 +83,10 @@ export default function Takvim() {
 
   return (
     <Screen title="Maç takvimi" sub="MD-3, MD-1 gibi günler bu takvime göre otomatik hesaplanır" maxWidth={800}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {GROUPS.map((g) => <Chip key={g} text={g} on={group === g} onPress={() => { setGroup(g); setMsg(''); }} />)}
-      </View>
+      <GroupPicker value={group} onChange={(g) => { setGroup(g); setMsg(''); }} />
 
       <Card>
-        <H2>Maç ekle · {group}</H2>
+        <H2>Maç ekle · {groupLabel(group)}</H2>
         <Row style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <View style={{ flexBasis: 140, flexGrow: 1 }}><Field label="Tarih" value={date} onChangeText={setDate} placeholder="GG.AA.YYYY" /></View>
           <View style={{ flexBasis: 200, flexGrow: 2 }}><Field label="Rakip (isteğe bağlı)" value={opp} onChangeText={setOpp} placeholder="Ör. Gölcük Gençlik" /></View>

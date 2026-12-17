@@ -9,6 +9,7 @@ import { ATT_LABEL } from '@/data/attendance';
 import { byDay, Cmj } from '@/data/fatigue';
 import { Injury, injuryTitle, RTP, STATUS } from '@/data/injury';
 import { useStore } from '@/data/store';
+import { groupLabel } from '@/data/groups';
 import { testByKey } from '@/data/tests';
 import { loadRaw, Raw } from '@/data/tracking';
 import { diffDays, keyOf, today, trDate } from '@/lib/dates';
@@ -173,7 +174,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         <Avatar path={p.avatar_path} name={p.full_name} size={52} />
         <Info l="SPORCU" v={p.full_name || '—'} wide />
         <Info l="NO" v={p.athlete_no != null ? String(p.athlete_no) : '—'} />
-        <Info l="GRUP" v={p.team_group ?? '—'} />
+        <Info l="GRUP" v={groupLabel(p.team_group)} />
         <Info l="MEVKİ" v={p.position || '—'} />
         <Info l="DÖNEM" v={`${trDate(cur.from)} – ${trDate(partial ? today() : cur.to)}`} />
       </View>

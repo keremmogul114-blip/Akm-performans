@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
-import { Btn, Card, Chip, Grid, H2, NormBadge, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { Pressable } from 'react-native';
+import { Btn, Card, Chip, Grid, H2, NormBadge, Row, Screen, Segmented, Sub, SubTabs } from '@/components/ui';
 import { TEST_TABS } from '@/data/tabs';
 import { router } from 'expo-router';
 
 import { LAST_TEST_DAY, Norm, TEST_MONTHS, TESTS } from '@/data/mock';
 import { gradeOf, useNorms } from '@/data/norms';
-import { TEST_CATALOG } from '@/data/tests';
+import { catLabel, SectionKey, sectionOf, SECTIONS, TEST_CATALOG } from '@/data/tests';
 import { useStore } from '@/data/store';
 import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
@@ -41,8 +42,9 @@ const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl',
 
 export default function Testler() {
   const { demo, profile } = useStore();
-  const [k, setK] = useState(0);
+  const [k, setK] = useState('');
   const [cat, setCat] = useState('');
+  const [sec, setSec] = useState<SectionKey | ''>('');
   const [w, setW] = useState(0);
   const [real, setReal] = useState<Series[] | null>(null);
   const norms = useNorms();
@@ -58,7 +60,7 @@ export default function Testler() {
           out.push({
             ...t, vals: rows.map((r) => Number(r.value)),
             labels: rows.map((r) => { const d = new Date(r.tested_on); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; }),
-            hint: t.lowBetter ? 'Daha düşük süre daha iyi.' : 'Daha yüksek değer daha iyi.',
+            hint: sectionOf(t.cat) === 'vucut' ? 'Vücut ölçümleri gelişimini izlemek içindir; yüksek ya da düşük olması tek başına iyi/kötü demek değildir.' : t.lowBetter ? 'Daha düşük değer daha iyi.' : 'Daha yüksek değer daha iyi.',
           });
         }
         setReal(out);
@@ -82,10 +84,13 @@ export default function Testler() {
     );
   }
 
-  const cats = [...new Set(series.map((x) => x.cat))];
+  // Ana başlık → kategori → test; yalnız ölçümü olanlar
+  const secs = SECTIONS.filter((x) => series.some((t) => sectionOf(t.cat) === x.k));
+  const curSec = secs.find((x) => x.k === sec)?.k ?? secs[0]?.k ?? 'performans';
+  const cats = [...new Set(series.filter((x) => sectionOf(x.cat) === curSec).map((x) => x.cat))];
   const curCat = cats.includes(cat) ? cat : cats[0];
   const inCat = series.filter((x) => x.cat === curCat);
-  const t = inCat[Math.min(k, inCat.length - 1)];
+  const t = inCat.find((x) => x.key === k) ?? inCat[0];
   const last = t.vals[t.vals.length - 1];
   const diff = last - t.vals[0];
   const unit = t.unit === '/ 21' ? 'puan' : t.unit;
@@ -96,22 +101,20 @@ export default function Testler() {
       <SubTabs items={TEST_TABS} />
       {!demo && profile && (
         <Row style={{ flexWrap: 'wrap' }}>
-          <Btn title="Ölçüm raporum (yazdır / PDF)" onPress={() => router.push(`/rapor/${profile.id}`)} />
+          <Btn title="Ölçüm raporum (PDF)" kind="ghost" onPress={() => router.push(`/rapor/${profile.id}`)} />
         </Row>
       )}
+      {secs.length > 1 && <Segmented items={secs.map((x) => ({ k: x.k, l: x.l }))} value={curSec} onChange={(v) => { setSec(v); setCat(''); setK(''); }} />}
       {cats.length > 1 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {cats.map((c) => <Chip key={c} text={c} on={c === curCat} onPress={() => { setCat(c); setK(0); }} />)}
+          {cats.map((c) => <Chip key={c} text={catLabel(c)} on={c === curCat} onPress={() => { setCat(c); setK(''); }} />)}
         </View>
       )}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {inCat.map((x, i) => <Chip key={x.key} text={x.name} on={x.key === t.key} onPress={() => setK(i)} />)}
-      </View>
       <Grid>
         <Card>
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View>
-              <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.5, color: C.text3 }}>{t.cat}</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.5, color: C.text3 }}>{catLabel(t.cat).toLocaleUpperCase('tr')}</Text>
               <H2 style={{ fontSize: 18 }}>{t.name}</H2>
             </View>
             {t.norm && <NormBadge norm={t.norm} />}
@@ -120,7 +123,7 @@ export default function Testler() {
             <Text style={{ fontFamily: F.hBlack, fontSize: 40, color: C.text }}>{dec(last, t.dp)}</Text>
             <Text style={{ fontFamily: F.s, fontSize: 15, color: C.text3 }}>{t.unit}</Text>
             {t.vals.length > 1 && (
-              <Text style={{ marginLeft: 'auto', fontFamily: F.b, fontSize: 13, color: improved ? C.green : C.warn }}>
+              <Text style={{ marginLeft: 'auto', fontFamily: F.b, fontSize: 13, color: sectionOf(t.cat) === 'vucut' ? C.text3 : improved ? C.green : C.warn }}>
                 {(diff > 0 ? '+' : '') + dec(diff, t.dp)} {unit}
               </Text>
             )}
@@ -143,14 +146,22 @@ export default function Testler() {
           </Card>
         ) : (
           <Card style={{ gap: 0, paddingVertical: 8 }}>
-            <H2 style={{ marginVertical: 8 }}>Son ölçümler · {curCat}</H2>
-            {inCat.map((s) => (
-              <Row key={s.key} style={{ justifyContent: 'space-between', paddingVertical: 11, borderTopWidth: 1, borderColor: C.border3 }}>
-                <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text, flex: 1 }}>{s.name}</Text>
-                <Text style={{ fontFamily: F.b, fontSize: 14 }}>{dec(s.vals[s.vals.length - 1], s.dp)} {s.unit}</Text>
-                {s.norm && <NormBadge norm={s.norm} />}
-              </Row>
-            ))}
+            <H2 style={{ marginVertical: 8 }}>{catLabel(curCat)}</H2>
+            {inCat.map((s) => {
+              const on = s.key === t.key;
+              const d = s.vals.length > 1 ? s.vals[s.vals.length - 1] - s.vals[s.vals.length - 2] : 0;
+              const up = s.lowBetter ? d < 0 : d > 0;
+              return (
+                <Pressable key={s.key} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setK(s.key)}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: 10, borderTopWidth: 1, borderColor: C.border3, backgroundColor: on ? C.bg : 'transparent' }}>
+                  <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: on ? C.green : 'transparent' }} />
+                  <Text style={{ fontFamily: on ? F.b : F.r, fontSize: 14, color: C.text, flex: 1 }}>{s.name}</Text>
+                  {d !== 0 && <Text style={{ fontFamily: F.b, fontSize: 12, color: sectionOf(s.cat) === 'vucut' ? C.text4 : up ? C.green : C.warn }}>{d > 0 ? '▲' : '▼'}</Text>}
+                  <Text style={{ fontFamily: F.b, fontSize: 14 }}>{dec(s.vals[s.vals.length - 1], s.dp)} <Text style={{ fontFamily: F.r, color: C.text3 }}>{s.unit}</Text></Text>
+                  {s.norm && <NormBadge norm={s.norm} />}
+                </Pressable>
+              );
+            })}
             <Sub style={{ marginTop: 8 }}>{inCat.some((x) => x.norm) ? 'Etiketler yaşına ve cinsiyetine göre antrenörünün belirlediği normlardan.' : 'Antrenörün bu testlere norm girdiğinde sonuçların yaşına ve cinsiyetine göre değerlendirilecek.'}</Sub>
           </Card>
         )}

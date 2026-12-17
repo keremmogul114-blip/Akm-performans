@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
+import { GroupPicker } from '@/components/GroupPicker';
 import { Btn, Card, Chip, Row, Screen, Sub } from '@/components/ui';
 import { BASE, CYCLE_DAYS, CYCLE_DEFAULTS, CYCLE_ROWS, defaultsAll, posGroup, SEGMENTS, useCycle } from '@/data/cycle';
 import { GROUPS } from '@/data/program';
@@ -55,9 +56,7 @@ export default function Dongu() {
   let lastSec = '';
   return (
     <Screen title="Haftalık antrenman döngüsü" sub="Haftada 1 maça göre · MD günleri maç takvimine göre otomatik oturur" maxWidth={1400}>
-      <Row style={{ flexWrap: 'wrap' }}>
-        {GROUPS.map((g) => <Chip key={g} text={g} on={group === g} onPress={() => { setGroup(g); setMsg(null); }} />)}
-      </Row>
+      <GroupPicker value={group} onChange={(g) => { setGroup(g); setMsg(null); }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {SEGMENTS.map((x) => {
           const changed = x.k !== BASE && CYCLE_DAYS.some((d) => Object.values(segs[x.k]?.[d] ?? {}).some((v) => v?.trim()));

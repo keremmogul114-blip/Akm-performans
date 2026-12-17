@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
+import { GroupPicker } from '@/components/GroupPicker';
 import { Avatar } from '@/components/Avatar';
 import { Btn, Card, Chip, Row, Screen, Sub } from '@/components/ui';
 import { Att, ATT } from '@/data/attendance';
@@ -72,7 +73,7 @@ export default function Yoklama() {
         <Chip text="◀ Önceki gün" on={false} onPress={() => setDay(addDays(day, -1))} />
       </Row>
       <Row style={{ flexWrap: 'wrap' }}>{SESSIONS.map((s) => <Chip key={s} text={s} on={session === s} onPress={() => setSession(s)} />)}</Row>
-      <Row style={{ flexWrap: 'wrap' }}>{GROUPS.filter((g) => people.some((p) => p.team_group === g)).map((g) => <Chip key={g} text={g} on={group === g} onPress={() => setGroup(g)} />)}</Row>
+      <GroupPicker value={group} onChange={setGroup} people={people.map((p) => p.team_group)} />
 
       <Card style={{ gap: 10 }}>
         <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>

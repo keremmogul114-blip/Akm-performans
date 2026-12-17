@@ -9,6 +9,7 @@ import { Norm } from '@/data/mock';
 import { insights } from '@/data/insight';
 import { gradeOf, useNorms } from '@/data/norms';
 import { useStore } from '@/data/store';
+import { groupLabel } from '@/data/groups';
 import {
   asrZones, bmi, CATS, fatFromSkinfolds, fmsTotal, hrZones, Latest, masZones, TEST_CATALOG, TestDef, waistHip,
 } from '@/data/tests';
@@ -133,7 +134,7 @@ export default function Rapor() {
             <Info l="DOĞUM YILI" v={p.birth_year ? String(p.birth_year) : '—'} />
             <Info l="YAŞ" v={age != null ? String(age) : '—'} />
             <Info l="BRANŞ" v={['Futbol', p.position].filter(Boolean).join(' · ')} />
-            <Info l="GRUP" v={p.team_group ?? '—'} />
+            <Info l="GRUP" v={groupLabel(p.team_group)} />
             <Info l="TEST TARİHİ" v={lastDate ? trDate(lastDate) : '—'} />
           </View>
 

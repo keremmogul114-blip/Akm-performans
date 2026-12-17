@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
-import { Btn, Card, Chip, H2, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { Btn, Card, Chip, H2, Row, Screen, Segmented, Sub, SubTabs } from '@/components/ui';
 import { C_TEST_TABS } from '@/data/tabs';
 import { clearNormCache, LEVELS, NormRow, suggest } from '@/data/norms';
-import { CATS, TEST_CATALOG } from '@/data/tests';
+import { catLabel, sectionOf, SECTIONS, TEST_CATALOG } from '@/data/tests';
 import { supabase, trError } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
 
@@ -77,12 +77,14 @@ export default function Normlar() {
     setMsg({ ok: true, t: `${test.name} normları kaydedildi. Sporcuların sonuçları artık bu eşiklere göre etiketlenir.` });
   };
 
+  const pickCat = (c: string) => { setCat(c); const f = TEST_CATALOG.find((x) => x.cat === c); if (f) setKey(f.key); };
   const has = new Set((all ?? []).map((r) => r.test_key));
   return (
     <Screen title="Test normları" sub="Her sonuç yaşa ve cinsiyete göre Çok iyi · İyi · Ortalama · Ort. altı · Zayıf olarak etiketlenir" maxWidth={1000}>
       <SubTabs items={C_TEST_TABS} />
+      <Segmented items={SECTIONS.map((x) => ({ k: x.k, l: x.l }))} value={sectionOf(cat)} onChange={(k) => pickCat(SECTIONS.find((x) => x.k === k)!.cats[0])} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {CATS.map((c) => <Chip key={c} text={c} on={cat === c} onPress={() => { setCat(c); const f = TEST_CATALOG.find((x) => x.cat === c); if (f) setKey(f.key); }} />)}
+        {SECTIONS.find((x) => x.k === sectionOf(cat))!.cats.map((c) => <Chip key={c} text={catLabel(c)} on={cat === c} onPress={() => pickCat(c)} />)}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {TEST_CATALOG.filter((x) => x.cat === cat).map((x) => <Chip key={x.key} text={has.has(x.key) ? `${x.short ?? x.name} ✓` : x.short ?? x.name} on={key === x.key} onPress={() => setKey(x.key)} />)}
