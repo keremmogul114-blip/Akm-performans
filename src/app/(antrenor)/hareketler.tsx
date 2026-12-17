@@ -19,7 +19,9 @@ export default function Hareketler() {
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const shown = (list ?? []).filter((e) => (!cat || e.category === cat) && (!q || e.name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))));
+  const LIMIT = 100;
+  const matched = (list ?? []).filter((e) => (!cat || e.category === cat) && (!q || e.name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))));
+  const shown = matched.slice(0, LIMIT);
   const edit = (e: Exercise) => { setMsg(null); setD({ id: e.id, name: e.name, category: e.category ?? '', video_url: e.video_url ?? '', cues: e.cues ?? '' }); };
 
   const save = async () => {
@@ -74,6 +76,7 @@ export default function Hareketler() {
         {EX_CATS.filter((c) => (list ?? []).some((e) => e.category === c)).map((c) => <Chip key={c} text={c} on={cat === c} onPress={() => setCat(c)} />)}
       </View>
 
+      {list && list.length > 0 && <Sub>{matched.length === list.length ? `${list.length} hareket` : `${matched.length} / ${list.length} hareket`}{matched.length > LIMIT ? ` · ilk ${LIMIT} gösteriliyor, aramayı daralt` : ''}</Sub>}
       {!list ? <ActivityIndicator color={C.green} /> : shown.length === 0 ? (
         <Card><Sub style={{ fontSize: 14 }}>{list.length ? 'Aramaya uyan hareket yok.' : 'Henüz hareket yok. "+ Hareket" ile ekle; programda aynı adla yazınca sporcu videoyu ve ipuçlarını görür.'}</Sub></Card>
       ) : (

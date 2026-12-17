@@ -12,8 +12,15 @@ const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '
 let cache: Exercise[] | null = null;
 const subs = new Set<(l: Exercise[]) => void>();
 async function fetchAll() {
-  const { data } = await supabase.from('exercises').select('id, name, category, video_url, cues').order('name');
-  cache = (data as Exercise[]) ?? [];
+  // Sunucu tek seferde en fazla 1000 satır verir: parça parça al
+  const all: Exercise[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('exercises').select('id, name, category, video_url, cues').order('name').range(from, from + 999);
+    if (error || !data?.length) break;
+    all.push(...(data as Exercise[]));
+    if (data.length < 1000) break;
+  }
+  cache = all;
   subs.forEach((f) => f(cache!));
   return cache;
 }
