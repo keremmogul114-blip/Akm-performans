@@ -1,20 +1,53 @@
 // Uyarlanabilir iskelet: telefonda alt sekme çubuğu, tablet ve webde sol menü.
 import { Image } from 'expo-image';
 import { Href, router, Slot, usePathname } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
 import { useWide } from '@/components/ui';
+import { Mode, MODES, useMode } from '@/data/mode';
 import { useStore } from '@/data/store';
 import { C, F } from '@/theme';
 
-export type NavItem = { href: string; label: string; icon: IconName; tab?: boolean; also?: string[] }; // also: bu menüye bağlı alt sayfalar
+// also: bu menüye bağlı alt sayfalar; mode: yalnız o çalışma alanında görünür; tab: telefonda alt çubukta (true ya da yalnız bir alanda)
+export type NavItem = { href: string; label: string; icon: IconName; tab?: boolean | Mode; also?: string[]; mode?: Mode; short?: string };
 
-export function Shell({ items }: { items: NavItem[] }) {
+const isTab = (i: NavItem, m: Mode) => i.tab === true || i.tab === m;
+/** Seçili çalışma alanının menüsü */
+export const itemsFor = (items: NavItem[], m: Mode) => items.filter((i) => !i.mode || i.mode === m);
+export const linksFor = (items: NavItem[], m: Mode) => itemsFor(items, m).filter((i) => !isTab(i, m));
+
+function ModeSwitch({ dark, owner }: { dark?: boolean; owner?: Mode }) {
+  const [mode, set] = useMode();
+  // Açık sayfa öbür alana aitse önce ortak ana sayfaya geç; yoksa alan geri döner
+  const pick = (m: Mode) => { if (owner && owner !== m) router.navigate('/sporcular' as Href); set(m); };
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: dark ? 'rgba(255,255,255,0.08)' : C.bg, borderRadius: 10, padding: 3, gap: 3 }}>
+      {MODES.map((x) => {
+        const on = x.k === mode;
+        return (
+          <Pressable key={x.k} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => pick(x.k)}
+            style={{ flex: 1, minHeight: dark ? 36 : 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (dark ? C.white : C.green) : 'transparent' }}>
+            <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? (dark ? C.black : C.white) : dark ? C.onDark : C.text3 }}>{x.l}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean }) {
   const wide = useWide();
   const path = usePathname();
+  const [mode, set] = useMode();
+  // Başka alana ait bir sayfaya gidilirse (bağlantı, bildirim) alan kendiliğinden değişir
+  const owner = all.find((i) => i.href === path || i.also?.includes(path))?.mode;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (modes && owner && owner !== mode) set(owner); }, [modes, owner]); // yalnız sayfa değişince
+  const items = modes ? itemsFor(all, mode) : all;
   const insets = useSafeAreaInsets();
   const { signOut, profile, demo } = useStore();
   const who = profile?.full_name || '—';
@@ -26,7 +59,8 @@ export function Shell({ items }: { items: NavItem[] }) {
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: C.bg }}>
         <View style={{ width: 232, backgroundColor: C.black, paddingTop: 28 + insets.top, paddingBottom: 20 + insets.bottom, paddingHorizontal: 14 }}>
-          <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 150, height: 54, marginLeft: 8, marginBottom: 28 }} contentFit="contain" accessibilityLabel="AKM Atletik Performans" />
+          <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 150, height: 54, marginLeft: 8, marginBottom: modes ? 18 : 28 }} contentFit="contain" accessibilityLabel="AKM Atletik Performans" />
+          {modes && <View style={{ marginBottom: 16 }}><ModeSwitch dark owner={owner} /></View>}
           <View style={{ gap: 4, flex: 1 }}>
             {items.map((it) => {
               const on = path === it.href || !!it.also?.includes(path);
@@ -67,14 +101,15 @@ export function Shell({ items }: { items: NavItem[] }) {
     );
   }
 
-  const tabs = items.filter((i) => i.tab);
+  const tabs = items.filter((i) => isTab(i, mode));
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flex: 1 }}>
         <Slot />
       </View>
+      {modes && <View style={{ backgroundColor: C.white, borderTopWidth: 1, borderColor: C.border2, paddingHorizontal: 10, paddingTop: 8 }}><ModeSwitch owner={owner} /></View>}
       <View style={{
-        flexDirection: 'row', backgroundColor: C.white, borderTopWidth: 1, borderColor: C.border2,
+        flexDirection: 'row', backgroundColor: C.white, borderTopWidth: modes ? 0 : 1, borderColor: C.border2,
         paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 6,
       }}>
         {tabs.map((it) => {
@@ -83,7 +118,7 @@ export function Shell({ items }: { items: NavItem[] }) {
             <Pressable key={it.href} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => go(it.href)}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 }}>
               <Icon name={it.icon} color={on ? C.green : C.text4} />
-              <Text style={{ fontFamily: on ? F.b : F.s, fontSize: 11, color: on ? C.green : C.text4 }}>{it.label}</Text>
+              <Text style={{ fontFamily: on ? F.b : F.s, fontSize: 11, color: on ? C.green : C.text4 }} numberOfLines={1}>{it.short ?? it.label}</Text>
             </Pressable>
           );
         })}

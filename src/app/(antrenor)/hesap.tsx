@@ -1,7 +1,9 @@
 import { AccountScreen } from '@/components/Account';
+import { useMode } from '@/data/mode';
 
-import { ANTRENOR_LINKS } from './_layout';
+import { antrenorLinks } from './_layout';
 
 export default function Hesap() {
-  return <AccountScreen links={ANTRENOR_LINKS} />;
+  const [mode] = useMode();
+  return <AccountScreen links={antrenorLinks(mode)} />;
 }
