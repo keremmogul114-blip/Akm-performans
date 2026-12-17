@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { SlotsAdmin } from '@/components/SlotsAdmin';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { WeekNav, WeekStrip } from '@/components/Week';
 import { Appt, APPT_STATUS, apptTime, localDay, METHODS, pkgState, toIsoTime, tl, useClients } from '@/data/clients';
@@ -57,6 +58,8 @@ export default function Danisanlar() {
 
   const setStatus = async (a: Appt, status: Appt['status']) => {
     await supabase.from('appointments').update({ status }).eq('id', a.id);
+    // İptal edilen online randevunun saati yeniden boşa çıkar
+    if (status === 'iptal') await supabase.from('availability_slots').update({ appointment_id: null }).eq('appointment_id', a.id);
     reload();
   };
 
@@ -124,6 +127,8 @@ export default function Danisanlar() {
           </View>
         ))}
       </Card>
+
+      <SlotsAdmin nameOf={name} apptAthlete={(id) => appts.find((a) => a.id === id)?.athlete_id ?? null} />
 
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
         <Card style={{ width: wide ? 340 : '100%', gap: 0, paddingVertical: 6 }}>

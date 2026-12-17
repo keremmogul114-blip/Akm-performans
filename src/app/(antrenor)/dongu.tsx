@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { GroupPicker } from '@/components/GroupPicker';
+import { PhaseBanner } from '@/components/PhaseBanner';
+import { usePhases } from '@/data/season';
 import { Btn, Card, Chip, Row, Screen, Sub } from '@/components/ui';
 import { BASE, CYCLE_DAYS, CYCLE_DEFAULTS, CYCLE_ROWS, defaultsAll, posGroup, SEGMENTS, useCycle } from '@/data/cycle';
 import { GROUPS } from '@/data/program';
@@ -16,6 +18,7 @@ const PLAN_TONE: Record<string, string> = { PERFORMANS: C.black, TOPARLANMA: '#1
 export default function Dongu() {
   const { demo } = useStore();
   const [group, setGroup] = useState('U17');
+  const { list: phases } = usePhases(group);
   const { segs, setSegs, savedSegs } = useCycle(demo ? null : group);
   const [seg, setSeg] = useState(BASE);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -56,7 +59,8 @@ export default function Dongu() {
   let lastSec = '';
   return (
     <Screen title="Haftalık antrenman döngüsü" sub="Haftada 1 maça göre · MD günleri maç takvimine göre otomatik oturur" maxWidth={1400}>
-      <GroupPicker value={group} onChange={(g) => { setGroup(g); setMsg(null); }} />
+      <GroupPicker fixed="takim" value={group} onChange={(g) => { setGroup(g); setMsg(null); }} />
+      <PhaseBanner list={phases} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {SEGMENTS.map((x) => {
           const changed = x.k !== BASE && CYCLE_DAYS.some((d) => Object.values(segs[x.k]?.[d] ?? {}).some((v) => v?.trim()));

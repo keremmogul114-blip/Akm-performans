@@ -3,11 +3,13 @@ import { useEffect } from 'react';
 
 import { Segmented } from '@/components/ui';
 import { ALL, groupLabel, groupsOf } from '@/data/groups';
-import { useMode } from '@/data/mode';
+import { Mode, useMode } from '@/data/mode';
 
 /** people: grup sayıları için sporcuların team_group değerleri. all: "Tümü" seçeneği */
-export function GroupPicker({ value, onChange, people, all }: { value: string; onChange: (g: string) => void; people?: (string | null | undefined)[]; all?: boolean }) {
-  const [mode] = useMode();
+/** fixed: yalnız bir alana ait sayfalarda alan sabitlenir (sayfa açılırken alan geçişi seçimi sıfırlamasın) */
+export function GroupPicker({ value, onChange, people, all, fixed }: { value: string; onChange: (g: string) => void; people?: (string | null | undefined)[]; all?: boolean; fixed?: Mode }) {
+  const [cur] = useMode();
+  const mode = fixed ?? cur;
   const base = groupsOf(mode);
   const count = (g: string) => people?.filter((x) => x === g).length ?? 0;
   const shown = people && base.some((g) => count(g) > 0) ? base.filter((g) => count(g) > 0) : [...base];

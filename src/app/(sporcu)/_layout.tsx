@@ -15,6 +15,7 @@ const ITEMS: NavItem[] = [
   { href: '/kulup', label: 'Kulüp ve maç', icon: 'ball', also: ['/maclarim'] },
   { href: '/gps', label: 'GPS verilerim', icon: 'gps' },
   { href: '/fitness', label: 'Fitness programım', icon: 'dumbbell' },
+  { href: '/saglik', label: 'Sağlığım', icon: 'heart' },
   { href: '/paketim', label: 'Paketim', icon: 'wallet' },
   { href: '/hesabim', label: 'Hesabım', icon: 'user', tab: true },
 ];

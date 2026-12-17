@@ -8,6 +8,7 @@ import { currentWeek, dayVolume, FitLog, logKey, num, targetReps, useFitPlan, vo
 import { ExerciseHelp } from '@/components/ExerciseHelp';
 import { muscleLabel } from '@/data/exercises';
 import { useStore } from '@/data/store';
+import { write } from '@/lib/offline';
 import { supabase } from '@/lib/supabase';
 import { C, F, fmt } from '@/theme';
 
@@ -64,13 +65,13 @@ export default function Fitness() {
     }));
     if (!rows.length) return setMsg({ ok: false, t: 'En az bir egzersiz için tekrar gir.' });
     setBusy(true);
-    const { error } = await supabase.from('fit_logs').upsert(rows, { onConflict: 'plan_id,week,day_idx,item_id' });
+    const { error, queued } = await write('fit_logs', 'upsert', rows, { onConflict: 'plan_id,week,day_idx,item_id', label: 'Fitness' });
     setBusy(false);
-    if (error) return setMsg({ ok: false, t: 'Kaydedilemedi. İnternet bağlantını kontrol et.' });
+    if (error) return setMsg({ ok: false, t: 'Kaydedilemedi. Değerleri kontrol et.' });
     const next = new Map(logs);
     for (const r of rows) next.set(logKey(r.week, r.day_idx, r.item_id), r as FitLog);
     setLogs(next);
-    setMsg({ ok: true, t: `${week}. hafta · ${d.name || `${day + 1}. gün`} kaydedildi.` });
+    setMsg({ ok: true, t: `${week}. hafta · ${d.name || `${day + 1}. gün`} ${queued ? 'cihazda saklandı; internet gelince gönderilecek.' : 'kaydedildi.'}` });
   };
 
   return (

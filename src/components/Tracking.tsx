@@ -12,8 +12,9 @@ const COL = { club: C.green, match: C.text, prog: C.emerald };
 const pct = (x: number | null) => (x == null ? '—' : `%${Math.round(x * 100)}`);
 const ch = (a: number, b: number) => (b > 0 ? (a - b) / b : null);
 
-export function Tracking({ ids, names, period: p0 = 'hafta', onRaw }: {
+export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
   ids: string[]; names?: Record<string, string>; period?: Period; onRaw?: (r: Raw, from: string, to: string) => void;
+  target?: number | null; // sezon planından haftalık hedef yük (AU)
 }) {
   const [period, setPeriod] = useState<Period>(p0);
   const [raw, setRaw] = useState<Raw | null>(null);
@@ -41,7 +42,8 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw }: {
   const team = raw.athletes.length > 1;
   const ratios = raw.athletes.map((a) => acwr(raw, a.id, end)?.ratio).filter((x): x is number => x != null);
   const ac = ratios.length ? ratios.reduce((s, x) => s + x, 0) / ratios.length : null;
-  const max = Math.max(1, ...bs.map((b) => b.load));
+  const tgt = period === 'hafta' && target ? target : null;
+  const max = Math.max(1, tgt ?? 0, ...bs.map((b) => b.load));
   const unit = period === 'gun' ? 'gün' : period === 'hafta' ? 'hafta' : 'ay';
 
   return (
@@ -54,6 +56,11 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw }: {
           <Sub>dakika × zorluk (AU)</Sub>
         </Row>
         <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
+          {tgt != null && (
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: `${(tgt / max) * 88}%`, borderTopWidth: 2, borderStyle: 'dashed', borderColor: C.warn, zIndex: 1 }}>
+              <Text style={{ position: 'absolute', right: 0, top: -16, fontFamily: F.b, fontSize: 10, color: C.warn }}>hedef {fmt(tgt)}</Text>
+            </View>
+          )}
           {bs.map((b, j) => (
             <Pressable key={b.key} onPress={() => setSel(j)} accessibilityRole="button" accessibilityLabel={`${b.label} ${Math.round(b.load)} AU`}
               style={{ flex: 1, height: '100%', justifyContent: 'flex-end', opacity: j === i ? 1 : 0.7 }}>
@@ -79,6 +86,7 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw }: {
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Kpi l="Toplam yük" v={fmt(Math.round(cur.load))} u="AU" d={prev ? ch(cur.load, prev.load) : null} />
+        {tgt != null && <Kpi l="Sezon hedefi" v={`%${Math.round((cur.load / tgt) * 100)}`} s={`hedef ${fmt(tgt)} AU / hafta`} warn={cur.load > tgt * 1.2 || (i < bs.length - 1 && cur.load < tgt * 0.8)} />}
         <Kpi l="Seans" v={dec(cur.sessions, team ? 1 : 0)} s={`${fmt(Math.round(cur.minutes))} dk`} />
         {i === bs.length - 1 && <Kpi l="Akut / kronik oran" v={ac != null ? dec(ac, 2) : '—'} s={ac == null ? 'en az 4 haftalık kayıt gerekir' : ac > 1.5 ? 'yük ani arttı' : ac < 0.8 ? 'yük düştü' : 'güvenli aralık (0,8–1,3)'} warn={ac != null && (ac > 1.5 || ac < 0.8)} />}
         {cur.monotony != null && <Kpi l="Monotoni" v={dec(cur.monotony, 2)} s={cur.monotony > 2 ? 'yüksek: günler çok benzer' : 'iyi: yük dalgalı'} warn={cur.monotony > 2} />}

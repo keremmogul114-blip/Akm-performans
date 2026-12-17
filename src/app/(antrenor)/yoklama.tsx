@@ -10,6 +10,7 @@ import { injuryTitle } from '@/data/injury';
 import { GROUPS } from '@/data/program';
 import { useStore } from '@/data/store';
 import { addDays, longDate, today } from '@/lib/dates';
+import { write } from '@/lib/offline';
 import { Profile, supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
@@ -56,9 +57,9 @@ export default function Yoklama() {
     setErr('');
     const prev = marks;
     setMarks({ ...marks, ...Object.fromEntries(rows.map((r) => [r.athlete_id, r.status])) });
-    const { error } = await supabase.from('attendance')
-      .upsert(rows.map((r) => ({ ...r, day, session, updated_at: new Date().toISOString() })), { onConflict: 'athlete_id,day,session' });
+    const { error, queued } = await write('attendance', 'upsert', rows.map((r) => ({ ...r, day, session, updated_at: new Date().toISOString() })), { onConflict: 'athlete_id,day,session', label: 'Yoklama' });
     if (error) { setMarks(prev); setErr('Kaydedilemedi: ' + error.message); }
+    else if (queued) setErr('İnternet yok: yoklama cihazda saklandı, bağlantı gelince gönderilecek.');
   };
   const allIn = () => save(inGroup.filter((p) => !marks[p.id]).map((p) => ({ athlete_id: p.id, status: inj[p.id] ? 'sakat' : 'geldi' })));
 
@@ -73,7 +74,7 @@ export default function Yoklama() {
         <Chip text="◀ Önceki gün" on={false} onPress={() => setDay(addDays(day, -1))} />
       </Row>
       <Row style={{ flexWrap: 'wrap' }}>{SESSIONS.map((s) => <Chip key={s} text={s} on={session === s} onPress={() => setSession(s)} />)}</Row>
-      <GroupPicker value={group} onChange={setGroup} people={people.map((p) => p.team_group)} />
+      <GroupPicker fixed="takim" value={group} onChange={setGroup} people={people.map((p) => p.team_group)} />
 
       <Card style={{ gap: 10 }}>
         <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>

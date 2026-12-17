@@ -7,6 +7,7 @@ import { C_TEST_TABS } from '@/data/tabs';
 import { ATHLETES } from '@/data/mock';
 import { catLabel, SectionKey, SECTIONS, TEST_CATALOG } from '@/data/tests';
 import { todayKey, useStore } from '@/data/store';
+import { write } from '@/lib/offline';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
@@ -72,20 +73,24 @@ export default function TestGirisi() {
       athlete_id: a.id, test_key: c.key, value: Number(vals[a.no][c.key].replace(',', '.')), unit: c.unit, tested_on: iso,
     }))).filter((x) => Number.isFinite(x.value));
     setBusy(true);
+    let queued = false;
     if (inserts.length) {
-      const { error } = await supabase.from('test_results').insert(inserts);
-      if (error) { setBusy(false); return setMsg(trError(error.message)); }
+      const r = await write('test_results', 'insert', inserts, { label: 'Test sonuçları' });
+      if (r.error) { setBusy(false); return setMsg(trError(r.error.message)); }
+      queued ||= r.queued;
     }
     if (noteRows.length) {
-      const { data: u } = await supabase.auth.getUser();
-      const { error } = await supabase.from('measurement_notes').upsert(noteRows.map((a) => ({
-        athlete_id: a.id, measured_on: iso, injury: notes[a.no]?.injury?.trim() || null, notes: notes[a.no]?.notes?.trim() || null, created_by: u.user?.id ?? null,
-      })), { onConflict: 'athlete_id,measured_on' });
-      if (error) { setBusy(false); return setMsg(trError(error.message)); }
+      const { data: s } = await supabase.auth.getSession(); // çevrimdışıyken de çalışır (yerel oturum)
+      const r = await write('measurement_notes', 'upsert', noteRows.map((a) => ({
+        athlete_id: a.id, measured_on: iso, injury: notes[a.no]?.injury?.trim() || null, notes: notes[a.no]?.notes?.trim() || null, created_by: s.session?.user.id ?? null,
+      })), { onConflict: 'athlete_id,measured_on', label: 'Ölçüm notları' });
+      if (r.error) { setBusy(false); return setMsg(trError(r.error.message)); }
+      queued ||= r.queued;
     }
     setBusy(false);
     setVals({}); setNotes({});
-    setMsg(`${inserts.length + noteRows.length} değer kaydedildi. Sporcular kendi Testler ekranında görebilir.`);
+    setMsg(queued ? `İnternet yok: ${inserts.length + noteRows.length} değer cihazda saklandı, bağlantı gelince otomatik gönderilecek.`
+      : `${inserts.length + noteRows.length} değer kaydedildi. Sporcular kendi Testler ekranında görebilir.`);
   };
 
   return (

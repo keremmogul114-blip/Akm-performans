@@ -2,7 +2,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'home' | 'calendar' | 'chart' | 'pulse' | 'gps' | 'ball' | 'users' | 'table'
-  | 'upload' | 'back' | 'check' | 'logout' | 'sparkle' | 'file' | 'chevron' | 'bell' | 'user' | 'flag' | 'dumbbell' | 'plus' | 'trophy' | 'chat' | 'wallet';
+  | 'upload' | 'back' | 'check' | 'logout' | 'sparkle' | 'file' | 'chevron' | 'bell' | 'user' | 'flag' | 'dumbbell' | 'plus' | 'trophy' | 'chat' | 'wallet' | 'heart';
 
 export function Icon({ name, size = 22, color = '#111413', stroke = 2 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
   const p = { fill: 'none', stroke: color, strokeWidth: stroke, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -30,6 +30,7 @@ export function Icon({ name, size = 22, color = '#111413', stroke = 2 }: { name:
       {name === 'file' && (<><Path {...p} d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z" /><Path {...p} d="M14 3v5h5" /></>)}
       {name === 'user' && (<><Circle {...p} cx={12} cy={8} r={4} /><Path {...p} d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></>)}
       {name === 'flag' && <Path {...p} d="M5 21V4M5 4h11l-2 4 2 4H5" />}
+      {name === 'heart' && <Path {...p} d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9Z" />}
       {name === 'bell' && <Path {...p} d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />}
     </Svg>
   );

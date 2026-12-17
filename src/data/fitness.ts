@@ -65,3 +65,13 @@ export function currentWeek(plan: FitPlan, logs: Map<string, FitLog>) {
   const complete = plan.days.every((d, i) => d.items.every((it) => logs.get(logKey(last, i, it.id))?.total_reps));
   return Math.min(plan.weeks, complete ? last + 1 : last);
 }
+
+// Tahmini 1 tekrar maksimum (Epley): ağırlık × (1 + set başına tekrar / 30).
+// Set başına 12'den fazla tekrarda tahmin güvenilmez olduğundan hesaplanmaz.
+export function e1rm(it: FitItem, l?: Pick<FitLog, 'weight' | 'total_reps'> | null) {
+  if (!l?.weight || !l.total_reps) return null;
+  const sets = num(it.sets) || 1;
+  const reps = l.total_reps / sets;
+  if (reps < 1 || reps > 12) return null;
+  return reps <= 1 ? l.weight : l.weight * (1 + reps / 30);
+}

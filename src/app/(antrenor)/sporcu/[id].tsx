@@ -9,6 +9,8 @@ import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Sub, useWide 
 import { Achievements } from '@/components/Achievements';
 import { DevProfileView } from '@/components/DevProfile';
 import { InjuryPanel } from '@/components/Injuries';
+import { HealthPanel } from '@/components/HealthPanel';
+import { ProgressShare } from '@/components/ProgressShare';
 import { ParentInvite } from '@/components/ParentInvite';
 import { CmjStatus, CmjTrend } from '@/components/CmjPanel';
 import { useCmj } from '@/data/fatigue';
@@ -167,6 +169,10 @@ export default function SporcuDetay() {
       <InjuryPanel athleteId={p.id} coach />
 
       <CmjCard id={p.id} />
+
+      <ProgressShare athleteId={p.id} name={p.full_name} group={p.team_group} />
+
+      {(p.team_group === 'Sedanter' || p.team_group === 'Atlet') && <HealthPanel athleteId={p.id} mode="coach" />}
 
       <ParentInvite athleteId={p.id} coach />
 

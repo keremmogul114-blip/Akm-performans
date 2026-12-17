@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 import { ME } from '@/data/mock';
+import { write } from '@/lib/offline';
 import { Profile, supabase, trError } from '@/lib/supabase';
 
 export type Role = 'sporcu' | 'antrenor' | 'veli';
@@ -182,10 +183,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setLocal((p) => ({ ...p, wellness: [w, ...p.wellness.filter((x) => x.date !== w.date)] }));
         return null;
       }
-      const { error } = await supabase.from('wellness').upsert({
+      const { error } = await write('wellness', 'upsert', [{
         athlete_id: session.user.id, day: w.date, sleep: w.sleep, energy: w.energy, soreness: w.soreness, stress: w.stress, mood: w.mood,
         sleep_hours: w.hours ? Number(w.hours.replace(',', '.')) : null, prev_rpe: w.rpe ? Number(w.rpe) : null,
-      }, { onConflict: 'athlete_id,day' });
+      }], { onConflict: 'athlete_id,day', label: 'Günlük durum' });
       if (error) return trError(error.message);
       setRemoteWellness((p) => [w, ...p.filter((x) => x.date !== w.date)]);
       return null;

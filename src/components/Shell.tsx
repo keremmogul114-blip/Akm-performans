@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
+import { OfflineBar } from '@/components/OfflineBar';
 import { useWide } from '@/components/ui';
 import { Mode, MODES, useMode } from '@/data/mode';
 import { useStore } from '@/data/store';
@@ -95,6 +96,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
           </View>
         </View>
         <View style={{ flex: 1 }}>
+          <OfflineBar />
           <Slot />
         </View>
       </View>
@@ -105,6 +107,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flex: 1 }}>
+        <OfflineBar top={insets.top} />
         <Slot />
       </View>
       {modes && <View style={{ backgroundColor: C.white, borderTopWidth: 1, borderColor: C.border2, paddingHorizontal: 10, paddingTop: 8 }}><ModeSwitch owner={owner} /></View>}

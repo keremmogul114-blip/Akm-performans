@@ -83,7 +83,7 @@ export default function Takvim() {
 
   return (
     <Screen title="Maç takvimi" sub="MD-3, MD-1 gibi günler bu takvime göre otomatik hesaplanır" maxWidth={800}>
-      <GroupPicker value={group} onChange={(g) => { setGroup(g); setMsg(''); }} />
+      <GroupPicker fixed="takim" value={group} onChange={(g) => { setGroup(g); setMsg(''); }} />
 
       <Card>
         <H2>Maç ekle · {groupLabel(group)}</H2>

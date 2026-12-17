@@ -91,7 +91,7 @@ export default function FitnessYaz() {
     <Screen title="Fitness programı" sub="Salon üyeleri için gün gün program · haftalık hacim ve kuvvet takibi" maxWidth={1100}>
       <Card>
         <H2>Üye seç</H2>
-        <GroupPicker value={group} onChange={setGroup} />
+        <GroupPicker fixed="bireysel" value={group} onChange={setGroup} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {list.length === 0 ? <Sub>Bu grupta kayıtlı kişi yok.</Sub> : list.map((p) => <Chip key={p.id} text={p.name} on={who === p.id} onPress={() => { setWho(p.id); setDay(0); setMsg(null); }} />)}
         </View>

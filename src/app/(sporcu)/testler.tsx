@@ -3,6 +3,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
 import { Pressable } from 'react-native';
+import { ProgressShare } from '@/components/ProgressShare';
 import { Btn, Card, Chip, Grid, H2, NormBadge, Row, Screen, Segmented, Sub, SubTabs } from '@/components/ui';
 import { TEST_TABS } from '@/data/tabs';
 import { router } from 'expo-router';
@@ -166,6 +167,7 @@ export default function Testler() {
           </Card>
         )}
       </Grid>
+      {!demo && profile && <ProgressShare athleteId={profile.id} name={profile.full_name} group={profile.team_group} />}
     </Screen>
   );
 }

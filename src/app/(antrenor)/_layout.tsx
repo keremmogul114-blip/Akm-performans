@@ -10,6 +10,7 @@ export const ITEMS: NavItem[] = [
   { href: '/dongu', label: 'Haftalık döngü', short: 'Döngü', icon: 'calendar', mode: 'takim', tab: 'takim' },
   { href: '/program-yaz', label: 'Program', icon: 'file', tab: 'bireysel' },
   { href: '/hareketler', label: 'Hareket kütüphanesi', icon: 'dumbbell' },
+  { href: '/sezon', label: 'Sezon planı', icon: 'flag', mode: 'takim' },
   { href: '/takvim', label: 'Maç takvimi', short: 'Maçlar', icon: 'flag', mode: 'takim', tab: 'takim' },
   { href: '/yoklama', label: 'Yoklama', icon: 'check', mode: 'takim', tab: 'takim' },
   { href: '/gps-yukle', label: 'GPS', icon: 'gps', mode: 'takim' },

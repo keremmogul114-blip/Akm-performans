@@ -1,13 +1,14 @@
 // Paket, kalan seans, randevular ve ödeme durumu (salt okunur): sporcu ve veli görünümü
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { SlotBooking } from '@/components/SlotBooking';
 import { Card, H2, Pill, Row, Sub } from '@/components/ui';
 import { APPT_STATUS, apptTime, localDay, pkgState, tl, useClients } from '@/data/clients';
 import { longDate, trDate } from '@/lib/dates';
 import { C, F } from '@/theme';
 
 export function PackageView({ athleteId }: { athleteId: string }) {
-  const { data, err } = useClients(athleteId);
+  const { data, err, reload } = useClients(athleteId);
   if (!data) return <ActivityIndicator color={C.green} />;
   const now = new Date().toISOString();
   const upcoming = data.appts.filter((a) => a.starts_at >= now && a.status === 'planli').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
@@ -34,16 +35,7 @@ export function PackageView({ athleteId }: { athleteId: string }) {
           {act.s.warn && <Text style={{ fontFamily: F.b, fontSize: 13, color: C.warnBg }}>Paket bitmek üzere. Devam etmek için antrenörle yeni paketi planlayın.</Text>}
         </Card>
       )}
-      <Card style={{ gap: 0, paddingVertical: 6 }}>
-        <H2 style={{ marginVertical: 8 }}>Yaklaşan randevular</H2>
-        {upcoming.length === 0 && <Sub style={{ fontSize: 14, paddingBottom: 8 }}>Planlı randevu yok.</Sub>}
-        {upcoming.map((a) => (
-          <Row key={a.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 10 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 15, flex: 1 }}>{longDate(localDay(a.starts_at))}</Text>
-            <Text style={{ fontFamily: F.h, fontSize: 15 }}>{apptTime(a.starts_at)}</Text>
-          </Row>
-        ))}
-      </Card>
+      <SlotBooking athleteId={athleteId} upcoming={upcoming} onChange={reload} />
       {data.appts.some((a) => a.starts_at < now) && (
         <Card style={{ gap: 0, paddingVertical: 6 }}>
           <H2 style={{ marginVertical: 8 }}>Geçmiş seanslar</H2>

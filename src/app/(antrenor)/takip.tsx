@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { Platform, Text } from 'react-native';
 
 import { GroupPicker } from '@/components/GroupPicker';
+import { PhaseBanner } from '@/components/PhaseBanner';
+import { phaseOn, usePhases } from '@/data/season';
+import { isTeam } from '@/data/groups';
 import { Tracking } from '@/components/Tracking';
 import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
 import { addDays, mondayOf, today, trDate } from '@/lib/dates';
@@ -19,6 +22,7 @@ export default function Takip() {
   const [people, setPeople] = useState<Profile[]>([]);
   const [group, setGroup] = useState('Tümü');
   const [one, setOne] = useState<string | null>(a ?? null);
+  const { list: phases } = usePhases(isTeam(group) ? group : '—'); // yalnız takım gruplarında sezon planı
 
   useEffect(() => {
     if (demo) return;
@@ -39,11 +43,12 @@ export default function Takip() {
   return (
     <Screen title="Takip" sub="Antrenman yükü ve katılım · günlük, haftalık, aylık" maxWidth={1000}>
       <GroupPicker value={group} onChange={(g) => { setGroup(g); setOne(null); }} people={people.map((p) => p.team_group)} all />
+      {isTeam(group) && <PhaseBanner list={phases} />}
       <Row style={{ flexWrap: 'wrap' }}>
         <Chip text="Takım ortalaması" on={!one} onPress={() => setOne(null)} />
         {inGroup.map((p) => <Chip key={p.id} text={p.full_name} on={one === p.id} onPress={() => setOne(p.id)} />)}
       </Row>
-      {people.length > 0 && <Tracking key={ids.join(',')} ids={ids} names={names} />}
+      {people.length > 0 && <Tracking key={ids.join(',')} ids={ids} names={names} target={isTeam(group) ? phaseOn(phases)?.load_target ?? null : null} />}
       {people.length > 0 && Platform.OS === 'web' && <ExcelCard people={people.filter((p) => ids.includes(p.id))} label={one ? names[one] : group === 'Tümü' ? 'Tüm sporcular' : group} />}
     </Screen>
   );
