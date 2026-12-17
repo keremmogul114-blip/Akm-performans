@@ -6,7 +6,7 @@ import { GroupPicker } from '@/components/GroupPicker';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { WeekNav, WeekStrip } from '@/components/Week';
 import { ProgramLibrary } from '@/components/ProgramLibrary';
-import { groupLabel } from '@/data/groups';
+import { allOf, groupLabel } from '@/data/groups';
 import { GROUPS, loadMatches, Match, MD_LABELS, newItemId, PItem, Program, PROGRAM_COLS } from '@/data/program';
 import { useStore } from '@/data/store';
 import { addDays, dayShort, longDate, mdLabel, mondayOf, parseTr, today, trDate } from '@/lib/dates';
@@ -133,7 +133,7 @@ export default function ProgramYaz() {
               <H2 style={{ fontSize: 18 }}>{p.title}</H2>
               <Sub>{[!p.day && p.md_label ? `${p.md_label} programı` : null, p.place, `${p.items.length} hareket`, p.target_rpe ? `hedef RPE ${p.target_rpe}` : null].filter(Boolean).join(' · ')}</Sub>
             </View>
-            <Pill text={p.athlete_id ? nameOf(p.athlete_id) : `Tüm ${groupLabel(p.team_group)}`} tone={p.athlete_id ? 'run' : 'mute'} />
+            <Pill text={p.athlete_id ? nameOf(p.athlete_id) : allOf(p.team_group)} tone={p.athlete_id ? 'run' : 'mute'} />
           </Row>
           <View style={{ backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 4 }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text2 }}>{week ? 'Bu hafta tamamlama' : 'Tamamlayan'}: {doneBy.length}{week ? '' : ` / ${targets.length}`}</Text>
@@ -196,7 +196,7 @@ export default function ProgramYaz() {
           <H2>{draft.id ? (draft.md ? `${draft.md} programını düzenle` : 'Programı düzenle') : draft.md ? `Yeni ${draft.md} programı` : 'Yeni program'}</H2>
           <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>KİME</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <Chip text={group === 'Genel üye' ? 'Tüm bireysel üyeler' : `Tüm ${group}`} on={draft.who === 'grup'} onPress={() => setDraft({ ...draft, who: 'grup' })} />
+            <Chip text={allOf(group)} on={draft.who === 'grup'} onPress={() => setDraft({ ...draft, who: 'grup' })} />
             {aths.map((a) => <Chip key={a.id} text={`${a.athlete_no ?? ''} · ${a.full_name}`} on={draft.who === a.id} onPress={() => setDraft({ ...draft, who: a.id })} />)}
           </View>
           {aths.length === 0 && <Sub>Bu grupta kayıtlı sporcu yok; program gruba yazılır, sporcular kayıt olunca görür.</Sub>}

@@ -17,7 +17,7 @@ export const ATHLETES: Athlete[] = [
   { no: 11, name: 'Mert Kaya', group: 'U19', position: 'Stoper', status: 'Dikkat', note: 'ACWR 1,6' },
   { no: 10, name: 'Ece Demir', group: 'U15', position: 'Orta saha', status: 'Hazır' },
   { no: 9, name: 'Burak Şahin', group: 'U15', position: 'Forvet', status: 'Yorgun' },
-  { no: 8, name: 'Zeynep Arslan', group: 'Genel üye', position: '—', status: 'Durum yok' },
+  { no: 8, name: 'Zeynep Arslan', group: 'Sedanter', position: '—', status: 'Durum yok' },
   { no: 7, name: 'Can Öztürk', group: 'U19', position: 'Kaleci', status: 'Hazır' },
 ];
 

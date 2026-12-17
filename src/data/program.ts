@@ -14,7 +14,7 @@ export type Match = {
   squad?: 'A' | 'B' | null; low_minutes?: string[]; // 0008 ile gelir
 };
 
-export const GROUPS = ['U15', 'U17', 'U19', 'Genel üye'];
+export const GROUPS = ['U15', 'U17', 'U19', 'Atlet', 'Sedanter'];
 export const MD_LABELS = ['MD-5', 'MD-4', 'MD-3', 'MD-2', 'MD-1', 'MD', 'MD+1', 'MD+2', 'MD+3'];
 // '*': 0008 çalıştırılmamışsa da (squad / low_minutes yoksa) sorgu bozulmasın
 export const MATCH_COLS = '*';

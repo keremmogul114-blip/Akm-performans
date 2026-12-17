@@ -19,7 +19,7 @@ const emptyDay = (i: number): FitDay => ({ name: `${i + 1}. gün`, items: [] });
 export default function FitnessYaz() {
   const { demo } = useStore();
   const { a } = useLocalSearchParams<{ a?: string }>();
-  const [group, setGroup] = useState('Genel üye');
+  const [group, setGroup] = useState('Sedanter');
   const [people, setPeople] = useState<P[]>([]);
   const [who, setWho] = useState<string | undefined>(a);
   const { plan, logs, reload } = useFitPlan(who);
