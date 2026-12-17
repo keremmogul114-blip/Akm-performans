@@ -23,6 +23,7 @@ export default function Danisanlar() {
   const start = addDays(mondayOf(today()), offset * 7);
   const [day, setDay] = useState(today());
   const [q, setQ] = useState('');
+  const [reminded, setReminded] = useState<Record<number, 'ok' | 'hata'>>({});
   useEffect(() => { setDay(offset === 0 ? today() : start); }, [offset]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -41,6 +42,17 @@ export default function Danisanlar() {
   const month = today().slice(0, 7);
   const monthPaid = pays.filter((x) => x.paid_on.slice(0, 7) === month).reduce((s, x) => s + Number(x.amount), 0);
   const warns = states.filter((x) => x.s.warn);
+  // Biten ve son 30 gündür yenilenmeyen paketler (sporcunun en yeni paketi bitmişse)
+  const newest = new Map<string, string>();
+  pkgs.forEach((p) => { if ((newest.get(p.athlete_id) ?? '') < p.starts_on) newest.set(p.athlete_id, p.starts_on); });
+  const lapsed = states.filter((x) => x.s.done && newest.get(x.p.athlete_id) === x.p.starts_on && (!x.p.ends_on || x.p.ends_on >= addDays(today(), -30)));
+  const remind = async (x: (typeof states)[number]) => {
+    const { data: u } = await supabase.auth.getUser();
+    const what = x.s.done ? 'paketin bitti' : x.s.left != null && x.s.left <= 2 ? `paketinde ${x.s.left} seans kaldı` : `paketin ${x.s.daysLeft} gün sonra bitiyor`;
+    const { error } = await supabase.from('messages').insert({ sender_id: u.user?.id, athlete_id: x.p.athlete_id, kind: 'hatirlatma',
+      body: `Merhaba, ${x.p.name} ${what}.${x.s.debt > 0 ? ` Kalan ödeme ${tl(x.s.debt)}.` : ''} Devam etmek istersen yeni paketi birlikte planlayalım.` });
+    setReminded((r) => ({ ...r, [x.p.id]: error ? 'hata' : 'ok' }));
+  };
   const dayAppts = appts.filter((a) => localDay(a.starts_at) === day).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 
   const setStatus = async (a: Appt, status: Appt['status']) => {
@@ -60,18 +72,27 @@ export default function Danisanlar() {
         <Stat l="Toplam alacak" v={tl(debt)} tone={debt > 0 ? 'warn' : 'ok'} />
         <Stat l="Bu ay tahsilat" v={tl(monthPaid)} />
         <Stat l="Bu hafta randevu" v={String(appts.filter((a) => localDay(a.starts_at) >= start && localDay(a.starts_at) <= addDays(start, 6) && a.status !== 'iptal').length)} />
-        <Stat l="Biten / bitmek üzere" v={String(warns.length)} tone={warns.length ? 'warn' : undefined} />
+        <Stat l="Yenilenecek paket" v={String(warns.length + lapsed.length)} tone={warns.length + lapsed.length ? 'warn' : undefined} />
       </View>
 
-      {warns.length > 0 && (
-        <Card style={{ borderWidth: 2, borderColor: C.warnBg }}>
-          <H2>Yenileme zamanı yaklaşanlar</H2>
-          {warns.map(({ p, s }) => (
-            <Pressable key={p.id} onPress={() => setSel(p.athlete_id)}>
-              <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>
-                {name(p.athlete_id)} · {p.name} · {s.left != null ? `${s.left} seans kaldı` : ''}{s.daysLeft != null && s.daysLeft <= 7 ? ` · ${s.daysLeft} gün sonra bitiyor` : ''}{s.debt > 0 ? ` · ${tl(s.debt)} borç` : ''}
-              </Text>
-            </Pressable>
+      {(warns.length > 0 || lapsed.length > 0) && (
+        <Card style={{ borderWidth: 2, borderColor: C.warnBg, gap: 4 }}>
+          <H2>Yenilenecek paketler</H2>
+          <Sub>Sporcuya ve velisine otomatik bildirim gider (2 seans ya da 7 gün kala, bir de bitince). İstersen "Hatırlat" ile mesaj da atabilirsin.</Sub>
+          {[...lapsed, ...warns].map((x) => (
+            <Row key={x.p.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8, flexWrap: 'wrap' }}>
+              <Pressable onPress={() => setSel(x.p.athlete_id)} style={{ flex: 1, minWidth: 200 }}>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{name(x.p.athlete_id)} <Text style={{ fontFamily: F.r, color: C.text3 }}>· {x.p.name}</Text></Text>
+                <Text style={{ fontFamily: F.s, fontSize: 13, color: x.s.done ? C.bad : C.warn }}>
+                  {[x.s.done ? `Bitti${x.p.ends_on && x.s.expired ? ` · ${trDate(x.p.ends_on)}` : ''} · yenilenmedi` : null,
+                    !x.s.done && x.s.left != null ? `${x.s.left} seans kaldı` : null,
+                    !x.s.done && x.s.daysLeft != null && x.s.daysLeft <= 7 ? `${x.s.daysLeft} gün sonra bitiyor` : null,
+                    x.s.debt > 0 ? `${tl(x.s.debt)} borç` : null].filter(Boolean).join(' · ')}
+                </Text>
+              </Pressable>
+              {reminded[x.p.id] === 'ok' ? <Pill text="Mesaj gitti ✓" tone="ok" />
+                : <Btn title={reminded[x.p.id] === 'hata' ? 'Tekrar dene' : 'Hatırlat'} kind="ghost" onPress={() => remind(x)} style={{ minHeight: 38, paddingHorizontal: 14 }} />}
+            </Row>
           ))}
         </Card>
       )}

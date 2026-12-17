@@ -99,6 +99,7 @@ export default function Kayit() {
         <Check on={v.kvkk_consent} onPress={() => set('kvkk_consent', !v.kvkk_consent)}>
           Test, antrenman, sağlık ve GPS verilerimin AKM Atletik Performans tarafından performans takibi amacıyla işlenmesine KVKK kapsamında açık rıza veriyorum.
         </Check>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/kvkk')}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>Aydınlatma metnini oku</Text></Pressable>
         {minor && (
           <Check on={v.parent_consent} onPress={() => set('parent_consent', !v.parent_consent)}>
             18 yaşından küçük olduğum için velimin bu kayda ve veri işlemeye onay verdiğini beyan ederim.

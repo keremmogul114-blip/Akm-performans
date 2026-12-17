@@ -64,6 +64,7 @@ export default function VeliKayit() {
             Velisi olduğum sporcunun test, antrenman, sağlık ve GPS verilerinin AKM Atletik Performans tarafından performans takibi amacıyla işlenmesine ve bu verileri görmeme KVKK kapsamında açık rıza veriyorum. Kendi ad ve e-posta bilgilerimin hesap için işlenmesini kabul ediyorum.
           </Text>
         </Pressable>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/kvkk')}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>Aydınlatma metnini oku</Text></Pressable>
       </Card>
       {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{err}</Text> : null}
       <Btn title={busy ? 'Kaydediliyor…' : 'Kayıt ol'} onPress={submit} disabled={busy} />

@@ -6,6 +6,7 @@ import { GroupPicker } from '@/components/GroupPicker';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { WeekNav, WeekStrip } from '@/components/Week';
 import { ProgramLibrary } from '@/components/ProgramLibrary';
+import { findEx, suggest, useLibrary } from '@/data/library';
 import { allOf, groupLabel } from '@/data/groups';
 import { GROUPS, loadMatches, Match, MD_LABELS, newItemId, PItem, Program, PROGRAM_COLS } from '@/data/program';
 import { useStore } from '@/data/store';
@@ -37,6 +38,7 @@ export default function ProgramYaz() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const { list: lib } = useLibrary();
 
   const load = useCallback(async () => {
     if (demo) { setLoading(false); return; }
@@ -223,6 +225,20 @@ export default function ProgramYaz() {
                 </Row>
               </Row>
               <Field value={e.name} onChangeText={(t) => setItem(i, { name: t })} placeholder="Hareket · ör. Barbell Front Squat" />
+              {(() => {
+                const hit = findEx(lib, e.name); const sug = suggest(lib, e.name);
+                if (hit) return <Text style={{ fontFamily: F.s, fontSize: 12, color: C.greenDark }}>✓ Kütüphanede{hit.video_url ? ' · video var' : ''}{hit.cues ? ' · ipucu var' : ''}</Text>;
+                return sug.length ? (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {sug.map((x) => (
+                      <Pressable key={x.id} accessibilityRole="button" onPress={() => setItem(i, { name: x.name, target: e.target || x.category || '' })}
+                        style={{ borderRadius: 14, borderWidth: 1, borderColor: C.greenLine, backgroundColor: C.greenLight, paddingHorizontal: 10, paddingVertical: 5 }}>
+                        <Text style={{ fontFamily: F.s, fontSize: 13, color: C.greenDark }}>{x.name}{x.video_url ? ' ▶' : ''}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null;
+              })()}
               <Row style={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
                 <View style={{ flexBasis: 150, flexGrow: 1 }}><Field value={e.dose ?? ''} onChangeText={(t) => setItem(i, { dose: t })} placeholder="Doz · 4 × 5 · 70 kg" /></View>
                 <View style={{ flexBasis: 150, flexGrow: 1 }}><Field value={e.target ?? ''} onChangeText={(t) => setItem(i, { target: t })} placeholder="Hedef · Quadriceps" /></View>

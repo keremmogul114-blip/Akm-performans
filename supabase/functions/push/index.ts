@@ -1,6 +1,7 @@
 // Anlık bildirim gönderici. Yalnız veritabanı tetikleyicisi ve zamanlanmış görev çağırır (x-hook-secret).
 // { type: 'message', id } → mesajın alıcılarına; { type: 'daily' } → bugün günlük durumunu girmeyen sporculara;
-// { type: 'weekly' } → pazartesi antrenörlere haftalık özet; { type: 'monthly' } → ayın 1'i velilere ve sporculara aylık rapor.
+// { type: 'weekly' } → pazartesi antrenörlere haftalık özet; { type: 'monthly' } → ayın 1'i velilere ve sporculara aylık rapor;
+// { type: 'packages' } → her gün: paketi bitmek üzere/biten sporcu ve velisine, özet antrenörlere.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -128,9 +129,51 @@ async function monthly() {
   return sent;
 }
 
+// Paket: 2 seans kaldı / 7 gün kaldı / bitti. Her uyarı paket başına bir kez (package_notices).
+async function packages() {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const [{ data: pk }, { data: ap }, { data: pay }, { data: sent }, { data: gs }] = await Promise.all([
+    db.from('packages').select('id, athlete_id, name, sessions_total, price, starts_on, ends_on, profiles(full_name)'),
+    db.from('appointments').select('package_id, status').in('status', ['yapildi', 'gelmedi']),
+    db.from('payments').select('package_id, amount'),
+    db.from('package_notices').select('package_id, kind'),
+    db.from('guardians').select('parent_id, athlete_id'),
+  ]);
+  const done = new Set((sent ?? []).map((x) => `${x.package_id}:${x.kind}`));
+  // Sporcunun daha yeni bir paketi varsa eskisi için uyarı yok
+  const newest = new Map<string, string>();
+  for (const p of pk ?? []) if ((newest.get(p.athlete_id) ?? '') < p.starts_on) newest.set(p.athlete_id, p.starts_on);
+  let sentN = 0; const forCoach: string[] = [];
+  for (const p of (pk ?? []) as unknown as { id: number; athlete_id: string; name: string; sessions_total: number | null; price: number; starts_on: string; ends_on: string | null; profiles: { full_name: string } | null }[]) {
+    if (newest.get(p.athlete_id) !== p.starts_on) continue;
+    const used = (ap ?? []).filter((a) => a.package_id === p.id).length;
+    const left = p.sessions_total != null ? p.sessions_total - used : null;
+    const dLeft = p.ends_on ? days(today, p.ends_on) : null;
+    const debt = Number(p.price) - (pay ?? []).filter((x) => x.package_id === p.id).reduce((s, x) => s + Number(x.amount), 0);
+    const ended = (left != null && left <= 0) || (dLeft != null && dLeft < 0);
+    const kind = ended ? 'bitti' : left != null && left <= 2 ? 'az_seans' : dLeft != null && dLeft <= 7 ? 'bitiyor' : null;
+    if (!kind || done.has(`${p.id}:${kind}`)) continue;
+    if (ended && dLeft != null && dLeft < -14) continue; // çok eski bitmiş paket için geç uyarı yok
+    const first = p.profiles?.full_name?.split(' ')[0] ?? '';
+    const what = kind === 'bitti' ? 'paketi bitti' : kind === 'az_seans' ? `paketinde ${left} seans kaldı` : `paketi ${dLeft} gün sonra bitiyor`;
+    const borc = debt > 0 ? ` Kalan ödeme ${Math.round(debt).toLocaleString('tr-TR')} ₺.` : '';
+    await db.from('package_notices').insert({ package_id: p.id, kind });
+    sentN += await sendTo([p.athlete_id], () => ({ title: 'Paket hatırlatması', body: `${p.name}: ${kind === 'bitti' ? 'paketin bitti' : kind === 'az_seans' ? `${left} seansın kaldı` : `paketin ${dLeft} gün sonra bitiyor`}. Yenilemek için antrenörünle konuş.${borc}`, url: '/paketim' }));
+    const parents = (gs ?? []).filter((g) => g.athlete_id === p.athlete_id).map((g) => g.parent_id);
+    sentN += await sendTo(parents, () => ({ title: 'Paket hatırlatması', body: `${first} için ${p.name} ${what}.${borc}`, url: '/odemeler' }));
+    forCoach.push(`${first} (${kind === 'bitti' ? 'bitti' : kind === 'az_seans' ? `${left} seans` : `${dLeft} gün`})`);
+  }
+  if (forCoach.length) {
+    const { data: coaches } = await db.from('profiles').select('id').eq('role', 'antrenor');
+    sentN += await sendTo((coaches ?? []).map((c) => c.id), () => ({ title: 'Yenilenecek paketler', body: forCoach.slice(0, 6).join(', ') + (forCoach.length > 6 ? ` +${forCoach.length - 6}` : ''), url: '/danisanlar' }));
+  }
+  return sentN;
+}
+
 Deno.serve(async (req) => {
   if (req.headers.get('x-hook-secret') !== Deno.env.get('HOOK_SECRET')) return new Response('yetkisiz', { status: 401 });
   const p = await req.json().catch(() => ({}));
-  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : p.type === 'monthly' ? await monthly() : 0;
+  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : p.type === 'monthly' ? await monthly() : p.type === 'packages' ? await packages() : 0;
   return Response.json({ sent });
 });

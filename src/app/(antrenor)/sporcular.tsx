@@ -4,6 +4,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useMode } from '@/data/mode';
 import { ALL_GROUPS, groupLabel, inGroup } from '@/data/groups';
+import { DeletionRequests } from '@/components/DeletionRequests';
 import { GroupPicker } from '@/components/GroupPicker';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
@@ -179,6 +180,7 @@ export default function Sporcular() {
           </Card>
         </Pressable>
       )}
+      {!demo && <DeletionRequests />}
       {!demo && (pending.length > 0 || pMsg) && (
         <Card style={{ borderWidth: 2, borderColor: C.greenLine }}>
           <Row style={{ justifyContent: 'space-between' }}>

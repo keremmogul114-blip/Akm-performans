@@ -4,6 +4,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { KvkkCard } from '@/components/KvkkCard';
 import { ParentInvite } from '@/components/ParentInvite';
 import { Icon } from '@/components/Icon';
 import type { NavItem } from '@/components/Shell';
@@ -133,6 +134,8 @@ export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: Reac
       {!demo && profile?.role === 'sporcu' && <ParentInvite athleteId={profile.id} />}
 
       {!demo && <PushCard coach={isCoach} parent={profile?.role === 'veli'} />}
+
+      {!demo && !isCoach && <KvkkCard />}
 
       <InstallHint />
 

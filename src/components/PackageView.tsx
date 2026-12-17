@@ -17,7 +17,7 @@ export function PackageView({ athleteId }: { athleteId: string }) {
     <>
       {err ? <Sub style={{ color: C.bad }}>{err}</Sub> : null}
       {!act ? (
-        <Card><H2>Aktif paket yok</H2><Sub style={{ fontSize: 14 }}>Bireysel antrenman paketi için antrenörle görüşebilirsiniz.</Sub></Card>
+        <Card><H2>Aktif paket yok</H2><Sub style={{ fontSize: 14 }}>{pk.length ? `Son paket (${pk[0].p.name}) bitti. ` : ''}Bireysel antrenman paketi için antrenörle görüşebilirsiniz.</Sub></Card>
       ) : (
         <Card style={{ backgroundColor: C.black }}>
           <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.emerald }}>AKTİF PAKET</Text>
@@ -31,6 +31,7 @@ export function PackageView({ athleteId }: { athleteId: string }) {
           <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>
             {[act.p.ends_on ? `Bitiş ${trDate(act.p.ends_on)}` : null, act.s.debt > 0 ? `Kalan ödeme ${tl(act.s.debt)}` : 'Ödendi ✓'].filter(Boolean).join(' · ')}
           </Text>
+          {act.s.warn && <Text style={{ fontFamily: F.b, fontSize: 13, color: C.warnBg }}>Paket bitmek üzere. Devam etmek için antrenörle yeni paketi planlayın.</Text>}
         </Card>
       )}
       <Card style={{ gap: 0, paddingVertical: 6 }}>

@@ -5,6 +5,7 @@ import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-nati
 import { FitTracker } from '@/components/FitTracker';
 import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
 import { currentWeek, dayVolume, FitLog, logKey, num, targetReps, useFitPlan, volumeOf } from '@/data/fitness';
+import { ExerciseHelp } from '@/components/ExerciseHelp';
 import { muscleLabel } from '@/data/exercises';
 import { useStore } from '@/data/store';
 import { supabase } from '@/lib/supabase';
@@ -95,6 +96,7 @@ export default function Fitness() {
                 <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{i + 1}. {it.exercise}</Text>
                 <Sub style={{ fontSize: 13 }}>{[muscleLabel(it.muscle), it.sets && it.reps ? `${it.sets} × ${it.reps}` : null, it.rest ? `${it.rest} sn dinlenme` : null].filter(Boolean).join(' · ')}</Sub>
                 {it.note ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.greenDark }}>{it.note}</Text> : null}
+                <ExerciseHelp name={it.exercise} indent={0} />
               </View>
               <Row>
                 <Box label="Ağırlık (kg)" value={vals[it.id]?.w ?? ''} onChange={(t) => set(it.id, 'w', t)} a11y={`${it.exercise} ağırlık`} />
