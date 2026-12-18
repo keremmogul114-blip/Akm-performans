@@ -1,0 +1,77 @@
+# AKM Atletik Performans – Uygulama Özeti
+
+Bir performans antrenörünün (futbol odaklı, bireysel sporcular) sporcularını, velilerini ve antrenmanlarını yönettiği uygulama. Telefon, tablet ve web'de çalışır; masaüstüne/telefona uygulama olarak kurulabilir (PWA) ve internetsiz de kullanılabilir.
+
+**Teknik altyapı:** Expo (React Native + web), Expo Router, TypeScript. Veritabanı ve giriş: Supabase (PostgreSQL, satır bazlı yetki/RLS, 25 migration). Yayın: GitHub Actions → GitHub Pages.
+
+**Öncelik:** Erişilebilirlik ve kullanım kolaylığı (büyük dokunma alanları, ekran okuyucu etiketleri, her sayfada "i" yardım düğmesi). Şu an odak Bireysel sporcular; Takım tarafı sonra.
+
+**Gizlilik:** T.C. kimlik no toplanmaz. Sporcuların çoğu reşit değil → KVKK onayı ve veli onayı var. Profil fotoğrafları gizli. CMJ videoları cihazdan çıkmaz. Veriler yuvarlanmaz, kaynakta ne yazıyorsa o saklanır/gösterilir.
+
+---
+
+## 3 rol
+
+### 1. Antrenör
+- **Sporcular:** Liste, arama (forma numarası ya da ad), sporcu detay sayfası, Excel'den toplu sporcu ekleme. Sporcular "Sporcu" ve "Sedanter" diye ayrılır, takım adı profilde görünür.
+- **Program oluştur:** Sporcu seçilir (numara/ad ile arama) → Salon programı yazılır (Saha kısmı şimdilik kapalı). Yanında sporcunun son 21 gündeki takım (kulüp) antrenmanı raporları görünür.
+  - Egzersiz ekleme iki sekme: **Fitness** (kas gruplarına göre) ve **EXOS** (aşağıda).
+- **Antrenman merkezi:** Gün / Hafta / Ay / Yıl görünümü, saha programı yazma, metinden program okuma (yapıştırılan metni kurallı okur, video linklerini hareketin yanına koyar), program şablonları, seans planlama, sezon planı, döngü (periyotlama).
+- **Testler:** Test girişi, norm tabloları, CMJ (kamerayla sıçrama ölçümü), gelişim takibi.
+- **GPS:** Maç/antrenman GPS dosyası yükleme.
+- **Tanita (vücut analizi):** Tablo, PDF/dosyadan aktarma, değerler yuvarlanmadan saklanır.
+- **Maç takvimi ve MD:** Antrenör maç verisi girerse MD (maç günü) mantığı devreye girer (MD-3 vb.).
+- **Takip ve rapor:** Yük (AU = süre × RPE), katılım, yorgunluk, haftalık otomatik özet, aylık veli raporu, Excel'e aktarma, gelişim kartı paylaşımı.
+- **Yoklama.**
+- **Paket ve randevu:** Paket takibi, paket bitiş hatırlatması, online randevu (boş saat açılır, sporcu/veli seçer).
+- **Mesajlar (gelen kutusu)**, yeni seans bildirimi.
+- **Hareket kütüphanesi:** ~883 hareket, her biri YouTube linkiyle.
+- **Hesap:** Şifre, profil, KVKK veri indirme/silme talepleri.
+
+### 2. Sporcu
+- **Ana sayfa:** Hızlı erişim düğmeleri, "Hocana yaz".
+- **Antrenman / Fitness programım:** Hocanın yazdığı programı görür, sonuç girer (kilo, tekrar, işaretleme + sonuç yazma).
+- **Antrenman günlüğü:** Takım/kulüp antrenmanında ne yaptığını, süre, RPE, ağrı bilgisini hocaya gönderir.
+- **Kulüp ve maç:** Maçlarım, dakika vs.
+- **Durum / Takibim:** Günlük iyi oluş (uyku, ağrı, yorgunluk), yük grafiği.
+- **Testlerim, Gelişim, Sıçrama (CMJ), Rozetler.**
+- **GPS verilerim:** Kendisi de GPS dosyası yükleyebilir.
+- **Vücut analizim:** Kendi Tanita raporunu yükler (yalnız kendi ölçümü kabul edilir, değerler yuvarlanmaz).
+- **Sakatlık:** Birden çok vücut bölgesi seçerek bildirim.
+- **Sağlığım** (Sedanter üyeler için sağlık takibi), **Randevu ve paketim**, **Hesabım**.
+
+### 3. Veli
+- **Çocuğum:** Çocuğun antrenman, test, gelişim bilgileri.
+- **Paket ve ödeme**, aylık veli raporu.
+- KVKK / veli onayı ile kayıt.
+
+---
+
+## EXOS egzersiz kütüphanesi (program editöründe)
+EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan bilgi tutulur; "Kaynakta belirtilmemiş" alanlar alınmaz. Kaynakta doz varsa tekrar alanına aynen gelir (ör. "2x5 tekrar", "4 x 10 m/yds").
+
+| Dal | Hareket | Gruplar |
+|---|---|---|
+| Pillar Prep | 24 | Yumuşak doku, Mobilite, Stabilizasyon |
+| Movement Prep | 70 | Genel hareket, Kalça aktivasyonu, Dinamik esneklik, Hareket becerisi entegrasyonu, Nöral aktivasyon |
+| Plyometrics | 56 | Doğrusal/yanal · dikey/yatay, Yanal-medial, 45°, Doğrusal odak, Çok yönlü odak, Maksimum sürat, Mentorluk pratikleri |
+| Movement Skills | 44 | İvmelenme, Maksimum sürat, Çok yönlü (shuffle/cut, crossover, kapalı beceriler) – reaktif / reaktif değil |
+| Movement Based Program Design (kuvvet) | 85 | Üst gövde itiş/çekiş · yatay/dikey, Alt gövde itiş/çekiş, Rotasyonel stabilite/itici. Primary / Secondary / Complementary / Accessory rol etiketi |
+| Medicine Ball | 30 | Doğrusal, Rotasyonel |
+| ESD (enerji sistemleri) | 5 | Yeşil bölge, Kırmızı bölge, Anaerobik alaktik (protokol seçenekleriyle) |
+| Regeneration | 7 | Nöral, Mekanik, Metabolik |
+| **Toplam** | **321** | |
+
+---
+
+## Diğer özellikler
+- İnternetsiz çalışma: uygulama kabuğu önbellekte, kayıtlar internet gelince gönderilir (kayıt kuyruğu).
+- Kuvvet takibi: 1RM tahmini ve grafik.
+- AI destekli rapor altyapısı (sporcu adı gönderilmez) – API anahtarı henüz eklenmedi.
+- Her sayfada "i" yardım metni.
+
+## Henüz yapılmayan / bekleyenler
+- Takım (Saha) tarafı kapalı, ileride açılacak.
+- AI rapor için API anahtarı eklenmedi.
+- KVKK aydınlatma metni avukat kontrolünde.
+- EXOS'ta 326 olması beklenen hareketten 5'i eksik (kaynak listede gelmedi).
