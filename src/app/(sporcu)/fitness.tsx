@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { FitTracker } from '@/components/FitTracker';
+import { ExosRegenCard } from '@/components/ExosRegenCard';
 import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
 import { currentWeek, dayVolume, FitLog, logKey, num, targetReps, useFitPlan, volumeOf } from '@/data/fitness';
 import { ExerciseHelp } from '@/components/ExerciseHelp';
@@ -116,6 +117,7 @@ export default function Fitness() {
         <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text2 }}>Gün hacmi: {fmt(total || dayVolume(plan, logs, week, day))}</Text>
       </Row>
       {msg ? <Text style={{ fontFamily: F.b, fontSize: 14, color: msg.ok ? C.green : C.bad }}>{msg.t}</Text> : null}
+      <ExosRegenCard stressor={d.stressor} title="Antrenman sonrası toparlanma" />
       <Sub>Toplam tekrar: tüm setlerde yaptığın tekrarların toplamı (ör. 3 set × 10 = 30). Hacim = ağırlık × toplam tekrar.</Sub>
 
       <FitTracker plan={plan} logs={logs} />

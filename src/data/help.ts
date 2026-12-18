@@ -74,6 +74,9 @@ export const HELP: Record<string, Help> = {
     steps: [
       '"Sporcu ara"ya sporcunun numarasını (ör. 3) ya da adını yaz, listeden seç. Başka sporcuya geçmek için "Başka sporcu seç"e bas.',
       'Gün gün egzersiz, set, tekrar, dinlenme ve ağırlık gir; "Programı kaydet"e bas. Sporcu salon programında görür, haftalık ağırlıklarını girer; kuvvet takibi altta görünür.',
+      'EXOS: "EXOS 3 günlük bölünmeyi kur" ilk üç güne Mixed A, Mixed B, Total Body A yuvalarını bağlar. Gün kartındaki "EXOS seans akışı"nda faza ya da yuvaya dokununca ekleme listesi o gruba geçer; boş yuvalar numarayla, dolular ✓ ile görünür.',
+      'Seans şablonu (Acceleration, Absolute Speed, Multidirectional) blok odaklarını gösterir. "Seansın stresörü"nü seçersen (Nöral, Mekanik, Metabolik, Psikolojik) toparlanma önerisi sporcunun programında da çıkar.',
+      'EXOS → ESD: hazır bölge protokolleri (kaynak ve hesaplanan yüzde birlikte) ya da iş/dinlenme/tekrar girerek seans süresi ve yoğunluk hesaplanır; "programa ekle" ile güne eklenir. Plyometrics, Medicine Ball ve Movement Skills dallarında ilerleme süzgeçleri (başlatma, yön, duruş, reaksiyon) vardır.',
       'Yanda (telefonda altta) "Takım antrenmanında yaptıkları": sporcunun kulübünde yaptığı antrenman ve maçlar, süre, zorluk, ağrı ve notu. Programı buna göre ayarla.',
     ],
   },

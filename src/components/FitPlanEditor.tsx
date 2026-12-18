@@ -2,10 +2,14 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
+import { EsdCalc } from '@/components/EsdCalc';
+import { ExosDayGuide } from '@/components/ExosDayGuide';
+import { ExosRulesInfo } from '@/components/ExosRulesInfo';
 import { FitTracker } from '@/components/FitTracker';
 import { Btn, Card, Chip, Field, H2, Row, Segmented, Sub } from '@/components/ui';
 import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
-import { doseOf, roleOf, EXOS_CATS, EXOS_GROUPS, exosOf, isExosGroup } from '@/data/exos';
+import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf, isExosGroup } from '@/data/exos';
+import { FILTERS, SPLIT_TITLE, SPLITS } from '@/data/exosRules';
 import { FitDay, FitItem, useFitPlan } from '@/data/fitness';
 import { newItemId } from '@/data/program';
 import { supabase, trError } from '@/lib/supabase';
@@ -21,6 +25,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const [day, setDay] = useState(0);
   const [muscle, setMuscle] = useState(EXOS_GROUPS[0].k);
   const [custom, setCustom] = useState('');
+  const [flt, setFlt] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -44,6 +49,19 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
     const pp = exosOf(exercise, m);
     const item = pp ? { sets: '', reps: doseOf(pp), rest: '', note: pp.tr } : { sets: '3', reps: '8 - 12', rest: '90', note: '' };
     upDay({ ...d, items: [...d.items, { id: newItemId(), muscle: m, exercise, weight: '', ...item }] });
+  };
+  const addEsd = (a: { exercise: string; muscle: string; reps: string; note: string }) => {
+    if (d.items.length >= MAX_ITEMS) return setMsg({ ok: false, t: `Bir güne en çok ${MAX_ITEMS} egzersiz eklenir.` });
+    upDay({ ...d, items: [...d.items, { id: newItemId(), weight: '', sets: '', rest: '', ...a }] });
+  };
+  // EXOS 3 günlük bölünme: ilk üç güne şablonu bağlar (eksik günleri açar), mevcut egzersizlere dokunmaz
+  const applySplit = () => {
+    const nd = [...days];
+    SPLITS.forEach((sp, i) => {
+      const cur = nd[i] ?? emptyDay(i);
+      nd[i] = { ...cur, split: sp.k, name: cur.items.length || (cur.name && cur.name !== `${i + 1}. gün`) ? cur.name : `${sp.day} · ${sp.name}` };
+    });
+    setDays(nd.slice(0, MAX_DAYS)); setDay(0); setMsg(null);
   };
   const move = (i: number, dir: -1 | 1) => {
     const j = i + dir; if (j < 0 || j >= d.items.length) return;
@@ -69,6 +87,13 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
 
   const mus = [...EXOS_MUSCLES, ...MUSCLES].find((m) => m.k === muscle)!;
   const exosCat = EXOS_GROUPS.find((g) => g.k === muscle)?.cat;
+  const jump = (k: string) => { setMuscle(k); setFlt({}); };
+  // İlerleme süzgeci açıksa dalın tamamından süzülür; değilse seçili grup
+  const filters = FILTERS.filter((f) => exosCat && f.cats.includes(exosCat));
+  const activeF = filters.filter((f) => flt[f.k]);
+  const list: { e: string; g: string }[] = exosCat && activeF.length
+    ? EXOS.filter((x) => x.cat === exosCat && activeF.every((f) => f.o.find((o) => o.l === flt[f.k])!.test(x.pattern ?? '', x.sub))).map((x) => ({ e: x.en, g: x.grp }))
+    : mus.ex.map((e) => ({ e, g: mus.k }));
 
   if (plan === undefined) return <ActivityIndicator color={C.green} />;
   return (
@@ -84,6 +109,11 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
             <Row style={{ flexWrap: 'wrap' }}>
               {WEEK_OPTS.map((w) => <Chip key={w} text={`${w} hafta`} on={weeks === w} onPress={() => setWeeks(w)} />)}
             </Row>
+            <Row style={{ flexWrap: 'wrap' }}>
+              <Btn title="EXOS 3 günlük bölünmeyi kur" kind="ghost" onPress={applySplit} />
+              <Sub>{SPLIT_TITLE}: ilk üç güne Mixed A, Mixed B, Total Body A yuvaları bağlanır; eklediğin egzersizler silinmez.</Sub>
+            </Row>
+            <ExosRulesInfo />
           </Card>
 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -103,6 +133,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
               )}
             </Row>
             {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Aşağıdan kas grubu seçip egzersiz ekle.</Sub>}
+            <ExosDayGuide day={d} onChange={upDay} onJump={jump} />
             {d.items.map((it, i) => (
               <View key={it.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12, gap: 8 }}>
                 <Row>
@@ -132,15 +163,28 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
           <Card>
             <H2>Egzersiz ekle · {d.name || `${di + 1}. gün`} ({d.items.length}/{MAX_ITEMS})</H2>
             <Segmented items={[{ k: 'fit', l: 'Fitness' }, { k: 'exos', l: 'EXOS' }]} value={isExosGroup(muscle) ? 'exos' : 'fit'}
-              onChange={(k) => setMuscle(k === 'exos' ? EXOS_GROUPS[0].k : MUSCLES[0].k)} />
+              onChange={(k) => jump(k === 'exos' ? EXOS_GROUPS[0].k : MUSCLES[0].k)} />
             {exosCat ? (
               <>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {EXOS_CATS.map((c) => <Chip key={c} text={c} on={exosCat === c} onPress={() => setMuscle(EXOS_GROUPS.find((g) => g.cat === c)!.k)} />)}
+                  {EXOS_CATS.map((c) => <Chip key={c} text={c} on={exosCat === c} onPress={() => jump(EXOS_GROUPS.find((g) => g.cat === c)!.k)} />)}
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {EXOS_GROUPS.filter((g) => g.cat === exosCat).map((g) => <Chip key={g.k} text={g.l} on={muscle === g.k} onPress={() => setMuscle(g.k)} />)}
+                  {EXOS_GROUPS.filter((g) => g.cat === exosCat).map((g) => <Chip key={g.k} text={g.l} on={muscle === g.k && !activeF.length} onPress={() => jump(g.k)} />)}
                 </View>
+                {filters.length ? (
+                  <View style={{ gap: 6 }}>
+                    <Sub>İlerleme süzgeci (kaynaktaki hareket örüntüsüne göre; seçince bu dalın tamamında arar). Sıra kolaydan zora.</Sub>
+                    {filters.map((f) => (
+                      <Row key={f.k} style={{ flexWrap: 'wrap', gap: 6 }}>
+                        <Text style={{ width: 80, fontFamily: F.s, fontSize: 12, color: C.text3 }}>{f.l}</Text>
+                        {f.o.map((o) => <Chip key={o.l} text={o.l} on={flt[f.k] === o.l} onPress={() => setFlt({ ...flt, [f.k]: flt[f.k] === o.l ? '' : o.l })} />)}
+                      </Row>
+                    ))}
+                    {activeF.length ? <Sub style={{ fontSize: 13 }}>{list.length} hareket uyuyor.</Sub> : null}
+                  </View>
+                ) : null}
+                {exosCat === 'ESD' ? <EsdCalc onAdd={addEsd} /> : null}
               </>
             ) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -148,14 +192,14 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
               </View>
             )}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {mus.ex.map((e) => {
+              {list.map(({ e, g }) => {
                 const used = d.items.some((x) => x.exercise === e);
                 return (
-                  <Pressable key={e} accessibilityRole="button" accessibilityLabel={`${exosOf(e, mus.k)?.tr ?? e} ekle`} onPress={() => addItem(e, mus.k)}
+                  <Pressable key={`${g}:${e}`} accessibilityRole="button" accessibilityLabel={`${exosOf(e, g)?.tr ?? e} ekle`} onPress={() => addItem(e, g)}
                     style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
                     <Text style={{ fontFamily: F.m, fontSize: 13, color: C.text }}>+ {e}</Text>
                     {(() => {
-                      const x = exosOf(e, mus.k);
+                      const x = exosOf(e, g);
                       if (!x) return null;
                       return (
                         <>
