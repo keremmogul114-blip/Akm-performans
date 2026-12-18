@@ -13,6 +13,24 @@ const HESAP_ORTAK = [
 
 export const HELP: Record<string, Help> = {
   // ───────── ANTRENÖR ─────────
+  '/antrenman': {
+    title: 'Antrenman',
+    intro: 'Antrenörün ana ekranı: önce sporcuların bugünkü durumu, sonra antrenman. Gün → Hafta → Ay → Yıl.',
+    steps: [
+      'Üstten grubu seç (Takım / Bireysel alanına göre gruplar değişir).',
+      'Gün: önce "1 · Sporcuların durumu"na bak. Uyku, enerji, ağrı, stres, moral puanları ve ağrı / sakatlık uyarıları burada; sorunlu sporcular en üstte kırmızı. Girmeyenlere tek tuşla hatırlat.',
+      'Gün: "2 · Antrenman"da "+ Program yaz"a bas. Programı yaz ya da WhatsApp, Word, Excel gibi bir yerden kopyalayıp yapıştır. Her satır bir hareket olur; altta sporcunun göreceği listeyi kontrol et, "Gönder"e bas.',
+      'Programın altındaki "Sonuçlar"a dokununca kim tamamladı, RPE, süre ve sporcuların yazdığı sonuçlar (ör. 65 kg, 4,31 sn) görünür.',
+      'Hafta: 7 günü tek listede gör (maç, program, durum ortalaması, tamamlayan). Bir güne dokununca o gün açılır. Her hafta tekrar eden MD programları ve haftalık döngü buradan.',
+      'Ay: takvimde maç günleri, programlı günler ve dönem renkleri; sağda sporcu başına haftalık yük ve dönemin hedef yükü.',
+      'Yıl: yıllık planı gir. Dönem türünü (Hazırlık, Müsabaka, Geçiş, Tatil) seç, ad ve başlangıç-bitiş tarihlerini yaz, "Ekle"ye bas. Dönemler Gün, Hafta ve Ay ekranlarında görünür.',
+    ],
+    tips: [
+      'Yazım örneği: "Isınma:" (bölüm başlığı) · "Back squat 4x5 %80" · "30 m sprint 6 tekrar" · "Not: dizler içe kaçmasın" (sporcuya not).',
+      'Tek sporcuya özel program için yazarken üstteki isim düğmesine dokun; varsayılan tüm grup.',
+      'Salon üyeleri için hafta hafta ağırlık takibi gereken programlar "Salon programı" bağlantısında (Atlet / Sedanter grupları).',
+    ],
+  },
   '/sporcular': {
     title: 'Sporcularım',
     intro: 'Tüm sporcuların, bugünün uyarıları ve onay bekleyen kayıtlar burada.',
@@ -32,7 +50,6 @@ export const HELP: Record<string, Help> = {
     steps: [
       'Grup ve alt takım: üstteki düğmelerle sporcunun grubunu (U15, U17, U19, Atlet, Sedanter) ve A/B kadrosunu değiştir.',
       'Günlük durum, kulüp antrenmanı, CMJ, testler ve GPS kartlarında son değerleri görürsün.',
-      '"Antrenman günlüğü" düğmesi bu sporcunun set set seanslarını açar.',
       '"Ölçüm raporu (yazdır / PDF)" test raporunu açar; oradan yazdırabilir ya da yapay zekâ yorumu ekleyebilirsin.',
       '"Aylık gelişim raporu" veliye gönderilen aylık özeti gösterir.',
       'Şifre: sporcu şifresini unutursa "Geçici şifre" yaz ve kaydet, sporcuya ilet.',
@@ -51,16 +68,14 @@ export const HELP: Record<string, Help> = {
   },
   '/program-yaz': {
     title: 'Program yaz',
-    intro: 'Gruba ya da tek sporcuya günlük program yazarsın; sporcu "Programım"da görür.',
+    intro: 'Tarihe ya da MD gününe göre program. Günlük kullanım için Antrenman ekranı daha hızlıdır.',
     steps: [
-      'Grubu ya da tek sporcuyu seç.',
-      'MD gününe göre yazmak için MD düğmesini seç ve "+ … programı"na bas; belli bir güne yazmak için tarih gir.',
-      'Başlık, odak, yer / süre ve hedef RPE\'yi yaz.',
-      '"+ Hareket ekle" ile hareketleri ve dozlarını ekle (ör. 4 × 10 m).',
-      '"Sporcuya not" alanına açıklamanı yaz ve kaydet.',
-      'Var olan programı değiştirmeden çoğaltmak için "Kopya olarak kaydet"i kullan; sık kullandıklarını şablon olarak saklayabilirsin.',
+      'Grubu seç. Belli bir güne yazmak için "Tarihe göre"de günü seç; her hafta kendiliğinden gelmesi için "MD programları"nda MD gününü seç.',
+      '"+ Program ekle"ye bas, programı yaz ya da yapıştır: her satıra bir hareket.',
+      'Altta sporcunun göreceği listeyi kontrol et, "Gönder"e bas.',
+      'Tarih, süre, hedef RPE, not ve şablonlar "Ayrıntılar" altında.',
     ],
-    tips: ['Hareket adını Hareket kütüphanesindekiyle aynı yazarsan sporcu videoyu ve ipuçlarını görür.', 'Maç tarihi değişince MD programları kendiliğinden kayar.'],
+    tips: ['Hareket adını Hareket kütüphanesindekiyle aynı yazarsan sporcu videoyu ve ipuçlarını görür (önizlemede ▶ işareti).', 'Maç tarihi değişince MD programları kendiliğinden kayar.'],
   },
   '/seans-planla': {
     title: 'Antrenman günlüğü',
@@ -229,13 +244,15 @@ export const HELP: Record<string, Help> = {
     ],
   },
   '/program': {
-    title: 'Programım',
+    title: 'Antrenmanım',
     steps: [
-      'Antrenörünün yazdığı günlük programı görürsün; program maç günlerine göre kendiliğinden ayarlanır.',
-      'Bir harekete dokununca video ve ipuçları açılır (varsa).',
-      'Yaptığın hareketleri işaretle; bitince "Antrenmanı tamamladım"a bas ve zorluğu (RPE) seç.',
-      'Kulüpte maçın varsa "Maçlarım"dan gir; programın ona göre düzenlenir.',
+      'Üstteki günlerden birini seç; antrenörünün o güne gönderdiği program açılır. Program maç günlerine göre kendiliğinden ayarlanır.',
+      'Yaptığın hareketin kutusunu işaretle. Açılan "Sonuç" kutusuna sonucunu yaz (ör. 4,31 sn · 65 kg · 8 tekrar); kutudan çıkınca kaydedilir.',
+      'Bir hareketin altındaki video / ipucu bağlantısına dokunarak nasıl yapılacağını gör (varsa).',
+      'Bitince "Antrenmanı tamamladım"a bas, zorluğu (RPE 1–10) seç, süreyi yaz, kaydet.',
+      'Salon programın varsa "Salon programım" kartından ağırlıklarını gir.',
     ],
+    tips: ['Antrenörün sonuçlarını ve zorluk puanını görür; yükün buna göre hesaplanır.', 'Kulüpte maçın varsa "Maçlarım"dan gir; programın ona göre düzenlenir.'],
   },
   '/maclarim': {
     title: 'Maçlarım',
@@ -269,7 +286,7 @@ export const HELP: Record<string, Help> = {
   '/sakatlik': {
     title: 'Sakatlık ve ağrı',
     steps: [
-      'Vücut haritasında ağrıyan bölgeye dokun, tarafı ve ağrı şiddetini seç.',
+      'Vücut haritasında ağrıyan bölgelere dokun; birden fazla bölge seçebilirsin, tekrar dokununca seçim kalkar. Sonra ağrı şiddetini seç.',
       'Kısa açıklama yaz ve bildir; antrenörün hemen görür.',
       'Antrenörün sahaya dönüş aşamalarını işaretledikçe ilerlemeni burada görürsün.',
     ],

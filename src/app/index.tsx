@@ -24,7 +24,7 @@ export default function Login() {
   const [forgot, setForgot] = useState(false);
 
   if (role === 'sporcu') return <Redirect href="/ana" />;
-  if (role === 'antrenor') return <Redirect href="/sporcular" />;
+  if (role === 'antrenor') return <Redirect href="/antrenman" />;
   if (role === 'veli') return <Redirect href="/cocugum" />;
 
   const login = async () => {

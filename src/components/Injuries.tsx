@@ -107,21 +107,21 @@ function Item({ i, coach, onChange }: { i: Injury; coach?: boolean; onChange: ()
 }
 
 function Report({ athleteId, coach, onDone, onCancel }: { athleteId: string; coach?: boolean; onDone: () => void; onCancel: () => void }) {
-  const [sel, setSel] = useState<{ region: string; side: 'Sağ' | 'Sol' | 'Orta' } | null>(null);
+  const [sel, setSel] = useState<{ region: string; side: 'Sağ' | 'Sol' | 'Orta' }[]>([]);
   const [kind, setKind] = useState<string | null>(null);
   const [pain, setPain] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const send = async () => {
-    if (!sel) return setMsg('Haritadan ağrıyan bölgeye dokun.');
+    if (!sel.length) return setMsg('Haritadan ağrıyan bölgeye dokun.');
     if (pain == null) return setMsg('Ağrı şiddetini seç.');
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase.from('injuries').insert({
-      athlete_id: athleteId, region: sel.region, side: sel.side, kind, pain, note: note.trim() || null, reported_by: u.user?.id ?? null,
+    const { error } = await supabase.from('injuries').insert(sel.map((x) => ({
+      athlete_id: athleteId, region: x.region, side: x.side, kind, pain, note: note.trim() || null, reported_by: u.user?.id ?? null,
       status: coach ? 'aktif' : 'bildirildi', rtp_stage: coach ? 1 : 0,
-    });
+    })));
     setBusy(false);
     if (error) return setMsg(/injuries/.test(error.message) ? 'Kaydedilemedi: 0009 dosyası çalıştırılmamış olabilir.' : trError(error.message));
     onDone();
@@ -129,9 +129,12 @@ function Report({ athleteId, coach, onDone, onCancel }: { athleteId: string; coa
   return (
     <Card>
       <H2>{coach ? 'Sakatlık ekle' : 'Ağrı / sakatlık bildir'}</H2>
-      <Sub style={{ fontSize: 13 }}>Ağrıyan yere dokun. Ön görünümde senin sağın solda kalır.</Sub>
-      <View style={{ alignItems: 'center' }}><BodyMap sel={sel} onSel={(region, side) => { setSel({ region, side }); setMsg(''); }} width={340} /></View>
-      {sel && <Text style={{ fontFamily: F.b, fontSize: 15, color: C.bad, textAlign: 'center' }}>{injuryTitle(sel)}</Text>}
+      <Sub style={{ fontSize: 13 }}>Ağrıyan yerlere dokun; birden fazla bölge seçebilirsin, tekrar dokununca seçim kalkar. Ön görünümde senin sağın solda kalır.</Sub>
+      <View style={{ alignItems: 'center' }}><BodyMap sel={sel} width={340} onSel={(region, side) => {
+        setSel((cur) => cur.some((x) => x.region === region && x.side === side) ? cur.filter((x) => !(x.region === region && x.side === side)) : [...cur, { region, side }]);
+        setMsg('');
+      }} /></View>
+      {sel.length > 0 && <Text style={{ fontFamily: F.b, fontSize: 15, color: C.bad, textAlign: 'center' }}>{sel.map((x) => injuryTitle(x)).join(' · ')}</Text>}
       <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Ağrı şiddeti (0 yok · 10 dayanılmaz)</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {Array.from({ length: 11 }, (_, k) => <Chip key={k} text={String(k)} on={pain === k} onPress={() => setPain(k)} />)}
@@ -143,7 +146,7 @@ function Report({ athleteId, coach, onDone, onCancel }: { athleteId: string; coa
       <Field label="Nasıl oldu, ne zaman ağrıyor?" value={note} onChangeText={setNote} multiline placeholder="Ör. sprintte çekme hissi, merdiven inerken ağrıyor" style={{ minHeight: 70, textAlignVertical: 'top', paddingTop: 12 }} />
       {msg ? <Text style={{ fontFamily: F.b, fontSize: 14, color: C.bad }}>{msg}</Text> : null}
       <Row>
-        <Btn title={busy ? 'Gönderiliyor…' : coach ? 'Kaydet' : 'Antrenörüme gönder'} onPress={send} disabled={busy} style={{ flex: 1 }} />
+        <Btn title={busy ? 'Gönderiliyor…' : coach ? (sel.length > 1 ? `${sel.length} bölgeyi kaydet` : 'Kaydet') : 'Antrenörüme gönder'} onPress={send} disabled={busy} style={{ flex: 1 }} />
         <Btn title="Vazgeç" kind="ghost" onPress={onCancel} style={{ flex: 1 }} />
       </Row>
       {!coach && <Sub>Şiddetli ağrı, şişlik ya da yük verememe varsa antrenmanı bırak ve bir sağlık profesyoneline başvur.</Sub>}

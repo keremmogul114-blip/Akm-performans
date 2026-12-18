@@ -8,7 +8,7 @@ export type PhaseKind = 'hazirlik' | 'sezon' | 'gecis' | 'tatil';
 export type Phase = { id: number; team_group: string; name: string; kind: PhaseKind; starts_on: string; ends_on: string; load_target: number | null; note: string | null };
 export const KINDS: Record<PhaseKind, { l: string; c: string }> = {
   hazirlik: { l: 'Hazırlık', c: '#E8A33D' },
-  sezon: { l: 'Sezon', c: '#1F7A4D' },
+  sezon: { l: 'Müsabaka', c: '#1F7A4D' },
   gecis: { l: 'Geçiş', c: '#7A8B84' },
   tatil: { l: 'Tatil', c: '#B9C4BF' },
 };

@@ -161,8 +161,7 @@ export default function SporcuDetay() {
         <Btn title="Ölçüm raporu (yazdır / PDF)" onPress={() => router.push(`/rapor/${p.id}`)} />
         <Btn title="Aylık gelişim raporu" kind="ghost" onPress={() => router.push(`/aylik/${p.id}`)} />
         <Btn title="Takip (yük, katılım)" kind="ghost" onPress={() => router.push({ pathname: '/takip', params: { a: p.id } })} />
-        <Btn title="Fitness programı" kind="ghost" onPress={() => router.push({ pathname: '/fitness-yaz', params: { a: p.id } })} />
-        <Btn title="Antrenman günlüğü" kind="ghost" onPress={() => router.push({ pathname: '/seans-planla', params: { a: p.id } })} />
+        <Btn title="Salon programı (fitness)" kind="ghost" onPress={() => router.push({ pathname: '/fitness-yaz', params: { a: p.id } })} />
       </Row>
 
       <ResetPassword id={p.id} name={p.full_name} />

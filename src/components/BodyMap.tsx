@@ -46,11 +46,11 @@ function Figure({ dx }: { dx: number }) {
 }
 
 export function BodyMap({ sel, onSel, marks = [], width = 320 }: {
-  sel?: { region: string; side: string | null } | null; onSel?: (region: string, side: 'Sağ' | 'Sol' | 'Orta') => void;
+  sel?: { region: string; side: string | null } | { region: string; side: string | null }[] | null; onSel?: (region: string, side: 'Sağ' | 'Sol' | 'Orta') => void;
   marks?: { region: string; side: string | null; tone: string }[]; width?: number;
 }) {
   const spot = (s: Spot, dx: number) => {
-    const on = sel?.region === s.k && (sel.side ?? 'Orta') === s.side;
+    const on = (Array.isArray(sel) ? sel : sel ? [sel] : []).some((x) => x.region === s.k && (x.side ?? 'Orta') === s.side);
     const mark = marks.find((m) => m.region === s.k && (m.side ?? 'Orta') === s.side);
     return (
       <G key={`${dx}${s.k}${s.side}`} onPress={onSel ? () => onSel(s.k, s.side) : undefined}>

@@ -158,10 +158,10 @@ export function Chip({ text, on, onPress }: { text: string; on: boolean; onPress
   );
 }
 
-export function Field(props: TextInputProps & { label?: string }) {
-  const { label, style, ...rest } = props;
+export function Field(props: TextInputProps & { label?: string; boxStyle?: StyleProp<ViewStyle> }) {
+  const { label, style, boxStyle, ...rest } = props;
   return (
-    <View style={{ gap: 6, flex: 1 }}>
+    <View style={[{ gap: 6, flex: 1 }, boxStyle]}>
       {label ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>{label}</Text> : null}
       <TextInput
         placeholderTextColor={C.text4}

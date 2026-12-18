@@ -46,6 +46,7 @@ export function useAthleteDays(athleteId: string | undefined, group: string | nu
   const [programs, setPrograms] = useState<Program[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
   const [done, setDone] = useState<Set<string>>(new Set());
+  const [results, setResults] = useState<Map<string, string>>(new Map());
   const [complete, setComplete] = useState<Map<string, number | null>>(new Map());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,10 +66,11 @@ export function useAthleteDays(athleteId: string | undefined, group: string | nu
     const ids = progs.map((x) => x.id);
     if (ids.length) {
       const [d, c] = await Promise.all([
-        supabase.from('program_done').select('program_id, day, item_id').eq('athlete_id', athleteId).in('program_id', ids).gte('day', start).lte('day', end),
+        supabase.from('program_done').select('program_id, day, item_id, result').eq('athlete_id', athleteId).in('program_id', ids).gte('day', start).lte('day', end),
         supabase.from('program_complete').select('program_id, day, rpe').eq('athlete_id', athleteId).in('program_id', ids).gte('day', start).lte('day', end),
       ]);
       setDone(new Set((d.data ?? []).map((x) => `${x.program_id}:${x.day}:${x.item_id}`)));
+      setResults(new Map(((d.data ?? []) as { program_id: number; day: string; item_id: string; result: string | null }[]).filter((x) => x.result).map((x) => [`${x.program_id}:${x.day}:${x.item_id}`, x.result!])));
       setComplete(new Map((c.data ?? []).map((x) => [`${x.program_id}:${x.day}`, x.rpe])));
     } else {
       setDone(new Set()); setComplete(new Map());
@@ -105,15 +107,29 @@ export function useAthleteDays(athleteId: string | undefined, group: string | nu
     if (e) { setDone(done); setError('İşaret kaydedilemedi. Tekrar dene.'); }
   };
 
-  const finish = async (pid: number, day: string, rpe: number | null) => {
+  // Hareketin sonucu (ör. 4,31 sn · 65 kg): yazılınca hareket yapılmış sayılır
+  const setResult = async (pid: number, day: string, item: string, text: string) => {
+    const k = `${pid}:${day}:${item}`;
+    const v = text.trim().slice(0, 60);
+    if ((results.get(k) ?? '') === v) return;
+    const prevR = results, prevD = done;
+    const r = new Map(results); if (v) r.set(k, v); else r.delete(k);
+    setResults(r);
+    if (v && !done.has(k)) setDone(new Set(done).add(k));
+    const { error: e } = await supabase.from('program_done')
+      .upsert({ athlete_id: athleteId, program_id: pid, day, item_id: item, result: v || null }, { onConflict: 'athlete_id,program_id,day,item_id' });
+    if (e) { setResults(prevR); setDone(prevD); setError('Sonuç kaydedilemedi. Tekrar dene.'); }
+  };
+
+  const finish = async (pid: number, day: string, rpe: number | null, minutes?: number | null) => {
     const { error: e } = await supabase.from('program_complete')
-      .upsert({ athlete_id: athleteId, program_id: pid, day, rpe, at: new Date().toISOString() }, { onConflict: 'athlete_id,program_id,day' });
+      .upsert({ athlete_id: athleteId, program_id: pid, day, rpe, minutes: minutes || null, at: new Date().toISOString() }, { onConflict: 'athlete_id,program_id,day' });
     if (e) { setError('Kaydedilemedi. Tekrar dene.'); return false; }
     setComplete(new Map(complete).set(`${pid}:${day}`, rpe));
     return true;
   };
 
-  return { programs, matches, matchDays, mdOf, dayPrograms, cycleCtx, done, complete, loading, error, toggle, finish, reload: load };
+  return { programs, matches, matchDays, mdOf, dayPrograms, cycleCtx, done, results, complete, loading, error, toggle, setResult, finish, reload: load };
 }
 
 export const newItemId = () => Math.random().toString(36).slice(2, 9);

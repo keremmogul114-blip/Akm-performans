@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { ExerciseHelp } from '@/components/ExerciseHelp';
 import { Icon } from '@/components/Icon';
-import { Btn, Card, Choice, H2, Pill, Row, Screen, Sub } from '@/components/ui';
+import { Btn, Card, Choice, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { MD_DAYS, PROGRAM, TODAY_INDEX } from '@/data/mock';
 import { CycleCard } from '@/components/CycleCard';
 import { CYCLE_DAYS, resolveCycle, useCycle } from '@/data/cycle';
+import { useFitPlan } from '@/data/fitness';
 import { Program as P, useAthleteDays } from '@/data/program';
 import { useStore } from '@/data/store';
 import { WeekNav, WeekStrip } from '@/components/Week';
@@ -102,11 +103,12 @@ function RealProgram() {
   const match = w.matches.find((m) => m.match_date === sel);
   const md = w.mdOf(sel);
   const cyc = useCycle(profile?.team_group);
+  const fit = useFitPlan(profile?.id);
   const rc = md && md !== 'MD' && CYCLE_DAYS.includes(md)
     ? resolveCycle(cyc.segs, md, { position: profile?.position, squad: profile?.squad, ...w.cycleCtx(sel) }) : null;
 
   return (
-    <Screen title="Programım" sub="Maç günlerine göre otomatik düzenlenir"
+    <Screen title="Antrenmanım" sub="Hareketleri işaretle, sonucunu yaz, bitince zorluğu gir"
       right={<Btn title="Maçlarım" kind="ghost" onPress={() => router.push('/maclarim')} style={{ minHeight: 40, paddingHorizontal: 14 }} />}>
       <WeekNav start={start} offset={offset} setOffset={setOffset} />
       <WeekStrip start={start} sel={sel} onSel={setSel}
@@ -130,6 +132,18 @@ function RealProgram() {
       {w.loading ? <ActivityIndicator color={C.green} /> : dayPrograms.length === 0 ? (
         !match && <Card><Sub style={{ fontSize: 14 }}>{sel > today() ? 'Bu günün programını antrenörün henüz yayınlamadı.' : 'Bu gün için program yok.'}</Sub></Card>
       ) : dayPrograms.map((p) => <ProgramCard key={p.id} p={p} day={sel} w={w} canMark={sel <= today()} />)}
+      {fit.plan ? (
+        <Pressable accessibilityRole="link" onPress={() => router.push('/fitness')}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icon name="dumbbell" size={22} color={C.green} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Salon programım</Text>
+              <Sub>{fit.plan.title || 'Fitness programı'} · ağırlıklarını gir, gelişimini gör</Sub>
+            </View>
+            <Icon name="chevron" size={18} color={C.text4} />
+          </Card>
+        </Pressable>
+      ) : null}
       <Sub>Kulüp maçın varsa "Maçlarım"dan ekle; MD günlerin ve programın ona göre kendiliğinden ayarlanır.</Sub>
     </Screen>
   );
@@ -138,6 +152,7 @@ function RealProgram() {
 function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<typeof useAthleteDays>; canMark: boolean }) {
   const [asking, setAsking] = useState(false);
   const [rpe, setRpe] = useState(0);
+  const [mins, setMins] = useState((p.place ?? '').match(/(\d{1,3})\s*dk/i)?.[1] ?? '');
   const [busy, setBusy] = useState(false);
   const count = p.items.filter((e) => w.done.has(`${p.id}:${day}:${e.id}`)).length;
   const completed = w.complete.has(`${p.id}:${day}`);
@@ -173,6 +188,10 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
                 </View>
                 {e.dose ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text2, maxWidth: '45%', textAlign: 'right' }}>{e.dose}</Text> : null}
               </Pressable>
+              {canMark && (on || w.results.has(`${p.id}:${day}:${e.id}`)) && (
+                <ResultInput initial={w.results.get(`${p.id}:${day}:${e.id}`) ?? ''} onSave={(t) => w.setResult(p.id, day, e.id, t)} />
+              )}
+              {!canMark && w.results.get(`${p.id}:${day}:${e.id}`) ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.greenDark, paddingBottom: 8 }}>Sonuç: {w.results.get(`${p.id}:${day}:${e.id}`)}</Text> : null}
               <ExerciseHelp name={e.name} />
               </View>
             );
@@ -202,9 +221,10 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
               </View>
             ))}
           </View>
+          <Field label="Süre (dk)" value={mins} onChangeText={(t) => setMins(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" placeholder="ör. 60" />
           <Row>
             <Btn title={busy ? 'Kaydediliyor…' : 'Kaydet'} disabled={!rpe || busy} style={{ flex: 1 }}
-              onPress={async () => { setBusy(true); await w.finish(p.id, day, rpe); setBusy(false); }} />
+              onPress={async () => { setBusy(true); await w.finish(p.id, day, rpe, mins ? Number(mins) : null); setBusy(false); }} />
             <Btn title="Vazgeç" kind="ghost" onPress={() => setAsking(false)} style={{ flex: 1 }} />
           </Row>
         </Card>
@@ -215,3 +235,16 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
   );
 }
 
+
+// Hareketin sonucu: yazılıp kutudan çıkınca kaydedilir
+function ResultInput({ initial, onSave }: { initial: string; onSave: (t: string) => void }) {
+  const [v, setV] = useState(initial);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 36, paddingBottom: 10 }}>
+      <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text3 }}>Sonuç</Text>
+      <TextInput value={v} onChangeText={setV} onBlur={() => onSave(v)} onSubmitEditing={() => onSave(v)} placeholder="ör. 4,31 sn · 65 kg · 8 tekrar" placeholderTextColor={C.text4}
+        accessibilityLabel="Sonuç" maxLength={60} returnKeyType="done"
+        style={{ flex: 1, minHeight: 40, borderRadius: 10, borderWidth: 1, borderColor: v ? C.greenLine : C.border, backgroundColor: v ? C.greenLight : C.white, paddingHorizontal: 10, fontFamily: F.m, fontSize: 14, color: C.text }} />
+    </View>
+  );
+}
