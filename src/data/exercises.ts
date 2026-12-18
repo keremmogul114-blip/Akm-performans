@@ -1,7 +1,10 @@
 // Fitness egzersiz kütüphanesi: "Workout Template" dosyasının DATA sayfasından.
 // Egzersiz adları spor salonlarında yaygın kullanıldığı gibi İngilizce bırakıldı.
 
+import { PILLAR, PILLAR_GROUPS } from '@/data/exosPillar';
+
 export const MUSCLES: { k: string; l: string; ex: string[] }[] = [
+  ...PILLAR_GROUPS.map((g) => ({ k: g.k, l: g.l, ex: PILLAR.filter((x) => x.sub === g.sub).map((x) => x.en) })),
   { k: "Quadriceps", l: "Ön bacak (quadriceps)", ex: ["Barbell Box Squat", "Barbell Bulgarian Split-Squat", "Barbell Front Squat", "Barbell Jump Squat", "Barbell Squat", "Barbell Standing Lunge", "Barbell Step Up", "Barbell Walking Lunge", "Body Weight Bulgarian Split-Squat", "Body Weight Pistol Squat", "Body Weight Squat", "Body Weight Standing Lunge", "Body Weight Step Up", "Body Weight Walking Lunge", "Dumbbell Body Weight Squat", "Dumbbell Bulgarian Split-Squat", "Dumbbell Goblet Squat", "Dumbbell Standing Lunge", "Dumbbell Step Up", "Dumbbell Walking Lunge", "Machine Hack Squat", "Machine Laying Leg Press", "Machine Leg Press", "Machine Seated Leg Press", "Machine Single-Leg Press"] },
   { k: "Glutes_Hamstrings", l: "Kalça / arka bacak", ex: ["Barbell Deadlift", "Barbell Deadlifts from Blocks", "Barbell Deadlifts from Deficit", "Barbell Glute Bridge", "Barbell Hip Thrust", "Barbell Romanian Deadlift", "Barbell Stiff-Legged Deadlift", "Barbell Sumo Deadlift", "Body Weight Glute-Ham Raise", "Cable One-Legged Kickback", "Cable Pull Through", "Dumbbell Glute Bridge", "Dumbbell Hip Thrust", "Dumbbell Romanian Deadlift", "Dumbbell Stiff-Legged Deadlift", "Machine Glute-Ham Raise", "Machine Laying Leg Curl", "Machine Reverse Hyperextension", "Machine Seated Leg Curl", "Machine Standing Leg Curl"] },
   { k: "Calves", l: "Baldır", ex: ["Barbell Calf Raise", "Dumbbell Calf Raise", "Machine Calf Extension (Seated)", "Machine Calf Raise", "Machine Leg Press Calf Extension (Seated/Laying)"] },

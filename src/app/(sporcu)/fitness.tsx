@@ -95,7 +95,7 @@ export default function Fitness() {
             <View key={it.id} style={{ paddingVertical: 12, gap: 8, borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
               <View>
                 <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{i + 1}. {it.exercise}</Text>
-                <Sub style={{ fontSize: 13 }}>{[muscleLabel(it.muscle), it.sets && it.reps ? `${it.sets} × ${it.reps}` : null, it.rest ? `${it.rest} sn dinlenme` : null].filter(Boolean).join(' · ')}</Sub>
+                <Sub style={{ fontSize: 13 }}>{[muscleLabel(it.muscle), it.sets && it.reps ? `${it.sets} × ${it.reps}` : it.reps || null, it.rest ? `${it.rest} sn dinlenme` : null].filter(Boolean).join(' · ')}</Sub>
                 {it.note ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.greenDark }}>{it.note}</Text> : null}
                 <ExerciseHelp name={it.exercise} indent={0} />
               </View>

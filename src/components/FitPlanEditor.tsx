@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { FitTracker } from '@/components/FitTracker';
 import { Btn, Card, Chip, Field, H2, Row, Sub } from '@/components/ui';
 import { MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
+import { doseOf, pillarOf } from '@/data/exosPillar';
 import { FitDay, FitItem, useFitPlan } from '@/data/fitness';
 import { newItemId } from '@/data/program';
 import { supabase, trError } from '@/lib/supabase';
@@ -39,7 +40,10 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const upItem = (id: string, patch: Partial<FitItem>) => upDay({ ...d, items: d.items.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
   const addItem = (exercise: string, m: string) => {
     if (d.items.length >= MAX_ITEMS) return setMsg({ ok: false, t: `Bir güne en çok ${MAX_ITEMS} egzersiz eklenir.` });
-    upDay({ ...d, items: [...d.items, { id: newItemId(), muscle: m, exercise, sets: '3', reps: '8 - 12', rest: '90', weight: '', note: '' }] });
+    // Pillar Prep: doz kaynaktaki gibi tekrar alanına, Türkçe adı nota; set ve dinlenme antrenöre kalır
+    const pp = pillarOf(exercise);
+    const item = pp ? { sets: '', reps: doseOf(pp), rest: '', note: pp.tr } : { sets: '3', reps: '8 - 12', rest: '90', note: '' };
+    upDay({ ...d, items: [...d.items, { id: newItemId(), muscle: m, exercise, weight: '', ...item }] });
   };
   const move = (i: number, dir: -1 | 1) => {
     const j = i + dir; if (j < 0 || j >= d.items.length) return;
@@ -133,9 +137,10 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
               {mus.ex.map((e) => {
                 const used = d.items.some((x) => x.exercise === e);
                 return (
-                  <Pressable key={e} accessibilityRole="button" accessibilityLabel={`${e} ekle`} onPress={() => addItem(e, mus.k)}
+                  <Pressable key={e} accessibilityRole="button" accessibilityLabel={`${pillarOf(e)?.tr ?? e} ekle`} onPress={() => addItem(e, mus.k)}
                     style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
                     <Text style={{ fontFamily: F.m, fontSize: 13, color: C.text }}>+ {e}</Text>
+                    {pillarOf(e) ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[pillarOf(e)!.tr !== e ? pillarOf(e)!.tr : null, doseOf(pillarOf(e)!) || null].filter(Boolean).join(' · ')}</Text> : null}
                   </Pressable>
                 );
               })}
