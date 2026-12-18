@@ -6,6 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Norm } from '@/data/mock';
+import { HelpButton } from '@/components/Help';
 import { C, F, WIDE } from '@/theme';
 
 export function useWide() {
@@ -31,6 +32,7 @@ export function Screen({ title, sub, right, back, children, maxWidth = 720, dark
             <Text style={{ fontFamily: F.h, fontSize: wide ? 26 : 24, color: dark ? C.white : C.text }}>{title}</Text>
             {sub ? <Text style={{ fontFamily: F.r, fontSize: 13, color: dark ? C.onDark : C.text3, marginTop: 2 }}>{sub}</Text> : null}
           </View>
+          <HelpButton dark={dark} />
           {right}
         </View>
       </View>

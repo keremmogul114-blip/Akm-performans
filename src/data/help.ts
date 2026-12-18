@@ -1,0 +1,385 @@
+// Sayfa yardımı: başlıktaki "i" düğmesi bu metinleri gösterir. Anahtar sayfanın adresi;
+// "/sporcu/" gibi "/" ile biten anahtarlar o adresle başlayan tüm sayfalara uyar.
+export type Help = { title: string; intro?: string; steps: string[]; tips?: string[] };
+
+const HESAP_ORTAK = [
+  'Profil fotoğrafı: fotoğrafına dokun, galeriden seç. Fotoğraflar herkese açık değildir.',
+  'Şifre değiştir: yeni şifreni iki kez yaz, "Şifreyi değiştir"e bas.',
+  'Bildirimler: "Bildirimleri aç" ile telefonuna ya da bilgisayarına hatırlatma ve mesaj bildirimi gelir. Tarayıcı izin isterse "İzin ver" de.',
+  'Bilgisayara / telefona yükle: uygulamayı ana ekrana ya da masaüstüne uygulama gibi kurar.',
+  'İnternetsiz kullanım için hazırla: sayfaları ve verileri cihaza kaydeder. İnternet yokken girdiğin kayıtlar saklanır, bağlantı gelince kendiliğinden gönderilir.',
+  'KVKK: "Verilerimi indir" ile tüm verilerini dosya olarak alırsın. Hesap silme talebini de buradan gönderirsin.',
+];
+
+export const HELP: Record<string, Help> = {
+  // ───────── ANTRENÖR ─────────
+  '/sporcular': {
+    title: 'Sporcularım',
+    intro: 'Tüm sporcuların, bugünün uyarıları ve onay bekleyen kayıtlar burada.',
+    steps: [
+      'Yeni kayıtları onayla: sporcu kendisi kayıt olunca en üstte "Onay bekleyen kayıtlar"a düşer. "Onayla" deyince sporcu numarası sırayla verilir; tanımadığın kaydı sil.',
+      'Toplu sporcu ekle: "Sporcu ekle" → "Excel\'den toplu ekle" → "Şablonu indir". Şablonu doldur, "Excel dosyası seç" ile yükle, kontrol listesine bak, "… sporcuyu ekle"ye bas.',
+      'Toplu eklemeden sonra "Giriş bilgilerini indir (Excel)" ile e-posta ve geçici şifreleri al, sporculara ilet. Geçici şifreler bir daha gösterilmez.',
+      '"Bugün dikkat" kartı ağrı, düşük durum ya da ani yük artışı olan sporcuları gösterir. Bir sporcuya dokununca sayfası açılır.',
+      'Durum girmeyenlere "Hepsine hatırlat" ile tek tuşla mesaj gönder.',
+      'Arama kutusuna isim ya da sporcu no yaz; grup düğmeleriyle listeyi süz.',
+    ],
+    tips: ['Sporcunun şifresini unutursa sporcunun sayfasından yeni geçici şifre verebilirsin.', 'T.C. kimlik numarası hiçbir yerde istenmez.'],
+  },
+  '/sporcu/': {
+    title: 'Sporcu sayfası',
+    intro: 'Bir sporcunun tüm verisi tek yerde.',
+    steps: [
+      'Grup ve alt takım: üstteki düğmelerle sporcunun grubunu (U15, U17, U19, Atlet, Sedanter) ve A/B kadrosunu değiştir.',
+      'Günlük durum, kulüp antrenmanı, CMJ, testler ve GPS kartlarında son değerleri görürsün.',
+      '"Antrenman günlüğü" düğmesi bu sporcunun set set seanslarını açar.',
+      '"Ölçüm raporu (yazdır / PDF)" test raporunu açar; oradan yazdırabilir ya da yapay zekâ yorumu ekleyebilirsin.',
+      '"Aylık gelişim raporu" veliye gönderilen aylık özeti gösterir.',
+      'Şifre: sporcu şifresini unutursa "Geçici şifre" yaz ve kaydet, sporcuya ilet.',
+    ],
+  },
+  '/dongu': {
+    title: 'Haftalık antrenman döngüsü',
+    intro: 'Haftada bir maça göre MD günlerinin (MD-4 … MD+2) ne içereceğini belirlersin.',
+    steps: [
+      'Üstten grubu seç.',
+      'Her MD gününün içeriğini ve yoğunluğunu düzenle.',
+      'MD günleri "Maç takvimi"ndeki maç tarihlerine göre takvime kendiliğinden oturur.',
+      'Beğenmezsen "Varsayılana dön" ile başlangıç döngüsüne geri dönersin.',
+    ],
+    tips: ['Sezon planında dönem tanımladıysan üstteki şerit hangi dönemde olduğunu gösterir.'],
+  },
+  '/program-yaz': {
+    title: 'Program yaz',
+    intro: 'Gruba ya da tek sporcuya günlük program yazarsın; sporcu "Programım"da görür.',
+    steps: [
+      'Grubu ya da tek sporcuyu seç.',
+      'MD gününe göre yazmak için MD düğmesini seç ve "+ … programı"na bas; belli bir güne yazmak için tarih gir.',
+      'Başlık, odak, yer / süre ve hedef RPE\'yi yaz.',
+      '"+ Hareket ekle" ile hareketleri ve dozlarını ekle (ör. 4 × 10 m).',
+      '"Sporcuya not" alanına açıklamanı yaz ve kaydet.',
+      'Var olan programı değiştirmeden çoğaltmak için "Kopya olarak kaydet"i kullan; sık kullandıklarını şablon olarak saklayabilirsin.',
+    ],
+    tips: ['Hareket adını Hareket kütüphanesindekiyle aynı yazarsan sporcu videoyu ve ipuçlarını görür.', 'Maç tarihi değişince MD programları kendiliğinden kayar.'],
+  },
+  '/seans-planla': {
+    title: 'Antrenman günlüğü',
+    intro: 'Sporcu için set set seans planlarsın; sporcu gerçekleşen değerleri ve notunu girer.',
+    steps: [
+      'Sporcuyu seç (grup düğmeleri ya da arama).',
+      '"+ Seans planla" → seans adı, tarih, ilk blok tipi ve set sayısını seç → "Oluştur". Şablonun varsa üstteki şablon düğmesine dokun.',
+      'Tablodaki hücrelere hedefleri yaz (mesafe, yoğunluk, dinlenme…). Hücreden çıkınca kaydedilir.',
+      '"+ Egzersiz bloğu ekle" ile yeni blok, blok altındaki "+ Add set" ile yeni set eklersin.',
+      '"Antrenör notu"na sporcuya açıklamanı yaz.',
+      '⋯ menüsü: düzenle, bugüne kopyala, başka sporculara ata, şablon olarak kaydet, sil.',
+      'Sporcu sonucu girince değer yeşil görünür; sporcunun eklediği setlerde "EK" yazar.',
+    ],
+    tips: [
+      '"Branş tipleri" sekmesinde kendi sütunlarınla yeni blok tipi oluşturabilirsin (ör. Shot put: Distance, Weight, Attempts).',
+      'Seansı planlayınca sporcuya bildirim gider.',
+      'Tamamlanan seansların süre × RPE yükü Takip ve aylık rapora eklenir.',
+    ],
+  },
+  '/hareketler': {
+    title: 'Hareket kütüphanesi',
+    steps: [
+      '"+ Hareket" → ad, kategori, video bağlantısı (YouTube) ve uygulama ipuçlarını yaz, kaydet.',
+      'Bir harekete dokunarak düzenle ya da sil.',
+      'Programda hareketi aynı adla yazdığında sporcu programında videoyu ve ipuçlarını görür.',
+    ],
+    tips: ['Video yüklemene gerek yok; bağlantı yeterli.'],
+  },
+  '/sezon': {
+    title: 'Sezon planı',
+    intro: 'Hazırlık, sezon, geçiş ve tatil dönemlerini ve haftalık hedef yükü belirlersin.',
+    steps: [
+      'Grubu seç.',
+      '"Yeni dönem" → ad, tür, başlangıç ve bitiş tarihi, haftalık hedef yük ve not → kaydet.',
+      'Zaman çizelgesinde dönemler renkli görünür; bir döneme dokunarak düzenlersin.',
+      'Hedef yük, Takip ekranında gerçekleşen yükle karşılaştırılır.',
+    ],
+  },
+  '/takvim': {
+    title: 'Maç takvimi',
+    intro: 'MD-3, MD-1 gibi günler bu takvime göre hesaplanır.',
+    steps: [
+      'Grubu ve gerekiyorsa A/B kadrosunu seç.',
+      '"Maç ekle" kartında tarih, iç saha / deplasman ve rakibi gir, kaydet.',
+      'Maçtan sonra oynamayan sporcuları seç ve "Kaydet (… oynamayan)"a bas; oynamayanlar telafi programı alır.',
+      'Altta sporcuların kendi girdiği kulüp maçlarını da görürsün.',
+    ],
+    tips: ['Maç tarihi değişince MD programları ve döngü kendiliğinden kayar.'],
+  },
+  '/yoklama': {
+    title: 'Yoklama',
+    steps: [
+      'Tarihi ve seansı (Antrenman, Maç, Kuvvet, Bireysel) seç, grubu seç.',
+      'Her sporcu için Geldi, Gelmedi, İzinli ya da Sakat düğmesine dokun.',
+      'Çoğu geldiyse işaretlemediklerin için "Kalanlar geldi"ye bas.',
+      'Kayıtlar anında kaydedilir; katılım yüzdesi Takip ve aylık rapora yansır.',
+    ],
+  },
+  '/gps-yukle': {
+    title: 'GPS verileri',
+    steps: [
+      '"Elle gir"i seç; grubu, tarihi, seans türünü ve MD gününü gir.',
+      'Her sporcunun değerlerini (süre, mesafe, HSR, sprint, max hız, ivmelenme…) yaz, kaydet.',
+      'Kaydettiğin veriler sporcunun "GPS verilerim" sayfasında görünür.',
+      '"Belge yükle" (GPS raporunu dosyadan okuma) yakında açılacak.',
+      '"Kayıtlı seanslar" listesinden eski bir seansı açabilir ya da silebilirsin.',
+    ],
+  },
+  '/test-girisi': {
+    title: 'Test ve ölçüm girişi',
+    steps: [
+      'Test tarihini seç, grubu ya da sporcuyu seç.',
+      'Üstteki bölümlerden (ör. sürat, sıçrama, antropometri, FMS) birini seç.',
+      'Değerleri tabloya yaz; boş bıraktıkların kaydedilmez.',
+      'Kaydedince sonuçlar sporcunun "Testlerim" sayfasında ve norm seviyesiyle birlikte görünür.',
+    ],
+    tips: ['Norm seviyeleri "Test normları" sayfasındaki tablolara göre hesaplanır.'],
+  },
+  '/normlar': {
+    title: 'Test normları',
+    intro: 'Her sonuç yaşa ve cinsiyete göre Çok iyi · İyi · Ortalama · Ort. altı · Zayıf olarak değerlendirilir.',
+    steps: [
+      'Testi seç.',
+      '"+ Satır ekle" ile yaş ve cinsiyet için eşik değerlerini yaz.',
+      'Yeterli veri varsa "Takım verisinden öner" kendi sporcularından eşik önerir; kontrol edip kaydet.',
+    ],
+    tips: ['Norm girilmeyen testlerde seviye gösterilmez, sadece gelişim gösterilir.'],
+  },
+  '/takip': {
+    title: 'Takip',
+    intro: 'Antrenman yükü ve katılım: günlük, haftalık, aylık.',
+    steps: [
+      'Grubu ve dönemi (gün / hafta / ay) seç.',
+      'Yük: kulüp antrenmanı, program ve antrenman günlüğü seanslarından (süre × RPE) hesaplanır.',
+      'Kırmızı / sarı işaretler ani yük artışı ya da düşük katılımı gösterir.',
+      'Bir sporcuya dokunarak ayrıntısına git.',
+      '"Excel\'e aktar" ile özet, yoklama, durum, yük, test, CMJ, GPS, randevu ve günlük sayfalarını tek dosyada indir.',
+    ],
+  },
+  '/gelen-kutusu': {
+    title: 'Mesajlar',
+    steps: [
+      'Soldaki listeden sporcuyu seç ve yaz.',
+      '"Duyuru" ile bir gruba ya da herkese toplu mesaj gönder.',
+      'Okunmamış mesajlar kalın ve sayılı görünür.',
+    ],
+  },
+  '/cmj': {
+    title: 'CMJ yorgunluk kontrolü',
+    intro: 'Sıçrama yüksekliği kişisel ortalamanın %5 altı dikkat, %10 altı yorgun sayılır.',
+    steps: [
+      'Grubu seç; son 7 günün durumu listede görünür.',
+      'Ölçüm yapmak için sporcuyu seç, "Ölç"e bas.',
+      'Kamera ile: telefonu yere sabitle, sporcu kadrajda sıçrasın. "◀ 1 kare / 1 kare ▶" ile ayakların yerden kesildiği ve yere değdiği kareyi bul, işaretle; yükseklik hesaplanır.',
+      'Ya da yüksekliği cm olarak elle yaz (ör. 38,5).',
+      'Sonuç kaydedilir; video cihazdan çıkmaz, sadece sonuç saklanır.',
+    ],
+  },
+  '/danisanlar': {
+    title: 'Paket ve randevu',
+    intro: 'Bireysel danışanların paketleri, randevuları, ödemeleri ve online randevu saatleri.',
+    steps: [
+      'Danışanı seç.',
+      '"+ Paket": paket adı, seans sayısı (süreli paketse boş), başlangıç / bitiş ve ücret → "Paketi kaydet".',
+      '"+ Randevu": tarih, saat, süre; tekrar eden randevu için "Kaç hafta tekrar" → "Randevuyu kaydet". Randevu sonrası Yapıldı / Gelmedi işaretle.',
+      '"+ Ödeme": tutar ve tarih → "Ödemeyi kaydet". Kalan borç kendiliğinden hesaplanır.',
+      'Online randevu: "Saatleri aç" ile boş saatlerini aç; sporcu ve veli bu saatlerden kendisi randevu alır.',
+      '"Yenilenecek paketler" seansı ya da süresi bitmek üzere olanları gösterir.',
+    ],
+    tips: ['Paketin bitmesine az kalınca sporcuya, veliye ve sana otomatik hatırlatma gider.', 'Sporcu en geç 24 saat önce iptal edebilir.'],
+  },
+  '/fitness-yaz': {
+    title: 'Fitness programı',
+    intro: 'Salon üyeleri için gün gün program; haftalık hacim ve kuvvet takibi.',
+    steps: [
+      '"Üye seç" ile sporcuyu seç.',
+      'Program adını ve hafta sayısını yaz.',
+      'Her gün için gün adını yaz, "Egzersiz ekle" ile kas grubu ve hareketi seç (listede yoksa kendin yaz).',
+      'Set, tekrar, dinlenme ve başlangıç ağırlığını gir, kaydet.',
+      'Üyenin girdiği ağırlıklardan tahmini 1RM ve haftalık hacim grafiği oluşur.',
+      'Yeni blok için "Yeni program olarak başlat"ı kullan.',
+    ],
+  },
+  '/hesap': {
+    title: 'Hesabım',
+    steps: [...HESAP_ORTAK, 'Silme talepleri Sporcular sayfasında görünür; onaylamadan önce ödemeleri Excel\'e aktar.'],
+  },
+
+  // ───────── SPORCU ─────────
+  '/ana': {
+    title: 'Ana sayfa',
+    steps: [
+      'Bugünün programı, maça kalan gün ve haftalık özetin burada.',
+      'Her sabah "Bugün nasılsın?" kartından günlük durumunu gir (30 saniye).',
+      'Kartlara dokunarak ilgili sayfaya geç.',
+      'Diğer sayfalar telefonda Hesabım ekranında listelenir.',
+    ],
+  },
+  '/durum': {
+    title: 'Bugün nasılsın?',
+    steps: [
+      'Uyku, enerji, kas ağrısı, stres ve moral için 1–5 arası seç.',
+      'Uyku saatini ve dünkü antrenmanın zorluğunu (RPE) gir.',
+      'Kaydet. Antrenörün bugünkü durumunu görür; düşük değerlerde seni uyarır.',
+      'Ağrın varsa "Sakatlık ve ağrı" sayfasından bildir.',
+    ],
+  },
+  '/program': {
+    title: 'Programım',
+    steps: [
+      'Antrenörünün yazdığı günlük programı görürsün; program maç günlerine göre kendiliğinden ayarlanır.',
+      'Bir harekete dokununca video ve ipuçları açılır (varsa).',
+      'Yaptığın hareketleri işaretle; bitince "Antrenmanı tamamladım"a bas ve zorluğu (RPE) seç.',
+      'Kulüpte maçın varsa "Maçlarım"dan gir; programın ona göre düzenlenir.',
+    ],
+  },
+  '/maclarim': {
+    title: 'Maçlarım',
+    steps: [
+      'Kulüp maçının tarihini ve rakibi gir, kaydet.',
+      'MD günlerin ve programın bu maça göre kendiliğinden ayarlanır.',
+      'Yanlış girdiğin maçı silebilirsin.',
+    ],
+  },
+  '/testler': {
+    title: 'Testlerim',
+    steps: [
+      'Her testin son değerini, seviyeni (yaş ve cinsiyet normuna göre) ve gelişimini görürsün.',
+      'Bir teste dokununca tüm ölçümlerin grafiği açılır.',
+      '"Kartı paylaş / indir" ile gelişim kartını resim olarak kaydet ya da paylaş.',
+      'Rozetler ve gelişim profili için alttaki bağlantıları kullan.',
+    ],
+  },
+  '/rozetler': { title: 'Rekorlar ve rozetler', steps: ['Düzenli kayıt ve test gelişimiyle rozet kazanırsın.', 'Kilitli rozetin altında nasıl kazanılacağı yazar.'] },
+  '/gelisim': { title: 'Gelişim profilim', steps: ['Teknik, taktiksel, fiziksel, psikolojik ve sosyal alanlarda kendini değerlendir ve kaydet.', 'Antrenörünün notunu da burada görürsün.'] },
+  '/sicrama': {
+    title: 'Sıçrama testi (CMJ)',
+    intro: 'Günlük yorgunluk kontrolü: sonucun kişisel ortalamanla karşılaştırılır.',
+    steps: [
+      'Telefonu yere sabitle, kadrajda ayaklarının göründüğünden emin ol.',
+      'Kaydı başlat, ellerin belde sıçra.',
+      '"◀ 1 kare / 1 kare ▶" ile ayaklarının yerden kesildiği ve yere değdiği kareyi bul, işaretle; yükseklik hesaplanır. İstersen değeri elle yaz.',
+      'Kaydet. Video telefonundan çıkmaz; sadece sonuç kaydedilir.',
+    ],
+  },
+  '/sakatlik': {
+    title: 'Sakatlık ve ağrı',
+    steps: [
+      'Vücut haritasında ağrıyan bölgeye dokun, tarafı ve ağrı şiddetini seç.',
+      'Kısa açıklama yaz ve bildir; antrenörün hemen görür.',
+      'Antrenörün sahaya dönüş aşamalarını işaretledikçe ilerlemeni burada görürsün.',
+    ],
+  },
+  '/gunluk': {
+    title: 'Antrenman günlüğü',
+    steps: [
+      'Antrenörünün planladığı seanslar "Planlanan" ve "Bugün ve öncesi" başlıklarında listelenir.',
+      'Bir seansı aç; hedefler gri, senin dolduracağın sonuç hücreleri (ör. Time) boş görünür.',
+      'Her seti yaptıkça sonucu yaz ve satırın sonundaki kutuyu işaretle; satır yeşil olur.',
+      'Fazladan set yaptıysan "+ Add set" ile ekle (önceki setin hedefleri kopyalanır).',
+      'Seansla ilgili notunu "Seans notu" alanına yaz.',
+      'Bitince "Seansı tamamla" → zorluk (RPE 1–10) ve süreyi gir.',
+      'Kendi antrenmanını kaydetmek için "+ Kendi seansımı oluştur"a bas.',
+    ],
+    tips: ['Telefonda tabloyu sağa kaydırabilirsin; set numaraları solda sabit kalır.', '"Collapse all" tüm blokları kapatır.'],
+  },
+  '/takibim': { title: 'Takibim', steps: ['Günlük, haftalık ve aylık antrenman yükünü ve katılımını görürsün.', 'Yük; kulüp antrenmanı, program ve günlük seanslarından (süre × RPE) hesaplanır.', 'Ani artışlar işaretlenir; yorgunsan antrenörünle konuş.'] },
+  '/mesajlar': { title: 'Mesajlar', steps: ['Antrenörüne buradan yaz.', 'Grup duyuruları da burada görünür.', 'Bildirimleri açtıysan yeni mesajda telefonuna bildirim gelir.'] },
+  '/kulup': {
+    title: 'Kulüp antrenmanım',
+    steps: [
+      'Kulüpte yaptığın antrenman ya da maçı seç, süresini ve zorluğunu (RPE) gir.',
+      'İçeriği (taktik, kondisyon…) ve nasıl hissettiğini işaretle.',
+      'Ağrın olduysa işaretle ve not yaz; antrenörün görür.',
+    ],
+  },
+  '/gps': { title: 'GPS verilerim', steps: ['Antrenörünün onayladığı maç ve antrenman GPS verilerini görürsün.', 'Mesafe, yüksek hızda koşu, sprint, max hız ve ivmelenmeler seans seans listelenir.'] },
+  '/fitness': {
+    title: 'Fitness programım',
+    steps: [
+      'Günü seç; hareketler set, tekrar ve dinlenmeyle listelenir.',
+      'Her hareket için kullandığın ağırlığı ve yaptığın tekrarı yaz.',
+      'Haftalar ilerledikçe tahmini 1RM ve hacim grafiğin oluşur.',
+    ],
+  },
+  '/saglik': {
+    title: 'Sağlığım',
+    steps: [
+      'Kilo, bel çevresi, tansiyon, dinlenik nabız ve adım sayısını gir, kaydet.',
+      'Grafikler zamanla değişimini gösterir.',
+      'Antrenörünün koyduğu hedefleri ve hedefe ne kadar kaldığını görürsün.',
+    ],
+  },
+  '/paketim': {
+    title: 'Paketim',
+    steps: [
+      'Paketinde kaç seans ve kaç gün kaldığını, ödemelerini görürsün.',
+      'Online randevu: antrenörünün açtığı boş saatlerden birini seç, "Randevuyu al"a bas.',
+      'Randevunu en geç 24 saat önce "İptal et" ile iptal edebilirsin.',
+    ],
+  },
+  '/hesabim': {
+    title: 'Hesabım',
+    steps: [
+      ...HESAP_ORTAK,
+      'Veli daveti: velin için kod oluştur ve ona ilet. Velin veli hesabıyla bu kodu girince gelişimini takip eder.',
+      'Telefonda alt çubukta olmayan sayfalar da burada listelenir.',
+    ],
+  },
+
+  // ───────── VELİ ─────────
+  '/cocugum': {
+    title: 'Çocuğum',
+    steps: [
+      'Birden fazla çocuğunuz varsa üstten seçin.',
+      'Günlük durum, yoklama, yorgunluk (CMJ), testler, sakatlık ve antrenman günlüğü özetini görürsünüz.',
+      '"Aylık rapor" ile ayın katılım, yük, sıçrama ve test özetini açın.',
+      'Yeni çocuk eklemek için çocuğunuzun hesabında oluşturduğu kodu Hesap sayfasına girin.',
+    ],
+    tips: ['Veli hesabı sadece görüntüler; kayıtları sporcu ve antrenör girer.'],
+  },
+  '/odemeler': {
+    title: 'Paket ve ödeme',
+    steps: [
+      'Paketin kalan seansını, bitiş tarihini ve ödemeleri görürsünüz.',
+      'Online randevu: açık saatlerden birini seçip "Randevuyu al"a basın.',
+      'Randevuyu en geç 24 saat önce iptal edebilirsiniz.',
+    ],
+  },
+  '/veli-hesap': {
+    title: 'Hesap',
+    steps: [
+      'Çocuk ekle: çocuğunuzun Hesabım sayfasında oluşturduğu 6 haneli kodu girin.',
+      ...HESAP_ORTAK,
+    ],
+  },
+
+  // ───────── ORTAK ─────────
+  '/aylik/': {
+    title: 'Aylık gelişim raporu',
+    steps: [
+      '"Önceki ay" / "Sonraki ay" ile ayı seçin.',
+      'Katılım, antrenman yükü, sıçrama ve test değişimi özetlenir.',
+      '"Yazdır / PDF kaydet" ile raporu yazdırın ya da PDF olarak saklayın.',
+    ],
+  },
+  '/rapor/': {
+    title: 'Ölçüm raporu',
+    steps: [
+      'Rapor sporcunun ölçümlerini norm seviyeleri ve ilk ölçüme göre değişimle gösterir.',
+      'Antrenörsen "Yapay zekâ yorumu oluştur" ile rapora Türkçe değerlendirme ekleyebilirsin (sporcu adı gönderilmez).',
+      '"Yazdır / PDF kaydet" ile raporu kaydet ya da veliye ver.',
+    ],
+  },
+};
+
+export function helpFor(path: string): Help | undefined {
+  const p = path.replace(/\/+$/, '') || '/';
+  if (HELP[p]) return HELP[p];
+  const k = Object.keys(HELP).find((x) => x.endsWith('/') && p.startsWith(x));
+  return k ? HELP[k] : undefined;
+}

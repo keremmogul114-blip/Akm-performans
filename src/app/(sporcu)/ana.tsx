@@ -3,6 +3,7 @@ import { Href, router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HelpButton } from '@/components/Help';
 import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
 import { Btn, Card, H2, Pill, Row, Sub, useWide } from '@/components/ui';
@@ -87,11 +88,11 @@ export default function Ana() {
               </Pressable>
             </Row>
           )}
-          <View>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}><View style={{ flex: 1 }}>
             <Text style={{ fontFamily: F.m, fontSize: 14, color: C.onDark }}>{hello}</Text>
             <Text style={{ fontFamily: F.h, fontSize: 28, color: C.white }}>{profile?.full_name}</Text>
             <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark, marginTop: 2 }}>Sporcu No: {profile?.athlete_no ?? '—'} · Futbol · {[profile?.team_group, profile?.position].filter(Boolean).join(' · ')}</Text>
-          </View>
+          </View><HelpButton dark /></View>
           {demo ? (
             <Row>
               <Stat v="%92" l="Katılım" />

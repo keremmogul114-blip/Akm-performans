@@ -15,6 +15,7 @@ import {
 } from '@/data/tests';
 import { trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
+import { HelpButton } from '@/components/Help';
 import { C, dec, F } from '@/theme';
 
 type T = { test_key: string; value: number; tested_on: string };
@@ -116,6 +117,7 @@ export default function Rapor() {
         <View nativeID="noprint" style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
           <Btn2 t="← Geri" onPress={back} ghost />
           {Platform.OS === 'web' && <Btn2 t="Yazdır / PDF kaydet" onPress={() => window.print()} />}
+          <HelpButton />
         </View>
 
         <View style={{ backgroundColor: C.white, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>

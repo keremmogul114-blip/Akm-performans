@@ -14,6 +14,7 @@ import { testByKey } from '@/data/tests';
 import { loadRaw, Raw } from '@/data/tracking';
 import { diffDays, keyOf, today, trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
+import { HelpButton } from '@/components/Help';
 import { C, dec, F, fmt } from '@/theme';
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -73,6 +74,7 @@ export default function Aylik() {
           <B t="‹ Önceki ay" onPress={() => go(-1)} ghost />
           {!isFuture && <B t="Sonraki ay ›" onPress={() => go(1)} ghost />}
           {Platform.OS === 'web' && <B t="Yazdır / PDF kaydet" onPress={() => window.print()} />}
+          <HelpButton />
         </View>
         {state === 'load' ? <ActivityIndicator color={C.green} /> : state === 'err' || !d ? (
           <Text style={{ fontFamily: F.s, fontSize: 15 }}>Rapor açılamadı.</Text>
