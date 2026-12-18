@@ -1,4 +1,4 @@
-// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…056, Movement Skills EXOS-MS-001…044, Movement Based Program Design EXOS-MBD-001…022,
+// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…056, Movement Skills EXOS-MS-001…044, Movement Based Program Design EXOS-MBD-001…044,
 // Medicine Ball EXOS-MB-001…030, Energy Systems Development EXOS-ESD-001…005, Regeneration EXOS-REG-001…007).
 // steps: kaynakta yazan uygulama/protokol satırları (ESD, Regeneration)..
 // Yalnız kaynakta yazan bilgi tutulur: "Kaynakta belirtilmemiş" / "Doğrulanamıyor" olan alanlar alınmadı.
@@ -298,7 +298,7 @@ const REG: Row[] = [
 
 // Movement Based Program Design (EXOS-MBD-…): alt kategorinin rol eki (Primary / Secondary / Complementary / Accessory) sub'da kalır, grup ana örüntüye göre
 const MBD17 = 'Movement Based Program Design Practicals 17.pdf', MBD19 = 'Programming within Movement Based Program Design Presentation 19.pdf';
-const UPH = 'Upper Body Push - Horizontal', ULH = 'Upper Body Pull - Horizontal', UPV = 'Upper Body Push - Vertical';
+const UPH = 'Upper Body Push - Horizontal', ULH = 'Upper Body Pull - Horizontal', UPV = 'Upper Body Push - Vertical', ULV = 'Upper Body Pull - Vertical', LBP = 'Lower Body Push';
 const CAB = ['Cable'], KB = ['Kettlebell'], DB = ['Dumbbell'], P17 = [MBD17, PH1];
 const MBD: Row[] = [
   ['001', UPH, 'Chest Press - Reverse Lunge to Single Leg Stance 1 Arm Cable Ipsi', "Geriye Lunge'dan Tek Bacak Duruşa Tek Kol Ipsilateral Cable Chest Press", '', 'Upper Body Push / Horizontal / 1 Arm / Reverse Lunge to Single Leg Stance', CAB, P17],
@@ -323,6 +323,28 @@ const MBD: Row[] = [
   ['020', UPV, 'Overhead Press - Staggered Stance 1 Arm Cable (Bar) Ipsi', 'Asimetrik Duruşta Tek Kol Ipsilateral Cable (Bar) Overhead Press', '', 'Upper Body Push / Vertical / 1 Arm', ['Cable', 'Cable Bar'], P17],
   ['021', UPV, 'Overhead Press - Staggered Stance to Step Through 1 Arm Cable (Bar) Ipsi to Contra', 'Asimetrik Duruştan Adımlayarak Tek Kol Ipsilateralden Kontralaterale Cable (Bar) Overhead Press', '', 'Upper Body Push / Vertical / 1 Arm', ['Cable', 'Cable Bar'], P17],
   ['022', UPV, 'Overhead Press - Staggered Stance to FFE KB Ipsi w/ Free Hand Driver', 'Asimetrik Duruştan Önde Ayak Yükseltilmiş Pozisyona Serbest El Yönlendirmeli Ipsilateral Kettlebell Overhead Press', '', 'Upper Body Push / Vertical / 1 Arm', KB, P17],
+  ['023', UPV + ' (Primary)', 'OH Press - Staggered Stance DB', 'Asimetrik Duruşta Dumbbell Overhead Press', 'Ana dikey itiş kuvveti (Primary)', 'Upper Body Push / Vertical / Staggered Stance', DB, [MBD19]],
+  ['024', UPV + ' (Secondary)', 'OH Press - 1/2 Kneeling w/ FFE Cable Contralateral', 'Yarım Diz Çökmüş (Ön Ayak Yükseltilmiş) Kontralateral Cable Overhead Press', 'İkincil dikey itiş kuvveti (Secondary)', 'Upper Body Push / Vertical / 1 Arm', CAB, [MBD19]],
+  ['025', UPV + ' (Complementary)', 'Lat Stretch', 'Latissimus Dorsi Esnetme', 'Dikey itiş hareketini destekleyen mobilite (Complementary)', 'Mobility', [], [MBD19]],
+  ['026', UPV + ' (Complementary)', 'Quadruped Rocking', 'Dört Ayak Pozisyonunda Sallanma (Quadruped Rocking)', 'Dikey itiş hareketini destekleyen mobilite/stabilite (Complementary)', 'Mobility / Stability', [], [MBD19]],
+  ['027', UPV + ' (Accessory)', 'Curl to OH Press - DB', "Dumbbell Bicep Curl'den Overhead Press'e Geçiş", 'Dikey itişi destekleyen bölgesel aksesuar çalışma (Accessory)', 'Upper Body Push / Accessory', DB, [MBD19]],
+  ['028', ULV, 'Pull Down - Half Kneeling 1 Arm Cable Contra (anti rotation)', 'Yarım Diz Çökmüş Tek Kol Kontralateral Cable Pull Down (Anti-Rotasyon)', '', 'Upper Body Pull / Vertical / 1 Arm / Anti-Rotation', CAB, P17],
+  ['029', ULV, 'Pull Down - Half Kneeling 1 Arm Cable Ipsi (anti rotation)', 'Yarım Diz Çökmüş Tek Kol Ipsilateral Cable Pull Down (Anti-Rotasyon)', '', 'Upper Body Pull / Vertical / 1 Arm / Anti-Rotation', CAB, P17],
+  ['030', ULV, 'Pull Down - Half Kneeling 1 Arm Cable Ipsi w/ Rotation Over Lead Leg', 'Yarım Diz Çökmüş Öndeki Bacak Üzerine Rotasyonlu Tek Kol Ipsilateral Cable Pull Down', '', 'Upper Body Pull / Vertical / 1 Arm / Rotation', CAB, P17],
+  ['031', ULV, 'Pull Down - Half Kneeling 1 Arm Cable Ipsi w/ Rotation + Free Hand Driver Across Midline', 'Yarım Diz Çökmüş Rotasyonlu ve Serbest El Orta Hat Yönlendirmeli Tek Kol Ipsilateral Cable Pull Down', '', 'Upper Body Pull / Vertical / 1 Arm / Rotation', CAB, P17],
+  ['032', ULV, 'Pull Down - Staggered Stance 1 Arm Cable Ipsi w/ Rotation + Free Hand Driver Across Midline', 'Asimetrik Duruşta Rotasyonlu ve Serbest El Orta Hat Yönlendirmeli Tek Kol Ipsilateral Cable Pull Down', '', 'Upper Body Pull / Vertical / 1 Arm / Rotation', CAB, P17],
+  ['033', ULV, 'Pull Down - Staggered Stance to Step Back 1 Arm Cable Contra to Ipsi', 'Asimetrik Duruştan Geriye Adımlamalı Tek Kol Kontralateralden Ipsilaterale Cable Pull Down', '', 'Upper Body Pull / Vertical / 1 Arm', CAB, P17],
+  ['034', ULV + ' (Primary)', 'Pull-Up', 'Barfiks (Pull-Up)', 'Ana dikey çekiş kuvveti (Primary)', 'Upper Body Pull / Vertical / 2 Arm', ['Pull-Up Bar'], [MBD19]],
+  ['035', ULV + ' (Secondary)', 'Pull-Down - 1/2 Kneeling w/ Rotation Cable Ipsilateral', 'Yarım Diz Çökmüş Rotasyonlu Ipsilateral Cable Pull-Down', 'İkincil dikey çekiş kuvveti (Secondary)', 'Upper Body Pull / Vertical / 1 Arm / Rotation', CAB, [MBD19]],
+  ['036', ULV + ' (Complementary)', 'DNS 8mo Posture', 'DNS 8 Aylık Gelişimsel Postür', 'Dikey çekişi destekleyen stabilite/mobilite (Complementary)', 'Stability', [], [MBD19]],
+  ['037', ULV + ' (Accessory)', 'X-Pull Down- Tall Kneeling Cable', 'Tam Diz Çökmüş Pozisyonda Cable X-Pull Down', 'Dikey çekişi destekleyen bölgesel aksesuar çalışma (Accessory)', 'Upper Body Pull / Vertical / Accessory', CAB, [MBD19]],
+  ['038', LBP, 'Hip Hinge - 1 Leg (Slide)', 'Tek Bacak Kaydırmalı Kalça Menteşesi (Hip Hinge - Slide)', '', 'Lower Body Push / 1 Leg', ['Slide'], P17],
+  ['039', LBP, 'Hip Hinge - 1 Leg (Slide) (**emphasize rotation)', 'Tek Bacak Kaydırmalı Kalça Menteşesi (Rotasyon Vurgulu)', '', 'Lower Body Push / 1 Leg / Rotation', ['Slide'], [MBD17]],
+  ['040', LBP, 'Hip Hinge - 1 Leg w/ Crossbody Rotation Medicine Ball Ipsilateral (Slide)', 'Tek Bacak Kaydırmalı Çapraz Vücut Rotasyonlu Ipsilateral Sağlık Topu Kalça Menteşesi', '', 'Lower Body Push / 1 Leg / Rotation', ['Medicine Ball', 'Slide'], [MBD17]],
+  ['041', LBP, 'Split Squat - 1 Arm KB Racked Contralateral', 'Tek Kol Kontralateral Kettlebell Rack Split Squat', '', 'Lower Body Push / 1 Leg Emphasis', KB, [MBD17]],
+  ['042', LBP, 'Split Squat - 1 Arm KB Racked Ipsilateral w/ Free Arm Driver', 'Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Rack Split Squat', '', 'Lower Body Push / 1 Leg Emphasis', KB, [MBD17]],
+  ['043', LBP, 'Split Squat - 1 Arm KB Suitcase Carry Ipsilateral w/ Free Arm Driver', 'Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Suitcase Carry Split Squat', '', 'Lower Body Push / 1 Leg Emphasis', KB, [MBD17]],
+  ['044', LBP, 'Split Squat - w/ Crossbody Rotation Medicine Ball Ipsilateral (Can be plate, 1 DB/KB 2 hands, etc.)', 'Çapraz Vücut Rotasyonlu Ipsilateral Sağlık Topu Split Squat', '', 'Lower Body Push / 1 Leg Emphasis / Rotation', ['Medicine Ball', 'Plate', 'Dumbbell', 'Kettlebell'], [MBD17]],
 ];
 
 // Editör grubu: PP/MP/PLY alt kategoriye göre; Medicine Ball kaynaktaki hareket tipinin ilk kelimesine (Linear / Rotational) göre;
@@ -333,7 +355,7 @@ const SUB_KEY: Record<string, string> = {
   [LV]: 'PLY_LinV', [LH]: 'PLY_LinH', [TV]: 'PLY_LatV', [TH]: 'PLY_LatH', [LM]: 'PLY_LatMed', [D45]: 'PLY_45',
   [LFN]: 'PLY_LinF', [LFA]: 'PLY_LinF', [MFN]: 'PLY_MultiF', [MFA]: 'PLY_MultiF', [ASA]: 'PLY_Abs', [MPP]: 'PLY_Ment',
   [APN]: 'MS_AccPre', [ARX]: 'MS_AccRx', [SPN]: 'MS_AbsPre', [SRX]: 'MS_AbsRx', [SAP]: 'MS_AbsApp',
-  [UPH]: 'MBD_PushH', [ULH]: 'MBD_PullH', [UPV]: 'MBD_PushV',
+  [UPH]: 'MBD_PushH', [ULH]: 'MBD_PullH', [UPV]: 'MBD_PushV', [ULV]: 'MBD_PullV', [LBP]: 'MBD_LowPush',
   [SCN]: 'MS_ShNR', [SCR]: 'MS_ShRx', [CRN]: 'MS_CrNR', [CRR]: 'MS_CrRx', [CLS]: 'MS_Closed',
   'Neural Session': 'REG_Neural', 'Mechanical Session': 'REG_Mech', 'Metabolic Session': 'REG_Meta',
 };
@@ -383,6 +405,8 @@ export const EXOS_GROUPS: { k: string; cat: ExosCat; l: string }[] = [
   { k: 'MBD_PushH', cat: 'Movement Based Program Design', l: 'Üst gövde itiş · yatay' },
   { k: 'MBD_PullH', cat: 'Movement Based Program Design', l: 'Üst gövde çekiş · yatay' },
   { k: 'MBD_PushV', cat: 'Movement Based Program Design', l: 'Üst gövde itiş · dikey' },
+  { k: 'MBD_PullV', cat: 'Movement Based Program Design', l: 'Üst gövde çekiş · dikey' },
+  { k: 'MBD_LowPush', cat: 'Movement Based Program Design', l: 'Alt gövde itiş' },
   { k: 'MB_Lin', cat: 'Medicine Ball', l: 'Doğrusal' },
   { k: 'MB_Rot', cat: 'Medicine Ball', l: 'Rotasyonel' },
   { k: 'ESD_Green', cat: 'ESD', l: 'Yeşil bölge' },
