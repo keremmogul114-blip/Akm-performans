@@ -35,19 +35,25 @@ export const minutesOf = (place: string | null | undefined) => {
 
 export async function loadRaw(ids: string[], from: string, to: string): Promise<Raw> {
   if (!ids.length) return { athletes: [], club: [], prog: [], well: [], appt: [], att: [] };
-  const [p, c, pc, w, a, at] = await Promise.all([
+  const [p, c, pc, w, a, at, ts] = await Promise.all([
     supabase.from('profiles').select('id, created_at').in('id', ids),
     supabase.from('club_logs').select('athlete_id, day, kind, minutes, load_au').in('athlete_id', ids).gte('day', from).lte('day', to),
     supabase.from('program_complete').select('athlete_id, day, rpe, at, programs(place)').in('athlete_id', ids).gte('day', from).lte('day', to),
     supabase.from('wellness').select('athlete_id, day').in('athlete_id', ids).gte('day', from).lte('day', to),
     supabase.from('appointments').select('athlete_id, starts_at, status').in('athlete_id', ids).gte('starts_at', from).lte('starts_at', to + 'T23:59:59'),
     supabase.from('attendance').select('athlete_id, day, status').in('athlete_id', ids).gte('day', from).lte('day', to),
+    // Antrenman günlüğü: tamamlanan seanslar (süre × RPE) AKM programı yüküne eklenir
+    supabase.from('train_sessions').select('athlete_id, day, rpe, minutes').in('athlete_id', ids).gte('day', from).lte('day', to).not('done_at', 'is', null),
   ]);
+  type TS = { athlete_id: string; day: string; rpe: number | null; minutes: number | null };
   type PC = { athlete_id: string; day: string | null; rpe: number | null; at: string; programs: { place: string | null } | null };
   return {
     athletes: ((p.data ?? []) as { id: string; created_at?: string }[]).map((x) => ({ id: x.id, since: (x.created_at ?? '2000-01-01').slice(0, 10) })),
     club: (c.data ?? []) as Raw['club'],
-    prog: ((pc.data ?? []) as unknown as PC[]).map((x) => ({ athlete_id: x.athlete_id, day: x.day ?? x.at.slice(0, 10), rpe: x.rpe, min: minutesOf(x.programs?.place) })),
+    prog: [
+      ...((pc.data ?? []) as unknown as PC[]).map((x) => ({ athlete_id: x.athlete_id, day: x.day ?? x.at.slice(0, 10), rpe: x.rpe, min: minutesOf(x.programs?.place) })),
+      ...((ts.data ?? []) as TS[]).map((x) => ({ athlete_id: x.athlete_id, day: x.day, rpe: x.rpe, min: x.minutes ?? 0 })),
+    ],
     well: (w.data ?? []) as Raw['well'],
     appt: ((a.data ?? []) as { athlete_id: string; starts_at: string; status: string }[]).map((x) => ({ athlete_id: x.athlete_id, day: x.starts_at.slice(0, 10), status: x.status })),
     att: (at.data ?? []) as Raw['att'],

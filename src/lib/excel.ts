@@ -16,7 +16,7 @@ export async function exportExcel(people: Profile[], from: string, to: string) {
   const name = (id: string) => who.get(id)?.full_name ?? '—';
   const base = (id: string): Cell[] => [who.get(id)?.athlete_no ?? null, name(id), who.get(id)?.team_group ?? ''];
 
-  const [raw, w, logs, pc, tr, cmj, gps, appt, att] = await Promise.all([
+  const [raw, w, logs, pc, tr, cmj, gps, appt, att, tl] = await Promise.all([
     loadRaw(ids, addDays(to, -27) < from ? addDays(to, -27) : from, to),
     supabase.from('wellness').select('*').in('athlete_id', ids).gte('day', from).lte('day', to).order('day'),
     supabase.from('club_logs').select('*').in('athlete_id', ids).gte('day', from).lte('day', to).order('day'),
@@ -26,6 +26,8 @@ export async function exportExcel(people: Profile[], from: string, to: string) {
     supabase.from('gps_data').select('*').in('athlete_id', ids).gte('session_date', from).lte('session_date', to).order('session_date'),
     supabase.from('appointments').select('athlete_id, starts_at, minutes, status, note').in('athlete_id', ids).gte('starts_at', from).lte('starts_at', to + 'T23:59:59').order('starts_at'),
     supabase.from('attendance').select('athlete_id, day, session, status').in('athlete_id', ids).gte('day', from).lte('day', to).order('day'),
+    supabase.from('train_sessions').select('athlete_id, day, title, source, note, rpe, minutes, done_at, train_blocks(name, position, metrics, train_sets(position, target, actual, done, added_by))')
+      .in('athlete_id', ids).gte('day', from).lte('day', to).order('day'),
   ]);
 
   const rows = perAthlete(raw, from, to, to);
@@ -68,7 +70,22 @@ export async function exportExcel(people: Profile[], from: string, to: string) {
   const randevu = [H('No', 'Sporcu', 'Grup', 'Tarih', 'Saat', 'Süre (dk)', 'Durum', 'Not'),
     ...((appt.data ?? []) as A[]).map((x) => { const d = new Date(x.starts_at); return [...base(x.athlete_id), trDate(x.starts_at.slice(0, 10)), d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), x.minutes, ST[x.status] ?? x.status, x.note ?? '']; })];
 
-  const sheets = [['Özet', ozet], ['Yoklama', yoklama], ['Günlük durum', durum], ['Antrenman yükü', yuk], ['Testler', test], ['CMJ', cmjS], ['GPS', gpsS], ['Randevular', randevu]] as const;
+  // Antrenman günlüğü: her satır bir set; değerler "Sütun: hedef → gerçekleşen birim"
+  type TM = { key: string; label: string; unit: string };
+  type TSx = { position: number; target: Record<string, number>; actual: Record<string, number>; done: boolean; added_by: string };
+  type TB = { name: string; position: number; metrics: TM[]; train_sets: TSx[] };
+  type TSe = { athlete_id: string; day: string; title: string; source: string; note: string | null; rpe: number | null; minutes: number | null; done_at: string | null; train_blocks: TB[] };
+  const fmtSet = (ms: TM[], x: TSx) => ms.map((m) => {
+    const t = x.target[m.key], a = x.actual[m.key];
+    if (t == null && a == null) return null;
+    return `${m.label}: ${t != null && a != null && t !== a ? `${t} → ${a}` : a ?? t}${m.unit ? ' ' + m.unit : ''}`;
+  }).filter(Boolean).join(' · ');
+  const gunluk = [H('No', 'Sporcu', 'Grup', 'Tarih', 'Seans', 'Kaynak', 'Blok', 'Set', 'Değerler', 'Tamam', 'Ek set', 'RPE', 'Süre (dk)', 'Sporcu notu'),
+    ...((tl.data ?? []) as unknown as TSe[]).flatMap((s) => [...(s.train_blocks ?? [])].sort((a, b) => a.position - b.position).flatMap((b) =>
+      [...(b.train_sets ?? [])].sort((a, c) => a.position - c.position).map((x, i) => [...base(s.athlete_id), trDate(s.day), s.title, s.source === 'antrenor' ? 'Antrenör' : 'Kendi',
+        b.name, i + 1, fmtSet(b.metrics, x), x.done ? 'Evet' : '', x.added_by === 'sporcu' && s.source === 'antrenor' ? 'Evet' : '', s.rpe, s.minutes, i === 0 ? s.note ?? '' : ''])))];
+
+  const sheets = [['Özet', ozet], ['Yoklama', yoklama], ['Günlük durum', durum], ['Antrenman yükü', yuk], ['Testler', test], ['CMJ', cmjS], ['GPS', gpsS], ['Randevular', randevu], ['Antrenman günlüğü', gunluk]] as const;
   const { default: writeXlsxFile } = await import('write-excel-file/browser');
   const wide = [{ width: 6 }, { width: 22 }, { width: 10 }, { width: 12 }];
   await writeXlsxFile(sheets.map(([sheet, data]) => ({ sheet, data: data as never, columns: [...wide, ...Array(10).fill({ width: 14 })], stickyRowsCount: 1 })))

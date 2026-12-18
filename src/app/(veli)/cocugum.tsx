@@ -7,6 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { ChildPicker } from '@/components/ChildPicker';
 import { CmjStatus } from '@/components/CmjPanel';
 import { HealthPanel } from '@/components/HealthPanel';
+import { TrainLog } from '@/components/TrainLog';
 import { Tracking } from '@/components/Tracking';
 import { Btn, Card, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { useCmj } from '@/data/fatigue';
@@ -92,6 +93,8 @@ function ChildView({ c }: { c: Profile }) {
       <Btn title="Test ve ölçüm raporu" kind="ghost" onPress={() => router.push(`/rapor/${c.id}`)} />
       <Tracking ids={[c.id]} />
       {(c.team_group === 'Sedanter' || c.team_group === 'Atlet') && <HealthPanel athleteId={c.id} mode="parent" />}
+      <H2>Antrenman günlüğü</H2>
+      <TrainLog athleteId={c.id} role="veli" limit={3} />
     </>
   );
 }

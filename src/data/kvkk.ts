@@ -23,6 +23,8 @@ export async function collectData(selfId: string, childIds: string[] = []) {
       const { data, error } = await supabase.from(t).select('*').eq('athlete_id', id);
       if (!error && data?.length) rec[t] = data;
     }));
+    const { data: tl } = await supabase.from('train_sessions').select('*, train_blocks(*, train_sets(*))').eq('athlete_id', id);
+    if (tl?.length) rec.antrenman_gunlugu = tl;
     const { data: msgs } = await supabase.from('messages').select('created_at, kind, body, sender_id, athlete_id').or(`athlete_id.eq.${id},sender_id.eq.${id}`);
     if (msgs?.length) rec.messages = msgs;
     out[id === selfId ? 'ben' : `cocuk_${id.slice(0, 8)}`] = rec;

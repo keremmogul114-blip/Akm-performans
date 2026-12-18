@@ -9,6 +9,7 @@ export const ITEMS: NavItem[] = [
   { href: '/sporcular', label: 'Sporcular', icon: 'users', tab: true },
   { href: '/dongu', label: 'Haftalık döngü', short: 'Döngü', icon: 'calendar', mode: 'takim', tab: 'takim' },
   { href: '/program-yaz', label: 'Program', icon: 'file', tab: 'bireysel' },
+  { href: '/seans-planla', label: 'Antrenman günlüğü', short: 'Günlük', icon: 'table' },
   { href: '/hareketler', label: 'Hareket kütüphanesi', icon: 'dumbbell' },
   { href: '/sezon', label: 'Sezon planı', icon: 'flag', mode: 'takim' },
   { href: '/takvim', label: 'Maç takvimi', short: 'Maçlar', icon: 'flag', mode: 'takim', tab: 'takim' },
