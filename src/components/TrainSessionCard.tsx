@@ -91,9 +91,9 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
 
       {/* Serbest metin notu (sporcu) */}
       {own ? (
-        <TextInput value={note} onChangeText={setNote} onBlur={saveNote} multiline maxLength={2000}
-          accessibilityLabel="Seans notu" placeholder="Isınma hissi, yoğunluk uyumu, teknik odak (adım ritmi, kol pozisyonu…)" placeholderTextColor={D.unit}
-          style={{ minHeight: 44, fontFamily: F.r, fontSize: 14.5, lineHeight: 20, color: D.text, paddingVertical: 6, borderBottomWidth: 1, borderColor: D.line }} />
+        <AutoText value={note} onChangeText={setNote} onBlur={saveNote} maxLength={2000} min={32} label="Seans notu"
+          placeholder="Isınma hissi, yoğunluk uyumu, teknik odak (adım ritmi, kol pozisyonu…)"
+          style={{ fontFamily: F.r, fontSize: 14.5, lineHeight: 20, color: D.text, paddingVertical: 6, borderBottomWidth: 1, borderColor: D.line }} />
       ) : s.note ? (
         <View style={{ gap: 2 }}>
           <Text style={{ fontFamily: F.b, fontSize: 11, letterSpacing: 0.6, color: D.mute }}>SPORCU NOTU</Text>
@@ -101,9 +101,9 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
         </View>
       ) : null}
       {coach ? (
-        <TextInput value={coachNote} onChangeText={setCoachNote} onBlur={saveCoachNote} multiline maxLength={1000}
-          accessibilityLabel="Antrenör notu" placeholder="Antrenör notu (sporcu görür)" placeholderTextColor={D.unit}
-          style={{ minHeight: 36, fontFamily: F.r, fontSize: 13.5, color: D.green, paddingVertical: 4 }} />
+        <AutoText value={coachNote} onChangeText={setCoachNote} onBlur={saveCoachNote} maxLength={1000} min={26} label="Antrenör notu"
+          placeholder="Antrenör notu (sporcu görür)"
+          style={{ fontFamily: F.r, fontSize: 13.5, lineHeight: 19, color: D.green, paddingVertical: 3 }} />
       ) : s.coach_note ? <Text style={{ fontFamily: F.s, fontSize: 13.5, lineHeight: 19, color: D.green }}>Antrenör: {s.coach_note}</Text> : null}
 
       {panel === 'edit' && <EditPanel s={s} onClose={() => setPanel(null)} onSave={async (title, day) => {
@@ -157,7 +157,8 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
 }
 
 // ——— Blok ve set tablosu ———
-const COL = { no: 34, cell: 112, done: 44, del: 30 };
+const COL = { no: 38, cell: 112, done: 44, del: 30 };
+const HEAD = 16;
 
 function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, onDelete, fail }: {
   b: TBlock; role: Role; selfMade: boolean; canStructure: boolean; closed: boolean; toggle: () => void;
@@ -202,6 +203,9 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
   const canRemove = (x: TSet) => coach || (own && x.added_by === 'sporcu');
   const canDone = coach || own;
   const doneCount = b.sets.filter((x) => setEntered(x, b.metrics)).length;
+  // Sabit sütunla hizalı kalsın diye satır yüksekliği bloğun tamamında aynı: sporcuya "hedef" satırı gösteriliyorsa daha uzun
+  const goalRow = !coach && b.metrics.some((m) => m.role === 'result' && b.sets.some((x) => x.target[m.key] != null));
+  const rowH = (goalRow ? 60 : 44) + 12 + 3;
 
   return (
     <View style={{ backgroundColor: D.surface, borderRadius: 14, overflow: 'hidden' }}>
@@ -225,50 +229,60 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
       )}
       {!closed && (
         <View style={{ paddingHorizontal: 10, paddingBottom: 12, gap: 6 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={!wide} contentContainerStyle={{ flexGrow: 1 }}>
-            <View style={{ gap: 6, minWidth: '100%' }}>
-              {/* Sütun başlıkları */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 }}>
-                <Text style={{ width: COL.no, fontFamily: F.b, fontSize: 11, color: D.mute }}>SET</Text>
-                {b.metrics.map((m) => (
-                  <Text key={m.key} style={{ width: COL.cell, marginRight: 6, fontFamily: F.b, fontSize: 11, letterSpacing: 0.3, color: m.role === 'result' ? D.green : D.mute }} numberOfLines={1}>
-                    {m.label.toUpperCase()}
-                  </Text>
-                ))}
-                {canDone && <Text style={{ width: COL.done, fontFamily: F.b, fontSize: 11, color: D.mute, textAlign: 'center' }}>✓</Text>}
-              </View>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {/* Set numaraları: tablo yatay kaysa da solda sabit kalır */}
+            <View style={{ width: COL.no, gap: 6 }}>
+              <Text style={{ height: HEAD, fontFamily: F.b, fontSize: 11, color: D.mute, textAlign: 'center' }}>SET</Text>
               {b.sets.map((x, i) => {
-                const entered = setEntered(x, b.metrics);
-                const hot = entered || active === x.id;
+                const hot = setEntered(x, b.metrics) || active === x.id;
                 return (
-                  <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4, paddingVertical: 6, borderRadius: 10,
+                  <View key={x.id} style={{ height: rowH, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
                     backgroundColor: hot ? D.greenBg : D.row, borderWidth: 1.5, borderColor: hot ? D.green : D.line }}>
-                    <View style={{ width: COL.no }}>
-                      <Text style={{ fontFamily: F.h, fontSize: 14, color: hot ? D.green : D.text2 }}>{i + 1}</Text>
-                      {x.added_by === 'sporcu' && !selfMade && <Text style={{ fontFamily: F.b, fontSize: 9, color: D.mute }}>EK</Text>}
-                    </View>
-                    {b.metrics.map((m) => (
-                      <Cell key={m.key} x={x} m={m} field={fieldFor(x, m)} coach={coach} onFocus={() => setActive(x.id)} onBlur={() => setActive(null)}
-                        onCommit={(f, v) => commit(x, m, f, v)} />
-                    ))}
-                    {canDone && (
-                      <Pressable onPress={() => toggleDone(x)} accessibilityRole="checkbox" accessibilityState={{ checked: x.done }} accessibilityLabel={`${i + 1}. set tamamlandı`}
-                        style={{ width: COL.done, alignItems: 'center' }}>
-                        <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: x.done ? D.green : D.line, backgroundColor: x.done ? D.green : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                          {x.done && <Text style={{ fontFamily: F.b, fontSize: 14, color: C.black }}>✓</Text>}
-                        </View>
-                      </Pressable>
-                    )}
-                    {canRemove(x) && (
-                      <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`${i + 1}. seti sil`} hitSlop={6} style={{ width: COL.del, alignItems: 'center' }}>
-                        <Text style={{ fontFamily: F.b, fontSize: 16, color: D.mute }}>×</Text>
-                      </Pressable>
-                    )}
+                    <Text style={{ fontFamily: F.h, fontSize: 15, color: hot ? D.green : D.text2 }}>{i + 1}</Text>
+                    {x.added_by === 'sporcu' && !selfMade && <Text style={{ fontFamily: F.b, fontSize: 9, color: D.mute }}>EK</Text>}
                   </View>
                 );
               })}
             </View>
-          </ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={!wide} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
+              <View style={{ gap: 6, minWidth: '100%' }}>
+                {/* Sütun başlıkları */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', height: HEAD, paddingHorizontal: 8 }}>
+                  {b.metrics.map((m) => (
+                    <Text key={m.key} style={{ width: COL.cell, marginRight: 6, fontFamily: F.b, fontSize: 11, letterSpacing: 0.3, color: m.role === 'result' ? D.green : D.mute }} numberOfLines={1}>
+                      {m.label.toUpperCase()}
+                    </Text>
+                  ))}
+                  {canDone && <Text style={{ width: COL.done, fontFamily: F.b, fontSize: 11, color: D.mute, textAlign: 'center' }}>✓</Text>}
+                </View>
+                {b.sets.map((x, i) => {
+                  const hot = setEntered(x, b.metrics) || active === x.id;
+                  return (
+                    <View key={x.id} style={{ flexDirection: 'row', alignItems: goalRow ? 'flex-start' : 'center', height: rowH, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 10,
+                      backgroundColor: hot ? D.greenBg : D.row, borderWidth: 1.5, borderColor: hot ? D.green : D.line }}>
+                      {b.metrics.map((m) => (
+                        <Cell key={m.key} x={x} m={m} field={fieldFor(x, m)} coach={coach} onFocus={() => setActive(x.id)} onBlur={() => setActive(null)}
+                          onCommit={(f, v) => commit(x, m, f, v)} />
+                      ))}
+                      {canDone && (
+                        <Pressable onPress={() => toggleDone(x)} accessibilityRole="checkbox" accessibilityState={{ checked: x.done }} accessibilityLabel={`${i + 1}. set tamamlandı`}
+                          style={{ width: COL.done, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                          <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: x.done ? D.green : D.line, backgroundColor: x.done ? D.green : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                            {x.done && <Text style={{ fontFamily: F.b, fontSize: 14, color: C.black }}>✓</Text>}
+                          </View>
+                        </Pressable>
+                      )}
+                      {canRemove(x) && (
+                        <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`${i + 1}. seti sil`} hitSlop={6} style={{ width: COL.del, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                          <Text style={{ fontFamily: F.b, fontSize: 16, color: D.mute }}>×</Text>
+                        </Pressable>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </View>
           {(coach || own) && (
             <Pressable onPress={add} accessibilityRole="button" style={{ paddingVertical: 10, alignItems: 'center', borderRadius: 10, backgroundColor: D.row }}>
               <Text style={{ fontFamily: F.b, fontSize: 14, color: D.text }}>+ Add set</Text>
@@ -317,6 +331,20 @@ function Cell({ x, m, field, coach, onFocus, onBlur, onCommit }: {
       </View>
       {goal != null && !coach && <Text style={{ fontFamily: F.r, fontSize: 10.5, color: D.mute, marginTop: 2 }}>hedef {show(goal, m.dec)} {m.unit}</Text>}
     </View>
+  );
+}
+
+// Yazı kadar uzayıp kısalan çok satırlı alan (web'de varsayılan 2 satırlık boşluk kalmasın)
+function AutoText({ value, onChangeText, onBlur, maxLength, min, label, placeholder, style }: {
+  value: string; onChangeText: (t: string) => void; onBlur: () => void; maxLength: number; min: number; label: string; placeholder: string; style: object;
+}) {
+  const [h, setH] = useState(min);
+  useEffect(() => { if (!value) setH(min); }, [value, min]);
+  return (
+    <TextInput value={value} onChangeText={onChangeText} onBlur={onBlur} multiline maxLength={maxLength} accessibilityLabel={label}
+      placeholder={placeholder} placeholderTextColor={D.unit} rows={1} scrollEnabled={false}
+      onContentSizeChange={(e) => setH(Math.max(min, Math.ceil(e.nativeEvent.contentSize.height)))}
+      style={[style, { height: h, overflow: 'hidden' }]} />
   );
 }
 
