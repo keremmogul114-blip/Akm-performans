@@ -3,23 +3,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Check } from '@/components/Consent';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
 import { SignUpInput, useStore } from '@/data/store';
 import { C, F } from '@/theme';
 
 const GROUPS = ['U15', 'U17', 'U19', 'Atlet', 'Sedanter'];
-
-function Check({ on, onPress, children }: { on: boolean; onPress: () => void; children: React.ReactNode }) {
-  return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-      <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: on ? 0 : 1.5, borderColor: C.border, backgroundColor: on ? C.green : C.white, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-        {on && <Icon name="check" size={16} color={C.white} stroke={3} />}
-      </View>
-      <Text style={{ flex: 1, fontFamily: F.r, fontSize: 14, lineHeight: 20, color: C.text2 }}>{children}</Text>
-    </Pressable>
-  );
-}
 
 export default function Kayit() {
   const { signUp } = useStore();

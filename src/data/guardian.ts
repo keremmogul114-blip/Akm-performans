@@ -31,7 +31,9 @@ export async function createCode(athleteId: string): Promise<{ code: string } | 
 
 export async function redeemCode(code: string, relation?: string | null): Promise<{ name: string } | { error: string }> {
   const { data, error } = await supabase.rpc('redeem_parent_code', { p_code: code.trim().toUpperCase(), p_relation: relation ?? null });
-  return error ? { error: error.message.replace(/^.*?: /, '') } : { name: String(data ?? '') };
+  if (error) return { error: error.message.replace(/^.*?: /, '') };
+  const t = String(data ?? '');
+  return t.startsWith('!') ? { error: t.slice(1) } : { name: t };
 }
 
 export type Link = { parent_id: string; relation: string | null; consent_at: string; name?: string };

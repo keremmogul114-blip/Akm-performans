@@ -54,6 +54,19 @@ async function onMessage(id: number) {
   return sendTo(to, (role) => ({ title: head, body: short(m.body), url: role === 'antrenor' ? '/gelen-kutusu' : '/mesajlar' }));
 }
 
+// Antrenör yeni seans planladı → sporcuya
+const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+async function onSession(id: string) {
+  const { data: s } = await db.from('train_sessions').select('athlete_id, day, title, source').eq('id', id).maybeSingle();
+  if (!s || s.source !== 'antrenor') return 0;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  if (s.day < today) return 0; // geçmiş güne girilen kayıt için bildirim yok
+  const tomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(Date.now() + 86400000));
+  const d = new Date(s.day + 'T12:00:00Z');
+  const when = s.day === today ? 'bugün' : s.day === tomorrow ? 'yarın' : `${d.getUTCDate()} ${AYLAR[d.getUTCMonth()]} ${GUNLER[d.getUTCDay()]}`;
+  return sendTo([s.athlete_id], () => ({ title: 'Yeni antrenman seansı', body: `${s.title} · ${when}. Hedefleri gör, sonuçlarını gir.`, url: '/gunluk' }));
+}
+
 async function daily() {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
   const { data: ath } = await db.from('profiles').select('id').eq('role', 'sporcu').not('approved_at', 'is', null);
@@ -174,6 +187,6 @@ async function packages() {
 Deno.serve(async (req) => {
   if (req.headers.get('x-hook-secret') !== Deno.env.get('HOOK_SECRET')) return new Response('yetkisiz', { status: 401 });
   const p = await req.json().catch(() => ({}));
-  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : p.type === 'monthly' ? await monthly() : p.type === 'packages' ? await packages() : 0;
+  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'session' ? await onSession(String(p.id)) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : p.type === 'monthly' ? await monthly() : p.type === 'packages' ? await packages() : 0;
   return Response.json({ sent });
 });

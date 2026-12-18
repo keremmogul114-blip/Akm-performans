@@ -1,5 +1,6 @@
 import { Redirect } from 'expo-router';
 
+import { Consent } from '@/components/Consent';
 import { Pending } from '@/components/Pending';
 
 import { NavItem, Shell } from '@/components/Shell';
@@ -27,5 +28,6 @@ export default function SporcuLayout() {
   const { role, demo, profile } = useStore();
   if (role !== 'sporcu') return <Redirect href="/" />;
   if (!demo && profile?.approved_at === null) return <Pending />;
+  if (!demo && profile?.kvkk_consent_at === null) return <Consent />;
   return <Shell items={ITEMS} />;
 }

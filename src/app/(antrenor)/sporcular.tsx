@@ -4,6 +4,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useMode } from '@/data/mode';
 import { ALL_GROUPS, groupLabel, inGroup } from '@/data/groups';
+import { ImportAthletes } from '@/components/ImportAthletes';
 import { DeletionRequests } from '@/components/DeletionRequests';
 import { GroupPicker } from '@/components/GroupPicker';
 import { Avatar } from '@/components/Avatar';
@@ -156,10 +157,11 @@ export default function Sporcular() {
       {adding && !demo && (
         <Card>
           <Text style={{ fontFamily: F.h, fontSize: 16 }}>Sporcu nasıl eklenir?</Text>
-          <Sub style={{ fontSize: 14, lineHeight: 20 }}>Sporcu, uygulamanın giriş ekranındaki "Sporcu kaydı oluştur" ile kendisi kayıt olur ve KVKK onayını verir. Kayıt olunca bu sayfanın en üstünde "Onay bekleyen kayıtlar" bölümüne düşer; sen onaylayınca sporcu numarası sırayla verilir.</Sub>
-          <Btn title="Tamam" kind="ghost" onPress={() => setAdding(false)} />
+          <Sub style={{ fontSize: 14, lineHeight: 20 }}>Sporcu, uygulamanın giriş ekranındaki "Sporcu kaydı oluştur" ile kendisi kayıt olur ve KVKK onayını verir. Kayıt olunca bu sayfanın en üstünde "Onay bekleyen kayıtlar" bölümüne düşer; sen onaylayınca sporcu numarası sırayla verilir. Çok sporcun varsa aşağıdan Excel ile toplu ekleyebilirsin.</Sub>
+          <Btn title="Kapat" kind="ghost" onPress={() => setAdding(false)} />
         </Card>
       )}
+      {adding && !demo && <ImportAthletes onDone={() => setReload((r) => r + 1)} />}
       {adding && demo && (
         <Card>
           <Text style={{ fontFamily: F.h, fontSize: 16 }}>Yeni sporcu · No {nextNo}</Text>

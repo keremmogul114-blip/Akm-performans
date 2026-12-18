@@ -32,6 +32,8 @@ export type Profile = {
   birth_year: number | null;
   sex: 'E' | 'K' | null;
   squad?: 'A' | 'B' | null; // alt takım (0008)
+  kvkk_consent_at?: string | null; // null: KVKK onayı henüz verilmedi (antrenörün eklediği hesap)
+  parent_consent_at?: string | null;
 };
 
 // Supabase hata mesajlarını Türkçeleştir
