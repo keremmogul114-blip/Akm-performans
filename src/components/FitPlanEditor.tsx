@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { FitTracker } from '@/components/FitTracker';
-import { Btn, Card, Chip, Field, H2, Row, Sub } from '@/components/ui';
-import { MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
-import { doseOf, pillarOf } from '@/data/exosPillar';
+import { Btn, Card, Chip, Field, H2, Row, Segmented, Sub } from '@/components/ui';
+import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
+import { doseOf, EXOS_CATS, EXOS_GROUPS, exosOf, isExosGroup } from '@/data/exos';
 import { FitDay, FitItem, useFitPlan } from '@/data/fitness';
 import { newItemId } from '@/data/program';
 import { supabase, trError } from '@/lib/supabase';
@@ -19,7 +19,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const [weeks, setWeeks] = useState(16);
   const [days, setDays] = useState<FitDay[]>([emptyDay(0)]);
   const [day, setDay] = useState(0);
-  const [muscle, setMuscle] = useState(MUSCLES[0].k);
+  const [muscle, setMuscle] = useState(EXOS_GROUPS[0].k);
   const [custom, setCustom] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,7 +41,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const addItem = (exercise: string, m: string) => {
     if (d.items.length >= MAX_ITEMS) return setMsg({ ok: false, t: `Bir güne en çok ${MAX_ITEMS} egzersiz eklenir.` });
     // Pillar Prep: doz kaynaktaki gibi tekrar alanına, Türkçe adı nota; set ve dinlenme antrenöre kalır
-    const pp = pillarOf(exercise);
+    const pp = exosOf(exercise, m);
     const item = pp ? { sets: '', reps: doseOf(pp), rest: '', note: pp.tr } : { sets: '3', reps: '8 - 12', rest: '90', note: '' };
     upDay({ ...d, items: [...d.items, { id: newItemId(), muscle: m, exercise, weight: '', ...item }] });
   };
@@ -67,7 +67,8 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
     setMsg({ ok: true, t: asNew && plan ? 'Yeni program başlatıldı; eski programın kayıtları saklandı.' : 'Program kaydedildi. Üye “Fitness programım” ekranında görür.' });
   };
 
-  const mus = MUSCLES.find((m) => m.k === muscle)!;
+  const mus = [...EXOS_MUSCLES, ...MUSCLES].find((m) => m.k === muscle)!;
+  const exosCat = EXOS_GROUPS.find((g) => g.k === muscle)?.cat;
 
   if (plan === undefined) return <ActivityIndicator color={C.green} />;
   return (
@@ -130,17 +131,30 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
 
           <Card>
             <H2>Egzersiz ekle · {d.name || `${di + 1}. gün`} ({d.items.length}/{MAX_ITEMS})</H2>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {MUSCLES.map((m) => <Chip key={m.k} text={m.l} on={muscle === m.k} onPress={() => setMuscle(m.k)} />)}
-            </View>
+            <Segmented items={[{ k: 'fit', l: 'Fitness' }, { k: 'exos', l: 'EXOS' }]} value={isExosGroup(muscle) ? 'exos' : 'fit'}
+              onChange={(k) => setMuscle(k === 'exos' ? EXOS_GROUPS[0].k : MUSCLES[0].k)} />
+            {exosCat ? (
+              <>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {EXOS_CATS.map((c) => <Chip key={c} text={c} on={exosCat === c} onPress={() => setMuscle(EXOS_GROUPS.find((g) => g.cat === c)!.k)} />)}
+                </View>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {EXOS_GROUPS.filter((g) => g.cat === exosCat).map((g) => <Chip key={g.k} text={g.l} on={muscle === g.k} onPress={() => setMuscle(g.k)} />)}
+                </View>
+              </>
+            ) : (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {MUSCLES.map((m) => <Chip key={m.k} text={m.l} on={muscle === m.k} onPress={() => setMuscle(m.k)} />)}
+              </View>
+            )}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {mus.ex.map((e) => {
                 const used = d.items.some((x) => x.exercise === e);
                 return (
-                  <Pressable key={e} accessibilityRole="button" accessibilityLabel={`${pillarOf(e)?.tr ?? e} ekle`} onPress={() => addItem(e, mus.k)}
+                  <Pressable key={e} accessibilityRole="button" accessibilityLabel={`${exosOf(e, mus.k)?.tr ?? e} ekle`} onPress={() => addItem(e, mus.k)}
                     style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
                     <Text style={{ fontFamily: F.m, fontSize: 13, color: C.text }}>+ {e}</Text>
-                    {pillarOf(e) ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[pillarOf(e)!.tr !== e ? pillarOf(e)!.tr : null, doseOf(pillarOf(e)!) || null].filter(Boolean).join(' · ')}</Text> : null}
+                    {(() => { const x = exosOf(e, mus.k); return x ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[x.tr !== e ? x.tr : null, doseOf(x) || null].filter(Boolean).join(' · ')}</Text> : null; })()}
                   </Pressable>
                 );
               })}
