@@ -29,13 +29,15 @@ Not: Dizler içe kaçmasın.`;
 
 const minOf = (place: string) => place.match(/(\d{1,3})\s*dk/i)?.[1] ?? '';
 
-export function ProgramEditor({ group, day, md, aths, program, onDone }: {
+export function ProgramEditor({ group, day, md, aths, program, onDone, lockWho }: {
   group: string; day: string; md?: string | null; aths: EdAth[]; program?: Program | null; onDone: (msg: string) => void;
+  /** Program yalnız bu sporcuya: kişi seçimi gizlenir */
+  lockWho?: string;
 }) {
   const [d, setD] = useState<Draft>(() => program ? {
     id: program.id, md: program.day ? null : program.md_label, who: program.athlete_id ?? 'grup', date: trDate(program.day ?? day), title: program.title,
     focus: program.focus ?? '', place: minOf(program.place ?? ''), rpe: program.target_rpe ? String(program.target_rpe) : '', note: program.note ?? '', text: toText(program.items),
-  } : { md: md ?? null, who: 'grup', date: trDate(day), title: '', focus: md ?? '', place: '', rpe: '', note: '', text: '' });
+  } : { md: md ?? null, who: lockWho ?? 'grup', date: trDate(day), title: '', focus: md ?? '', place: '', rpe: '', note: '', text: '' });
   const [more, setMore] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -70,7 +72,7 @@ export function ProgramEditor({ group, day, md, aths, program, onDone }: {
     const { error } = d.id && !asCopy ? await supabase.from('programs').update(row).eq('id', d.id) : await supabase.from('programs').insert(row);
     setBusy(false);
     if (error) return setMsg('Kaydedilemedi. İnternet bağlantını kontrol et.');
-    onDone(asCopy && date ? `Kopyalandı · ${trDate(date)}` : d.md ? `${d.md} programı kaydedildi; ${d.md} gününe denk gelen her sporcuya kendiliğinden gider.` : 'Program gönderildi. Sporcular hemen görür.');
+    onDone(asCopy && date ? `Kopyalandı · ${trDate(date)}` : d.md ? `${d.md} programı kaydedildi; ${d.md} gününe denk gelen her sporcuya kendiliğinden gider.` : (lockWho ? 'Program gönderildi. Sporcu hemen görür.' : 'Program gönderildi. Sporcular hemen görür.'));
   };
   const remove = async () => {
     if (!d.id) return;
@@ -83,10 +85,11 @@ export function ProgramEditor({ group, day, md, aths, program, onDone }: {
   return (
     <Card>
       <H2>{d.id ? 'Programı düzenle' : d.md ? `Yeni ${d.md} programı` : 'Program yaz'}</H2>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {!lockWho && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip text={allOf(group)} on={d.who === 'grup'} onPress={() => setD({ ...d, who: 'grup' })} />
         {aths.map((a) => <Chip key={a.id} text={a.full_name} on={d.who === a.id} onPress={() => setD({ ...d, who: a.id })} />)}
-      </View>
+      </View>}
+      {lockWho && !d.md ? <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Tarih" value={d.date} onChangeText={(t) => setD({ ...d, date: t })} placeholder="GG.AA.YYYY" /> : null}
       <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Başlık (isteğe bağlı)" value={d.title} onChangeText={(t) => setD({ ...d, title: t })} placeholder="ör. Alt vücut kuvvet + sprint" />
       <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Program" value={d.text} onChangeText={(t) => { setD({ ...d, text: t }); setMsg(''); }} placeholder={EXAMPLE} multiline autoFocus={!program}
         style={{ minHeight: 220, paddingTop: 12, textAlignVertical: 'top', fontFamily: F.m, fontSize: 15, lineHeight: 22 }} />
@@ -112,12 +115,12 @@ export function ProgramEditor({ group, day, md, aths, program, onDone }: {
       )}
 
       <Pressable accessibilityRole="button" onPress={() => setMore(!more)} style={{ paddingVertical: 4 }}>
-        <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>{more ? '− Ayrıntıları gizle' : '+ Ayrıntılar (tarih, süre, hedef RPE, not, şablon)'}</Text>
+        <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>{more ? '− Ayrıntıları gizle' : (lockWho ? '+ Ayrıntılar (süre, hedef RPE, not, şablon)' : '+ Ayrıntılar (tarih, süre, hedef RPE, not, şablon)')}</Text>
       </Pressable>
       {more && (
         <View style={{ gap: 10 }}>
           <Row style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            {!d.md && <View style={{ flexBasis: 130, flexGrow: 1 }}><Field label="Tarih" value={d.date} onChangeText={(t) => setD({ ...d, date: t })} placeholder="GG.AA.YYYY" /></View>}
+            {!d.md && !lockWho && <View style={{ flexBasis: 130, flexGrow: 1 }}><Field label="Tarih" value={d.date} onChangeText={(t) => setD({ ...d, date: t })} placeholder="GG.AA.YYYY" /></View>}
             <View style={{ flexBasis: 100, flexGrow: 1 }}><Field label="Süre (dk)" value={d.place} onChangeText={(t) => setD({ ...d, place: t.replace(/\D/g, '').slice(0, 3) })} placeholder="ör. 75" keyboardType="number-pad" /></View>
             <View style={{ flexBasis: 100, flexGrow: 1 }}><Field label="Hedef RPE" value={d.rpe} onChangeText={(t) => setD({ ...d, rpe: t.replace(/\D/g, '').slice(0, 2) })} placeholder="1–10" keyboardType="number-pad" /></View>
             <View style={{ flexBasis: 160, flexGrow: 2 }}><Field label="Odak" value={d.focus} onChangeText={(t) => setD({ ...d, focus: t })} placeholder="ör. Kuvvet + sürat" /></View>

@@ -7,6 +7,7 @@ import { useStore } from '@/data/store';
 // Takım: döngü, maç, yoklama, GPS. Bireysel: paket-randevu, fitness. Diğerleri ikisinde de.
 const ALL_ITEMS: NavItem[] = [
   { href: '/antrenman', label: 'Antrenman', icon: 'calendar', tab: true, also: ['/program-yaz', '/dongu', '/fitness-yaz', '/seans-planla', '/sezon'] },
+  { href: '/program-olustur', label: 'Program oluştur', short: 'Program', icon: 'plus' },
   { href: '/sporcular', label: 'Sporcular', icon: 'users', tab: true },
   { href: '/takvim', label: 'Maç takvimi', short: 'Maçlar', icon: 'flag', mode: 'takim', tab: 'takim' },
   { href: '/yoklama', label: 'Yoklama', icon: 'check', mode: 'takim', tab: 'takim' },
