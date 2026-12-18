@@ -14,7 +14,7 @@ import { Btn, Card, H2, Pill, Row, Screen, Segmented, Sub } from '@/components/u
 import { WeekNav, WeekStrip } from '@/components/Week';
 import { allOf, groupsOf } from '@/data/groups';
 import { sendReminders } from '@/data/messages';
-import { useMode } from '@/data/mode';
+import { TEAM_ENABLED, useMode } from '@/data/mode';
 import { loadMatches, Match, Program, PROGRAM_COLS } from '@/data/program';
 import { KINDS, phaseOn, usePhases } from '@/data/season';
 import { useStore } from '@/data/store';
@@ -314,7 +314,7 @@ function WeekTab({ group, day, setDay, s, mdOf, progsOn, goDay }: {
           })}
         </Card>
       )}
-      <Card>
+      {TEAM_ENABLED && <Card>
         <H2>Her hafta tekrar eden</H2>
         <Sub style={{ fontSize: 14, lineHeight: 20 }}>MD programlarını bir kez yazarsan maç tarihine göre her hafta kendiliğinden gelir. Haftalık döngü MD günlerinin içeriğini belirler.</Sub>
         <Row style={{ flexWrap: 'wrap' }}>
@@ -322,7 +322,7 @@ function WeekTab({ group, day, setDay, s, mdOf, progsOn, goDay }: {
           <Btn title="Haftalık döngü" kind="ghost" onPress={() => router.push('/dongu')} style={{ minHeight: 42 }} />
           <Btn title="Maç takvimi" kind="ghost" onPress={() => router.push('/takvim')} style={{ minHeight: 42 }} />
         </Row>
-      </Card>
+      </Card>}
     </>
   );
 }

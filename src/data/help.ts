@@ -17,16 +17,17 @@ export const HELP: Record<string, Help> = {
     title: 'Antrenman',
     intro: 'Antrenörün ana ekranı: önce sporcuların bugünkü durumu, sonra antrenman. Gün → Hafta → Ay → Yıl.',
     steps: [
-      'Üstten grubu seç (Takım / Bireysel alanına göre gruplar değişir).',
+      'Üstten grubu seç: Sporcu ya da Sedanter.',
       'Gün: önce "1 · Sporcuların durumu"na bak. Uyku, enerji, ağrı, stres, moral puanları ve ağrı / sakatlık uyarıları burada; sorunlu sporcular en üstte kırmızı. Girmeyenlere tek tuşla hatırlat.',
       'Gün: "2 · Antrenman"da "+ Program yaz"a bas. Programı yaz ya da WhatsApp, Word, Excel gibi bir yerden kopyalayıp yapıştır. Her satır bir hareket olur; altta sporcunun göreceği listeyi kontrol et, "Gönder"e bas.',
       'Programın altındaki "Sonuçlar"a dokununca kim tamamladı, RPE, süre ve sporcuların yazdığı sonuçlar (ör. 65 kg, 4,31 sn) görünür.',
-      'Hafta: 7 günü tek listede gör (maç, program, durum ortalaması, tamamlayan). Bir güne dokununca o gün açılır. Her hafta tekrar eden MD programları ve haftalık döngü buradan.',
+      'Hafta: 7 günü tek listede gör (maç, program, durum ortalaması, tamamlayan). Bir güne dokununca o gün açılır.',
       'Ay: takvimde maç günleri, programlı günler ve dönem renkleri; sağda sporcu başına haftalık yük ve dönemin hedef yükü.',
       'Yıl: yıllık planı gir. Dönem türünü (Hazırlık, Müsabaka, Geçiş, Tatil) seç, ad ve başlangıç-bitiş tarihlerini yaz, "Ekle"ye bas. Dönemler Gün, Hafta ve Ay ekranlarında görünür.',
     ],
     tips: [
       'Yazım örneği: "Isınma:" (bölüm başlığı) · "Back squat 4x5 %80" · "30 m sprint 6 tekrar" · "Not: dizler içe kaçmasın" (sporcuya not).',
+      'Video: hareketin yanına YouTube linkini yapıştır (ör. "Nordic hamstring 3x5 https://youtu.be/…"). Sporcu programında o hareketin yanında "▶ Video" düğmesi çıkar.',
       'Tek sporcuya özel program için yazarken üstteki isim düğmesine dokun; varsayılan tüm grup.',
       'Hafta hafta ağırlık takibi gereken salon programları "Salon programı" bağlantısında.',
     ],
@@ -75,7 +76,7 @@ export const HELP: Record<string, Help> = {
       'Altta sporcunun göreceği listeyi kontrol et, "Gönder"e bas.',
       'Tarih, süre, hedef RPE, not ve şablonlar "Ayrıntılar" altında.',
     ],
-    tips: ['Hareket adını Hareket kütüphanesindekiyle aynı yazarsan sporcu videoyu ve ipuçlarını görür (önizlemede ▶ işareti).', 'Maç tarihi değişince MD programları kendiliğinden kayar.'],
+    tips: ['Hareketin yanına YouTube linkini yapıştır (ör. Back squat 4x5 https://youtu.be/…); sporcu o hareketin yanında "▶ Video" düğmesini görür. Önizlemede "▶ video" yazar.', 'Maç tarihi değişince MD programları kendiliğinden kayar.'],
   },
   '/seans-planla': {
     title: 'Antrenman günlüğü',
@@ -248,7 +249,7 @@ export const HELP: Record<string, Help> = {
     steps: [
       'Üstteki günlerden birini seç; antrenörünün o güne gönderdiği program açılır. Program maç günlerine göre kendiliğinden ayarlanır.',
       'Yaptığın hareketin kutusunu işaretle. Açılan "Sonuç" kutusuna sonucunu yaz (ör. 4,31 sn · 65 kg · 8 tekrar); kutudan çıkınca kaydedilir.',
-      'Bir hareketin altındaki video / ipucu bağlantısına dokunarak nasıl yapılacağını gör (varsa).',
+      'Hareketin yanındaki "▶ Video" düğmesine dokun, nasıl yapılacağını izle (antrenörün video eklediyse).',
       'Bitince "Antrenmanı tamamladım"a bas, zorluğu (RPE 1–10) seç, süreyi yaz, kaydet.',
       'Salon programın varsa "Salon programım" kartından ağırlıklarını gir.',
     ],

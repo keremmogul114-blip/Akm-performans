@@ -22,7 +22,7 @@ A-skip, B-skip 2x20 m
 
 Ana bölüm:
 Back squat 4x5 %80
-Nordic hamstring 3x5
+Nordic hamstring 3x5 https://youtu.be/…
 30 m sprint 6 tekrar
 
 Not: Dizler içe kaçmasın.`;
@@ -49,7 +49,7 @@ export function ProgramEditor({ group, day, md, aths, program, onDone }: {
     return parsed.items.map((e) => {
       const i = old.findIndex((o) => o.name.toLocaleLowerCase('tr') === e.name.toLocaleLowerCase('tr'));
       const id = i >= 0 ? old.splice(i, 1)[0].id : newItemId();
-      return { id, name: e.name, dose: e.dose, target: e.target };
+      return { id, name: e.name, dose: e.dose, target: e.target, ...(e.video ? { video: e.video } : {}) };
     });
   };
 
@@ -90,7 +90,7 @@ export function ProgramEditor({ group, day, md, aths, program, onDone }: {
       <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Başlık (isteğe bağlı)" value={d.title} onChangeText={(t) => setD({ ...d, title: t })} placeholder="ör. Alt vücut kuvvet + sprint" />
       <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Program" value={d.text} onChangeText={(t) => { setD({ ...d, text: t }); setMsg(''); }} placeholder={EXAMPLE} multiline autoFocus={!program}
         style={{ minHeight: 220, paddingTop: 12, textAlignVertical: 'top', fontFamily: F.m, fontSize: 15, lineHeight: 22 }} />
-      <Sub>Her satıra bir hareket yaz ya da başka yerden yapıştır. "Isınma:" gibi iki noktayla biten satır bölüm başlığı, "Not:" ile başlayan satır sporcuya not olur.</Sub>
+      <Sub>Her satıra bir hareket yaz ya da başka yerden yapıştır. "Isınma:" gibi iki noktayla biten satır bölüm başlığı, "Not:" ile başlayan satır sporcuya not olur. Hareketin yanına video linki yapıştırırsan sporcu o hareketin yanında "Video" düğmesini görür.</Sub>
 
       {parsed.items.length > 0 && (
         <View style={{ backgroundColor: C.bg, borderRadius: 14, padding: 12, gap: 6 }}>
@@ -101,7 +101,7 @@ export function ProgramEditor({ group, day, md, aths, program, onDone }: {
               <View key={i}>
                 {e.target && e.target !== parsed.items[i - 1]?.target ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green, marginTop: i ? 6 : 0 }}>{e.target.toLocaleUpperCase('tr-TR')}</Text> : null}
                 <Row style={{ gap: 8, alignItems: 'flex-start' }}>
-                  <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14, color: C.text }}>{e.name}{hit?.video_url ? <Text style={{ color: C.green }}>  ▶</Text> : null}</Text>
+                  <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14, color: C.text }}>{e.name}{e.video || hit?.video_url ? <Text style={{ color: C.green }}>  ▶ video</Text> : null}</Text>
                   {e.dose ? <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text2, maxWidth: '50%', textAlign: 'right' }}>{e.dose}</Text> : null}
                 </Row>
               </View>

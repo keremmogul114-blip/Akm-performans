@@ -121,7 +121,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
             <Pressable key={it.href} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => go(it.href)}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 }}>
               <Icon name={it.icon} color={on ? C.green : C.text4} />
-              <Text style={{ fontFamily: on ? F.b : F.s, fontSize: 11, color: on ? C.green : C.text4 }} numberOfLines={1}>{it.short ?? it.label}</Text>
+              <Text style={{ fontFamily: on ? F.b : F.s, fontSize: 12, color: on ? C.green : C.text4 }} numberOfLines={1}>{it.short ?? it.label}</Text>
             </Pressable>
           );
         })}

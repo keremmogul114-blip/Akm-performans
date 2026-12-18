@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { ExerciseHelp } from '@/components/ExerciseHelp';
+import { ExerciseHelp, VideoButton } from '@/components/ExerciseHelp';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Choice, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { MD_DAYS, PROGRAM, TODAY_INDEX } from '@/data/mock';
@@ -175,8 +175,10 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
             const on = w.done.has(`${p.id}:${day}:${e.id}`);
             return (
               <View key={e.id} style={{ borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: !canMark }} disabled={!canMark} onPress={() => w.toggle(p.id, day, e.id)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
+                accessibilityLabel={`${e.name}${e.dose ? `, ${e.dose}` : ''}${canMark ? (on ? ', yapıldı' : ', yapıldı olarak işaretle') : ''}`}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, minHeight: 56 }}>
                 {canMark && (
                   <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: on ? 0 : 1.5, borderColor: C.border, backgroundColor: on ? C.green : C.white, alignItems: 'center', justifyContent: 'center' }}>
                     {on && <Icon name="check" size={16} color={C.white} stroke={3} />}
@@ -186,13 +188,15 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
                   <Text style={{ fontFamily: F.s, fontSize: 15, color: C.text }}>{e.name}</Text>
                   {e.target ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{e.target}</Text> : null}
                 </View>
-                {e.dose ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text2, maxWidth: '45%', textAlign: 'right' }}>{e.dose}</Text> : null}
+                {e.dose ? <Text style={{ fontFamily: F.s, fontSize: 15, color: C.text2, maxWidth: '45%', textAlign: 'right' }}>{e.dose}</Text> : null}
               </Pressable>
+              <VideoButton name={e.name} url={e.video} />
+              </View>
               {canMark && (on || w.results.has(`${p.id}:${day}:${e.id}`)) && (
                 <ResultInput initial={w.results.get(`${p.id}:${day}:${e.id}`) ?? ''} onSave={(t) => w.setResult(p.id, day, e.id, t)} />
               )}
               {!canMark && w.results.get(`${p.id}:${day}:${e.id}`) ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.greenDark, paddingBottom: 8 }}>Sonuç: {w.results.get(`${p.id}:${day}:${e.id}`)}</Text> : null}
-              <ExerciseHelp name={e.name} />
+              <ExerciseHelp name={e.name} cuesOnly />
               </View>
             );
           })}

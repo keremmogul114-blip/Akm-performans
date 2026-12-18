@@ -1,7 +1,8 @@
 // Antrenörün yapıştırdığı serbest metni hareket listesine çevirir (kurallı, internetsiz).
 // Her satır bir hareket. "Isınma:" gibi iki noktayla biten satırlar bölüm başlığıdır.
+// Satırdaki video linki (YouTube vb.) o hareketin videosu olur.
 // "Not:" ile başlayan satırlar sporcuya nota gider. Doz (4x5, %80, 60 kg, 6 tekrar, 10 dk…) hareket adından ayrılır.
-export type ParsedItem = { name: string; dose?: string; target?: string };
+export type ParsedItem = { name: string; dose?: string; target?: string; video?: string };
 export type Parsed = { items: ParsedItem[]; note: string };
 
 const UNIT = '(?:kg|sn|saniye|sec|s|dk|dakika|min|tekrar|tkr|rep|reps|set|tur|kez|adım|m|metre|km|yd)';
@@ -20,6 +21,7 @@ const DOSE_START = new RegExp(
 const BULLET = /^\s*(?:[-–—•*·>]+|\d{1,2}[.)]|[a-zA-Z][.)])\s+/;
 const SPLIT = /\s+[-–—|]\s+|\s*:\s+|\t+/; // "Back squat - 4x5", "Back squat: 4x5"
 
+const URL_RE = /(?:https?:\/\/|www\.|youtu\.be\/)[^\s<>"]+/i;
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
 const isHeader = (l: string) => /:\s*$/.test(l) && l.length <= 40 && !DOSE_START.test(l);
 
@@ -55,22 +57,30 @@ export function parseProgram(text: string): Parsed {
     if (note) { if (note[1].trim()) notes.push(note[1].trim()); continue; }
     if (isHeader(l)) { section = clean(l.replace(/:\s*$/, '')); continue; }
     l = l.replace(BULLET, '').trim();
+    // Video linki: satırdan çıkar, harekete bağla; yalnız link olan satır bir önceki harekete gider
+    const url = l.match(URL_RE)?.[0];
+    let video: string | undefined;
+    if (url) {
+      video = (/^https?:/i.test(url) ? url : `https://${url}`).replace(/[.,;)]+$/, '').slice(0, 300);
+      l = clean(l.replace(url, ' ').replace(/[\s\-–—|:(]+$/, '').replace(/\(\s*\)/g, ''));
+      if (!l) { if (items.length) items[items.length - 1].video = video; continue; }
+    }
     if (!l) continue;
     const it = splitLine(l);
     if (!it.name) continue;
-    items.push({ ...it, name: it.name.slice(0, 80), dose: it.dose?.slice(0, 60), target: section });
+    items.push({ ...it, name: it.name.slice(0, 80), dose: it.dose?.slice(0, 60), target: section, ...(video ? { video } : {}) });
   }
   return { items, note: notes.join('\n') };
 }
 
 // Var olan hareketleri yeniden metne çevirir (düzenlerken kutuya bu yazılır)
-export function toText(items: { name: string; dose?: string; target?: string }[]) {
+export function toText(items: { name: string; dose?: string; target?: string; video?: string }[]) {
   const out: string[] = [];
   let section: string | undefined;
   for (const e of items) {
     if (e.target && e.target !== section) { if (out.length) out.push(''); out.push(`${e.target}:`); }
     section = e.target || section;
-    out.push(e.dose ? `${e.name} - ${e.dose}` : e.name);
+    out.push((e.dose ? `${e.name} - ${e.dose}` : e.name) + (e.video ? ` ${e.video}` : ''));
   }
   return out.join('\n');
 }

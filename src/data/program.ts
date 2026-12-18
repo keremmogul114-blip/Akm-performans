@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { addDays, diffDays, mdLabel } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 
-export type PItem = { id: string; name: string; target?: string; dose?: string };
+export type PItem = { id: string; name: string; target?: string; dose?: string; video?: string };
 export type Program = {
   id: number; day: string | null; md_label: string | null; team_group: string | null; athlete_id: string | null;
   title: string; focus: string | null; place: string | null; target_rpe: number | null; note: string | null; items: PItem[];
