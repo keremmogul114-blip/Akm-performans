@@ -1,10 +1,10 @@
-// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…014,
+// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…038, Movement Skills EXOS-MS-001…044,
 // Medicine Ball EXOS-MB-001…030, Energy Systems Development EXOS-ESD-001…005, Regeneration EXOS-REG-001…007).
 // steps: kaynakta yazan uygulama/protokol satırları (ESD, Regeneration)..
 // Yalnız kaynakta yazan bilgi tutulur: "Kaynakta belirtilmemiş" / "Doğrulanamıyor" olan alanlar alınmadı.
 // inferred: kaynakta alt kategori etiketi yok, listede içeriğine göre sınıflandırılmış.
 
-export type ExosCat = 'Pillar Prep' | 'Movement Prep' | 'Plyometrics' | 'Medicine Ball' | 'ESD' | 'Regeneration';
+export type ExosCat = 'Pillar Prep' | 'Movement Prep' | 'Plyometrics' | 'Movement Skills' | 'Medicine Ball' | 'ESD' | 'Regeneration';
 export type ExosEx = { id: string; cat: ExosCat; sub: string; en: string; tr: string; purpose: string; pattern: string | null; equipment: string[]; sources: string[]; inferred: boolean; steps: string[]; grp: string };
 
 const PP1 = 'Pillar Prep Presentation-EXOS 1.pdf', MP4 = 'Movement Prep Presentation EXOS 4.pdf', ACC = 'Accleration 13.pdf', ABS = 'Absolute Speed Presentation 20.pdf',
@@ -113,28 +113,107 @@ const MP: Row[] = [
   ['070', NA, 'Drop Squat to Rot. Pogos', "Drop Squat'tan Rotasyonel Pogo Sıçramasına Geçiş", 'Çok Yönlü Sürat (Crossover) seansı öncesi rotasyonel nöral aktivasyon (1x3 tekrar)', 'Rotational', [], [MDS, MDP], 1],
 ];
 
-// Plyometrics: alt kategoriler kaynakta EXOS değişkenlerine (yön / vurgu) göre yorumlanmış → hepsi inferred
-const LV = 'Linear / Vertical', LH = 'Linear / Horizontal', TV = 'Lateral / Vertical', TH = 'Lateral / Horizontal';
-const HU = ['Hurdle'];
+const MBP = 'Med Ball Practicals 12.pdf', PH1 = 'Phase 1 Practicals 32.pdf', PMB = 'Plyometrics and Med Ball Presentation 7.pdf';
+// Plyometrics: 001–019 alt kategorileri kaynakta EXOS değişkenlerine (yön / vurgu) göre yorumlanmış → inferred
+const LV = 'Linear / Vertical', LH = 'Linear / Horizontal', TV = 'Lateral / Vertical', TH = 'Lateral / Horizontal', LM = 'Lateral / Medial', D45 = 'Multidirectional / 45 Degree',
+  LFN = 'Linear Focus (General Novice)', LFA = 'Linear Focus (Advanced Early Off-Season)', MFN = 'Multi Focus (General Novice)', MFA = 'Multi Focus (Advanced Early Off-Season)',
+  ASA = 'Absolute Speed (Advanced Early Off-Season)', MPP = 'Mentorship Practicals - Plyos';
+const BALL = ['Medicine Ball'], HU = ['Hurdle'], HU2 = ['Hurdles (2 adet Engel)'], BOX = ['Box (Kutu)'];
 const PLY: Row[] = [
-  ['001', LV, 'NCM Vertical Jump', 'Karşı Hareketsiz Dikey Sıçrama', 'İvmelenme seansı kapsamında dikey kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Vertical / Non-countermovement', [], [ACC, PERF], 1],
-  ['002', LV, 'CM Vertical Jump', 'Karşı Hareketli Dikey Sıçrama', 'İvmelenme seansı kapsamında dikey kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Vertical / Countermovement', [], [ACC, PERF], 1],
-  ['003', LH, 'CM Horizontal Jump', 'Karşı Hareketli Yatay Sıçrama', 'İvmelenme seansı kapsamında yatay kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Horizontal / Countermovement', [], [ACC, PERF], 1],
-  ['004', LH, 'CM Horizontal Broad-Hop / CM Horizontal Broad Hop', 'Karşı Hareketli Tek Bacak Yatay Uzun Sıçrama', 'İvmelenme seansı kapsamında tek bacak yatay kuvvet üretimi (her iki taraf 2x5 tekrar)', 'Hop / Linear / Horizontal / Countermovement', [], [ACC, PERF], 1],
-  ['005', LV, 'CM Vertical Hurdle Jump', 'Karşı Hareketli Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında dikey kuvvet üretimi (1x6 tekrar)', 'Jump / Linear / Vertical / Countermovement', HU, [PERF], 1],
+  ['001', LV, 'NCM Vertical Jump', 'Karşı Hareketsiz (NCM) Dikey Sıçrama', 'İvmelenme (Acceleration) seansı kapsamında dikey kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Vertical / Non-countermovement', [], [ACC, PERF], 1],
+  ['002', LV, 'CM Vertical Jump', 'Karşı Hareketli (CM) Dikey Sıçrama', 'İvmelenme seansı kapsamında dikey kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Vertical / Countermovement', [], [ACC, PERF], 1],
+  ['003', LH, 'CM Horizontal Jump', 'Karşı Hareketli (CM) Yatay Sıçrama', 'İvmelenme seansı kapsamında yatay kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Horizontal / Countermovement', [], [ACC, PERF], 1],
+  ['004', LH, 'CM Horizontal Broad-Hop / CM Horizontal Broad Hop', 'Karşı Hareketli (CM) Tek Bacak Yatay Uzun Sıçrama', 'İvmelenme seansı kapsamında tek bacak yatay kuvvet üretimi (her iki taraf 2x5 tekrar)', 'Hop / Linear / Horizontal / Countermovement', [], [ACC, PERF], 1],
+  ['005', LV, 'CM Vertical Hurdle Jump', 'Karşı Hareketli (CM) Dikey Engel Sıçraması', 'Maksimum Sürat (Absolute Speed) seansı kapsamında dikey kuvvet üretimi (1x6 tekrar)', 'Jump / Linear / Vertical / Countermovement', HU, [PERF], 1],
   ['006', LV, 'Double Contact Vertical Hurdle Jump', 'Çift Temaslı Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında dikey kuvvet üretimi (2x6 tekrar)', 'Jump / Linear / Vertical / Double Contact', HU, [PERF], 1],
-  ['007', LV, 'Continuous Vertical Hurdle Jump', 'Sürekli Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında dikey kuvvet üretimi (2x6 tekrar)', 'Jump / Linear / Vertical / Continuous', HU, [PERF], 1],
-  ['008', LV, 'CM Vertical Hurdle Hop', 'Karşı Hareketli Tek Bacak Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında tek bacak dikey kuvvet üretimi (2x6 tekrar)', 'Hop / Linear / Vertical / Countermovement', HU, [PERF], 1],
-  ['009', LV, 'Continuous Vertical Hurdle Hop', 'Sürekli Tek Bacak Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında tek bacak dikey kuvvet üretimi (2x6 tekrar)', 'Hop / Linear / Vertical / Continuous', HU, [PERF], 1],
+  ['007', LV, 'Continuous Vertical Hurdle Jump', 'Sürekli (Continuous) Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında dikey kuvvet üretimi (2x6 tekrar)', 'Jump / Linear / Vertical / Continuous', HU, [PERF], 1],
+  ['008', LV, 'CM Vertical Hurdle Hop', 'Karşı Hareketli (CM) Tek Bacak Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında tek bacak dikey kuvvet üretimi (2x6 tekrar)', 'Hop / Linear / Vertical / Countermovement', HU, [PERF], 1],
+  ['009', LV, 'Continuous Vertical Hurdle Hop', 'Sürekli (Continuous) Tek Bacak Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında tek bacak dikey kuvvet üretimi (2x6 tekrar)', 'Hop / Linear / Vertical / Continuous', HU, [PERF], 1],
   ['010', TV, 'CM Vertical Lateral Jump', 'Karşı Hareketli Dikey Yanal Sıçrama', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal pliometrik hazırlık (her iki taraf 1x4 tekrar)', 'Jump / Lateral / Vertical / Countermovement', [], [MDP], 1],
   ['011', TH, 'CM Horizontal Lateral Jump', 'Karşı Hareketli Yatay Yanal Sıçrama', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal pliometrik hazırlık (her iki taraf 1x4 tekrar)', 'Jump / Lateral / Horizontal / Countermovement', [], [MDP], 1],
   ['012', TH, 'CM Horizontal Lateral Jump Quick & Stick', 'Karşı Hareketli Yatay Yanal Sıçrama (Hızlı ve Sabitleme)', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal kuvvet üretimi ve sabitleme (her iki taraf 1x4 tekrar)', 'Jump / Lateral / Horizontal / Countermovement', [], [MDP], 1],
   ['013', TV, 'CM Vertical Lateral Bound', 'Karşı Hareketli Dikey Yanal Bound', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal bound çalışması (her iki taraf 2x3 tekrar)', 'Bound / Lateral / Vertical / Countermovement', [], [MDP], 1],
   ['014', TH, 'CM Horizontal Lateral Bound', 'Karşı Hareketli Yatay Yanal Bound', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yatay yanal bound çalışması (her iki taraf 2x3 tekrar)', 'Bound / Lateral / Horizontal / Countermovement', [], [MDP], 1],
+  ['015', TH, 'CM Horizontal Lateral Bound Quick & Stick', 'Karşı Hareketli Yatay Yanal Bound (Hızlı ve Sabitleme)', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi hızlı yanal bound ve sabitleme (her iki taraf 2x3 tekrar)', 'Bound / Lateral / Horizontal / Countermovement', [], [MDP], 1],
+  ['016', LM, 'Low Hurdle Hop Series: Lateral-Medial and Medial-Lateral (NCM, CM, DC)', 'Alçak Engel Tek Bacak Sıçrama Serisi: Lateral-Medial ve Medial-Lateral', 'Çok Yönlü Sürat (Crossover) seansı öncesi NCM, CM ve DC başlatmalı alçak engel serisi (her iki taraf 1x3 tekrar)', 'Hop / Lateral-Medial / Non-countermovement, Countermovement, Double Contact', ['Low Hurdle (Alçak Engel)'], [MDP, MDS], 1],
+  ['017', D45, 'CM 45° Forward Bound', 'Karşı Hareketli 45° İleri Bound', 'Çok Yönlü Sürat (Crossover) seansı öncesi 45° ileri bound serisi (her iki taraf 2x3 tekrar)', 'Bound / 45° Forward / Countermovement', [], [MDP], 1],
+  ['018', D45, 'CM 45° Bound to Cut & Stick', "Karşı Hareketli 45° Bound'dan Yön Değiştirme (Cut) ve Sabitleme", 'Çok Yönlü Sürat (Crossover) seansı öncesi 45° bound ve sabitleme (her iki taraf 2x3 tekrar)', 'Bound / 45° / Countermovement', [], [MDP], 1],
+  ['019', D45, 'Continuous 45° Bound', 'Sürekli 45° Bound', 'Çok Yönlü Sürat (Crossover) seansı öncesi sürekli 45° bound (her iki taraf 2x4 tekrar)', 'Bound / 45° / Continuous', [], [MDP], 1],
+  ['020', LFN, 'Box Jump', 'Kutu Sıçraması (Box Jump)', 'Kapasite ve kuvvet üretimi (Force Expression) odaklı doğrusal sıçrama (2x3 tekrar)', 'Jump / Linear', BOX, [PERF, PMB]],
+  ['021', LFN, 'Jump, Hurdles (2)', '2 Engel Üzerinden Çift Bacak Sıçrama', 'Kapasite ve kuvvet üretimi odaklı engel sıçraması (her iki taraf/seri 2x4 tekrar)', 'Jump / Linear', HU2, [PERF, PMB]],
+  ['022', LFA, 'Box Blast', 'Box Blast', 'Kapasite ve kuvvet üretimi odaklı ileri düzey kutu sıçraması (2x2-3 tekrar)', 'Jump / Linear', BOX, [PERF, PMB]],
+  ['023', LFA, 'Hop, Hurdles (2)', '2 Engel Üzerinden Tek Bacak Sıçrama', 'Kapasite ve kuvvet üretimi odaklı tek bacak engel sıçraması (her iki taraf 2x4 tekrar)', 'Hop / Linear', HU2, [PERF, PMB]],
+  ['024', LFA, 'Continuous Linear Bound, Vertical Emphasis', 'Dikey Vurgulu Sürekli Doğrusal Bound', 'Kapasite ve kuvvet üretimi odaklı dikey vurgulu sürekli bound (her iki taraf 2x3 tekrar)', 'Bound / Linear / Vertical / Continuous', [], [PERF, PMB]],
+  ['025', MFN, 'CM Lateral Bound', 'Karşı Hareketli Yanal Bound', 'Kapasite ve kuvvet üretimi odaklı çok yönlü yanal bound (2x5 tekrar)', 'Bound / Lateral / Countermovement', [], [PERF, PMB]],
+  ['026', MFN, 'CM Lateral Bound Quick Stick', 'Karşı Hareketli Yanal Bound (Hızlı Sabitleme)', 'Kapasite ve kuvvet üretimi odaklı yanal bound ve hızlı sabitleme (2x4 tekrar)', 'Bound / Lateral / Countermovement', [], [PERF, PMB]],
+  ['027', MFN, 'CM Rotational Bound', 'Karşı Hareketli Rotasyonel Bound', 'Kapasite ve kuvvet üretimi odaklı rotasyonel bound (2x4 tekrar)', 'Bound / Rotational / Countermovement', [], [PERF, PMB]],
+  ['028', MFA, 'CM Lateral Bound to Hop', "Karşı Hareketli Yanal Bound'dan Tek Bacak Sıçramaya (Hop) Geçiş", 'Kapasite ve kuvvet üretimi odaklı yanal bound ve hop kombinasyonu (2x3 tekrar)', 'Bound to Hop / Lateral / Countermovement', [], [PERF, PMB]],
+  ['029', MFA, 'Lateral Hurdle Hop', 'Yanal Engel Tek Bacak Sıçraması (Hop)', 'Kapasite ve kuvvet üretimi odaklı yanal engel sıçraması (2x6 tekrar)', 'Hop / Lateral', HU, [PERF, PMB]],
+  ['030', MFA, 'CM Rotational Bound to Quick Stick', "Karşı Hareketli Rotasyonel Bound'dan Hızlı Sabitlemeye", 'Kapasite ve kuvvet üretimi odaklı rotasyonel bound ve sabitleme (2x3 tekrar)', 'Bound / Rotational / Countermovement', [], [PERF, PMB]],
+  ['031', ASA, 'Continuous Hurdle Hop', 'Sürekli Tek Bacak Engel Sıçraması (Hop)', 'Kapasite ve kuvvet üretimi odaklı sürekli tek bacak engel sıçraması (2x6 tekrar)', 'Hop / Linear / Continuous', HU, [PERF, PMB]],
+  ['032', MPP, 'Weight Shift - Lateral to Stabilize (Medicine Ball)', 'Sağlık Topuyla Yanal Ağırlık Aktarımı ve Sabitleme', 'Yanal ağırlık aktarımı ve stabilizasyon', 'Lateral / Weight Shift', BALL, [PH1]],
+  ['033', MPP, 'Weight Shift - 45 Degree to Stabilize (Medicine Ball)', 'Sağlık Topuyla 45 Derece Ağırlık Aktarımı ve Sabitleme', '45 derece açıyla ağırlık aktarımı ve stabilizasyon', '45 Degree / Weight Shift', BALL, [PH1]],
+  ['034', MPP, 'Lateral Bound - Stabilize (Medicine Ball)', 'Sağlık Topuyla Yanal Bound ve Sabitleme', 'Sağlık topu ile yanal bound ve stabilizasyon', 'Bound / Lateral', BALL, [PH1]],
+  ['035', MPP, 'Lateral Bound - Stabilize', 'Yanal Bound ve Sabitleme', 'Yanal bound ve konma stabilizasyonu', 'Bound / Lateral', [], [PH1]],
+  ['036', MPP, 'Lateral Bound - Quick/Stabilize', 'Yanal Bound (Hızlı/Sabitleme)', 'Hızlı yanal bound ve stabilizasyon', 'Bound / Lateral', [], [PH1]],
+  ['037', MPP, '45 Degree Bound - Stabilize (Medicine Ball)', 'Sağlık Topuyla 45 Derece Bound ve Sabitleme', 'Sağlık topu ile 45 derece bound ve stabilizasyon', 'Bound / 45 Degree', BALL, [PH1]],
+  ['038', MPP, '45 Degree Bound - Stabilize', '45 Derece Bound ve Sabitleme', '45 derece bound ve konma stabilizasyonu', 'Bound / 45 Degree', [], [PH1]],
 ];
 
-const MBP = 'Med Ball Practicals 12.pdf', PH1 = 'Phase 1 Practicals 32.pdf', PMB = 'Plyometrics and Med Ball Presentation 7.pdf';
-const BALL = ['Medicine Ball'];
+// Movement Skills (EXOS-MS-001…044)
+const AS21 = 'Absolute Speed  Sample Programs 21.pdf', WALL = ['Wall (Duvar)'], BELT = ['Resistance Belt / Harness (Direnç Kemeri)'];
+const APN = 'Acceleration - Pre-Programmed (Non-Reactive)', ARX = 'Acceleration - Random (Reactive)', SPN = 'Absolute Speed - Pre-Programmed (Non-Reactive)',
+  SRX = 'Absolute Speed - Random (Reactive)', SAP = 'Absolute Speed - Skill Application', SCN = 'Multidirectional Speed - Non-Reactive (Shuffle/Cut Emphasis)',
+  SCR = 'Multidirectional Speed - Reactive (Shuffle/Cut Emphasis)', CRN = 'Multidirectional Speed - Non-Reactive (Crossover Emphasis)',
+  CRR = 'Multidirectional Speed - Reactive (Crossover Emphasis)', CLS = 'Multidirectional Speed - Non-Reactive (Closed Skills)';
+const ACCS = [ACC, PERF], ABS3 = [AS21, ABS, PERF];
+const MSK: Row[] = [
+  ['001', APN, 'Acceleration Wall Drills: 1 Leg Iso Hold', 'İvmelenme Duvar Drili: Tek Bacak İzometrik Tutuş', 'Postür, bacak ve kol aksiyonu mekaniklerine odaklanarak ivmelenme tekniğini geliştirmek (2 x 5 sn her iki taraf)', 'Acceleration / Linear', WALL, ACCS],
+  ['002', APN, 'Acceleration Wall Drills: Single Leg Exchange', 'İvmelenme Duvar Drili: Tek Bacak Değişim', 'Postür ve bacak aksiyonu mekaniklerine odaklanarak ivmelenme tekniğini geliştirmek (2 x 5 tekrar her iki taraf)', 'Acceleration / Linear', WALL, ACCS],
+  ['003', APN, 'Acceleration Wall Drills: Double Leg Exchange', 'İvmelenme Duvar Drili: Çift Bacak Değişim', 'Postür ve bacak aksiyonu mekaniklerine odaklanarak ivmelenme tekniğini geliştirmek (2 x 5 tekrar her iki taraf)', 'Acceleration / Linear', WALL, ACCS],
+  ['004', APN, 'Acceleration Wall Drills: 1 Leg Load & Lift', 'İvmelenme Duvar Drili: Tek Bacak Yüklenme ve Kaldırma', 'Postür ve bacak aksiyonu mekaniklerine odaklanarak ivmelenme tekniğini geliştirmek (2 x 5 tekrar her iki taraf)', 'Acceleration / Linear', WALL, ACCS],
+  ['005', APN, 'Belt Resisted March', 'Kemer Dirençli Yürüyüş (March)', 'Direnç altında doğrusal ivmelenme mekaniğini geliştirmek (4 x 10 m/yds)', 'Acceleration / Linear / Resisted', BELT, ACCS],
+  ['006', APN, 'Belt Resisted Bound', 'Kemer Dirençli Bound', 'Direnç altında doğrusal ivmelenme kuvvet uygulamasını geliştirmek (4 x 10 m/yds)', 'Acceleration / Linear / Resisted', BELT, ACCS],
+  ['007', APN, 'Belt Resisted Sprint', 'Kemer Dirençli Sprint', 'Direnç altında doğrusal ivmelenme sprint mekaniğini geliştirmek (4 x 10 m/yds)', 'Acceleration / Linear / Resisted', BELT, ACCS],
+  ['008', APN, '2 Point Starts', '2 Nokta Çıkışı', 'Önceden programlanmış başlangıç pozisyonundan ivmelenme (4 x 10 m/yds)', 'Acceleration / Linear', [], ACCS],
+  ['009', ARX, 'Falling Starts', 'Düşüş Çıkışı (Falling Starts)', 'Karar verme ve hızlı tepki içeren ivmelenme becerisi uygulaması (2 x 10 m/yds)', 'Acceleration / Linear / Reactive', [], ACCS],
+  ['010', ARX, 'Rapid Response Starts', 'Hızlı Tepki Çıkışı (Rapid Response Starts)', 'Karar verme ve hızlı tepki içeren ivmelenme becerisi uygulaması (2 x 10 m/yds)', 'Acceleration / Linear / Reactive', [], ACCS],
+  ['011', ARX, 'Partner Walk to Spring Starts', 'Partnerli Yürüyüşten Sprint Çıkışı', 'Partner uyaranına bağlı karar verme ve hızlı ivmelenme becerisi uygulaması (2 x 10 m/yds)', 'Acceleration / Linear / Reactive', [], ACCS],
+  ['012', SPN, 'Absolute Speed Wall Drills: Figure 4 Iso-Hold', 'Maksimum Sürat Duvar Drili: Figure 4 İzometrik Tutuş', 'Maksimum sürat postür, bacak ve kol aksiyonu mekaniklerine odaklanmak (2 x 5 sn her iki taraf)', 'Absolute Speed / Linear', WALL, ABS3],
+  ['013', SPN, 'Absolute Speed Wall Drills: Cycle 3 Positions', 'Maksimum Sürat Duvar Drili: 3 Pozisyonlu Döngü (Cycle)', 'Maksimum sürat bacak döngüsü mekaniklerini geliştirmek (1 x 5 tekrar her iki taraf)', 'Absolute Speed / Linear', WALL, ABS3],
+  ['014', SPN, 'Absolute Speed Wall Drills: Cycle Slow to Fast', 'Maksimum Sürat Duvar Drili: Yavaştan Hızlıya Döngü (Cycle)', 'Maksimum sürat bacak döngüsünü yavaştan hızlıya ilerletmek (2 x 5 tekrar her iki taraf)', 'Absolute Speed / Linear', WALL, ABS3],
+  ['015', SPN, 'Dribbles Series: Ankle Dribbles', 'Dribble Serisi: Ayak Bileği Dribble', 'Maksimum sürat bacak aksiyonu mekaniğini motor öğrenme odaklı geliştirmek (4 x 10 m/yds)', 'Absolute Speed / Linear', [], ABS3],
+  ['016', SPN, 'Dribbles Series: Shin Dribbles', 'Dribble Serisi: Kaval Kemiği (Shin) Dribble', 'Maksimum sürat bacak aksiyonu mekaniğini motor öğrenme odaklı geliştirmek (4 x 20 m/yds)', 'Absolute Speed / Linear', [], ABS3],
+  ['017', SPN, 'Dribbles Series: Knee Dribbles', 'Dribble Serisi: Diz Seviyesi Dribble', 'Maksimum sürat bacak aksiyonu mekaniğini motor öğrenme odaklı geliştirmek (4 x 30 m/yds)', 'Absolute Speed / Linear', [], [AS21, PERF]],
+  ['018', SPN, 'Technical Buildups (runs)', 'Teknik Hızlanma Koşuları (Technical Buildups)', 'Postür ve sürat mekaniklerini koruyarak yavaştan hızlıya geçiş koşusu (4 x 40-50 m/yds)', 'Absolute Speed / Linear', [], ABS3],
+  ['019', SPN, 'Buildup Runs with Dowel', 'Sopa (Dowel) ile Hızlanma Koşuları', 'Maksimum sürat postür ve kol/gövde kontrolü için kapalı beceri çalışması', 'Absolute Speed / Linear', ['Dowel (Sopa)'], [ABS]],
+  ['020', SPN, 'Tall Single/Double/Triple Exchanges', 'Dik Postürde Tek/Çift/Üçlü Bacak Değişimi', 'Motor öğrenme odaklı ilerlemeli maksimum sürat hareket örüntüsü', 'Absolute Speed / Linear', [], [ABS]],
+  ['021', SPN, 'Straight Leg March / Skip / Bound', 'Düz Bacak Yürüyüş / Sekme / Bound', 'Motor öğrenme odaklı ilerlemeli maksimum sürat hareket örüntüsü', 'Absolute Speed / Linear', [], [ABS]],
+  ['022', SRX, 'Flying Starts (on command)', 'Komutla Uçarak Çıkış (Flying Starts)', 'Dış uyarana göre tempo değiştirme ve maksimum sürat hareketini optimize etme (4 x 20 + 30 m/yds)', 'Absolute Speed / Linear / Reactive', [], [AS21, PERF]],
+  ['023', SRX, "Partner Flying Starts (match partner's speed)", 'Partnerli Uçarak Çıkış (Partnerin Hızına Uyum)', 'Partnerin hızına uyum sağlayarak tempo değiştirme ve maksimum sürat uygulaması (4 x 20 + 30 m/yds)', 'Absolute Speed / Linear / Reactive', [], [AS21, PERF]],
+  ['024', SAP, 'Flying 10s, 20s, 30s', 'Uçarak 10, 20, 30 Metre/Yard Koşuları', 'Karmaşık hareket örüntülerini birleştirerek maksimum sürat uygulaması', 'Absolute Speed / Linear', [], [ABS]],
+  ['025', SCN, 'Shuffle / Cutting Iso-Hold', 'Shuffle / Kesme (Cutting) İzometrik Tutuş', 'Kütle merkezi ve hücum açılarının kontrolüne odaklanan reaktif olmayan çalışma (2 x 5 tekrar/sn her iki taraf)', 'Multidirectional / Shuffle / Cut', [], [MDS]],
+  ['026', SCN, 'Shuffle Resisted Drills: Lateral Push to Base-Single', 'Dirençli Shuffle: Yanal İtişle Base Pozisyonuna Geçiş - Tekli', 'Direnç altında kütle merkezi ve hücum açısı kontrolü (2 x 6 tekrar her iki taraf)', 'Multidirectional / Lateral / Shuffle', [], [MDS]],
+  ['027', SCN, 'Shuffle Resisted Drills: Lateral Push to Base-Double', 'Dirençli Shuffle: Yanal İtişle Base Pozisyonuna Geçiş - Çiftli', 'Direnç altında kütle merkezi ve hücum açısı kontrolü (2 x 3 tekrar her iki taraf)', 'Multidirectional / Lateral / Shuffle', [], [MDS]],
+  ['028', SCN, 'Shuffle Resisted Drills: Lateral Push to Base-Triple', 'Dirençli Shuffle: Yanal İtişle Base Pozisyonuna Geçiş - Üçlü', 'Direnç altında kütle merkezi ve hücum açısı kontrolü (2 x 3 tekrar her iki taraf)', 'Multidirectional / Lateral / Shuffle', [], [MDS]],
+  ['029', SCN, 'Shuffle Un-Resisted Drills: Lateral Push to Base-Double to Cut and Back (slow)', 'Dirençsiz Shuffle: Çiftli Yanal İtişten Kesme (Cut) ve Geri Dönüş (Yavaş)', 'Yavaştan hızlıya ilerleyen reaktif olmayan yön değiştirme kontrolü (2 x 3 tekrar her iki taraf)', 'Multidirectional / Lateral / Cut', [], [MDS]],
+  ['030', SCN, 'Shuffle Un-Resisted Drills: Lateral Push to Base-Double to Cut and Back (fast)', 'Dirençsiz Shuffle: Çiftli Yanal İtişten Kesme (Cut) ve Geri Dönüş (Hızlı)', 'Yavaştan hızlıya ilerleyen reaktif olmayan yön değiştirme kontrolü (2 x 3 tekrar her iki taraf)', 'Multidirectional / Lateral / Cut', [], [MDS]],
+  ['031', SCR, 'Shuffle Focus Reactive Drills: 3 Shuffles to Cut and Back - direction on command', 'Reaktif Shuffle: Komutla Yön Değiştirerek 3 Shuffle Sonrası Kesme ve Geri Dönüş', 'Dış uyarana tepki vererek tüm hareket düzlemlerinde yön değiştirme (1 x 5 tekrar her iki taraf)', 'Multidirectional / Shuffle / Cut / Reactive', [], [MDS]],
+  ['032', SCR, 'Shuffle Focus Reactive Drills: 3 Shuffles to Cut to Acceleration (<5m/yds) direction on command', 'Reaktif Shuffle: Komutla 3 Shuffle Sonrası Kesme ve İvmelenme (<5 m/yds)', 'Dış uyarana tepki vererek shuffle, kesme ve ivmelenme geçişi (1 x 5 tekrar her iki taraf)', 'Multidirectional / Shuffle / Cut / Acceleration / Reactive', [], [MDS]],
+  ['033', SCR, 'Partner Mirror Drill: Shuffle to Cut to Acceleration (<5m/yds)', "Partner Ayna Drili: Shuffle'dan Kesmeye ve İvmelenmeye (<5 m/yds)", 'Partner hareketine tepki vererek tüm düzlemlerde çok yönlü sürat uygulaması (1 x 4 tekrar her partner)', 'Multidirectional / Shuffle / Cut / Acceleration / Reactive', [], [MDS]],
+  ['034', CRN, 'Crossover Wall Drills: Iso-Hold', 'Crossover Duvar Drili: İzometrik Tutuş', 'Crossover hareketinde kütle merkezi ve hücum açısı kontrolü (2 x 5 sn her iki taraf)', 'Multidirectional / Crossover', WALL, [MDS]],
+  ['035', CRN, 'Crossover Wall Drills: Load & Lift', 'Crossover Duvar Drili: Yüklenme ve Kaldırma', 'Crossover hareketinde kütle merkezi ve hücum açısı kontrolü (2 x 5 tekrar her iki taraf)', 'Multidirectional / Crossover', WALL, [MDS]],
+  ['036', CRN, 'Crossover Resisted Drills: Crossover to Base-Single', "Dirençli Crossover: Tekli Crossover'dan Base Pozisyonuna", 'Direnç altında crossover mekaniği ve kütle merkezi kontrolü (2 x 6 tekrar her iki taraf)', 'Multidirectional / Crossover', [], [MDS]],
+  ['037', CRN, 'Crossover Resisted Drills: Crossover to Base & Back', 'Dirençli Crossover: Base Pozisyonuna Crossover ve Geri Dönüş', 'Direnç altında crossover ve geri dönüş kontrolü (2 x 3 tekrar her iki taraf)', 'Multidirectional / Crossover', [], [MDS]],
+  ['038', CRN, 'Crossover Continuous (5m/yd)', 'Sürekli Crossover (5 m/yd)', 'Reaktif olmayan sürekli crossover mekaniği uygulaması (2 x 3 tekrar her iki taraf)', 'Multidirectional / Crossover', [], [MDS]],
+  ['039', CRN, 'Shuffle to Crossover to Acceleration: 3 Shuffles Back to Crossover to Acceleration', "Geriye 3 Shuffle'dan Crossover ve İvmelenmeye Geçiş", 'Çoklu hareket örüntülerini birleştirme (2 x 3 tekrar her iki yön)', 'Multidirectional / Shuffle / Crossover / Acceleration', [], [MDS]],
+  ['040', CRR, 'Crossover Focus Reactive Drills: Shuffle Back to Crossover to Acceleration (3-6m/yd) switching directions on command', 'Reaktif Crossover: Komutla Yön Değiştirerek Geriye Shuffle, Crossover ve İvmelenme (3-6 m/yd)', 'Dış uyarana tepki vererek çok yönlü hareket geçişleri (1 x 5 tekrar her iki taraf)', 'Multidirectional / Shuffle / Crossover / Acceleration / Reactive', [], [MDS]],
+  ['041', CRR, 'Crossover Focus Reactive Drills: Crossover Backwards (defending mode) - switching directions on command', 'Reaktif Crossover: Komutla Yön Değiştirerek Geriye Crossover (Savunma Modu)', 'Savunma modunda dış uyarana tepki vererek geriye crossover uygulaması (1 x 3 tekrar her iki taraf)', 'Multidirectional / Crossover / Reactive', [], [MDS]],
+  ['042', CRR, 'Partner Mirror Drill: Shuffle to Crossover to Shuffle (5-10m/yd) - offense / defense mode', 'Partner Ayna Drili: Shuffle - Crossover - Shuffle (5-10 m/yd) Hücum / Savunma Modu', 'Hücum/savunma modunda partner hareketine tepki vererek çok yönlü sürat uygulaması (1 x 3 tekrar her iki taraf)', 'Multidirectional / Shuffle / Crossover / Reactive', [], [MDS]],
+  ['043', CLS, 'Shuffle to Base', "Shuffle'dan Base Pozisyonuna Geçiş", 'Reaktif olmayan temel çok yönlü hareket örüntüsü öğrenimi', 'Multidirectional / Shuffle', [], [MDS]],
+  ['044', CLS, 'Crossover to Base', "Crossover'dan Base Pozisyonuna Geçiş", 'Reaktif olmayan temel çok yönlü hareket örüntüsü öğrenimi', 'Multidirectional / Crossover', [], [MDS]],
+];
+
 const MEDBALL: Row[] = [
   ['001', 'Rotational / Perpendicular', 'Medicine Ball Perpendicular Rotational Throw - Standing', 'Ayakta Sağlık Topu Dik (Perpendicular) Rotasyonel Atış', 'Ayakta dik açılı rotasyonel sağlık topu atışı', 'Rotational / Perpendicular / Standing', BALL, [MBP]],
   ['002', 'Rotational / Perpendicular', 'Medicine Ball Perpendicular Shot - Standing', 'Ayakta Sağlık Topu Dik (Perpendicular) İtme/Atış (Shot)', 'Ayakta dik açılı rotasyonel sağlık topu itişi', 'Rotational / Perpendicular / Standing', BALL, [MBP]],
@@ -204,7 +283,10 @@ const REG: Row[] = [
 const SUB_KEY: Record<string, string> = {
   'Soft Tissue': 'PP_Soft', Mobility: 'PP_Mob', Stability: 'PP_Stab',
   [GM]: 'MP_Gen', [GA]: 'MP_Glute', [DF]: 'MP_Dyn', [MS]: 'MP_Skill', [NA]: 'MP_Neural',
-  [LV]: 'PLY_LinV', [LH]: 'PLY_LinH', [TV]: 'PLY_LatV', [TH]: 'PLY_LatH',
+  [LV]: 'PLY_LinV', [LH]: 'PLY_LinH', [TV]: 'PLY_LatV', [TH]: 'PLY_LatH', [LM]: 'PLY_LatMed', [D45]: 'PLY_45',
+  [LFN]: 'PLY_LinF', [LFA]: 'PLY_LinF', [MFN]: 'PLY_MultiF', [MFA]: 'PLY_MultiF', [ASA]: 'PLY_Abs', [MPP]: 'PLY_Ment',
+  [APN]: 'MS_AccPre', [ARX]: 'MS_AccRx', [SPN]: 'MS_AbsPre', [SRX]: 'MS_AbsRx', [SAP]: 'MS_AbsApp',
+  [SCN]: 'MS_ShNR', [SCR]: 'MS_ShRx', [CRN]: 'MS_CrNR', [CRR]: 'MS_CrRx', [CLS]: 'MS_Closed',
   'Neural Session': 'REG_Neural', 'Mechanical Session': 'REG_Mech', 'Metabolic Session': 'REG_Meta',
 };
 const grpOf = (cat: ExosCat, sub: string, pattern: string) =>
@@ -216,7 +298,7 @@ const build = (cat: ExosCat, pre: string, rows: Row[]): ExosEx[] => rows.map(([n
   ({ id: `EXOS-${pre}-${n}`, cat, sub, en, tr, purpose, pattern: pattern || null, equipment, sources, inferred: !!inf, steps: steps ?? [], grp: grpOf(cat, sub, pattern) }));
 
 export const EXOS: ExosEx[] = [
-  ...build('Pillar Prep', 'PP', PP), ...build('Movement Prep', 'MP', MP), ...build('Plyometrics', 'PLY', PLY),
+  ...build('Pillar Prep', 'PP', PP), ...build('Movement Prep', 'MP', MP), ...build('Plyometrics', 'PLY', PLY), ...build('Movement Skills', 'MS', MSK),
   ...build('Medicine Ball', 'MB', MEDBALL), ...build('ESD', 'ESD', ESD), ...build('Regeneration', 'REG', REG),
 ];
 
@@ -234,6 +316,22 @@ export const EXOS_GROUPS: { k: string; cat: ExosCat; l: string }[] = [
   { k: 'PLY_LinH', cat: 'Plyometrics', l: 'Doğrusal · yatay' },
   { k: 'PLY_LatV', cat: 'Plyometrics', l: 'Yanal · dikey' },
   { k: 'PLY_LatH', cat: 'Plyometrics', l: 'Yanal · yatay' },
+  { k: 'PLY_LatMed', cat: 'Plyometrics', l: 'Yanal · medial' },
+  { k: 'PLY_45', cat: 'Plyometrics', l: '45 derece' },
+  { k: 'PLY_LinF', cat: 'Plyometrics', l: 'Doğrusal odak (başlangıç / ileri)' },
+  { k: 'PLY_MultiF', cat: 'Plyometrics', l: 'Çok yönlü odak (başlangıç / ileri)' },
+  { k: 'PLY_Abs', cat: 'Plyometrics', l: 'Maksimum sürat (ileri)' },
+  { k: 'PLY_Ment', cat: 'Plyometrics', l: 'Mentorluk pratikleri' },
+  { k: 'MS_AccPre', cat: 'Movement Skills', l: 'İvmelenme · reaktif değil' },
+  { k: 'MS_AccRx', cat: 'Movement Skills', l: 'İvmelenme · reaktif' },
+  { k: 'MS_AbsPre', cat: 'Movement Skills', l: 'Maksimum sürat · reaktif değil' },
+  { k: 'MS_AbsRx', cat: 'Movement Skills', l: 'Maksimum sürat · reaktif' },
+  { k: 'MS_AbsApp', cat: 'Movement Skills', l: 'Maksimum sürat · beceri uygulaması' },
+  { k: 'MS_ShNR', cat: 'Movement Skills', l: 'Çok yönlü · shuffle/cut · reaktif değil' },
+  { k: 'MS_ShRx', cat: 'Movement Skills', l: 'Çok yönlü · shuffle/cut · reaktif' },
+  { k: 'MS_CrNR', cat: 'Movement Skills', l: 'Çok yönlü · crossover · reaktif değil' },
+  { k: 'MS_CrRx', cat: 'Movement Skills', l: 'Çok yönlü · crossover · reaktif' },
+  { k: 'MS_Closed', cat: 'Movement Skills', l: 'Çok yönlü · kapalı beceriler' },
   { k: 'MB_Lin', cat: 'Medicine Ball', l: 'Doğrusal' },
   { k: 'MB_Rot', cat: 'Medicine Ball', l: 'Rotasyonel' },
   { k: 'ESD_Green', cat: 'ESD', l: 'Yeşil bölge' },
@@ -243,7 +341,7 @@ export const EXOS_GROUPS: { k: string; cat: ExosCat; l: string }[] = [
   { k: 'REG_Mech', cat: 'Regeneration', l: 'Mekanik' },
   { k: 'REG_Meta', cat: 'Regeneration', l: 'Metabolik' },
 ];
-export const EXOS_CATS: ExosCat[] = ['Pillar Prep', 'Movement Prep', 'Plyometrics', 'Medicine Ball', 'ESD', 'Regeneration'];
+export const EXOS_CATS: ExosCat[] = ['Pillar Prep', 'Movement Prep', 'Plyometrics', 'Movement Skills', 'Medicine Ball', 'ESD', 'Regeneration'];
 export const isExosGroup = (k: string) => EXOS_GROUPS.some((g) => g.k === k);
 
 /** Gruptaki hareket (aynı ad iki modülde olabilir: Glute Bridge Marching) */
