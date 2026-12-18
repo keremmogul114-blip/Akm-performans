@@ -16,10 +16,12 @@ export type BodyRow = BodyVals & {
   problem?: string;
 };
 
-/** Değeri dosyadaki kadar ondalıkla göster (en az dp, en çok 2): 69,75 → 69,75 · 2,5 → 2,5 · 3 → 3 */
-export const showVal = (v: number, dp: number) => {
-  const d = Math.min(2, Math.max(dp, (String(v).split('.')[1] ?? '').length));
-  return v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+/** Değeri dosyada nasıl yazıyorsa öyle göster: yuvarlama yok, ondalık ayırıcı virgül (69.75 → 69,75 · 2.5 → 2,5 · 1729 → 1729) */
+export const showVal = (v: number, _dp?: number) => String(v).replace('.', ',');
+/** İki ölçüm farkı: kayan nokta artığını atmak için iki değerden fazla olan ondalığa kadar (veri yuvarlanmaz) */
+export const diffOf = (a: number, b: number) => {
+  const d = Math.max((String(a).split('.')[1] ?? '').length, (String(b).split('.')[1] ?? '').length);
+  return Number((a - b).toFixed(d));
 };
 
 export const FIELDS: { k: keyof BodyVals; l: string; u: string; dp: number }[] = [
@@ -174,9 +176,9 @@ function fromTable(rows: unknown[][]): BodyRow[] | string {
     }
     const bmr = num(g('bmr'));
     if (bmr != null) {
-      // Başlıkta kJ yazıyorsa kcal'e çevir
+      // Başlıkta kJ yazıyorsa çevrilmez (yuvarlama olmasın diye); değer raw'da kalır
       const unit = low(head[cols.get('bmr')!]);
-      x.bmr_kcal = Math.round(/kj/.test(unit) ? bmr / 4.184 : bmr);
+      if (!/kj/.test(unit)) x.bmr_kcal = bmr;
     }
     x.age = num(g('age')); x.height = num(g('height'));
     out.push(finish(x));
@@ -195,9 +197,7 @@ function finish(r: BodyRow): BodyRow {
     const v = r[k];
     if (v != null && (v < a || v > b)) { p.push(`${FIELDS.find((f) => f.k === k)?.l ?? k} ${v} olağan dışı, alınmadı`); delete r[k]; }
   }
-  // Eksikleri yalnız kesin hesapla tamamla: yağ kütlesi = kilo × yağ % ; yağsız kütle = kilo − yağ kütlesi
-  if (r.weight != null && r.fat_pct != null && r.fat_mass == null) r.fat_mass = Math.round(r.weight * r.fat_pct) / 100;
-  if (r.weight != null && r.fat_mass != null && r.ffm == null) r.ffm = Math.round((r.weight - r.fat_mass) * 10) / 10;
+  // Dosyada olmayan değer hesaplanmaz; yalnız dosyadaki veri saklanır
   if (!FIELDS.some((f) => r[f.k] != null)) p.push('ölçüm değeri yok');
   if (p.length) r.problem = p.join(', ');
   return r;
@@ -295,7 +295,8 @@ export function parseTanitaPdfText(text: string): BodyRow[] | string {
     ['Bel / kalça', /Bel \/ Kalça\s+([\d.]+)/],
     ['Fit puanı', /Fit Puanı:?\s+(\d{1,3})\s*\/\s*100/],
   ];
-  for (const [k, re] of extra) { const v = n(re); if (v != null) raw[k] = String(v); }
+  // Ek değerler dosyadaki yazımıyla saklanır (ör. "24.00")
+  for (const [k, re] of extra) { const m = t.match(re); if (m) raw[k] = m[1]; }
   if (x.name) raw['Ad soyad'] = x.name;
   if (x.height != null) raw['Boy (cm)'] = String(x.height);
   if (x.age != null) raw['Yaş'] = String(x.age);

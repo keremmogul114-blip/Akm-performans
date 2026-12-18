@@ -5,8 +5,8 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Card, H2, Row, Sub } from '@/components/ui';
 import { BodyComp, deleteBody, useBodyComp } from '@/data/bodycomp';
 import { trDate } from '@/lib/dates';
-import { EXTRA_KEYS, FIELDS, showVal } from '@/lib/parseTanita';
-import { C, dec, F } from '@/theme';
+import { diffOf, EXTRA_KEYS, FIELDS, showVal } from '@/lib/parseTanita';
+import { C, F } from '@/theme';
 
 const SEG_L: Record<string, string> = {
   yag_sag_kol: 'Sağ kol', yag_sol_kol: 'Sol kol', yag_sag_bacak: 'Sağ bacak', yag_sol_bacak: 'Sol bacak', yag_govde: 'Gövde',
@@ -38,15 +38,15 @@ export function BodyCompCard({ athleteId, coach, title = 'Vücut analizi (Tanita
         {shown.map((f) => {
           const v = last[f.k] as number;
           const p = prev?.[f.k] as number | undefined;
-          const d = p != null ? v - p : null;
+          const d = p != null ? diffOf(v, p) : null;
           const dir = GOOD[f.k] ?? 0;
-          const col = d == null || Math.abs(d) < 0.05 || dir === 0 ? C.text3 : d * dir > 0 ? C.greenDark : C.bad;
+          const col = d == null || d === 0 || dir === 0 ? C.text3 : d * dir > 0 ? C.greenDark : C.bad;
           return (
-            <View key={f.k} accessible accessibilityLabel={`${f.l} ${showVal(v, f.dp)} ${f.u}${d != null ? `, önceki ölçüme göre ${d > 0 ? 'artı' : 'eksi'} ${showVal(Math.round(Math.abs(d) * 100) / 100, f.dp)}` : ''}`}
+            <View key={f.k} accessible accessibilityLabel={`${f.l} ${showVal(v, f.dp)} ${f.u}${d != null ? `, önceki ölçüme göre ${d > 0 ? 'artı' : 'eksi'} ${showVal(Math.abs(d))}` : ''}`}
               style={{ flexGrow: 1, flexBasis: 140, backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 2 }}>
               <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}>{f.l}{f.u ? ` (${f.u})` : ''}</Text>
               <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{showVal(v, f.dp)}</Text>
-              {d != null ? <Text style={{ fontFamily: F.b, fontSize: 12, color: col }}>{d > 0 ? '+' : d < 0 ? '−' : '±'}{showVal(Math.round(Math.abs(d) * 100) / 100, f.dp)} önceki ölçüme göre</Text> : null}
+              {d != null ? <Text style={{ fontFamily: F.b, fontSize: 12, color: col }}>{d > 0 ? '+' : d < 0 ? '−' : '±'}{showVal(Math.abs(d))} önceki ölçüme göre</Text> : null}
             </View>
           );
         })}
@@ -86,9 +86,9 @@ function Segments({ s }: { s: Record<string, number> }) {
       {parts.filter((p) => s[`yag_${p}`] != null || s[`kas_${p}`] != null).map((p) => (
         <Row key={p} style={{ gap: 6 }}>
           <Text style={{ flex: 1.3, fontFamily: F.s, fontSize: 14, color: C.text }}>{SEG_L[`yag_${p}`]}</Text>
-          <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`yag_${p}`] != null ? dec(s[`yag_${p}`], 1) : '—'}</Text>
-          {hasKg ? <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`yagkg_${p}`] != null ? dec(s[`yagkg_${p}`], 2) : '—'}</Text> : null}
-          <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`kas_${p}`] != null ? dec(s[`kas_${p}`], 1) : '—'}</Text>
+          <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`yag_${p}`] != null ? showVal(s[`yag_${p}`]) : '—'}</Text>
+          {hasKg ? <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`yagkg_${p}`] != null ? showVal(s[`yagkg_${p}`]) : '—'}</Text> : null}
+          <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`kas_${p}`] != null ? showVal(s[`kas_${p}`]) : '—'}</Text>
         </Row>
       ))}
     </View>
@@ -97,7 +97,7 @@ function Segments({ s }: { s: Record<string, number> }) {
 
 function HistoryRow({ x, open, onToggle, coach, onDeleted }: { x: BodyComp; open: boolean; onToggle: () => void; coach?: boolean; onDeleted: () => void }) {
   const [ask, setAsk] = useState(false);
-  const short = [x.weight != null ? `${showVal(x.weight, 1)} kg` : null, x.fat_pct != null ? `yağ %${dec(x.fat_pct, 1)}` : null, x.muscle_mass != null ? `kas ${dec(x.muscle_mass, 1)} kg` : null].filter(Boolean).join(' · ');
+  const short = [x.weight != null ? `${showVal(x.weight, 1)} kg` : null, x.fat_pct != null ? `yağ %${showVal(x.fat_pct)}` : null, x.muscle_mass != null ? `kas ${showVal(x.muscle_mass)} kg` : null].filter(Boolean).join(' · ');
   return (
     <View style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 6 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={onToggle} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>

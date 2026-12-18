@@ -1,5 +1,4 @@
 // Antrenör: Tanita vücut analizi. Dosyadan aktar (Tanita CSV / Excel) ya da elle gir; sporcunun geçmişini gör.
-import * as DocumentPicker from 'expo-document-picker';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -9,8 +8,8 @@ import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
 import { normName, saveBodyRows } from '@/data/bodycomp';
 import { useStore } from '@/data/store';
 import { parseTr, today, trDate } from '@/lib/dates';
-import { BodyRow, FIELDS, parseTanitaPdfText, showVal, parseTanitaRows, parseTanitaText } from '@/lib/parseTanita';
-import { pdfText } from '@/lib/pdfText';
+import { BodyRow, FIELDS, parseTanitaText, showVal } from '@/lib/parseTanita';
+import { fatal, pickBodyFiles } from '@/lib/readBodyFiles';
 import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
 
@@ -67,38 +66,16 @@ export default function Tanita() {
 
   const pick = async () => {
     setMsg(null);
-    const r = await DocumentPicker.getDocumentAsync({ multiple: true, type: ['application/pdf', 'text/csv', 'text/plain', 'text/comma-separated-values', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '*/*'], copyToCacheDirectory: true });
-    if (r.canceled || !r.assets?.length) return;
     setBusy(true);
-    const all: BodyRow[] = [];
-    const errs: string[] = [];
-    for (const a of r.assets) {
-    try {
-      const blob: Blob = a.file ?? (await (await fetch(a.uri)).blob());
-      let p: BodyRow[] | string;
-      if (/\.pdf$/i.test(a.name) || a.mimeType === 'application/pdf') {
-        p = parseTanitaPdfText(await pdfText(await blob.arrayBuffer()));
-      } else if (/\.xlsx$/i.test(a.name)) {
-        const { readSheet } = await import('read-excel-file/browser');
-        p = parseTanitaRows((await readSheet(blob)) as unknown[][]);
-      } else {
-        const buf = await blob.arrayBuffer();
-        let text = new TextDecoder('utf-8').decode(buf);
-        if (text.includes('\uFFFD')) text = new TextDecoder('windows-1254').decode(buf); // Türkçe Windows CSV
-        p = parseTanitaText(text);
-      }
-      if (typeof p === 'string') errs.push(`${a.name}: ${p}`); else all.push(...p);
-    } catch {
-      errs.push(`${a.name}: okunamadı. Tanita PDF raporu, CSV ya da Excel (.xlsx) dosyası seç.`);
-    }
-    }
+    const res = await pickBodyFiles().catch(() => null);
     setBusy(false);
-    if (errs.length) setMsg({ ok: false, t: errs.join('\n') });
-    if (!all.length) { setRows(null); return; }
-    setFile(r.assets.length > 1 ? `${r.assets.length} dosya` : r.assets[0].name); setRows(matchAll(all));
+    if (!res) return;
+    if (res.errs.length) setMsg({ ok: false, t: res.errs.join('\n') });
+    if (!res.rows.length) { setRows(null); return; }
+    setFile(res.label); setRows(matchAll(res.rows));
   };
 
-  const ready = (rows ?? []).filter((r) => r.athlete_id && !(r.problem && /tarih|değeri yok/.test(r.problem)));
+  const ready = (rows ?? []).filter((r) => r.athlete_id && !fatal(r));
   const save = async () => {
     setBusy(true);
     const e = await saveBodyRows(ready as (BodyRow & { athlete_id: string })[]);
@@ -131,9 +108,9 @@ export default function Tanita() {
             <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>{file} · {rows.length} ölçüm · {ready.length} kaydedilecek</Text>
             {rows.map((r, i) => {
               const a = aths.find((x) => x.id === r.athlete_id);
-              const fatal = !r.athlete_id || (r.problem && /tarih|değeri yok/.test(r.problem));
+              const bad = !r.athlete_id || fatal(r);
               return (
-                <View key={i} style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8, gap: 2, opacity: fatal ? 0.75 : 1 }}>
+                <View key={i} style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8, gap: 2, opacity: bad ? 0.75 : 1 }}>
                   <Row style={{ justifyContent: 'space-between' }}>
                     <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{r.measured_on ? trDate(r.measured_on) : 'Tarih yok'}{r.measured_at ? ` · ${r.measured_at}` : ''}</Text>
                     <Text style={{ fontFamily: F.s, fontSize: 13, color: a ? C.greenDark : C.bad }}>

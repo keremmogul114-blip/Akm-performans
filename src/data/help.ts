@@ -168,7 +168,7 @@ export const HELP: Record<string, Help> = {
   },
   '/tanita': {
     title: 'Tanita (vücut analizi)',
-    intro: 'Tanita ölçümlerini dosyadan aktar ya da elle gir. Sporcu ve velisi sonuçları kendi ekranında görür.',
+    intro: 'Tanita ölçümlerini dosyadan aktar ya da elle gir. Sporcu kendi raporunu "Vücut analizim"den kendisi de yükleyebilir; sen burada görürsün. Değerler dosyada nasılsa öyle saklanır, yuvarlanmaz.',
     steps: [
       '"1 · Sporcu"dan sporcuyu seç (dosyada sporcu adı varsa satırlar ada göre kendiliğinden eşleşir).',
       '"2 · Dosyadan aktar"da "Dosya seç"e bas: Tanita\'nın PDF raporunu (birden çok seçebilirsin), SD kart CSV dosyasını ya da Excel tablosunu seç. PDF\'teki ad, uygulamadaki adla eşleşir (ör. "Kerem" ↔ "Ahmet Kerem Mogul"); eşleşmezse seçili sporcuya kaydedilir.',
@@ -180,7 +180,7 @@ export const HELP: Record<string, Help> = {
   },
   '/vucut': {
     title: 'Vücut analizim',
-    steps: ['Antrenörünün girdiği Tanita ölçümlerini görürsün: kilo, yağ oranı, kas, kemik, su, viseral yağ ve daha fazlası.', 'Her değerin altında bir önceki ölçüme göre değişim yazar: yeşil hedefe doğru, kırmızı tersine.', '"Tüm ölçümler"e dokunarak geçmişi aç.'],
+    steps: ['"Rapor seç"e bas, Tanita\'nın sana verdiği PDF raporunu (ya da CSV / Excel dosyasını) seç. Önizlemeyi kontrol edip "Kaydet"e bas; antrenörün de hemen görür. Değerler raporda nasılsa öyle kaydedilir.', 'Dosyada birden çok kişinin ölçümü varsa yüklenmez; yalnız kendi raporunu yükle.', 'Tanita ölçümlerini görürsün: kilo, yağ oranı, kas, kemik, su, viseral yağ ve daha fazlası.', 'Her değerin altında bir önceki ölçüme göre değişim yazar: yeşil hedefe doğru, kırmızı tersine.', '"Tüm ölçümler"e dokunarak geçmişi aç.'],
   },
   '/takip': {
     title: 'Takip',
