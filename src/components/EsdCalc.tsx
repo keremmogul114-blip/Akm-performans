@@ -13,8 +13,9 @@ import { C, F } from '@/theme';
 export type EsdAdd = { exercise: string; muscle: string; reps: string; note: string };
 
 const n = (s: string) => { const v = Number(s.replace(',', '.')); return s.trim() && Number.isFinite(v) && v >= 0 ? v : null; };
-/** Belgedeki hesaplanan değerler gibi en çok 4 ondalık (ör. %66.6667) */
-const pct = (v: number) => `%${Number.isInteger(v) ? v : Number(v.toFixed(4))}`.replace('.', ',');
+/** Ondalık en çok 2 basamak, yuvarlamadan kesilir (ör. 33.333… → 33,33; 66.6667 → 66,66); ayraç virgül */
+const dec2 = (t: string) => t.replace(/(\d+)\.(\d+)/g, (_m, a: string, b: string) => `${a},${b.slice(0, 2)}`);
+const pct = (v: number) => `%${dec2(String(v))}`;
 const dur = (sec: number) => (sec % 60 === 0 ? `${sec / 60} dk` : `${Math.floor(sec / 60)} dk ${sec % 60} sn`);
 
 export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
@@ -41,12 +42,12 @@ export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
         <View style={{ gap: 4, backgroundColor: C.greenLight, borderRadius: 10, padding: 10 }}>
           <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{p.id} · {p.zone}</Text>
           <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text }}>İş {p.work} · Dinlenme {p.rest} · Tekrar {p.reps} · Süre {p.time}</Text>
-          {p.srcPct ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text }}>Kaynak %: {p.srcPct} · Hesaplanan %: {p.calcPct}</Text> : null}
-          {p.protocol ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text }}>Protokol: {p.protocol}</Text> : null}
+          {p.srcPct ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text }}>Kaynak %: {p.srcPct} · Hesaplanan %: {dec2(p.calcPct ?? '')}</Text> : null}
+          {p.protocol ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text }}>Protokol: {dec2(p.protocol)}</Text> : null}
           {p.note ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.warn }}>Kaynak notu: {p.note}</Text> : null}
           <Btn title={`${p.id} programa ekle`} kind="ghost" onPress={() => onAdd({
             exercise: `ESD ${p.id} (${p.zone})`, muscle: p.grp,
-            reps: [`${p.work} iş / ${p.rest} dinlenme x ${p.reps}`, p.time, p.srcPct ? `Density ${p.srcPct}` : null, p.protocol ?? null].filter(Boolean).join(' · '),
+            reps: [`${p.work} iş / ${p.rest} dinlenme x ${p.reps}`, p.time, p.srcPct ? `Density ${p.srcPct}` : null, p.protocol ? dec2(p.protocol) : null].filter(Boolean).join(' · '),
             note: modNote,
           })} />
         </View>
