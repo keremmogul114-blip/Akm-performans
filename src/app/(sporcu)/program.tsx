@@ -98,14 +98,14 @@ function RealProgram() {
   const start = addDays(mondayOf(today()), offset * 7);
   const [sel, setSel] = useState(today());
   useEffect(() => { setSel(offset === 0 ? today() : start); }, [offset]); // eslint-disable-line react-hooks/exhaustive-deps
-  const w = useAthleteDays(profile?.id, profile?.team_group, start, 7, profile?.squad);
+  const w = useAthleteDays(profile?.id, profile?.team_group, start, 7);
   const dayPrograms = w.dayPrograms(sel);
   const match = w.matches.find((m) => m.match_date === sel);
   const md = w.mdOf(sel);
   const cyc = useCycle(profile?.team_group);
   const fit = useFitPlan(profile?.id);
   const rc = md && md !== 'MD' && CYCLE_DAYS.includes(md)
-    ? resolveCycle(cyc.segs, md, { position: profile?.position, squad: profile?.squad, ...w.cycleCtx(sel) }) : null;
+    ? resolveCycle(cyc.segs, md, { position: profile?.position, ...w.cycleCtx(sel) }) : null;
 
   return (
     <Screen title="Antrenmanım" sub="Hareketleri işaretle, sonucunu yaz, bitince zorluğu gir"

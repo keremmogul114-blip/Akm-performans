@@ -20,7 +20,7 @@ type Draft = { program: Program | null; md: string | null };
 export default function ProgramYaz() {
   const { demo } = useStore();
   const prm = useLocalSearchParams<{ g?: string; d?: string; md?: string }>();
-  const [group, setGroup] = useState(prm.g || 'U17');
+  const [group, setGroup] = useState(prm.g || 'Sporcu');
   const [offset, setOffset] = useState(prm.d ? Math.round(diffDays(mondayOf(today()), mondayOf(prm.d)) / 7) : 0);
   const start = addDays(mondayOf(today()), offset * 7);
   const [sel, setSel] = useState(prm.d || today());

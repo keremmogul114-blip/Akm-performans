@@ -30,7 +30,7 @@ const toIso = (t: string) => {
 
 export default function TestGirisi() {
   const { demo } = useStore();
-  const [group, setGroup] = useState('U17');
+  const [group, setGroup] = useState('Sporcu');
   const [people, setPeople] = useState<R[]>([]);
   const [vals, setVals] = useState<Record<number, Record<string, string>>>(demo ? START : {});
   const [date, setDate] = useState(todayKey().split('-').reverse().join('.'));

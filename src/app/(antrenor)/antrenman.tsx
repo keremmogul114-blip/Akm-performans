@@ -24,7 +24,7 @@ import { supabase } from '@/lib/supabase';
 import { C, F, fmt } from '@/theme';
 
 type Tab = 'gun' | 'hafta' | 'ay' | 'yil';
-type Ath = EdAth & { avatar_path?: string | null; position?: string | null };
+type Ath = EdAth & { avatar_path?: string | null; position?: string | null; team_name?: string | null };
 type Well = { athlete_id: string; day: string; sleep: number; energy: number; soreness: number; stress: number; mood: number; sleep_hours: number | null };
 type Club = { athlete_id: string; day: string; pain: boolean | null; note: string | null };
 type Inj = { athlete_id: string; region: string; side: string | null; status: string };
@@ -43,7 +43,7 @@ function useWeek(group: string, start: string, demo: boolean) {
   const load = useCallback(async () => {
     if (demo) return setS({ aths: [], well: [], club: [], inj: [], progs: [], tpls: [], matches: [], comp: [], done: [] });
     const end = addDays(start, 6);
-    const { data: a } = await supabase.from('profiles').select('id, athlete_no, full_name, avatar_path, position')
+    const { data: a } = await supabase.from('profiles').select('id, athlete_no, full_name, avatar_path, position, team_name')
       .eq('role', 'sporcu').eq('team_group', group).not('approved_at', 'is', null).order('full_name');
     const aths = (a as Ath[]) ?? [];
     const ids = aths.map((x) => x.id);
@@ -176,7 +176,7 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10, borderTopWidth: 1, borderColor: C.border3, opacity: pressed ? 0.8 : 1 })}>
                 <Avatar path={a.avatar_path} name={a.full_name} size={36} />
                 <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={{ fontFamily: F.b, fontSize: 14, color: flag ? C.bad : C.text }}>{a.full_name}</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 14, color: flag ? C.bad : C.text }}>{a.full_name}{a.team_name ? <Text style={{ fontFamily: F.r, color: C.text3 }}>  · {a.team_name}</Text> : null}</Text>
                   {w ? (
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                       {W_KEYS.map(([k, l]) => {
@@ -213,7 +213,7 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
           {msg ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.greenDark }}>{msg}</Text> : null}
           {editing && <ProgramEditor key={editing.p?.id ?? day} group={group} day={day} aths={s.aths} program={editing.p}
             onDone={async (m) => { setEditing(null); setMsg(m); if (m) await reload(); }} />}
-          {!editing && (group === 'Atlet' || group === 'Sedanter') && (
+          {!editing && (
             <Pressable accessibilityRole="link" onPress={() => router.push('/fitness-yaz')}>
               <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>Salon programı (hafta hafta ağırlık ve 1RM takibi) →</Text>
             </Pressable>

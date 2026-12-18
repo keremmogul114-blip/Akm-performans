@@ -114,7 +114,7 @@ export default function Sporcular() {
         let note: string | undefined = w ? `${score}/25` : undefined;
         if (pain.length) { status = 'Dikkat'; note = 'Ağrı bildirdi'; }
         if (INJ.some((x) => x.athlete_id === p.id && x.status !== 'rehab')) { status = 'Dikkat'; note = 'Sakatlık'; }
-        return { id: p.id, avatar: p.avatar_path ?? null, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '—', position: p.position || '—', status, note: note && status !== 'Hazır' ? note : status === 'Hazır' ? `Hazır · ${note}` : note };
+        return { id: p.id, avatar: p.avatar_path ?? null, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '—', team: p.team_name ?? null, position: p.position || '—', status, note: note && status !== 'Hazır' ? note : status === 'Hazır' ? `Hazır · ${note}` : note };
       }));
       setAlerts(al.sort((x, y) => Number(y.reasons.some((r) => r.bad)) - Number(x.reasons.some((r) => r.bad))));
       setLoading(false);
@@ -138,12 +138,12 @@ export default function Sporcular() {
   const [mode] = useMode();
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newGroup, setNewGroup] = useState('U17');
+  const [newGroup, setNewGroup] = useState('Sporcu');
   const nextNo = Math.max(0, ...list.map((a) => a.no)) + 1; // sporcu numarası sırayla verilir
 
   const shown = list.filter((a) =>
     inGroup(g, a.group, mode) &&
-    (q.trim() === '' || a.name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || String(a.no) === q.trim()));
+    (q.trim() === '' || a.name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || String(a.no) === q.trim() || (a.team ?? '').toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))));
 
   const add = () => {
     if (!newName.trim()) return;
@@ -233,7 +233,7 @@ export default function Sporcular() {
 
       <Row style={{ minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14 }}>
         <Icon name="users" size={18} color={C.text4} />
-        <TextInput value={q} onChangeText={setQ} placeholder="İsim veya sporcu no ara" placeholderTextColor={C.text4} style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: C.text, minHeight: 48 }} />
+        <TextInput value={q} onChangeText={setQ} placeholder="İsim, takım veya sporcu no ara" placeholderTextColor={C.text4} style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: C.text, minHeight: 48 }} />
       </Row>
       <GroupPicker value={g} onChange={setG} people={list.map((a) => a.group)} all />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -244,7 +244,7 @@ export default function Sporcular() {
               <Avatar path={a.avatar} name={a.name} size={44} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{a.name}</Text>
-                <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>No {a.no} · {groupLabel(a.group)} · {a.position}</Text>
+                <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{[`No ${a.no}`, groupLabel(a.group), a.team, a.position !== '—' ? a.position : null].filter(Boolean).join(' · ')}</Text>
               </View>
               <Pill text={a.note ?? a.status} tone={tone(a.status)} />
             </Card>

@@ -9,12 +9,12 @@ import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
 import { SignUpInput, useStore } from '@/data/store';
 import { C, F } from '@/theme';
 
-const GROUPS = ['U15', 'U17', 'U19', 'Atlet', 'Sedanter'];
+const GROUPS = ['Sporcu', 'Sedanter'];
 
 export default function Kayit() {
   const { signUp } = useStore();
   const [v, setV] = useState<SignUpInput>({
-    email: '', password: '', full_name: '', team_group: 'U17', position: '', birth_year: '', sex: 'E', kvkk_consent: false, parent_consent: false,
+    email: '', password: '', full_name: '', team_group: 'Sporcu', team_name: '', position: '', birth_year: '', sex: 'E', kvkk_consent: false, parent_consent: false,
   });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -72,8 +72,11 @@ export default function Kayit() {
       <Card>
         <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Grup</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {GROUPS.map((g) => <Chip key={g} text={g === 'Atlet' ? 'Atlet (bireysel)' : g === 'Sedanter' ? 'Sedanter (sağlıklı yaşam)' : g} on={v.team_group === g} onPress={() => set('team_group', g)} />)}
+          {GROUPS.map((g) => <Chip key={g} text={g === 'Sedanter' ? 'Sedanter (sağlıklı yaşam)' : g} on={v.team_group === g} onPress={() => set('team_group', g)} />)}
         </View>
+        {v.team_group === 'Sporcu' && (
+          <Field label="Takımın (isteğe bağlı)" value={v.team_name ?? ''} onChangeText={(t) => set('team_name', t.slice(0, 60))} placeholder="Örn. Körfezspor U17" boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }} />
+        )}
         <Row style={{ alignItems: 'flex-start' }}>
           <Field label="Doğum yılı" value={v.birth_year} onChangeText={(t) => set('birth_year', t.replace(/[^0-9]/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="2009" />
           <Field label="Mevki" value={v.position} onChangeText={(t) => set('position', t)} placeholder="Kanat" />

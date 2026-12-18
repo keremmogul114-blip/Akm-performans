@@ -5,18 +5,19 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Btn, Card, Row, Sub } from '@/components/ui';
-import { ALL_GROUPS } from '@/data/groups';
+import { normGroup } from '@/data/groups';
 import { supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
-type In = { full_name: string; email: string; team_group: string; position: string; birth_year: number | null; sex: string; password: string; problem?: string };
+type In = { full_name: string; email: string; team_group: string; team_name: string; position: string; birth_year: number | null; sex: string; password: string; problem?: string };
 type Res = { i: number; email: string; name: string; password?: string | null; athlete_no?: number | null; error?: string };
 
-const HEAD = ['Ad soyad', 'E-posta', 'Grup', 'Mevki', 'Doğum yılı', 'Cinsiyet (E/K)', 'Şifre (boş bırakılabilir)'];
+const HEAD = ['Ad soyad', 'E-posta', 'Grup (Sporcu/Sedanter)', 'Takım', 'Mevki', 'Doğum yılı', 'Cinsiyet (E/K)', 'Şifre (boş bırakılabilir)'];
 const KEYS: [RegExp, keyof In][] = [
   [/^(ad|isim|ad ?soyad|adı ?soyadı|sporcu)/, 'full_name'],
   [/(e-?posta|e-?mail|mail)/, 'email'],
-  [/^(grup|takım|kategori)/, 'team_group'],
+  [/^(grup|kategori)/, 'team_group'],
+  [/^(takım|takim|kulüp|kulup)/, 'team_name'],
   [/^(mevki|pozisyon)/, 'position'],
   [/^(doğum|dogum|yıl|yil)/, 'birth_year'],
   [/^(cinsiyet)/, 'sex'],
@@ -24,10 +25,8 @@ const KEYS: [RegExp, keyof In][] = [
 ];
 
 const low = (s: unknown) => String(s ?? '').trim().toLocaleLowerCase('tr-TR');
-function groupOf(v: string) {
-  const g = ALL_GROUPS.find((x) => low(x) === low(v));
-  return g ?? (low(v).startsWith('sedanter') ? 'Sedanter' : low(v).startsWith('atlet') ? 'Atlet' : '');
-}
+// Boş ya da Sedanter dışındaki her yazım (U17, atlet, futbol…) Sporcu sayılır
+const groupOf = (v: string) => normGroup(v) || 'Sporcu';
 function sexOf(v: string) {
   const s = low(v);
   if (!s) return '';
@@ -54,6 +53,7 @@ export function parseRows(rows: unknown[][]): In[] | string {
       full_name: String(get(r, 'full_name') ?? '').trim(),
       email: low(get(r, 'email')),
       team_group: groupOf(rawGroup),
+      team_name: String(get(r, 'team_name') ?? '').trim().slice(0, 60),
       position: String(get(r, 'position') ?? '').trim(),
       birth_year: year !== null && Number.isFinite(year) ? year : null,
       sex: sexOf(String(get(r, 'sex') ?? '')),
@@ -63,7 +63,6 @@ export function parseRows(rows: unknown[][]): In[] | string {
     if (!x.full_name) p.push('ad soyad yok');
     if (!/^\S+@\S+\.\S+$/.test(x.email)) p.push('e-posta geçersiz');
     else if (seen.has(x.email)) p.push('e-posta listede iki kez');
-    if (rawGroup && !x.team_group) p.push(`grup "${rawGroup}" tanınmadı`);
     if (year !== null && !(Number.isFinite(year) && year >= 1940 && year <= new Date().getFullYear())) p.push('doğum yılı geçersiz');
     if (x.sex === '?') p.push('cinsiyet E ya da K olmalı');
     if (x.password && x.password.length < 6) p.push('şifre en az 6 karakter');
@@ -79,8 +78,8 @@ export function parseRows(rows: unknown[][]): In[] | string {
 async function downloadTemplate() {
   const { default: writeXlsxFile } = await import('write-excel-file/browser');
   const h = HEAD.map((value) => ({ value, fontWeight: 'bold' as const }));
-  const ex = ['Emir Aydın', 'emir@ornek.com', 'U17', 'Orta saha', 2009, 'E', ''].map((value) => ({ value }));
-  await writeXlsxFile([h, ex] as never, { columns: [{ width: 22 }, { width: 26 }, { width: 10 }, { width: 14 }, { width: 11 }, { width: 14 }, { width: 22 }], stickyRowsCount: 1 })
+  const ex = ['Emir Aydın', 'emir@ornek.com', 'Sporcu', 'Körfezspor U17', 'Orta saha', 2009, 'E', ''].map((value) => ({ value }));
+  await writeXlsxFile([h, ex] as never, { columns: [{ width: 22 }, { width: 26 }, { width: 20 }, { width: 20 }, { width: 14 }, { width: 11 }, { width: 14 }, { width: 22 }], stickyRowsCount: 1 })
     .toFile('AKM_sporcu_listesi.xlsx');
 }
 
@@ -156,7 +155,7 @@ export function ImportAthletes({ onDone }: { onDone: () => void }) {
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{x.full_name || '—'} <Text style={{ fontFamily: F.r, color: C.text3 }}>· {x.email || '—'}</Text></Text>
                 <Text style={{ fontFamily: F.r, fontSize: 13, color: x.problem ? C.bad : C.text3 }}>
-                  {x.problem ?? [x.team_group || 'grup yok', x.position, x.birth_year, x.sex === 'E' ? 'Erkek' : x.sex === 'K' ? 'Kadın' : ''].filter(Boolean).join(' · ')}
+                  {x.problem ?? [x.team_group, x.team_name, x.position, x.birth_year, x.sex === 'E' ? 'Erkek' : x.sex === 'K' ? 'Kadın' : ''].filter(Boolean).join(' · ')}
                 </Text>
               </View>
             </View>

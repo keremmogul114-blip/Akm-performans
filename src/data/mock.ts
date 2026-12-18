@@ -6,19 +6,20 @@ export type Norm = 'Çok iyi' | 'İyi' | 'Ortalama' | 'Ort. altı' | 'Zayıf';
 export type Athlete = {
   no: number; // ilk kayıt olan 1, sonra sırayla
   name: string;
-  group: string; // U15, U17, U19, Genel üye
+  group: string; // Sporcu, Sedanter
+  team?: string | null; // sporcunun takımı
   position: string;
   status: 'Hazır' | 'Yorgun' | 'Durum yok' | 'Dikkat';
   note?: string;
 };
 
 export const ATHLETES: Athlete[] = [
-  { no: 12, name: 'Ali Yılmaz', group: 'U17', position: 'Kanat', status: 'Hazır' },
-  { no: 11, name: 'Mert Kaya', group: 'U19', position: 'Stoper', status: 'Dikkat', note: 'ACWR 1,6' },
-  { no: 10, name: 'Ece Demir', group: 'U15', position: 'Orta saha', status: 'Hazır' },
-  { no: 9, name: 'Burak Şahin', group: 'U15', position: 'Forvet', status: 'Yorgun' },
+  { no: 12, name: 'Ali Yılmaz', group: 'Sporcu', team: 'Körfezspor U17', position: 'Kanat', status: 'Hazır' },
+  { no: 11, name: 'Mert Kaya', group: 'Sporcu', team: 'Körfezspor U19', position: 'Stoper', status: 'Dikkat', note: 'ACWR 1,6' },
+  { no: 10, name: 'Ece Demir', group: 'Sporcu', team: 'Körfezspor U15', position: 'Orta saha', status: 'Hazır' },
+  { no: 9, name: 'Burak Şahin', group: 'Sporcu', team: 'Körfezspor U15', position: 'Forvet', status: 'Yorgun' },
   { no: 8, name: 'Zeynep Arslan', group: 'Sedanter', position: '—', status: 'Durum yok' },
-  { no: 7, name: 'Can Öztürk', group: 'U19', position: 'Kaleci', status: 'Hazır' },
+  { no: 7, name: 'Can Öztürk', group: 'Sporcu', team: 'Körfezspor U19', position: 'Kaleci', status: 'Hazır' },
 ];
 
 export const ME = ATHLETES[0];

@@ -30,7 +30,7 @@ export default function Cocugum() {
     );
   }
   return (
-    <Screen title={child.full_name} sub={['Futbol', child.position, child.team_group, child.athlete_no ? `No ${child.athlete_no}` : null].filter(Boolean).join(' · ')}>
+    <Screen title={child.full_name} sub={[child.team_name, child.position, child.team_group, child.athlete_no ? `No ${child.athlete_no}` : null].filter(Boolean).join(' · ')}>
       <ChildPicker kids={kids} sel={sel} onSel={setSel} />
       <ChildView key={child.id} c={child} />
     </Screen>
@@ -91,7 +91,7 @@ function ChildView({ c }: { c: Profile }) {
       <Btn title="Aylık gelişim raporu" onPress={() => router.push(`/aylik/${c.id}`)} />
       <Btn title="Test ve ölçüm raporu" kind="ghost" onPress={() => router.push(`/rapor/${c.id}`)} />
       <Tracking ids={[c.id]} />
-      {(c.team_group === 'Sedanter' || c.team_group === 'Atlet') && <HealthPanel athleteId={c.id} mode="parent" />}
+      {c.team_group === 'Sedanter' && <HealthPanel athleteId={c.id} mode="parent" />}
       <H2>Antrenman günlüğü</H2>
     </>
   );

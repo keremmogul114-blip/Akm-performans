@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 export type Msg = { id: number; sender_id: string; athlete_id: string | null; team_group: string | null; kind: 'mesaj' | 'duyuru' | 'hatirlatma'; body: string; created_at: string };
-export const ANNOUNCE_GROUPS = ['Herkes', 'U15', 'U17', 'U19', 'Atlet', 'Sedanter'];
+export const ANNOUNCE_GROUPS = ['Herkes', 'Sporcu', 'Sedanter'];
 
 export function useMessages(me: string | undefined, opts: { coach?: boolean } = {}) {
   const [list, setList] = useState<Msg[] | null>(null);

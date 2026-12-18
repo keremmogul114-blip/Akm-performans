@@ -26,7 +26,7 @@ const num = (t: string) => (t.trim() === '' ? null : Number(t.replace(',', '.'))
 
 export function GpsManual({ onSaved }: { onSaved: () => void }) {
   const { profile } = useStore();
-  const [group, setGroup] = useState('U17');
+  const [group, setGroup] = useState('Sporcu');
   const [kind, setKind] = useState<'Antrenman' | 'Maç'>('Antrenman');
   const [date, setDate] = useState(trDate(today()));
   const [md, setMd] = useState('');

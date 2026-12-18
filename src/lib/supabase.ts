@@ -31,7 +31,8 @@ export type Profile = {
   position: string | null;
   birth_year: number | null;
   sex: 'E' | 'K' | null;
-  squad?: 'A' | 'B' | null; // alt takım (0008)
+  squad?: 'A' | 'B' | null; // eski alt takım (0008), artık kullanılmıyor
+  team_name?: string | null; // sporcunun takımı (0023)
   kvkk_consent_at?: string | null; // null: KVKK onayı henüz verilmedi (antrenörün eklediği hesap)
   parent_consent_at?: string | null;
 };

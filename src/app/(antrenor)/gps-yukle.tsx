@@ -18,7 +18,7 @@ const statusTone = (s: string) => (s.startsWith('Onay') ? 'ok' : s.startsWith('K
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 export default function GpsYukle() {
-  const [team, setTeam] = useState('U19');
+  const [team, setTeam] = useState('');
   const [kind, setKind] = useState<'Antrenman' | 'Maç'>('Antrenman');
   const [date, setDate] = useState('18.12.2026');
   const [session, setSession] = useState('MD-3');
@@ -72,10 +72,7 @@ export default function GpsYukle() {
       )}
       {mode === 'elle' ? <GpsManual onSaved={loadDocs} /> : (
       <Card>
-        <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>TAKIM</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {['U15', 'U17', 'U19'].map((t) => <Chip key={t} text={`${t} Futbol`} on={team === t} onPress={() => setTeam(t)} />)}
-        </View>
+        <Field label="Takım" value={team} onChangeText={(t) => setTeam(t.slice(0, 60))} placeholder="ör. Körfezspor U19" boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }} />
         <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>SEANS TÜRÜ</Text>
         <Row>
           {(['Antrenman', 'Maç'] as const).map((k) => <Chip key={k} text={k} on={kind === k} onPress={() => setKind(k)} />)}

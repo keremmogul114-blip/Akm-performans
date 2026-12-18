@@ -1,16 +1,22 @@
-// Gruplar tek yerden: takım yaş grupları ve bireysel danışanlar (Atlet, Sedanter).
+// Gruplar tek yerden: Sporcu ve Sedanter. Sporcunun kendi takımı profildeki team_name alanında (serbest metin).
 import { Mode } from '@/data/mode';
 
-export const TEAM_GROUPS = ['U15', 'U17', 'U19'];
-export const INDIVIDUAL_GROUPS = ['Atlet', 'Sedanter'];
-export const ALL_GROUPS = [...TEAM_GROUPS, ...INDIVIDUAL_GROUPS];
+export const TEAM_GROUPS = ['Sporcu'];
+export const INDIVIDUAL_GROUPS = ['Sporcu', 'Sedanter'];
+export const ALL_GROUPS = ['Sporcu', 'Sedanter'];
 export const ALL = 'Tümü';
 
 /** Ekranda gösterilen ad */
 export const groupLabel = (g: string | null | undefined) => g || '—';
-/** "Tüm …" yazımı: Tüm U17, Tüm atletler, Tüm sedanter üyeler */
-export const allOf = (g: string | null | undefined) => (g === 'Atlet' ? 'Tüm atletler' : g === 'Sedanter' ? 'Tüm sedanter üyeler' : `Tüm ${g ?? ''}`);
+/** "Tüm …" yazımı */
+export const allOf = (g: string | null | undefined) => (g === 'Sedanter' ? 'Tüm sedanter üyeler' : g === 'Sporcu' ? 'Tüm sporcular' : `Tüm ${g ?? ''}`);
 export const groupsOf = (m: Mode) => (m === 'takim' ? TEAM_GROUPS : INDIVIDUAL_GROUPS);
 export const isTeam = (g: string | null | undefined) => !!g && TEAM_GROUPS.includes(g);
 /** Bir grup seçimi (Tümü dahil) bu grubu kapsıyor mu */
 export const inGroup = (sel: string, g: string | null | undefined, mode: Mode) => (sel === ALL ? groupsOf(mode).includes(g ?? '') : g === sel);
+/** Excel / eski kayıtlardaki grup yazımını yeni gruba çevirir */
+export const normGroup = (v: string | null | undefined) => {
+  const s = (v ?? '').trim().toLocaleLowerCase('tr');
+  if (!s) return '';
+  return s.startsWith('sedanter') ? 'Sedanter' : 'Sporcu';
+};

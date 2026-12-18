@@ -88,11 +88,12 @@ export default function SporcuDetay() {
     setP({ ...p, team_group: g }); setGroupMsg(`Grup ${g} olarak değişti.`);
   };
 
-  const setSquad = async (q: 'A' | 'B' | null) => {
-    if (!p || q === (p.squad ?? null)) return;
-    const { error } = await supabase.from('profiles').update({ squad: q }).eq('id', p.id);
-    if (error) return setGroupMsg('Alt takım kaydedilemedi. 0008 dosyasının çalıştırıldığından emin ol.');
-    setP({ ...p, squad: q }); setGroupMsg(q ? `${q} takıma alındı.` : 'Alt takım kaldırıldı.');
+  const saveTeam = async (raw: string) => {
+    const q = raw.trim().slice(0, 60) || null;
+    if (!p || q === (p.team_name ?? null)) return;
+    const { error } = await supabase.from('profiles').update({ team_name: q }).eq('id', p.id);
+    if (error) return setGroupMsg('Takım adı kaydedilemedi.');
+    setP({ ...p, team_name: q }); setGroupMsg(q ? `Takımı: ${q}` : 'Takım adı silindi.');
   };
 
   const back = (
@@ -123,7 +124,7 @@ export default function SporcuDetay() {
   }).filter((r) => r.last);
 
   return (
-    <Screen title={p.full_name || 'Sporcu'} sub={[`No ${p.athlete_no ?? '—'}`, p.team_group, p.position, age ? `${age} yaş` : null, p.sex === 'K' ? 'Kadın' : p.sex === 'E' ? 'Erkek' : null].filter(Boolean).join(' · ')} back={back} maxWidth={1000}>
+    <Screen title={p.full_name || 'Sporcu'} sub={[`No ${p.athlete_no ?? '—'}`, p.team_group, p.team_name, p.position, age ? `${age} yaş` : null, p.sex === 'K' ? 'Kadın' : p.sex === 'E' ? 'Erkek' : null].filter(Boolean).join(' · ')} back={back} maxWidth={1000}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         <Stat l="Son 7 gün yük" v={`${fmt(load7)} AU`} />
         <Stat l="Yük oranı (7 / 28 gün)" v={acwr == null ? '—' : dec(acwr, 2)} tone={acwr == null ? undefined : acwr > 1.5 ? 'bad' : acwr < 0.8 ? 'warn' : 'ok'} />
@@ -150,10 +151,7 @@ export default function SporcuDetay() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {GROUPS.map((g) => <Chip key={g} text={g} on={p.team_group === g} onPress={() => setGroup(g)} />)}
         </View>
-        <H2>Alt takım</H2>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {([null, 'A', 'B'] as const).map((q) => <Chip key={q ?? 'yok'} text={q ? `${q} takım` : 'Yok'} on={(p.squad ?? null) === q} onPress={() => setSquad(q)} />)}
-        </View>
+        <TeamField value={p.team_name ?? ''} onSave={saveTeam} />
         {groupMsg ? <Sub>{groupMsg}</Sub> : null}
       </Card>
 
@@ -172,7 +170,7 @@ export default function SporcuDetay() {
 
       <ProgressShare athleteId={p.id} name={p.full_name} group={p.team_group} />
 
-      {(p.team_group === 'Sedanter' || p.team_group === 'Atlet') && <HealthPanel athleteId={p.id} mode="coach" />}
+      {p.team_group === 'Sedanter' && <HealthPanel athleteId={p.id} mode="coach" />}
 
       <ParentInvite athleteId={p.id} coach />
 
@@ -346,5 +344,15 @@ function CmjCard({ id }: { id: string }) {
       </Row>
       {last ? <><Sub>{trDate(last.day)} · {last.tries} deneme</Sub><CmjStatus d={last} /><CmjTrend days={days} /></> : <Sub style={{ fontSize: 14 }}>Henüz CMJ ölçümü yok.</Sub>}
     </Card>
+  );
+}
+
+// Sporcunun takımı: serbest metin, alandan çıkınca ya da Enter'a basınca kaydedilir
+function TeamField({ value, onSave }: { value: string; onSave: (v: string) => void }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  return (
+    <Field label="Takımı" value={v} onChangeText={(t) => setV(t.slice(0, 60))} placeholder="ör. Körfezspor U17" boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }}
+      onBlur={() => onSave(v)} onSubmitEditing={() => onSave(v)} returnKeyType="done" />
   );
 }

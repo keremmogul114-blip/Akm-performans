@@ -40,6 +40,7 @@ export type SignUpInput = {
   password: string;
   full_name: string;
   team_group: string;
+  team_name?: string;
   position: string;
   birth_year: string;
   sex: 'E' | 'K';
@@ -162,7 +163,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           // Web'de onay bağlantısı uygulamanın kendi adresine dönsün (Supabase'de izinli adres olmalı).
           emailRedirectTo: Platform.OS === 'web' && typeof location !== 'undefined' ? new URL('.', location.href).href : undefined,
           data: {
-            full_name: v.full_name.trim(), team_group: v.team_group, position: v.position.trim(), birth_year: v.birth_year,
+            full_name: v.full_name.trim(), team_group: v.team_group, team_name: (v.team_name ?? '').trim() || null, position: v.position.trim(), birth_year: v.birth_year,
             sex: v.sex, kvkk_consent: v.kvkk_consent, parent_consent: v.parent_consent, ...(v.role ? { role: v.role } : {}),
           },
         },

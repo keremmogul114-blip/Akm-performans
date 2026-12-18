@@ -13,7 +13,7 @@ import { C, F } from '@/theme';
 
 export default function Takvim() {
   const { demo } = useStore();
-  const [group, setGroup] = useState('U17');
+  const [group, setGroup] = useState('Sporcu');
   const [list, setList] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
   const [date, setDate] = useState(trDate(addDays(today(), 7)));
@@ -23,7 +23,6 @@ export default function Takvim() {
   const [busy, setBusy] = useState(false);
   const [showPast, setShowPast] = useState(false);
   const [own, setOwn] = useState<(Match & { name: string })[]>([]);
-  const [squad, setSquad] = useState<'A' | 'B' | null>(null);
   const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
 
   const load = useCallback(async () => {
@@ -48,9 +47,9 @@ export default function Takvim() {
     const d = parseTr(date);
     if (!d) return setMsg('Tarihi GG.AA.YYYY biçiminde yaz.');
     setBusy(true);
-    const { error } = await supabase.from('matches').insert({ team_group: group, match_date: d, opponent: opp.trim() || null, home, ...(squad ? { squad } : {}) });
+    const { error } = await supabase.from('matches').insert({ team_group: group, match_date: d, opponent: opp.trim() || null, home });
     setBusy(false);
-    if (error) return setMsg(error.code === '23505' ? `${group}${squad ? ` ${squad} takım` : ''} için ${trDate(d)} tarihinde zaten maç var.` : squad ? 'Kaydedilemedi. Alt takım için 0008 dosyasının çalıştırıldığından emin ol.' : 'Kaydedilemedi. 0003 dosyasının çalıştırıldığından emin ol.');
+    if (error) return setMsg(error.code === '23505' ? `${group} için ${trDate(d)} tarihinde zaten maç var.` : 'Kaydedilemedi. 0003 dosyasının çalıştırıldığından emin ol.');
     setOpp(''); setDate(trDate(addDays(d, 7))); setMsg(`Maç eklendi · ${trDate(d)}`);
     await load();
   };
@@ -96,12 +95,6 @@ export default function Takvim() {
           <Chip text="Deplasman" on={home === false} onPress={() => setHome(false)} />
           <Chip text="Belirsiz" on={home === null} onPress={() => setHome(null)} />
         </Row>
-        <Row style={{ flexWrap: 'wrap' }}>
-          <Chip text="Tüm takım" on={squad === null} onPress={() => setSquad(null)} />
-          <Chip text="A takım" on={squad === 'A'} onPress={() => setSquad('A')} />
-          <Chip text="B takım" on={squad === 'B'} onPress={() => setSquad('B')} />
-        </Row>
-        <Sub>A / B seçilirse maç yalnızca o alt takımdaki sporcuların MD günlerini belirler.</Sub>
         {msg ? <Text style={{ fontFamily: F.s, fontSize: 14, color: msg.startsWith('Maç eklendi') ? C.greenDark : C.bad }}>{msg}</Text> : null}
         <Btn title={busy ? 'Ekleniyor…' : 'Maçı ekle'} onPress={add} disabled={busy} />
       </Card>
@@ -156,7 +149,7 @@ function MatchRow({ m, onDelete }: { m: Match; onDelete: () => void }) {
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{longDate(m.match_date)}</Text>
         <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>
-          {[m.squad ? `${m.squad} takım` : null, m.opponent ? `Rakip: ${m.opponent}` : null, m.home == null ? null : m.home ? 'İç saha' : 'Deplasman'].filter(Boolean).join(' · ') || 'Rakip girilmedi'}
+          {[m.opponent ? `Rakip: ${m.opponent}` : null, m.home == null ? null : m.home ? 'İç saha' : 'Deplasman'].filter(Boolean).join(' · ') || 'Rakip girilmedi'}
         </Text>
       </View>
       {ask ? (
@@ -181,7 +174,7 @@ function LowMinutes({ m, people, onSave }: { m: Match; people: { id: string; nam
   const dirty = [...sel].sort().join() !== [...(m.low_minutes ?? [])].sort().join();
   return (
     <Card>
-      <H2>Son maç · {longDate(m.match_date)}{m.squad ? ` · ${m.squad} takım` : ''}</H2>
+      <H2>Son maç · {longDate(m.match_date)}</H2>
       <Sub style={{ fontSize: 13 }}>45 dakikadan az oynayan ya da hiç oynamayanları seç. MD+1 ve MD+2’de onlara “Oynamayanlar (kompanse)” planı gösterilir. Sporcunun kulüp formuna yazdığı maç süresi 45’in altındaysa otomatik sayılır.</Sub>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {people.length === 0 ? <Sub>Bu grupta sporcu yok.</Sub> : people.map((p) => (

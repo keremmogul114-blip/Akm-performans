@@ -10,7 +10,7 @@ const cors = {
 };
 const out = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 
-const GROUPS = ['U15', 'U17', 'U19', 'Atlet', 'Sedanter'];
+const GROUPS = ['Sporcu', 'Sedanter'];
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
 function tempPassword() {
   const b = new Uint32Array(8);
@@ -18,7 +18,7 @@ function tempPassword() {
   return Array.from(b, (x) => ABC[x % ABC.length]).join('');
 }
 
-type Row = { full_name?: string; email?: string; password?: string; team_group?: string; position?: string; birth_year?: number | string; sex?: string };
+type Row = { full_name?: string; email?: string; password?: string; team_group?: string; team_name?: string; position?: string; birth_year?: number | string; sex?: string };
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
     const password = given || tempPassword();
     const { data: c, error } = await admin.auth.admin.createUser({
       email, password, email_confirm: true,
-      user_metadata: { full_name: name, team_group: group || null, position: String(r.position ?? '').trim().slice(0, 40) || null, birth_year: year, sex: sex || null },
+      user_metadata: { full_name: name, team_group: group || null, team_name: String(r.team_name ?? '').trim().slice(0, 60) || null, position: String(r.position ?? '').trim().slice(0, 40) || null, birth_year: year, sex: sex || null },
     });
     if (error || !c.user) {
       fail(/already|registered|exists/i.test(error?.message ?? '') ? 'Bu e-postayla zaten hesap var' : 'Hesap açılamadı');

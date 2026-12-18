@@ -62,7 +62,7 @@ function PushCard({ coach, parent }: { coach: boolean; parent?: boolean }) {
 
 export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: ReactNode }) {
   const wide = useWide();
-  const { profile, demo, signOut, setAvatarPath } = useStore();
+  const { profile, demo, signOut, setAvatarPath, refreshProfile } = useStore();
   const [photoMsg, setPhotoMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
 
@@ -102,7 +102,7 @@ export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: Reac
   const isCoach = profile?.role === 'antrenor';
 
   return (
-    <Screen title="Hesabım" sub={[profile?.full_name, isCoach ? 'Antrenör' : profile?.role === 'veli' ? 'Veli' : `Sporcu No ${profile?.athlete_no ?? '—'}`, profile?.team_group].filter(Boolean).join(' · ')}>
+    <Screen title="Hesabım" sub={[profile?.full_name, isCoach ? 'Antrenör' : profile?.role === 'veli' ? 'Veli' : `Sporcu No ${profile?.athlete_no ?? '—'}`, profile?.team_group, profile?.team_name].filter(Boolean).join(' · ')}>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Avatar path={profile?.avatar_path} name={profile?.full_name} size={80} />
         <View style={{ flex: 1, gap: 8 }}>
@@ -116,6 +116,12 @@ export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: Reac
           {photoMsg ? <Text style={{ fontFamily: F.s, fontSize: 13, color: photoMsg.ok ? C.greenDark : C.bad }}>{photoMsg.t}</Text> : null}
         </View>
       </Card>
+
+      {!demo && profile?.role === 'sporcu' && profile.team_group !== 'Sedanter' && (
+        <Card>
+          <MyTeam id={profile.id} value={profile.team_name ?? ''} onSaved={refreshProfile} />
+        </Card>
+      )}
 
       {!wide && links.length > 0 && (
         <Card style={{ paddingVertical: 4, gap: 0 }}>
@@ -157,5 +163,26 @@ export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: Reac
         <Btn title="Çıkış yap" kind="ghost" onPress={exit} icon={<Icon name="logout" size={18} color={C.text} />} />
       </View>
     </Screen>
+  );
+}
+
+// Sporcunun oynadığı takım: kendisi yazar, antrenör de sporcu sayfasından değiştirebilir
+function MyTeam({ id, value, onSaved }: { id: string; value: string; onSaved: () => Promise<void> }) {
+  const [v, setV] = useState(value);
+  const [msg, setMsg] = useState('');
+  useEffect(() => setV(value), [value]);
+  const save = async () => {
+    const q = v.trim().slice(0, 60) || null;
+    if (q === (value || null)) return;
+    const { error } = await supabase.from('profiles').update({ team_name: q }).eq('id', id);
+    setMsg(error ? 'Kaydedilemedi.' : 'Kaydedildi.');
+    if (!error) await onSaved();
+  };
+  return (
+    <View style={{ gap: 6 }}>
+      <Field label="Takımım" value={v} onChangeText={(t) => { setV(t.slice(0, 60)); setMsg(''); }} placeholder="ör. Körfezspor U17" onBlur={save} onSubmitEditing={save} returnKeyType="done"
+        boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }} />
+      {msg ? <Text style={{ fontFamily: F.s, fontSize: 13, color: msg === 'Kaydedildi.' ? C.greenDark : C.bad }}>{msg}</Text> : null}
+    </View>
   );
 }

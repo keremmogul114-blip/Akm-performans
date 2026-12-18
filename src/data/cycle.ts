@@ -47,7 +47,7 @@ export const CYCLE_DEFAULTS: Record<string, CycleFields> = {
 };
 
 // Takım içi bölmeler. "Tümü" temel plan; diğerleri yalnızca farklı olan alanları tutar.
-// Sporcuya uygulanma sırası: Tümü → alt takım → mevki → kulüp maçı → oynamayan (sonraki öncekini ezer).
+// Sporcuya uygulanma sırası: Tümü → mevki → kulüp maçı → oynamayan (sonraki öncekini ezer).
 export const BASE = 'Tümü';
 export const SEGMENTS: { k: string; l: string; hint: string }[] = [
   { k: BASE, l: 'Tümü', hint: 'Takımın temel haftalık planı.' },
@@ -57,8 +57,6 @@ export const SEGMENTS: { k: string; l: string; hint: string }[] = [
   { k: 'poz:Orta saha', l: 'Orta saha', hint: 'Orta saha, ön libero, 6-8-10 numaralar.' },
   { k: 'poz:Hücum', l: 'Hücum', hint: 'Kanat ve forvetler.' },
   { k: 'kulup', l: 'Kulüp maçı olanlar', hint: 'Kendi kulüp maçını giren sporcular. MD günleri zaten kendi maçlarına göre kayar; burada o hafta için farklı bir şey yazabilirsin (ör. takım yoğun antrenmanından muaf).' },
-  { k: 'takim:A', l: 'A takım', hint: 'Profilinde A takım seçili olanlar.' },
-  { k: 'takim:B', l: 'B takım', hint: 'Profilinde B takım seçili olanlar.' },
 ];
 export const segLabel = (k: string) => SEGMENTS.find((x) => x.k === k)?.l ?? k;
 
@@ -124,7 +122,6 @@ export type CycleCtx = { position?: string | null; squad?: string | null; clubMa
 // Sporcuya o MD günü uygulanacak plan ve devreye giren bölmeler
 export function resolveCycle(segs: CycleSegs, md: string, ctx: CycleCtx) {
   const order = [BASE];
-  if (ctx.squad) order.push(`takim:${ctx.squad}`);
   const pg = posGroup(ctx.position); if (pg) order.push(`poz:${pg}`);
   if (ctx.clubMatch) order.push('kulup');
   if (ctx.lowMinutes && (md === 'MD+1' || md === 'MD+2')) order.push('oynamayan');

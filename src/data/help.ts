@@ -28,7 +28,7 @@ export const HELP: Record<string, Help> = {
     tips: [
       'Yazım örneği: "Isınma:" (bölüm başlığı) · "Back squat 4x5 %80" · "30 m sprint 6 tekrar" · "Not: dizler içe kaçmasın" (sporcuya not).',
       'Tek sporcuya özel program için yazarken üstteki isim düğmesine dokun; varsayılan tüm grup.',
-      'Salon üyeleri için hafta hafta ağırlık takibi gereken programlar "Salon programı" bağlantısında (Atlet / Sedanter grupları).',
+      'Hafta hafta ağırlık takibi gereken salon programları "Salon programı" bağlantısında.',
     ],
   },
   '/sporcular': {
@@ -48,7 +48,7 @@ export const HELP: Record<string, Help> = {
     title: 'Sporcu sayfası',
     intro: 'Bir sporcunun tüm verisi tek yerde.',
     steps: [
-      'Grup ve alt takım: üstteki düğmelerle sporcunun grubunu (U15, U17, U19, Atlet, Sedanter) ve A/B kadrosunu değiştir.',
+      'Grup ve takım: sporcunun grubunu (Sporcu / Sedanter) seç; "Takımı" kutusuna oynadığı takımın adını yaz, kutudan çıkınca kaydedilir.',
       'Günlük durum, kulüp antrenmanı, CMJ, testler ve GPS kartlarında son değerleri görürsün.',
       '"Ölçüm raporu (yazdır / PDF)" test raporunu açar; oradan yazdırabilir ya da yapay zekâ yorumu ekleyebilirsin.',
       '"Aylık gelişim raporu" veliye gönderilen aylık özeti gösterir.',
@@ -118,7 +118,7 @@ export const HELP: Record<string, Help> = {
     title: 'Maç takvimi',
     intro: 'MD-3, MD-1 gibi günler bu takvime göre hesaplanır.',
     steps: [
-      'Grubu ve gerekiyorsa A/B kadrosunu seç.',
+      'Grubu seç.',
       '"Maç ekle" kartında tarih, iç saha / deplasman ve rakibi gir, kaydet.',
       'Maçtan sonra oynamayan sporcuları seç ve "Kaydet (… oynamayan)"a bas; oynamayanlar telafi programı alır.',
       'Altta sporcuların kendi girdiği kulüp maçlarını da görürsün.',

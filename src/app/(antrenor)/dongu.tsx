@@ -17,7 +17,7 @@ const PLAN_TONE: Record<string, string> = { PERFORMANS: C.black, TOPARLANMA: '#1
 
 export default function Dongu() {
   const { demo } = useStore();
-  const [group, setGroup] = useState('U17');
+  const [group, setGroup] = useState('Sporcu');
   const { list: phases } = usePhases(group);
   const { segs, setSegs, savedSegs } = useCycle(demo ? null : group);
   const [seg, setSeg] = useState(BASE);
@@ -36,7 +36,7 @@ export default function Dongu() {
   const isBase = seg === BASE;
   const segInfo = SEGMENTS.find((x) => x.k === seg)!;
   const members = seg.startsWith('poz:') ? people.filter((p) => posGroup(p.position) === seg.slice(4))
-    : seg.startsWith('takim:') ? people.filter((p) => p.squad === seg.slice(6)) : null;
+    : null;
   const unknownPos = people.filter((p) => !posGroup(p.position));
 
   const set = (d: string, k: string, v: string) => { setMsg(null); setSegs({ ...segs, [seg]: { ...rows, [d]: { ...(rows[d] ?? {}), [k]: v } } }); };

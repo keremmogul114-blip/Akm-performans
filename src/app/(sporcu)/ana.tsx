@@ -53,7 +53,7 @@ export default function Ana() {
   const filled = wellness.some((w) => w.date === todayKey());
   const last = GPS_SESSIONS[0];
   const doneCount = PROGRAM.items.filter((e) => done[e.id]).length;
-  const w = useAthleteDays(demo ? undefined : profile?.id, profile?.team_group, today(), 1, profile?.squad);
+  const w = useAthleteDays(demo ? undefined : profile?.id, profile?.team_group, today(), 1);
   const t = today();
   const md = w.mdOf(t);
   const toMatch = daysToMatch(t, w.matchDays);
