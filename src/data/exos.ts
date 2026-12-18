@@ -1,4 +1,4 @@
-// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…038, Movement Skills EXOS-MS-001…044,
+// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…056, Movement Skills EXOS-MS-001…044,
 // Medicine Ball EXOS-MB-001…030, Energy Systems Development EXOS-ESD-001…005, Regeneration EXOS-REG-001…007).
 // steps: kaynakta yazan uygulama/protokol satırları (ESD, Regeneration)..
 // Yalnız kaynakta yazan bilgi tutulur: "Kaynakta belirtilmemiş" / "Doğrulanamıyor" olan alanlar alınmadı.
@@ -158,6 +158,24 @@ const PLY: Row[] = [
   ['036', MPP, 'Lateral Bound - Quick/Stabilize', 'Yanal Bound (Hızlı/Sabitleme)', 'Hızlı yanal bound ve stabilizasyon', 'Bound / Lateral', [], [PH1]],
   ['037', MPP, '45 Degree Bound - Stabilize (Medicine Ball)', 'Sağlık Topuyla 45 Derece Bound ve Sabitleme', 'Sağlık topu ile 45 derece bound ve stabilizasyon', 'Bound / 45 Degree', BALL, [PH1]],
   ['038', MPP, '45 Degree Bound - Stabilize', '45 Derece Bound ve Sabitleme', '45 derece bound ve konma stabilizasyonu', 'Bound / 45 Degree', [], [PH1]],
+  ['039', MPP, '45 Degree Bound - Quick/Stabilize', '45 Derece Bound (Hızlı/Sabitleme)', 'Hızlı 45 derece bound ve stabilizasyon', 'Bound / 45 Degree', [], [PH1]],
+  ['040', MPP, 'Rotational Bound - 90 Degree Countermovement to Stabilize', '90 Derece Karşı Hareketli Rotasyonel Bound ve Sabitleme', '90 derece rotasyonel bound ve stabilizasyon', 'Bound / Rotational / Countermovement', [], [PH1]],
+  ['041', MPP, 'Linear Hop - Non-Countermovement to Box', 'Kutuya Karşı Hareketsiz Doğrusal Tek Bacak Sıçrama (Hop)', 'Kutuya doğrusal tek bacak sıçrama (NCM)', 'Hop / Linear / Non-countermovement', BOX, [PH1]],
+  ['042', MPP, 'Linear Hop - Countermovement to Box', 'Kutuya Karşı Hareketli Doğrusal Tek Bacak Sıçrama (Hop)', 'Kutuya doğrusal tek bacak sıçrama (CM)', 'Hop / Linear / Countermovement', BOX, [PH1]],
+  ['043', MPP, 'Lateral Hop - Countermovement to Box', 'Kutuya Karşı Hareketli Yanal Tek Bacak Sıçrama (Hop)', 'Kutuya yanal tek bacak sıçrama (CM)', 'Hop / Lateral / Countermovement', BOX, [PH1]],
+  ['044', MPP, 'Medial Hop - Countermovement to Box', 'Kutuya Karşı Hareketli Medial Tek Bacak Sıçrama (Hop)', 'Kutuya içe doğru (medial) tek bacak sıçrama (CM)', 'Hop / Medial / Countermovement', BOX, [PH1]],
+  ['045', MPP, 'Linear Hop - Double Contact Over Hurdle', 'Engel Üzerinden Çift Temaslı Doğrusal Tek Bacak Sıçrama', 'Engel üzerinden çift temaslı doğrusal tek bacak sıçrama', 'Hop / Linear / Double Contact', HU, [PH1]],
+  ['046', MPP, 'Linear Hop - Continuous Over Hurdle', 'Engel Üzerinden Sürekli Doğrusal Tek Bacak Sıçrama', 'Engel üzerinden sürekli doğrusal tek bacak sıçrama', 'Hop / Linear / Continuous', HU, [PH1]],
+  ['047', MPP, 'Lateral Hop - Continuous Over Hurdle', 'Engel Üzerinden Sürekli Yanal Tek Bacak Sıçrama', 'Engel üzerinden sürekli yanal tek bacak sıçrama', 'Hop / Lateral / Continuous', HU, [PH1]],
+  ['048', MPP, 'Medial Hop - Continuous Over Hurdle', 'Engel Üzerinden Sürekli Medial Tek Bacak Sıçrama', 'Engel üzerinden sürekli medial tek bacak sıçrama', 'Hop / Medial / Continuous', HU, [PH1]],
+  ['049', MPP, 'Split Squat Jump - Non-Countermovement', 'Karşı Hareketsiz Split Squat Sıçraması', 'Split pozisyonunda karşı hareketsiz sıçrama', 'Jump / Split Squat / Non-countermovement', [], [PH1]],
+  ['050', MPP, 'Split Squat Jump - Alternating', 'Değişmeli Split Squat Sıçraması', 'Split pozisyonunda bacak değiştirerek sıçrama', 'Jump / Split Squat / Alternating', [], [PH1]],
+  ['051', MPP, 'Drop Squat', 'Drop Squat', 'Eksantrik kuvvet emilimi ve hızlı iniş kontrolü', 'Squat / Eccentric Focus', [], [PH1]],
+  ['052', MPP, 'Squat Jump - Countermovement to Box', 'Kutuya Karşı Hareketli Squat Sıçraması', 'Kutuya karşı hareketli squat sıçraması', 'Jump / Squat / Countermovement', BOX, [PH1]],
+  ['053', MPP, 'Squat Jump - Countermovement', 'Karşı Hareketli Squat Sıçraması', 'Karşı hareketli squat sıçraması', 'Jump / Squat / Countermovement', [], [PH1]],
+  ['054', MPP, 'Depth Jump', 'Derinlik Sıçraması (Depth Jump)', 'Derinlik sıçraması', 'Jump / Depth Jump', BOX, [PH1]],
+  ['055', MPP, 'Rotational Jump - 90 Degree Countermovement to Stabilize', '90 Derece Karşı Hareketli Rotasyonel Sıçrama ve Sabitleme', '90 derece rotasyonel sıçrama ve sabitleme', 'Jump / Rotational / Countermovement', [], [PH1]],
+  ['056', MPP, 'Rotational Jump - 180 Degree Countermovement to Stabilize', '180 Derece Karşı Hareketli Rotasyonel Sıçrama ve Sabitleme', '180 derece rotasyonel sıçrama ve sabitleme', 'Jump / Rotational / Countermovement', [], [PH1]],
 ];
 
 // Movement Skills (EXOS-MS-001…044)
@@ -346,6 +364,9 @@ export const isExosGroup = (k: string) => EXOS_GROUPS.some((g) => g.k === k);
 
 /** Gruptaki hareket (aynı ad iki modülde olabilir: Glute Bridge Marching) */
 export const exosOf = (name: string, groupKey: string) => EXOS.find((x) => x.grp === groupKey && x.en === name);
-/** Doz: amaç metni ")" ile bitiyorsa son parantez; yoksa kaynakta tek-iki satırlık protokol varsa o; yoksa boş */
-export const doseOf = (p: ExosEx) =>
-  p.purpose.endsWith(')') ? p.purpose.slice(p.purpose.lastIndexOf('(') + 1, -1) : p.steps.length && p.steps.length <= 2 ? p.steps.join(' · ') : '';
+/** Doz: amaç metni rakam içeren bir parantezle bitiyorsa o parantez ("(CM)" gibi etiketler doz değil); yoksa kaynakta tek-iki satırlık protokol varsa o; yoksa boş */
+const lastParen = (t: string) => (t.endsWith(')') ? t.slice(t.lastIndexOf('(') + 1, -1) : '');
+export const doseOf = (p: ExosEx) => {
+  const d = lastParen(p.purpose);
+  return /\d/.test(d) ? d : p.steps.length && p.steps.length <= 2 ? p.steps.join(' · ') : '';
+};
