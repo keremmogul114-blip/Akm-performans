@@ -70,12 +70,11 @@ export const HELP: Record<string, Help> = {
   },
   '/program-olustur': {
     title: 'Antrenman programı oluştur',
-    intro: 'Tek sporcuya program yazdığın yer. Önce sporcuyu seç, sonra Saha ya da Salon.',
+    intro: 'Tek sporcuya salon programı yazdığın yer.',
     steps: [
-      '"1 · Sporcu"da sporcuyu ara ve seç. Başka sporcuya geçmek için "Başka sporcu seç"e bas.',
-      'Saha: "+ Yeni saha programı"na bas, tarihi yaz, programı satır satır yaz ya da yapıştır, "Gönder"e bas. Sporcu o gün Antrenman ekranında görür. Yaklaşan ve son 4 haftadaki programlar altta; yapıp yapmadığı yanında yazar. Dokununca düzenlenir.',
-      'Salon: gün gün egzersiz, set, tekrar, dinlenme ve ağırlık gir; "Programı kaydet". Sporcu salon programında haftalık ağırlıklarını girer, kuvvet takibi altta görünür.',
-      'Sağda (telefonda altta) "Takım antrenmanında yaptıkları": sporcunun kulübünde yaptığı antrenman ve maçlar, süre, zorluk, ağrı ve notu. Programı buna göre ayarla.',
+      '"Sporcu ara"ya sporcunun numarasını (ör. 3) ya da adını yaz, listeden seç. Başka sporcuya geçmek için "Başka sporcu seç"e bas.',
+      'Gün gün egzersiz, set, tekrar, dinlenme ve ağırlık gir; "Programı kaydet"e bas. Sporcu salon programında görür, haftalık ağırlıklarını girer; kuvvet takibi altta görünür.',
+      'Yanda (telefonda altta) "Takım antrenmanında yaptıkları": sporcunun kulübünde yaptığı antrenman ve maçlar, süre, zorluk, ağrı ve notu. Programı buna göre ayarla.',
     ],
   },
   '/program-yaz': {

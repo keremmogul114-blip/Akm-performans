@@ -16,6 +16,8 @@ import { Profile, supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
 type Kind = 'saha' | 'salon';
+// Şimdilik yalnız salon programı; saha açılınca true yap
+const SAHA_ENABLED = false;
 
 export default function ProgramOlustur() {
   const prm = useLocalSearchParams<{ a?: string; t?: string }>();
@@ -24,11 +26,11 @@ export default function ProgramOlustur() {
   const [people, setPeople] = useState<Profile[]>([]);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string | null>(prm.a ?? null);
-  const [kind, setKind] = useState<Kind>(prm.t === 'salon' ? 'salon' : 'saha');
+  const [kind, setKind] = useState<Kind>(SAHA_ENABLED && prm.t === 'saha' ? 'saha' : 'salon');
 
   useEffect(() => {
     if (demo) return;
-    supabase.from('profiles').select('*').eq('role', 'sporcu').not('approved_at', 'is', null).order('full_name')
+    supabase.from('profiles').select('*').eq('role', 'sporcu').not('approved_at', 'is', null).order('athlete_no')
       .then(({ data }) => setPeople(((data as Profile[]) ?? []).filter((p) => p.approved_at)));
   }, [demo]);
   useEffect(() => { if (prm.a) setSel(prm.a); }, [prm.a]);
@@ -36,19 +38,22 @@ export default function ProgramOlustur() {
   if (demo) return <Screen title="Antrenman programı oluştur"><Card><Sub style={{ fontSize: 14 }}>Program yazmak için antrenör hesabınla giriş yap.</Sub></Card></Screen>;
 
   const lq = q.trim().toLocaleLowerCase('tr');
-  const list = people.filter((p) => !lq || `${p.full_name} ${p.team_name ?? ''}`.toLocaleLowerCase('tr').includes(lq));
+  // Numara yazılırsa forma numarasıyla, değilse ad ya da takımla arar
+  const list = people.filter((p) => !lq || (/^\d+$/.test(lq) ? String(p.athlete_no ?? '') === lq || String(p.athlete_no ?? '').startsWith(lq)
+    : `${p.full_name} ${p.team_name ?? ''}`.toLocaleLowerCase('tr').includes(lq)))
+    .sort((a, b) => (/^\d+$/.test(lq) ? (String(a.athlete_no) === lq ? -1 : String(b.athlete_no) === lq ? 1 : 0) : 0));
   const cur = people.find((p) => p.id === sel);
 
   return (
-    <Screen title="Antrenman programı oluştur" sub="Sporcuyu seç, saha ya da salon programını yaz" maxWidth={1100}>
+    <Screen title="Antrenman programı oluştur" sub={SAHA_ENABLED ? "Sporcuyu seç, saha ya da salon programını yaz" : "Sporcuyu numarası ya da adıyla bul, salon programını yaz"} maxWidth={1100}>
       <Card>
-        <H2>1 · Sporcu</H2>
+        <H2>Sporcu</H2>
         {cur ? (
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <Row style={{ gap: 10, flexShrink: 1 }}>
               <Avatar path={cur.avatar_path} name={cur.full_name} size={44} />
               <View style={{ flexShrink: 1 }}>
-                <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text }}>{cur.full_name}</Text>
+                <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text }}>{cur.athlete_no != null ? `#${cur.athlete_no} · ` : ''}{cur.full_name}</Text>
                 <Sub>{[cur.team_group, cur.team_name, cur.position].filter(Boolean).join(' · ')}</Sub>
               </View>
             </Row>
@@ -56,11 +61,12 @@ export default function ProgramOlustur() {
           </Row>
         ) : (
           <>
-            <Field label="Ara" value={q} onChangeText={setQ} placeholder="Ad ya da takım" accessibilityLabel="Sporcu ara" />
+            <Field label="Sporcu ara" value={q} onChangeText={setQ} placeholder="Numara ya da ad (ör. 3 ya da Kerem)" accessibilityLabel="Sporcu ara: numara ya da ad" autoFocus />
             <View style={{ gap: 6 }}>
               {list.length === 0 ? <Sub style={{ fontSize: 14 }}>Sporcu bulunamadı.</Sub> : list.map((p) => (
-                <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`${p.full_name} seç`} onPress={() => { setSel(p.id); setQ(''); }}
+                <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`${p.athlete_no != null ? p.athlete_no + ' numara ' : ''}${p.full_name} seç`} onPress={() => { setSel(p.id); setQ(''); }}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: C.border2, backgroundColor: pressed ? C.greenLight : C.white })}>
+                  <Text style={{ minWidth: 34, fontFamily: F.h, fontSize: 16, color: C.green, textAlign: 'center' }}>{p.athlete_no != null ? `#${p.athlete_no}` : '—'}</Text>
                   <Avatar path={p.avatar_path} name={p.full_name} size={34} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{p.full_name}</Text>
@@ -76,7 +82,7 @@ export default function ProgramOlustur() {
 
       {cur && (
         <>
-          <Segmented items={[{ k: 'saha', l: 'Saha' }, { k: 'salon', l: 'Salon' }]} value={kind} onChange={(k) => setKind(k as Kind)} />
+          {SAHA_ENABLED && <Segmented items={[{ k: 'saha', l: 'Saha' }, { k: 'salon', l: 'Salon' }]} value={kind} onChange={(k) => setKind(k as Kind)} />}
           <View style={{ flexDirection: wide ? 'row' : 'column', gap: 12, alignItems: 'flex-start' }}>
             <View style={{ flex: wide ? 3 : undefined, width: wide ? undefined : '100%', gap: 12 }}>
               {kind === 'saha'
