@@ -154,7 +154,16 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                   <Pressable key={e} accessibilityRole="button" accessibilityLabel={`${exosOf(e, mus.k)?.tr ?? e} ekle`} onPress={() => addItem(e, mus.k)}
                     style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
                     <Text style={{ fontFamily: F.m, fontSize: 13, color: C.text }}>+ {e}</Text>
-                    {(() => { const x = exosOf(e, mus.k); return x ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[x.tr !== e ? x.tr : null, doseOf(x) || null].filter(Boolean).join(' · ')}</Text> : null; })()}
+                    {(() => {
+                      const x = exosOf(e, mus.k);
+                      if (!x) return null;
+                      return (
+                        <>
+                          <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[x.tr !== e ? x.tr : null, doseOf(x) || null].filter(Boolean).join(' · ')}</Text>
+                          {x.steps.length > 2 ? x.steps.map((st) => <Text key={st} style={{ fontFamily: F.r, fontSize: 12, color: C.text2 }}>• {st}</Text>) : null}
+                        </>
+                      );
+                    })()}
                   </Pressable>
                 );
               })}

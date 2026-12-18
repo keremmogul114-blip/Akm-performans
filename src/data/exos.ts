@@ -1,13 +1,15 @@
-// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…014).
+// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…014,
+// Medicine Ball EXOS-MB-001…030, Energy Systems Development EXOS-ESD-001…005, Regeneration EXOS-REG-001…007).
+// steps: kaynakta yazan uygulama/protokol satırları (ESD, Regeneration)..
 // Yalnız kaynakta yazan bilgi tutulur: "Kaynakta belirtilmemiş" / "Doğrulanamıyor" olan alanlar alınmadı.
 // inferred: kaynakta alt kategori etiketi yok, listede içeriğine göre sınıflandırılmış.
 
-export type ExosCat = 'Pillar Prep' | 'Movement Prep' | 'Plyometrics';
-export type ExosEx = { id: string; cat: ExosCat; sub: string; en: string; tr: string; purpose: string; pattern: string | null; equipment: string[]; sources: string[]; inferred: boolean };
+export type ExosCat = 'Pillar Prep' | 'Movement Prep' | 'Plyometrics' | 'Medicine Ball' | 'ESD' | 'Regeneration';
+export type ExosEx = { id: string; cat: ExosCat; sub: string; en: string; tr: string; purpose: string; pattern: string | null; equipment: string[]; sources: string[]; inferred: boolean; steps: string[]; grp: string };
 
 const PP1 = 'Pillar Prep Presentation-EXOS 1.pdf', MP4 = 'Movement Prep Presentation EXOS 4.pdf', ACC = 'Accleration 13.pdf', ABS = 'Absolute Speed Presentation 20.pdf',
   MDS = 'Multidirectional Speed Presentation 25.pdf', MDP = 'Multidirectional Speed  Sample Programs 26.pdf', PERF = 'PERFORMANCE 31.pdf';
-type Row = [string, string, string, string, string, string, string[], string[], (0 | 1)?];
+type Row = [string, string, string, string, string, string, string[], string[], (0 | 1)?, string[]?];
 
 const PP: Row[] = [
   ['001', 'Soft Tissue', 'Soft Tissue: Latissimus Dorsi', 'Yumuşak Doku Uygulaması: Latissimus Dorsi (Geniş Sırt Kası)', 'Üst gövde (Upper Quarter - Option A) için yumuşak doku hazırlığı (25-60 sn)', '', [], [PP1, PERF]],
@@ -131,33 +133,121 @@ const PLY: Row[] = [
   ['014', TH, 'CM Horizontal Lateral Bound', 'Karşı Hareketli Yatay Yanal Bound', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yatay yanal bound çalışması (her iki taraf 2x3 tekrar)', 'Bound / Lateral / Horizontal / Countermovement', [], [MDP], 1],
 ];
 
-const build = (cat: ExosCat, pre: string, rows: Row[]): ExosEx[] => rows.map(([n, sub, en, tr, purpose, pattern, equipment, sources, inf]) =>
-  ({ id: `EXOS-${pre}-${n}`, cat, sub, en, tr, purpose, pattern: pattern || null, equipment, sources, inferred: !!inf }));
-
-export const EXOS: ExosEx[] = [...build('Pillar Prep', 'PP', PP), ...build('Movement Prep', 'MP', MP), ...build('Plyometrics', 'PLY', PLY)];
-
-// Program editöründeki gruplar. k: programda saklanan grup anahtarı (önceden kaydedilenler PP_* ile uyumlu)
-export const EXOS_GROUPS: { k: string; cat: ExosCat; sub: string; l: string }[] = [
-  { k: 'PP_Soft', cat: 'Pillar Prep', sub: 'Soft Tissue', l: 'Yumuşak doku' },
-  { k: 'PP_Mob', cat: 'Pillar Prep', sub: 'Mobility', l: 'Mobilite' },
-  { k: 'PP_Stab', cat: 'Pillar Prep', sub: 'Stability', l: 'Stabilizasyon' },
-  { k: 'MP_Gen', cat: 'Movement Prep', sub: GM, l: 'Genel hareket' },
-  { k: 'MP_Glute', cat: 'Movement Prep', sub: GA, l: 'Kalça aktivasyonu' },
-  { k: 'MP_Dyn', cat: 'Movement Prep', sub: DF, l: 'Dinamik esneklik' },
-  { k: 'MP_Skill', cat: 'Movement Prep', sub: MS, l: 'Hareket becerisi entegrasyonu' },
-  { k: 'MP_Neural', cat: 'Movement Prep', sub: NA, l: 'Nöral aktivasyon' },
-  { k: 'PLY_LinV', cat: 'Plyometrics', sub: LV, l: 'Doğrusal · dikey' },
-  { k: 'PLY_LinH', cat: 'Plyometrics', sub: LH, l: 'Doğrusal · yatay' },
-  { k: 'PLY_LatV', cat: 'Plyometrics', sub: TV, l: 'Yanal · dikey' },
-  { k: 'PLY_LatH', cat: 'Plyometrics', sub: TH, l: 'Yanal · yatay' },
+const MBP = 'Med Ball Practicals 12.pdf', PH1 = 'Phase 1 Practicals 32.pdf', PMB = 'Plyometrics and Med Ball Presentation 7.pdf';
+const BALL = ['Medicine Ball'];
+const MEDBALL: Row[] = [
+  ['001', 'Rotational / Perpendicular', 'Medicine Ball Perpendicular Rotational Throw - Standing', 'Ayakta Sağlık Topu Dik (Perpendicular) Rotasyonel Atış', 'Ayakta dik açılı rotasyonel sağlık topu atışı', 'Rotational / Perpendicular / Standing', BALL, [MBP]],
+  ['002', 'Rotational / Perpendicular', 'Medicine Ball Perpendicular Shot - Standing', 'Ayakta Sağlık Topu Dik (Perpendicular) İtme/Atış (Shot)', 'Ayakta dik açılı rotasyonel sağlık topu itişi', 'Rotational / Perpendicular / Standing', BALL, [MBP]],
+  ['003', 'Rotational / Perpendicular', 'Medicine Ball Perpendicular Shot To Base', 'Base Pozisyonuna Sağlık Topu Dik (Perpendicular) İtme/Atış', 'Base pozisyonuna geçişli dik açılı sağlık topu itişi', 'Rotational / Perpendicular / Base Position', BALL, [MBP]],
+  ['004', 'Rotational / Parallel', 'Medicine Ball Parallel Rotational Throw - Half Kneeling Contralateral', 'Yarım Diz Çökmüş Kontralateral Paralel Rotasyonel Sağlık Topu Atışı', 'Yarım diz çökmüş kontralateral duruşta paralel rotasyonel atış', 'Rotational / Parallel / Half Kneeling Contralateral', BALL, [MBP]],
+  ['005', 'Rotational / Parallel', 'Medicine Ball Parallel Rotational Throw - Half Kneeling Ipsilateral', 'Yarım Diz Çökmüş İpsilateral Paralel Rotasyonel Sağlık Topu Atışı', 'Yarım diz çökmüş ipsilateral duruşta paralel rotasyonel atış', 'Rotational / Parallel / Half Kneeling Ipsilateral', BALL, [MBP]],
+  ['006', 'Rotational / Parallel', 'Medicine Ball Parallel Rotational Throw - Standing Non-Counter Movement', 'Ayakta Karşı Hareketsiz Paralel Rotasyonel Sağlık Topu Atışı', 'Ayakta karşı hareketsiz (NCM) paralel rotasyonel atış', 'Rotational / Parallel / Standing / Non-countermovement', BALL, [MBP]],
+  ['007', 'Rotational / Parallel', 'Medicine Ball Parallel Rotational Throw - Standing', 'Ayakta Paralel Rotasyonel Sağlık Topu Atışı', 'Ayakta paralel rotasyonel sağlık topu atışı', 'Rotational / Parallel / Standing', BALL, [MBP]],
+  ['008', 'Mentorship Practicals - Med Ball', 'Medicine Ball Overhead Rotational Slam - Staggered Stance', 'Asimetrik Duruşta (Staggered Stance) Baş Üstü Rotasyonel Sağlık Topu Çarpma', 'Asimetrik duruşta baş üstü rotasyonel sağlık topu çarpma', 'Rotational / Staggered Stance', BALL, [PH1]],
+  ['009', 'Mentorship Practicals - Med Ball', 'Medicine Ball Chest Pass - Staggered Stance', 'Asimetrik Duruşta Sağlık Topu Göğüs Pası', 'Asimetrik duruşta doğrusal göğüs pası', 'Linear / Staggered Stance', BALL, [PH1]],
+  ['010', 'Linear Focus (Advanced Early Off-Season)', 'Single Leg Chest Pass / Medicine Ball Chest Pass - Single Leg', 'Tek Bacak Üzerinde Sağlık Topu Göğüs Pası', 'Tek bacak duruşta doğrusal göğüs pası (2x6-8 tekrar)', 'Linear / Single Leg', BALL, [PERF, PMB, PH1]],
+  ['011', 'Mentorship Practicals - Med Ball', 'Medicine Ball Chest Pass - Base to Step', 'Base Pozisyonundan Adımlayarak Sağlık Topu Göğüs Pası', 'Base pozisyonundan öne adımlayarak göğüs pası', 'Linear / Base to Step', BALL, [PH1]],
+  ['012', 'Mentorship Practicals - Med Ball', 'Medicine Ball Overhead Pass - Staggered Stance', 'Asimetrik Duruşta Baş Üstü Sağlık Topu Pası', 'Asimetrik duruşta baş üstü sağlık topu pası', 'Linear / Staggered Stance', BALL, [PH1]],
+  ['013', 'Linear Focus (General Novice)', 'Half Kneeling Chest Pass', 'Yarım Diz Çökmüş Sağlık Topu Göğüs Pası', 'Yeterlilik (Competence) odaklı yarım diz çökmüş doğrusal göğüs pası (2x6-8 tekrar)', 'Linear / Half Kneeling', BALL, [PERF, PMB]],
+  ['014', 'Linear Focus (General Novice)', 'Base Position Parallel Hip Throw', 'Base Pozisyonunda Paralel Kalça Atışı', 'Yeterlilik odaklı base pozisyonunda paralel kalça atışı (2x6-8 tekrar)', 'Rotational / Parallel / Base Position', BALL, [PERF, PMB]],
+  ['015', 'Linear Focus (Advanced Early Off-Season)', 'High Split Chest Pass', 'Yüksek Split Pozisyonunda Göğüs Pası', 'Yüksek split duruşta doğrusal göğüs pası (2x6-8 tekrar)', 'Linear / High Split', BALL, [PERF, PMB]],
+  ['016', 'Linear Focus (Advanced Early Off-Season)', 'Granny Toss Vertical', 'Dikey Alttan Atış (Granny Toss Vertical)', 'Dikey düzlemde sağlık topu fırlatma (2x3-5 tekrar)', 'Linear / Vertical', BALL, [PERF, PMB]],
+  ['017', 'Multi Focus (General Novice & Advanced Early Off-Season)', 'High Split Perpendicular Throw', 'Yüksek Split Pozisyonunda Dik (Perpendicular) Atış', 'Yüksek split duruşta dik açılı rotasyonel atış (2x6-8 veya 2x8-10 tekrar)', 'Rotational / Perpendicular / High Split', BALL, [PERF, PMB]],
+  ['018', 'Multi Focus (General Novice)', 'Base Position Perpendicular Hip Throw', 'Base Pozisyonunda Dik (Perpendicular) Kalça Atışı', 'Base pozisyonunda dik açılı kalça atışı (2x6-8 tekrar)', 'Rotational / Perpendicular / Base Position', BALL, [PERF, PMB]],
+  ['019', 'Multi Focus (Advanced Early Off-Season)', 'Perpendicular Shoulder Throw', 'Dik (Perpendicular) Omuz Atışı', 'Dik açılı omuz hizasından atış (2x6-8 tekrar)', 'Rotational / Perpendicular', BALL, [PERF, PMB]],
+  ['020', 'Multi Focus (Advanced Early Off-Season)', 'Shuffle to Perpendicular Shoulder Throw', 'Yanal Adımlama (Shuffle) ile Dik (Perpendicular) Omuz Atışı', 'Yanal adımlama sonrası dik açılı omuz atışı (2x6-8 tekrar)', 'Rotational / Perpendicular / Shuffle', BALL, [PERF, PMB]],
+  ['021', 'Absolute Speed (Advanced Early Off-Season)', 'High Split Linear Throw', 'Yüksek Split Pozisyonunda Doğrusal Atış', 'Yüksek split duruşta doğrusal atış (2x6-8 tekrar)', 'Linear / High Split', BALL, [PERF, PMB]],
+  ['022', 'Absolute Speed (Advanced Early Off-Season)', 'Single Leg Linear Throw', 'Tek Bacak Üzerinde Doğrusal Atış', 'Tek bacak duruşta doğrusal atış (2x6-8 tekrar)', 'Linear / Single Leg', BALL, [PERF, PMB]],
+  ['023', 'Absolute Speed (Advanced Early Off-Season)', 'Low to High Split Linear Throw', 'Alçaktan Yükseğe Split Pozisyonunda Doğrusal Atış', 'Alçaktan yükseğe geçişli doğrusal atış (2x6-8 tekrar)', 'Linear / Low to High Split', BALL, [PERF, PMB]],
+  ['024', 'Linear Focus (General Novice - Capacity)', 'Base Position Chest Pass', 'Base Pozisyonunda Göğüs Pası', 'Kapasite odaklı base pozisyonunda göğüs pası (2x6-8 tekrar)', 'Linear / Base Position', BALL, [PERF]],
+  ['025', 'Linear Focus (General Novice - Capacity)', 'High Split Parallel Throw', 'Yüksek Split Pozisyonunda Paralel Atış', 'Kapasite odaklı yüksek split duruşta paralel atış (2x6-8 tekrar)', 'Rotational / Parallel / High Split', BALL, [PERF]],
+  ['026', 'Linear Focus (Advanced Early Off-Season - Capacity)', 'High Split Perpendicular Throw (Inside Leg Forward)', 'Yüksek Split Pozisyonunda Dik Atış (İç Bacak Önde)', 'İç bacak önde yüksek split duruşta dik açılı atış (2x6-8 tekrar)', 'Rotational / Perpendicular / High Split', BALL, [PERF]],
+  ['027', 'Linear Focus (Advanced Early Off-Season - Capacity)', 'Granny Toss Horizontal', 'Yatay Alttan Atış (Granny Toss Horizontal)', 'Yatay düzlemde sağlık topu fırlatma (2x3-5 tekrar)', 'Linear / Horizontal', BALL, [PERF]],
+  ['028', 'Multi Focus (General Novice - Capacity)', 'Base Position Perpendicular Shoulder Throw Countermovement', 'Base Pozisyonunda Karşı Hareketli Dik Omuz Atışı', 'Base pozisyonunda karşı hareketli dik açılı omuz atışı (2x3-4 tekrar)', 'Rotational / Perpendicular / Base Position / Countermovement', BALL, [PERF]],
+  ['029', 'Multi Focus (General Novice - Capacity)', 'Base Position Perpendicular Shoulder Throw Continuous', 'Base Pozisyonunda Sürekli Dik Omuz Atışı', 'Base pozisyonunda sürekli dik açılı omuz atışı (2x6-8 tekrar)', 'Rotational / Perpendicular / Base Position / Continuous', BALL, [PERF]],
+  ['030', 'Multi Focus (Advanced Early Off-Season - Capacity)', 'Jump to Perpendicular Shoulder Throw', 'Sıçramalı Dik (Perpendicular) Omuz Atışı', 'Sıçrama ile birleştirilmiş dik açılı omuz atışı (2x6-8 tekrar)', 'Rotational / Perpendicular / Jump', BALL, [PERF]],
 ];
-export const EXOS_CATS: ExosCat[] = ['Pillar Prep', 'Movement Prep', 'Plyometrics'];
+
+const ESP = 'ESD Sample Programs 24.pdf', E63 = '6323dd23e0cb2d1ca50ee55b.pdf', ESDP = 'Energy Systems Development Presentation 21.pdf';
+const ESD_EQ = ['Treadmill (Incline/Speed)', 'Bike (Gear/RPM)', 'Elliptical (Gear-Level/RPM)', 'Field Based'];
+const GREEN_STEPS = (d: string) => [
+  `Seçenek 1: 2 dk çalışma / 2 dk dinlenme x 5 tekrar (Toplam: 20 dk, ${d}: %50)`,
+  `Seçenek 2: 2 dk çalışma / 1 dk dinlenme x 6 tekrar (Toplam: 18 dk, ${d}: %67)`,
+  `Seçenek 3: 3 dk çalışma / 2 dk dinlenme x 4 tekrar (Toplam: 20 dk, ${d}: %60)`,
+  `Seçenek 4: 3 dk çalışma / 1 dk dinlenme x 5 tekrar (Toplam: 20 dk, ${d}: %75)`,
+  `Seçenek 5: 3 dk çalışma / 2 dk dinlenme x 3 tekrar (Toplam: 15 dk, ${d}: %67)`,
+  `Seçenek 6: 4 dk çalışma / 1 dk dinlenme x 4 tekrar (Toplam: 20 dk, ${d}: %80)`,
+];
+const ESD: Row[] = [
+  ['001', 'Green Zone / Capacity', 'ESD Green Zone – Capacity Session', 'ESD Yeşil Bölge – Kapasite Seansı', 'Yüksek hacim ve düşük yoğunluk manipülasyonu ile aerobik/metabolik kapasite gelişimi', 'Machine based (no/reduced/impact) veya Field based (linear/multi)', ESD_EQ, [ESP, E63, ESDP], 0, GREEN_STEPS('Yoğunluk/Density')],
+  ['002', 'Green Zone / Intensity', 'ESD Green Zone – Intensity Session', 'ESD Yeşil Bölge – Yoğunluk (Şiddet) Seansı', 'Hacim ve yoğunluk (density) değişkenlerini kullanarak Yeşil Bölge şiddet adaptasyonu sağlamak', 'Machine based (no/reduced/impact) veya Field based (linear/multi)', ESD_EQ, [ESP, E63, ESDP], 0, GREEN_STEPS('Density')],
+  ['003', 'Red Zone / Capacity', 'ESD Red Zone – Capacity Session', 'ESD Kırmızı Bölge – Kapasite Seansı', 'Kısa süreli yüksek şiddetli intervallerde tekrarlanabilir kapasite gelişimi', 'Machine based veya Field based (linear/multi)', ESD_EQ, [ESP, E63, ESDP], 0, [
+    '8 sn çalışma / 52 sn dinlenme x 8, 10 veya 12 tekrar (Toplam: 8-12 dk)',
+    '10 sn çalışma / 50 sn dinlenme x 8, 10 veya 12 tekrar (Toplam: 8-12 dk)',
+    '12 sn çalışma / 48 sn dinlenme x 8, 10 veya 12 tekrar (Toplam: 8-12 dk)']],
+  ['004', 'Red Zone / Intensity', 'ESD Red Zone – Intensity Session', 'ESD Kırmızı Bölge – Yoğunluk (Şiddet) Seansı', 'Kısa süreli yüksek şiddetli enerji sistemlerinde maksimum çıktı ve şiddet gelişimi', 'Machine based veya Field based (linear/multi)', ESD_EQ, [ESP], 0, ['8 sn çalışma / 52 sn dinlenme protokolü ile uygulanır (tam tablo devamı kaynak kesitinde sınırlı)']],
+  ['005', 'Anaerobic - Alactic (ATP / ADP+PCr)', 'Anaerobic Alactic ESD Session', 'Anaerobik Alaktik ESD Seansı', 'ATP ve fosfokreatin (PCr) depolarının tam yenilenmesini hedefleyen kısa süreli yüksek şiddetli çalışma', 'Short duration / High intensity', [], [E63, ESDP], 0, ['<20 sn çalışma / 7-10 dk dinlenme (PCr %100 yenilenmesi için)']],
+];
+
+const REG: Row[] = [
+  ['001', 'Neural Session', 'Recovery Application Guidelines – Neural Session: Cold Tub', 'Nöral Toparlanma Seansı: Soğuk Su Havuzu (Cold Tub)', 'Ağır yükler veya yüksek sürat içeren antrenmanlar sonrası sinir sisteminin duyusal uyaranları algılama ve yanıt verme yeteneğini geri kazandırmak', '', ['Cold tub'], [PERF], 0, ['Sıcaklık: 51°F / 11°C', 'Süre: 10-15 dk']],
+  ['002', 'Neural Session', 'Recovery Application Guidelines – Neural Session: Static Stretching', 'Nöral Toparlanma Seansı: Statik Esnetme', 'Ağır yükler veya yüksek sürat içeren antrenmanlar sonrası sinir sistemi toparlanmasını desteklemek', 'Static Stretching', [], [PERF], 0, ['30 sn x 1-2 set']],
+  ['003', 'Mechanical Session', 'Recovery Application Guidelines – Mechanical Session: Soft Tissue', 'Mekanik Toparlanma Seansı: Yumuşak Doku Uygulaması (Foam Rolling / SMR)', 'Orta-ağır yükler ve orta dinlenmeli antrenmanlar sonrası sinir sisteminin duyusal uyaranları algılama ve yanıt verme yeteneğini geri kazandırmak', 'Self-myofascial release', ['Foam Roller'], [PERF], 0, ['Foam rolling veya self-myofascial release (SMR) yöntemiyle 3-4 vücut bölgesine uygulanır']],
+  ['004', 'Mechanical Session', 'Recovery Application Guidelines – Mechanical Session: Static Stretching', 'Mekanik Toparlanma Seansı: Statik Esnetme', 'Orta-ağır yükler ve orta dinlenmeli antrenmanlar sonrası mekanik toparlanma sağlamak', 'Static Stretching', [], [PERF], 0, ['30-60 sn x 1-2 set']],
+  ['005', 'Mechanical Session', 'Recovery Application Guidelines – Mechanical Session: Dynamic Stretching (AIS, PNF)', 'Mekanik Toparlanma Seansı: Dinamik Esnetme (AIS, PNF)', 'Orta-ağır yükler ve orta dinlenmeli antrenmanlar sonrası mekanik toparlanma sağlamak', 'Dynamic Stretching (AIS / PNF)', [], [PERF], 0, ['3-4 hareket, her hareket 6-8 tekrar x 1-2 set']],
+  ['006', 'Mechanical Session', 'Recovery Application Guidelines – Mechanical Session: Compression', 'Mekanik Toparlanma Seansı: Kompresyon Uygulaması', 'Orta-ağır yükler ve orta dinlenmeli antrenmanlar sonrası toparlanmayı desteklemek', '', ['Pneumatic or clothing-based compression'], [PERF], 0, ['Pnömatik veya giysi bazlı kompresyon, 120 mmHg basınç']],
+  ['007', 'Metabolic Session', 'Recovery Application Guidelines – Metabolic Session', 'Metabolik Toparlanma Seansı Protokolü', 'Yüksek hacimli veya uzun süreli antrenmanlar sonrası kardiyovasküler ve kas-iskelet sistemlerinin glikojen depolarını yenilemesini ve lokal yumuşak dokuları onarmasını desteklemek', '', [], [PERF], 0, []],
+];
+
+// Editör grubu: PP/MP/PLY alt kategoriye göre; Medicine Ball kaynaktaki hareket tipinin ilk kelimesine (Linear / Rotational) göre;
+// ESD bölgeye göre; Regeneration seans tipine göre
+const SUB_KEY: Record<string, string> = {
+  'Soft Tissue': 'PP_Soft', Mobility: 'PP_Mob', Stability: 'PP_Stab',
+  [GM]: 'MP_Gen', [GA]: 'MP_Glute', [DF]: 'MP_Dyn', [MS]: 'MP_Skill', [NA]: 'MP_Neural',
+  [LV]: 'PLY_LinV', [LH]: 'PLY_LinH', [TV]: 'PLY_LatV', [TH]: 'PLY_LatH',
+  'Neural Session': 'REG_Neural', 'Mechanical Session': 'REG_Mech', 'Metabolic Session': 'REG_Meta',
+};
+const grpOf = (cat: ExosCat, sub: string, pattern: string) =>
+  cat === 'Medicine Ball' ? (pattern.startsWith('Rotational') ? 'MB_Rot' : 'MB_Lin')
+    : cat === 'ESD' ? (sub.startsWith('Green') ? 'ESD_Green' : sub.startsWith('Red') ? 'ESD_Red' : 'ESD_Ana')
+      : SUB_KEY[sub];
+
+const build = (cat: ExosCat, pre: string, rows: Row[]): ExosEx[] => rows.map(([n, sub, en, tr, purpose, pattern, equipment, sources, inf, steps]) =>
+  ({ id: `EXOS-${pre}-${n}`, cat, sub, en, tr, purpose, pattern: pattern || null, equipment, sources, inferred: !!inf, steps: steps ?? [], grp: grpOf(cat, sub, pattern) }));
+
+export const EXOS: ExosEx[] = [
+  ...build('Pillar Prep', 'PP', PP), ...build('Movement Prep', 'MP', MP), ...build('Plyometrics', 'PLY', PLY),
+  ...build('Medicine Ball', 'MB', MEDBALL), ...build('ESD', 'ESD', ESD), ...build('Regeneration', 'REG', REG),
+];
+
+// Program editöründeki gruplar. k: programda saklanan grup anahtarı
+export const EXOS_GROUPS: { k: string; cat: ExosCat; l: string }[] = [
+  { k: 'PP_Soft', cat: 'Pillar Prep', l: 'Yumuşak doku' },
+  { k: 'PP_Mob', cat: 'Pillar Prep', l: 'Mobilite' },
+  { k: 'PP_Stab', cat: 'Pillar Prep', l: 'Stabilizasyon' },
+  { k: 'MP_Gen', cat: 'Movement Prep', l: 'Genel hareket' },
+  { k: 'MP_Glute', cat: 'Movement Prep', l: 'Kalça aktivasyonu' },
+  { k: 'MP_Dyn', cat: 'Movement Prep', l: 'Dinamik esneklik' },
+  { k: 'MP_Skill', cat: 'Movement Prep', l: 'Hareket becerisi entegrasyonu' },
+  { k: 'MP_Neural', cat: 'Movement Prep', l: 'Nöral aktivasyon' },
+  { k: 'PLY_LinV', cat: 'Plyometrics', l: 'Doğrusal · dikey' },
+  { k: 'PLY_LinH', cat: 'Plyometrics', l: 'Doğrusal · yatay' },
+  { k: 'PLY_LatV', cat: 'Plyometrics', l: 'Yanal · dikey' },
+  { k: 'PLY_LatH', cat: 'Plyometrics', l: 'Yanal · yatay' },
+  { k: 'MB_Lin', cat: 'Medicine Ball', l: 'Doğrusal' },
+  { k: 'MB_Rot', cat: 'Medicine Ball', l: 'Rotasyonel' },
+  { k: 'ESD_Green', cat: 'ESD', l: 'Yeşil bölge' },
+  { k: 'ESD_Red', cat: 'ESD', l: 'Kırmızı bölge' },
+  { k: 'ESD_Ana', cat: 'ESD', l: 'Anaerobik alaktik' },
+  { k: 'REG_Neural', cat: 'Regeneration', l: 'Nöral' },
+  { k: 'REG_Mech', cat: 'Regeneration', l: 'Mekanik' },
+  { k: 'REG_Meta', cat: 'Regeneration', l: 'Metabolik' },
+];
+export const EXOS_CATS: ExosCat[] = ['Pillar Prep', 'Movement Prep', 'Plyometrics', 'Medicine Ball', 'ESD', 'Regeneration'];
 export const isExosGroup = (k: string) => EXOS_GROUPS.some((g) => g.k === k);
 
 /** Gruptaki hareket (aynı ad iki modülde olabilir: Glute Bridge Marching) */
-export const exosOf = (name: string, groupKey: string) => {
-  const g = EXOS_GROUPS.find((x) => x.k === groupKey);
-  return g ? EXOS.find((x) => x.cat === g.cat && x.sub === g.sub && x.en === name) : undefined;
-};
-/** Amaç metni ")" ile bitiyorsa son parantezdeki doz (kaynaktaki gibi); yoksa boş */
-export const doseOf = (p: ExosEx) => (p.purpose.endsWith(')') ? p.purpose.slice(p.purpose.lastIndexOf('(') + 1, -1) : '');
+export const exosOf = (name: string, groupKey: string) => EXOS.find((x) => x.grp === groupKey && x.en === name);
+/** Doz: amaç metni ")" ile bitiyorsa son parantez; yoksa kaynakta tek-iki satırlık protokol varsa o; yoksa boş */
+export const doseOf = (p: ExosEx) =>
+  p.purpose.endsWith(')') ? p.purpose.slice(p.purpose.lastIndexOf('(') + 1, -1) : p.steps.length && p.steps.length <= 2 ? p.steps.join(' · ') : '';

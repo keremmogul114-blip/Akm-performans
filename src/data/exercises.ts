@@ -17,7 +17,7 @@ export const MUSCLES: { k: string; l: string; ex: string[] }[] = [
 ];
 
 // EXOS grupları (editörde ayrı başlık altında); etiket: "Pillar Prep · Mobilite" gibi
-export const EXOS_MUSCLES = EXOS_GROUPS.map((g) => ({ k: g.k, l: `${g.cat} · ${g.l}`, ex: EXOS.filter((x) => x.cat === g.cat && x.sub === g.sub).map((x) => x.en) }));
+export const EXOS_MUSCLES = EXOS_GROUPS.map((g) => ({ k: g.k, l: `${g.cat} · ${g.l}`, ex: EXOS.filter((x) => x.grp === g.k).map((x) => x.en) }));
 const ALL_GROUPS = [...EXOS_MUSCLES, ...MUSCLES];
 
 export const muscleLabel = (k: string) => ALL_GROUPS.find((m) => m.k === k)?.l ?? k;
