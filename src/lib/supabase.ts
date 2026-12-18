@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
+import { netFetch } from '@/lib/netcache';
+
 export const SUPABASE_URL = 'https://dnormylfnhyefgbtouwx.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_P9eW1weaBCp-TKlI-eNqFA_ol2x_TNH';
 
@@ -14,6 +16,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     persistSession: true,
     detectSessionInUrl: Platform.OS === 'web',
   },
+  // İnternetsiz kullanım: okumalar saklanır, yazmalar kuyruğa alınır (netcache.ts, offline.ts)
+  global: { fetch: netFetch },
 });
 
 export type Profile = {

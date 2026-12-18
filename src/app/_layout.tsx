@@ -13,8 +13,10 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StoreProvider, useStore } from '@/data/store';
+import { startPwa } from '@/lib/pwa';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+startPwa();
 
 function Root() {
   const { ready } = useStore();

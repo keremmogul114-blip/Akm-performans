@@ -6,9 +6,9 @@ import { clearFailed, flush, startOfflineSync, subscribe } from '@/lib/offline';
 import { C, F } from '@/theme';
 
 export function OfflineBar({ top = 0 }: { top?: number }) {
-  const [s, setS] = useState<{ n: number; failed: { label: string; msg: string }[]; online: boolean }>({ n: 0, failed: [], online: true });
-  useEffect(() => { startOfflineSync(); return subscribe((x) => setS({ n: x.ops.length, failed: x.failed, online: x.online })); }, []);
-  if (!s.n && !s.failed.length) return null;
+  const [s, setS] = useState<{ n: number; failed: { label: string; msg: string }[]; online: boolean; at: string | null }>({ n: 0, failed: [], online: true, at: null });
+  useEffect(() => { startOfflineSync(); return subscribe((x) => setS({ n: x.ops.length, failed: x.failed, online: x.online, at: x.cachedAt })); }, []);
+  if (!s.n && !s.failed.length && s.online) return null;
   if (s.failed.length) {
     return (
       <Pressable onPress={clearFailed} accessibilityRole="button" style={{ backgroundColor: C.badBg, paddingTop: 8 + top, paddingBottom: 8, paddingHorizontal: 14 }}>
@@ -21,9 +21,10 @@ export function OfflineBar({ top = 0 }: { top?: number }) {
   return (
     <View style={{ backgroundColor: C.warnBg, paddingTop: 8 + top, paddingBottom: 8, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Text style={{ flex: 1, fontFamily: F.b, fontSize: 13, color: C.text }}>
-        {s.online ? 'Gönderiliyor…' : 'İnternet yok.'} {s.n} kayıt bu cihazda bekliyor; bağlantı gelince otomatik gönderilecek.
+        {s.online ? 'Gönderiliyor…' : 'İnternet yok.'}{' '}
+        {s.n ? `${s.n} kayıt bu cihazda bekliyor; bağlantı gelince otomatik gönderilecek.` : `Bu cihazda saklanan veriler gösteriliyor${s.at ? ` (${new Date(s.at).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} itibarıyla)` : ''}.`}
       </Text>
-      <Pressable onPress={flush} accessibilityRole="button" hitSlop={8}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>Şimdi dene</Text></Pressable>
+      {s.n > 0 && <Pressable onPress={flush} accessibilityRole="button" hitSlop={8}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>Şimdi dene</Text></Pressable>}
     </View>
   );
 }

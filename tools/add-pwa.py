@@ -47,4 +47,16 @@ for name in ('index.html', '404.html'):
         html = html.replace('</head>', tags + '\n</head>', 1)
     html = html.replace('<html lang="en">', '<html lang="tr">')
     f.write_text(html, encoding='utf-8')
-print('PWA eklendi:', dist, base or '/')
+
+# Çevrimdışı açılış: servis çalışanının saklayacağı dosya listesi ve derleme kimliği
+import hashlib
+files = sorted(str(f.relative_to(dist)).replace('\\', '/') for f in dist.rglob('*')
+               if f.is_file() and f.name not in ('sw.js', 'precache.json', '404.html', '.nojekyll', 'metadata.json'))
+(dist / 'precache.json').write_text(json.dumps(files), encoding='utf-8')
+h = hashlib.sha1()
+for rel in files:
+    h.update(rel.encode()); h.update((dist / rel).read_bytes())
+sw = dist / 'sw.js'
+if sw.exists():
+    sw.write_text(sw.read_text(encoding='utf-8').replace("const VERSION = 'dev';", f"const VERSION = '{h.hexdigest()[:12]}';", 1), encoding='utf-8')
+print('PWA eklendi:', dist, base or '/', '·', len(files), 'dosya saklanacak')

@@ -5,7 +5,7 @@ import { Pending } from '@/components/Pending';
 import { NavItem, Shell } from '@/components/Shell';
 import { useStore } from '@/data/store';
 
-const ITEMS: NavItem[] = [
+export const ITEMS: NavItem[] = [
   { href: '/ana', label: 'Ana Sayfa', icon: 'home', tab: true },
   { href: '/program', label: 'Program', icon: 'calendar', tab: true },
   { href: '/testler', label: 'Testler', icon: 'chart', tab: true, also: ['/rozetler', '/gelisim'] },

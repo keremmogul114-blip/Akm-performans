@@ -1,11 +1,11 @@
 // Web anlık bildirim aboneliği. Android/masaüstü tarayıcılarda çalışır; iPhone'da yalnız ana ekrana eklenmiş uygulamada (iOS 16.4+).
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
+import { webBase } from '@/lib/pwa';
 import { supabase } from '@/lib/supabase';
 
 const VAPID_PUBLIC = 'BGqhsC-tYb3i13V5cSXwoJ7rRt_altpJVD2L2V9CWRG22aWDZoxjYijxcKiwez9sOQuUGbeR7EVkaNBoPGS4zQ8';
-const base = () => String((Constants.expoConfig?.experiments as { baseUrl?: string } | undefined)?.baseUrl ?? '').replace(/\/$/, '');
+const base = webBase;
 
 export type PushState = 'yok' | 'ios-ekle' | 'kapali' | 'acik' | 'engelli';
 

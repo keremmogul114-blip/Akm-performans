@@ -1,6 +1,44 @@
-// AKM bildirim servis çalışanı: gelen bildirimi gösterir, dokununca uygulamayı ilgili sayfada açar.
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+// AKM servis çalışanı:
+// 1) Uygulama dosyalarını saklar; internet yokken de uygulama açılır (sayfa: önce ağ, yoksa kayıtlı kopya; dosyalar: önce kayıtlı kopya).
+// 2) Gelen bildirimi gösterir, dokununca uygulamayı ilgili sayfada açar.
+// Veriler burada değil, uygulamanın içinde (src/lib/netcache.ts) kullanıcıya göre saklanır.
+const VERSION = 'dev'; // yayında derleme kimliğiyle değişir (tools/add-pwa.py)
+const SHELL = 'akm-kabuk-' + VERSION;
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  const base = self.registration.scope;
+  e.waitUntil(caches.open(SHELL).then(async (c) => {
+    // Derlemedeki tüm dosyalar (add-pwa.py yazar); yoksa yalnız giriş sayfası
+    let list = [];
+    try { list = await (await fetch(base + 'precache.json', { cache: 'no-store' })).json(); } catch { /* geliştirme */ }
+    await Promise.all(['', ...list].map((u) => c.add(new Request(base + u, { cache: 'reload' })).catch(() => {})));
+  }));
+});
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('akm-kabuk-') && k !== SHELL) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+self.addEventListener('fetch', (e) => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const url = new URL(r.url);
+  if (url.origin !== self.location.origin) return; // Supabase vb. burada saklanmaz
+  if (r.mode === 'navigate') {
+    // Sayfa: önce ağ (güncel sürüm), internet yoksa kayıtlı giriş sayfası
+    e.respondWith(fetch(r).then((res) => {
+      if (res.ok) { const cp = res.clone(); caches.open(SHELL).then((c) => c.put(self.registration.scope, cp)); }
+      return res;
+    }).catch(async () => (await caches.match(self.registration.scope)) || Response.error()));
+    return;
+  }
+  // Dosyalar (js, yazı tipi, görsel): adları içeriğe göre değiştiği için önce kayıtlı kopya
+  e.respondWith(caches.match(r).then((hit) => hit || fetch(r).then((res) => {
+    if (res.ok && res.type === 'basic') { const cp = res.clone(); caches.open(SHELL).then((c) => c.put(r, cp)); }
+    return res;
+  })));
+});
 
 self.addEventListener('push', (e) => {
   let d = {};

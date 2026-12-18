@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 import { ME } from '@/data/mock';
+import { clearDataCache } from '@/lib/netcache';
 import { write } from '@/lib/offline';
 import { Profile, supabase, trError } from '@/lib/supabase';
 
@@ -176,6 +177,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     signOut: async () => {
       setLocal((p) => ({ ...p, demoRole: null }));
       if (session) await supabase.auth.signOut();
+      await clearDataCache(); // bu cihazda saklanan veriler başka hesaba görünmesin
     },
 
     addWellness: async (w) => {
