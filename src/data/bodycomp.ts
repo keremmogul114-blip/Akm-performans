@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 
 export type BodyComp = BodyVals & {
   id: number; athlete_id: string; measured_on: string; measured_at: string; device: string | null;
-  segments: Record<string, number> | null; note: string | null; created_at: string;
+  segments: Record<string, number> | null; raw: Record<string, string> | null; note: string | null; created_at: string;
 };
 
 export function useBodyComp(athleteId: string | undefined) {

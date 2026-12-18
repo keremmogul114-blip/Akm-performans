@@ -171,7 +171,7 @@ export const HELP: Record<string, Help> = {
     intro: 'Tanita ölçümlerini dosyadan aktar ya da elle gir. Sporcu ve velisi sonuçları kendi ekranında görür.',
     steps: [
       '"1 · Sporcu"dan sporcuyu seç (dosyada sporcu adı varsa satırlar ada göre kendiliğinden eşleşir).',
-      '"2 · Dosyadan aktar"da "Dosya seç"e bas: Tanita\'nın SD kartından ya da bilgisayar programından aldığın CSV dosyasını ya da Excel tablosunu seç.',
+      '"2 · Dosyadan aktar"da "Dosya seç"e bas: Tanita\'nın PDF raporunu (birden çok seçebilirsin), SD kart CSV dosyasını ya da Excel tablosunu seç. PDF\'teki ad, uygulamadaki adla eşleşir (ör. "Kerem" ↔ "Ahmet Kerem Mogul"); eşleşmezse seçili sporcuya kaydedilir.',
       'Önizlemede tarih, sporcu ve değerleri kontrol et. Kırmızı satırlar (tarih yok, sporcu bulunamadı) kaydedilmez; olağan dışı değerler (ör. 750 kg) alınmaz.',
       '"… ölçümü kaydet"e bas. Aynı gün ve saatteki ölçüm tekrar aktarılırsa üzerine yazılır, çift kayıt olmaz.',
       'Cihaz yanında değilse "+ Elle gir"den kilo, yağ %, kas, kemik, su, viseral yağ, BMR ve metabolik yaşı yaz.',

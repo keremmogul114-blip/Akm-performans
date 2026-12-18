@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Card, H2, Row, Sub } from '@/components/ui';
 import { BodyComp, deleteBody, useBodyComp } from '@/data/bodycomp';
 import { trDate } from '@/lib/dates';
-import { FIELDS } from '@/lib/parseTanita';
+import { EXTRA_KEYS, FIELDS, showVal } from '@/lib/parseTanita';
 import { C, dec, F } from '@/theme';
 
 const SEG_L: Record<string, string> = {
@@ -42,16 +42,27 @@ export function BodyCompCard({ athleteId, coach, title = 'Vücut analizi (Tanita
           const dir = GOOD[f.k] ?? 0;
           const col = d == null || Math.abs(d) < 0.05 || dir === 0 ? C.text3 : d * dir > 0 ? C.greenDark : C.bad;
           return (
-            <View key={f.k} accessible accessibilityLabel={`${f.l} ${dec(v, f.dp)} ${f.u}${d != null ? `, önceki ölçüme göre ${d > 0 ? 'artı' : 'eksi'} ${dec(Math.abs(d), f.dp)}` : ''}`}
+            <View key={f.k} accessible accessibilityLabel={`${f.l} ${showVal(v, f.dp)} ${f.u}${d != null ? `, önceki ölçüme göre ${d > 0 ? 'artı' : 'eksi'} ${showVal(Math.round(Math.abs(d) * 100) / 100, f.dp)}` : ''}`}
               style={{ flexGrow: 1, flexBasis: 140, backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 2 }}>
               <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}>{f.l}{f.u ? ` (${f.u})` : ''}</Text>
-              <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{dec(v, f.dp)}</Text>
-              {d != null ? <Text style={{ fontFamily: F.b, fontSize: 12, color: col }}>{d > 0 ? '+' : d < 0 ? '−' : '±'}{dec(Math.abs(d), f.dp)} önceki ölçüme göre</Text> : null}
+              <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{showVal(v, f.dp)}</Text>
+              {d != null ? <Text style={{ fontFamily: F.b, fontSize: 12, color: col }}>{d > 0 ? '+' : d < 0 ? '−' : '±'}{showVal(Math.round(Math.abs(d) * 100) / 100, f.dp)} önceki ölçüme göre</Text> : null}
             </View>
           );
         })}
       </View>
       {last.segments && Object.keys(last.segments).length ? <Segments s={last.segments} /> : null}
+      {last.raw && EXTRA_KEYS.some((k) => last.raw?.[k]) ? (
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.6, color: C.text3 }}>EK DEĞERLER</Text>
+          {EXTRA_KEYS.filter((k) => last.raw?.[k]).map((k) => (
+            <Row key={k} style={{ justifyContent: 'space-between' }}>
+              <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text2 }}>{k}</Text>
+              <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text }}>{String(last.raw![k]).replace('.', ',')}</Text>
+            </Row>
+          ))}
+        </View>
+      ) : null}
       <Pressable accessibilityRole="button" onPress={() => setAll(!all)} style={{ minHeight: 44, justifyContent: 'center' }}>
         <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>{all ? 'Geçmişi gizle' : `Tüm ölçümler (${list.length})`}</Text>
       </Pressable>
@@ -62,18 +73,21 @@ export function BodyCompCard({ athleteId, coach, title = 'Vücut analizi (Tanita
 
 function Segments({ s }: { s: Record<string, number> }) {
   const parts = ['sag_kol', 'sol_kol', 'sag_bacak', 'sol_bacak', 'govde'];
+  const hasKg = Object.keys(s).some((k) => k.startsWith('yagkg_'));
   return (
     <View style={{ gap: 4 }}>
       <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.6, color: C.text3 }}>BÖLGESEL</Text>
       <Row style={{ gap: 6 }}>
         <Text style={{ flex: 1.3, fontFamily: F.s, fontSize: 12, color: C.text3 }}></Text>
         <Text style={{ flex: 1, fontFamily: F.s, fontSize: 12, color: C.text3, textAlign: 'right' }}>Yağ %</Text>
+        {hasKg ? <Text style={{ flex: 1, fontFamily: F.s, fontSize: 12, color: C.text3, textAlign: 'right' }}>Yağ kg</Text> : null}
         <Text style={{ flex: 1, fontFamily: F.s, fontSize: 12, color: C.text3, textAlign: 'right' }}>Kas kg</Text>
       </Row>
       {parts.filter((p) => s[`yag_${p}`] != null || s[`kas_${p}`] != null).map((p) => (
         <Row key={p} style={{ gap: 6 }}>
           <Text style={{ flex: 1.3, fontFamily: F.s, fontSize: 14, color: C.text }}>{SEG_L[`yag_${p}`]}</Text>
           <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`yag_${p}`] != null ? dec(s[`yag_${p}`], 1) : '—'}</Text>
+          {hasKg ? <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`yagkg_${p}`] != null ? dec(s[`yagkg_${p}`], 2) : '—'}</Text> : null}
           <Text style={{ flex: 1, fontFamily: F.m, fontSize: 14, color: C.text, textAlign: 'right' }}>{s[`kas_${p}`] != null ? dec(s[`kas_${p}`], 1) : '—'}</Text>
         </Row>
       ))}
@@ -83,7 +97,7 @@ function Segments({ s }: { s: Record<string, number> }) {
 
 function HistoryRow({ x, open, onToggle, coach, onDeleted }: { x: BodyComp; open: boolean; onToggle: () => void; coach?: boolean; onDeleted: () => void }) {
   const [ask, setAsk] = useState(false);
-  const short = [x.weight != null ? `${dec(x.weight, 1)} kg` : null, x.fat_pct != null ? `yağ %${dec(x.fat_pct, 1)}` : null, x.muscle_mass != null ? `kas ${dec(x.muscle_mass, 1)} kg` : null].filter(Boolean).join(' · ');
+  const short = [x.weight != null ? `${showVal(x.weight, 1)} kg` : null, x.fat_pct != null ? `yağ %${dec(x.fat_pct, 1)}` : null, x.muscle_mass != null ? `kas ${dec(x.muscle_mass, 1)} kg` : null].filter(Boolean).join(' · ');
   return (
     <View style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 6 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={onToggle} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -95,7 +109,7 @@ function HistoryRow({ x, open, onToggle, coach, onDeleted }: { x: BodyComp; open
           {FIELDS.filter((f) => x[f.k] != null).map((f) => (
             <Row key={f.k} style={{ justifyContent: 'space-between' }}>
               <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text2 }}>{f.l}</Text>
-              <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text }}>{dec(x[f.k] as number, f.dp)} {f.u}</Text>
+              <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text }}>{showVal(x[f.k] as number, f.dp)} {f.u}</Text>
             </Row>
           ))}
           {x.device ? <Sub>Cihaz: {x.device}</Sub> : null}

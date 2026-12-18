@@ -9,7 +9,8 @@ import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
 import { normName, saveBodyRows } from '@/data/bodycomp';
 import { useStore } from '@/data/store';
 import { parseTr, today, trDate } from '@/lib/dates';
-import { BodyRow, FIELDS, parseTanitaRows, parseTanitaText } from '@/lib/parseTanita';
+import { BodyRow, FIELDS, parseTanitaPdfText, showVal, parseTanitaRows, parseTanitaText } from '@/lib/parseTanita';
+import { pdfText } from '@/lib/pdfText';
 import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
 
@@ -42,23 +43,42 @@ export default function Tanita() {
   }, [aths, q]);
 
   // Dosyadaki ad / sporcu no ile eşleştir; bulunamayan satır seçili sporcuya gider
-  const match = (r: BodyRow): Row2 => {
-    if (r.name) { const a = aths.find((x) => normName(x.full_name) === normName(r.name!)); if (a) return { ...r, athlete_id: a.id, how: 'ad' }; }
+  // single: dosyada tek kişi var (ör. PDF raporu); ancak o zaman tanınmayan ad seçili sporcuya yazılır
+  const match = (r: BodyRow, single: boolean): Row2 => {
+    if (r.name) {
+      const nn = normName(r.name);
+      const a = aths.find((x) => normName(x.full_name) === nn);
+      if (a) return { ...r, athlete_id: a.id, how: 'ad' };
+      // Uygulamadaki ad dosyadakinin parçasıysa (ör. "Kerem" ↔ "Ahmet Kerem Mogul") ve tek kişiye uyuyorsa
+      const words = nn.split(' ');
+      const part = aths.filter((x) => { const w = normName(x.full_name).split(' '); return w.length && w.every((y) => words.includes(y)); });
+      if (part.length === 1) return { ...r, athlete_id: part[0].id, how: 'ad' };
+      if (sel && single) return { ...r, athlete_id: sel, how: 'secili' };
+    }
     if (r.ext_id && /^\d+$/.test(r.ext_id)) { const a = aths.find((x) => String(x.athlete_no) === r.ext_id); if (a && !r.name) return { ...r, athlete_id: a.id, how: 'no' }; }
     if (!r.name && sel) return { ...r, athlete_id: sel, how: 'secili' };
     return { ...r };
   };
-  useEffect(() => { if (rows) setRows(rows.map((r) => match(r))); }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const matchAll = (list: BodyRow[]) => {
+    const single = new Set(list.filter((r) => r.name).map((r) => normName(r.name!))).size <= 1;
+    return list.map((r) => match(r, single));
+  };
+  useEffect(() => { if (rows) setRows(matchAll(rows)); }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = async () => {
     setMsg(null);
-    const r = await DocumentPicker.getDocumentAsync({ type: ['text/csv', 'text/plain', 'text/comma-separated-values', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '*/*'], copyToCacheDirectory: true });
-    if (r.canceled || !r.assets?.[0]) return;
-    const a = r.assets[0];
+    const r = await DocumentPicker.getDocumentAsync({ multiple: true, type: ['application/pdf', 'text/csv', 'text/plain', 'text/comma-separated-values', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '*/*'], copyToCacheDirectory: true });
+    if (r.canceled || !r.assets?.length) return;
+    setBusy(true);
+    const all: BodyRow[] = [];
+    const errs: string[] = [];
+    for (const a of r.assets) {
     try {
       const blob: Blob = a.file ?? (await (await fetch(a.uri)).blob());
       let p: BodyRow[] | string;
-      if (/\.xlsx$/i.test(a.name)) {
+      if (/\.pdf$/i.test(a.name) || a.mimeType === 'application/pdf') {
+        p = parseTanitaPdfText(await pdfText(await blob.arrayBuffer()));
+      } else if (/\.xlsx$/i.test(a.name)) {
         const { readSheet } = await import('read-excel-file/browser');
         p = parseTanitaRows((await readSheet(blob)) as unknown[][]);
       } else {
@@ -67,11 +87,15 @@ export default function Tanita() {
         if (text.includes('\uFFFD')) text = new TextDecoder('windows-1254').decode(buf); // Türkçe Windows CSV
         p = parseTanitaText(text);
       }
-      if (typeof p === 'string') { setRows(null); return setMsg({ ok: false, t: p }); }
-      setFile(a.name); setRows(p.map(match));
+      if (typeof p === 'string') errs.push(`${a.name}: ${p}`); else all.push(...p);
     } catch {
-      setRows(null); setMsg({ ok: false, t: 'Dosya okunamadı. Tanita\'nın CSV dosyasını ya da Excel (.xlsx) dosyasını seç.' });
+      errs.push(`${a.name}: okunamadı. Tanita PDF raporu, CSV ya da Excel (.xlsx) dosyası seç.`);
     }
+    }
+    setBusy(false);
+    if (errs.length) setMsg({ ok: false, t: errs.join('\n') });
+    if (!all.length) { setRows(null); return; }
+    setFile(r.assets.length > 1 ? `${r.assets.length} dosya` : r.assets[0].name); setRows(matchAll(all));
   };
 
   const ready = (rows ?? []).filter((r) => r.athlete_id && !(r.problem && /tarih|değeri yok/.test(r.problem)));
@@ -100,8 +124,8 @@ export default function Tanita() {
 
       <Card>
         <H2>2 · Dosyadan aktar</H2>
-        <Sub style={{ fontSize: 14, lineHeight: 20 }}>Tanita'nın SD kart / bilgisayar programından aldığın CSV dosyasını ya da Excel tablosunu seç. Tarih, kilo, yağ %, kas, kemik, su, viseral yağ, BMR, metabolik yaş ve bölgesel değerler okunur.</Sub>
-        <Btn title={rows ? 'Başka dosya seç' : 'Dosya seç (CSV / Excel)'} onPress={pick} />
+        <Sub style={{ fontSize: 14, lineHeight: 20 }}>Tanita'nın PDF raporunu (bir seferde birden çok seçebilirsin), CSV dosyasını ya da Excel tablosunu seç. Tarih, kilo, yağ, kas, kemik, sıvı, iç yağlanma, BMR, metabolik yaş, bölgesel değerler ve protein, mineral, iskelet kası, fit puanı okunur.</Sub>
+        <Btn title={busy && !rows ? 'Okunuyor…' : rows ? 'Başka dosya seç' : 'Dosya seç (PDF / CSV / Excel)'} onPress={pick} disabled={busy} />
         {rows && (
           <View style={{ gap: 0 }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>{file} · {rows.length} ölçüm · {ready.length} kaydedilecek</Text>
@@ -113,11 +137,11 @@ export default function Tanita() {
                   <Row style={{ justifyContent: 'space-between' }}>
                     <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{r.measured_on ? trDate(r.measured_on) : 'Tarih yok'}{r.measured_at ? ` · ${r.measured_at}` : ''}</Text>
                     <Text style={{ fontFamily: F.s, fontSize: 13, color: a ? C.greenDark : C.bad }}>
-                      {a ? `${a.full_name}${r.how === 'secili' ? ' (seçili)' : ''}` : r.name ? `"${r.name}" bulunamadı` : 'Sporcu seç'}
+                      {a ? `${a.full_name}${r.how === 'secili' ? ' (seçili)' : ''}${r.name && normName(r.name) !== normName(a.full_name) ? ` ← dosyada: ${r.name}` : ''}` : r.name ? `"${r.name}" bulunamadı · yukarıdan sporcuyu seç` : 'Sporcu seç'}
                     </Text>
                   </Row>
                   <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text2 }}>
-                    {FIELDS.filter((f) => r[f.k] != null).map((f) => `${f.l} ${dec(r[f.k] as number, f.dp)}${f.u ? ' ' + f.u : ''}`).join(' · ') || '—'}
+                    {FIELDS.filter((f) => r[f.k] != null).map((f) => `${f.l} ${showVal(r[f.k] as number, f.dp)}${f.u ? ' ' + f.u : ''}`).join(' · ') || '—'}
                   </Text>
                   {r.problem ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.bad }}>{r.problem}</Text> : null}
                 </View>

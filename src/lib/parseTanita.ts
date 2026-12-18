@@ -16,6 +16,12 @@ export type BodyRow = BodyVals & {
   problem?: string;
 };
 
+/** Değeri dosyadaki kadar ondalıkla göster (en az dp, en çok 2): 69,75 → 69,75 · 2,5 → 2,5 · 3 → 3 */
+export const showVal = (v: number, dp: number) => {
+  const d = Math.min(2, Math.max(dp, (String(v).split('.')[1] ?? '').length));
+  return v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+};
+
 export const FIELDS: { k: keyof BodyVals; l: string; u: string; dp: number }[] = [
   { k: 'weight', l: 'Kilo', u: 'kg', dp: 1 },
   { k: 'fat_pct', l: 'Yağ oranı', u: '%', dp: 1 },
@@ -214,4 +220,84 @@ export function parseTanitaRows(rows: unknown[][]): BodyRow[] | string {
   const asText = rows.map((r) => r.map((c) => String(c ?? '')).join(','));
   if (asText.some(isCoded)) return asText.filter(isCoded).map(fromCoded);
   return fromTable(rows);
+}
+
+// ---- PDF rapor (Tanita Perfecto Segmental / TARTI programı) ----
+// Rapordaki metin pdf.js ile çıkarılır; burada yalnız açıkça etiketli değerler okunur.
+
+/** PDF raporunda ek gösterilen değerler (raw içinde, karta "Ek değerler" olarak) */
+export const EXTRA_KEYS = ['Protein (kg)', 'Mineral (kg)', 'İskelet kası (kg)', 'Hücre içi sıvı (kg)', 'Hücre dışı sıvı (kg)', 'İdeal kilo (kg)', 'Bel (cm)', 'Bel / kalça', 'Fit puanı'];
+
+export function parseTanitaPdfText(text: string): BodyRow[] | string {
+  const t = text.replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ');
+  if (!/Yağsız Kütle|Vücut Analiz|TANITA|Tanita/i.test(t) || !/Yağ/.test(t)) return 'Bu PDF bir Tanita vücut analizi raporu gibi görünmüyor.';
+  const n = (re: RegExp) => { const m = t.match(re); return m ? num(m[1].replace(/,(?=\d{3}\b)/g, '')) : undefined; };
+  const raw: Record<string, string> = { kaynak: 'pdf' };
+  const x: BodyRow = { measured_on: '', measured_at: '', raw, device: /PERFECTO/i.test(t) ? 'Tanita Perfecto' : 'Tanita' };
+
+  // Tarih: "2025-04-25 11:35:29" ya da "Ölçüm Tarihi … 25/04/2025 11:35:29"
+  const d1 = t.match(/(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2})/);
+  const d2 = t.match(/(\d{1,2}[/.]\d{1,2}[/.]\d{4})\s+(\d{1,2}:\d{2})/);
+  const d = d1 ?? d2;
+  if (d) { x.measured_on = toDate(d[1]) ?? ''; x.measured_at = toTime(d[2]); }
+
+  // Kişi satırı: "Ahmet Kerem Mogul Bay Standart 20 69.75 175 22.8"
+  const p = t.match(/\n\s*([^\n]+?)\s+(Bay|Bayan|Erkek|Kadın)\s+(Standart|Atletik|Sporcu)\s+(\d{1,3})\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+  if (p) {
+    x.name = p[1].trim(); x.sex = /Bay$|Erkek/.test(p[2]) ? 'E' : 'K'; x.age = num(p[4]);
+    x.weight = num(p[5]); x.height = num(p[6]); x.bmi = num(p[7]);
+    raw['Vücut tipi'] = p[3];
+  }
+  x.ffm = n(/Yağsız Kütle\s+([\d.]+)\s*kg/);
+  x.muscle_mass = n(/\n\s*Kas\s+([\d.]+)\s*kg/);
+  const fat = t.match(/\n\s*Yağ\s+([\d.]+)\s*kg\s*\/\s*([\d.]+)\s*%/);
+  if (fat) { x.fat_mass = num(fat[1]); x.fat_pct = num(fat[2]); }
+  const water = t.match(/\n\s*Sıvı\s+([\d.]+)\s*kg\s*\/\s*([\d.]+)\s*%/);
+  if (water) { x.water_kg = num(water[1]); x.water_pct = num(water[2]); }
+  x.metabolic_age = n(/Metabolik Yaş\s+(\d{1,3})\b/);
+  x.bmr_kcal = n(/Bazal Metabolizma Hızı\s+([\d.,]+)\s*kcal/);
+  x.visceral = n(/İç Yağlanma\s+([\d.]+)/);
+  if (x.weight == null) x.weight = n(/Kilo \(kg\)[^\n]*\n[^\n]*?\b(\d{2,3}\.\d{1,2})\b/);
+
+  // Kemik mineral: "Vücut Kompozisyonu Analizi" grafiğindeki 6. değer (Ağırlık, Yağsız, Kas, Sıvı, Yağ, Kemik Mineral)
+  const g = t.match(/((?:[\d.]+\s+){6,14})Ağırlık Kg\s+Yağsız Kütle Kg\s+Kas Kg\s+Sıvı Kg\s+Yağ Kg\s+Kemik Mineral Kg/);
+  if (g) {
+    const vals = g[1].trim().split(/\s+/).map(Number).filter((v, i, a) => i === 0 || v !== a[i - 1]);
+    const six = vals.slice(-6);
+    if (six.length === 6 && x.weight != null && Math.abs(six[0] - x.weight) < 0.2) x.bone_mass = six[5];
+  }
+
+  // Bölgesel: Sağ Bacak, Sol Bacak, Sağ Kol, Sol Kol, Gövde
+  const order = ['sag_bacak', 'sol_bacak', 'sag_kol', 'sol_kol', 'govde'];
+  const segRow = (re: RegExp) => { const m = t.match(re); return m ? m.slice(1, 6).map((v) => num(v)) : null; };
+  const fp = segRow(/Yağ Oranı \(%\)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+  const fk = segRow(/Yağ \(kg\)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+  const mk = segRow(/Kas \(kg\)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+  if (fp || mk || fk) {
+    const s: Record<string, number> = {};
+    order.forEach((o, i) => {
+      if (fp?.[i] != null) s[`yag_${o}`] = fp[i]!;
+      if (fk?.[i] != null) s[`yagkg_${o}`] = fk[i]!;
+      if (mk?.[i] != null) s[`kas_${o}`] = mk[i]!;
+    });
+    x.segments = s;
+  }
+
+  // Ek değerler (karta "Ek değerler" olarak yazılır)
+  const extra: [string, RegExp][] = [
+    ['Protein (kg)', /Protein\s+([\d.]+)\s*kg/],
+    ['Mineral (kg)', /Mineral\s+([\d.]+)\s*kg/],
+    ['İskelet kası (kg)', /İskeletsel Kaslar\s+([\d.]+)\s*kg/],
+    ['Hücre içi sıvı (kg)', /Hücre İçi Sıvı\s+([\d.]+)\s*kg/],
+    ['Hücre dışı sıvı (kg)', /Hücre Dışı Sıvı\s+([\d.]+)\s*kg/],
+    ['İdeal kilo (kg)', /İdeal Kilo\s+([\d.]+)\s*kg/],
+    ['Bel (cm)', /Bel \(cm\)\s+([\d.]+)/],
+    ['Bel / kalça', /Bel \/ Kalça\s+([\d.]+)/],
+    ['Fit puanı', /Fit Puanı:?\s+(\d{1,3})\s*\/\s*100/],
+  ];
+  for (const [k, re] of extra) { const v = n(re); if (v != null) raw[k] = String(v); }
+  if (x.name) raw['Ad soyad'] = x.name;
+  if (x.height != null) raw['Boy (cm)'] = String(x.height);
+  if (x.age != null) raw['Yaş'] = String(x.age);
+  return [finish(x)];
 }
