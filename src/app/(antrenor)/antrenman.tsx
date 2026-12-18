@@ -15,7 +15,7 @@ import { WeekNav, WeekStrip } from '@/components/Week';
 import { allOf, groupsOf } from '@/data/groups';
 import { sendReminders } from '@/data/messages';
 import { TEAM_ENABLED, useMode } from '@/data/mode';
-import { loadMatches, Match, Program, PROGRAM_COLS } from '@/data/program';
+import { loadMatches, Match, MATCH_COLS, Program, PROGRAM_COLS } from '@/data/program';
 import { KINDS, phaseOn, usePhases } from '@/data/season';
 import { useStore } from '@/data/store';
 import { loadRaw } from '@/data/tracking';
@@ -38,10 +38,10 @@ const wTone = (n: number) => (n < 13 ? C.bad : n < 17 ? '#C98A1B' : C.green);
 // Haftanın verisi: sporcular, durum, ağrı, sakatlık, programlar, maçlar, tamamlamalar ve sonuçlar
 function useWeek(group: string, start: string, demo: boolean) {
   const [s, setS] = useState<{
-    aths: Ath[]; well: Well[]; club: Club[]; inj: Inj[]; progs: Program[]; tpls: Program[]; matches: Match[]; comp: Comp[]; done: Done[];
+    aths: Ath[]; well: Well[]; club: Club[]; inj: Inj[]; progs: Program[]; tpls: Program[]; matches: Match[]; own: Match[]; comp: Comp[]; done: Done[];
   } | null>(null);
   const load = useCallback(async () => {
-    if (demo) return setS({ aths: [], well: [], club: [], inj: [], progs: [], tpls: [], matches: [], comp: [], done: [] });
+    if (demo) return setS({ aths: [], well: [], club: [], inj: [], progs: [], tpls: [], matches: [], own: [], comp: [], done: [] });
     const end = addDays(start, 6);
     const { data: a } = await supabase.from('profiles').select('id, athlete_no, full_name, avatar_path, position, team_name')
       .eq('role', 'sporcu').eq('team_group', group).not('approved_at', 'is', null).order('full_name');
@@ -57,13 +57,15 @@ function useWeek(group: string, start: string, demo: boolean) {
       supabase.from('programs').select(PROGRAM_COLS).is('day', null).or(orF).order('created_at'),
       loadMatches(group, addDays(start, -7), addDays(end, 14)),
     ]);
+    // Sporcuların kendi maçları (sporcunun ya da antrenörün o sporcuya girdiği): MD yalnız o sporcuya
+    const own = ids.length ? ((await supabase.from('matches').select(MATCH_COLS).in('athlete_id', ids).gte('match_date', addDays(start, -7)).lte('match_date', addDays(end, 14))).data as Match[] ?? []) : [];
     const progs = (p.data as Program[]) ?? [], tpls = (t.data as Program[]) ?? [];
     const pids = [...progs, ...tpls].map((x) => x.id);
     const [pc, pd] = pids.length && ids.length ? await Promise.all([
       supabase.from('program_complete').select('program_id, athlete_id, rpe, minutes, day').in('program_id', pids).gte('day', start).lte('day', end),
       supabase.from('program_done').select('program_id, athlete_id, day, item_id, result').in('program_id', pids).in('athlete_id', ids).gte('day', start).lte('day', end),
     ]) : [none, none];
-    setS({ aths, well: (w.data as Well[]) ?? [], club: (c.data as Club[]) ?? [], inj: (i.data as Inj[]) ?? [], progs, tpls, matches: m, comp: (pc.data as Comp[]) ?? [], done: (pd.data as Done[]) ?? [] });
+    setS({ aths, well: (w.data as Well[]) ?? [], club: (c.data as Club[]) ?? [], inj: (i.data as Inj[]) ?? [], progs, tpls, matches: m, own, comp: (pc.data as Comp[]) ?? [], done: (pd.data as Done[]) ?? [] });
   }, [group, start, demo]);
   useEffect(() => { setS(null); load(); }, [load]);
   return { s, reload: load };
@@ -177,6 +179,13 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
                 <Avatar path={a.avatar_path} name={a.full_name} size={36} />
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={{ fontFamily: F.b, fontSize: 14, color: flag ? C.bad : C.text }}>{a.full_name}{a.team_name ? <Text style={{ fontFamily: F.r, color: C.text3 }}>  · {a.team_name}</Text> : null}</Text>
+                  {(() => {
+                    const mine = (s?.own ?? []).filter((m) => m.athlete_id === a.id);
+                    const amd = mdLabel(day, mine.map((m) => m.match_date));
+                    if (!amd) return null;
+                    const om = mine.find((m) => m.match_date === day);
+                    return <Text style={{ fontFamily: F.b, fontSize: 12, color: om ? C.bad : C.greenDark }}>{om ? `Maç günü${om.opponent ? ` · ${om.opponent}` : ''}` : `${amd} · kendi maç takvimine göre`}</Text>;
+                  })()}
                   {w ? (
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                       {W_KEYS.map(([k, l]) => {
@@ -289,6 +298,7 @@ function WeekTab({ group, day, setDay, s, mdOf, progsOn, goDay }: {
           {Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((k, i) => {
             const ps = progsOn(k);
             const m = s.matches.find((x) => x.match_date === k);
+            const ownM = s.own.filter((x) => x.match_date === k).map((x) => s.aths.find((a) => a.id === x.athlete_id)?.full_name).filter(Boolean);
             const ws = s.well.filter((w) => w.day === k);
             const avg = ws.length ? Math.round(ws.reduce((a, w) => a + wSum(w), 0) / ws.length) : null;
             const comp = s.comp.filter((c) => c.day === k && ps.some((p) => p.id === c.program_id));
@@ -301,6 +311,7 @@ function WeekTab({ group, day, setDay, s, mdOf, progsOn, goDay }: {
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   {m ? <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>Maç{m.opponent ? ` · ${m.opponent}` : ''}</Text> : null}
+                  {ownM.length ? <Text style={{ fontFamily: F.b, fontSize: 13, color: C.bad }}>Maçı var: {ownM.join(', ')}</Text> : null}
                   {ps.length ? ps.map((p) => <Text key={p.id} style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{p.title}{p.target_rpe ? <Text style={{ color: C.text3 }}> · RPE {p.target_rpe}</Text> : null}{!p.day ? <Text style={{ color: C.text4 }}> · {p.md_label}</Text> : null}</Text>)
                     : !m ? <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text4 }}>Program yok</Text> : null}
                   <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>
@@ -337,7 +348,7 @@ function MonthTab({ group, day, goDay }: { group: string; day: string; goDay: (k
   const gridStart = mondayOf(first);
   const weeks = Math.ceil((diffDays(gridStart, last) + 1) / 7);
   const { list: phases } = usePhases(group);
-  const [data, setData] = useState<{ progs: Program[]; tpls: Program[]; matches: Match[]; load: Map<string, number>; n: number } | null>(null);
+  const [data, setData] = useState<{ progs: Program[]; tpls: Program[]; matches: Match[]; own: Match[]; load: Map<string, number>; n: number } | null>(null);
 
   useEffect(() => {
     let off = false;
@@ -353,11 +364,12 @@ function MonthTab({ group, day, goDay }: { group: string; day: string; goDay: (k
         loadMatches(group, addDays(gridStart, -7), addDays(end, 14)),
         loadRaw(ids, gridStart, end),
       ]);
+      const own = ids.length ? ((await supabase.from('matches').select('athlete_id, match_date').in('athlete_id', ids).gte('match_date', gridStart).lte('match_date', end)).data as Match[] ?? []) : [];
       // Haftalık yük (sporcu başına ortalama): kulüp antrenmanı + AKM programları
       const load = new Map<string, number>();
       for (const c of raw.club) { const w = mondayOf(c.day); load.set(w, (load.get(w) ?? 0) + (c.load_au ?? 0)); }
       for (const x of raw.prog) { const w = mondayOf(x.day); load.set(w, (load.get(w) ?? 0) + (x.rpe ?? 0) * x.min); }
-      if (!off) setData({ progs: (p.data as Program[]) ?? [], tpls: (t.data as Program[]) ?? [], matches: m, load, n: ids.length });
+      if (!off) setData({ progs: (p.data as Program[]) ?? [], tpls: (t.data as Program[]) ?? [], matches: m, own, load, n: ids.length });
     })();
     return () => { off = true; };
   }, [group, gridStart, weeks]);
@@ -396,6 +408,7 @@ function MonthTab({ group, day, goDay }: { group: string; day: string; goDay: (k
                         backgroundColor: isM ? C.black : k === today() ? C.greenLight : inM ? C.bg : 'transparent', alignItems: 'center', paddingTop: 4, gap: 2, opacity: inM ? 1 : 0.4 }}>
                       <Text style={{ fontFamily: F.b, fontSize: 13, color: isM ? C.white : C.text }}>{dateOf(k).getDate()}</Text>
                       {isM ? <Text style={{ fontFamily: F.b, fontSize: 9, color: C.emerald }}>MAÇ</Text>
+                        : data.own.some((x) => x.match_date === k) ? <Text style={{ fontFamily: F.b, fontSize: 9, color: C.bad }}>{data.own.filter((x) => x.match_date === k).length} maç</Text>
                         : hasProg(k) ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.green }} /> : null}
                     </Pressable>
                   );

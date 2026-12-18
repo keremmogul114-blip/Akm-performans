@@ -49,6 +49,7 @@ export const HELP: Record<string, Help> = {
     title: 'Sporcu sayfası',
     intro: 'Bir sporcunun tüm verisi tek yerde.',
     steps: [
+      'Maçları: sporcunun maçını tarihiyle gir. MD günleri (MD-2, MD-1, MD) yalnız bu sporcunun takvimini ve programını değiştirir, diğer sporcular etkilenmez.',
       'Grup ve takım: sporcunun grubunu (Sporcu / Sedanter) seç; "Takımı" kutusuna oynadığı takımın adını yaz, kutudan çıkınca kaydedilir.',
       'Günlük durum, kulüp antrenmanı, CMJ, testler ve GPS kartlarında son değerleri görürsün.',
       '"Ölçüm raporu (yazdır / PDF)" test raporunu açar; oradan yazdırabilir ya da yapay zekâ yorumu ekleyebilirsin.',

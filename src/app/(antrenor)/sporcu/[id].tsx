@@ -7,6 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { Achievements } from '@/components/Achievements';
+import { AthleteMatches } from '@/components/AthleteMatches';
 import { DevProfileView } from '@/components/DevProfile';
 import { InjuryPanel } from '@/components/Injuries';
 import { HealthPanel } from '@/components/HealthPanel';
@@ -161,6 +162,8 @@ export default function SporcuDetay() {
         <Btn title="Takip (yük, katılım)" kind="ghost" onPress={() => router.push({ pathname: '/takip', params: { a: p.id } })} />
         <Btn title="Salon programı (fitness)" kind="ghost" onPress={() => router.push({ pathname: '/fitness-yaz', params: { a: p.id } })} />
       </Row>
+
+      <AthleteMatches athleteId={p.id} name={p.full_name} />
 
       <ResetPassword id={p.id} name={p.full_name} />
 

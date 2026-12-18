@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { addDays, diffDays, mdLabel } from '@/lib/dates';
+import { TEAM_ENABLED } from '@/data/mode';
 import { supabase } from '@/lib/supabase';
 
 export type PItem = { id: string; name: string; target?: string; dose?: string; video?: string };
@@ -21,8 +22,15 @@ export const MATCH_COLS = '*';
 export const PROGRAM_COLS = 'id, day, md_label, team_group, athlete_id, title, focus, place, target_rpe, note, items';
 
 // Grup maçları (antrenörün girdiği). athleteId verilirse sporcunun kendi maçları da eklenir.
+// Takım kapalıyken grup maçı yok sayılır: MD yalnız maçı girilen sporcunun takvimini değiştirir.
 // squad verilirse diğer alt takımın maçları elenir (alt takımı olmayan maç herkese).
 export async function loadMatches(group: string | null | undefined, from: string, to: string, athleteId?: string, squad?: string | null): Promise<Match[]> {
+  if (!TEAM_ENABLED) {
+    if (!athleteId) return [];
+    const { data } = await supabase.from('matches').select(MATCH_COLS).eq('athlete_id', athleteId)
+      .gte('match_date', from).lte('match_date', to).order('match_date');
+    return (data as Match[]) ?? [];
+  }
   const parts = [group ? `and(team_group.eq."${group}",athlete_id.is.null)` : null, athleteId ? `athlete_id.eq.${athleteId}` : null].filter(Boolean);
   if (!parts.length) return [];
   const { data } = await supabase.from('matches').select(MATCH_COLS)
