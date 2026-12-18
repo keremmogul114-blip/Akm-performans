@@ -14,6 +14,7 @@ const ALL_ITEMS: NavItem[] = [
   { href: '/durum', label: 'Durum', icon: 'pulse', tab: true, also: ['/sakatlik', '/sicrama'] },
   { href: '/paketim', label: 'Randevu ve paketim', icon: 'wallet' },
   { href: '/testler', label: 'Testler', icon: 'chart', also: ['/rozetler', '/gelisim'] },
+  { href: '/vucut', label: 'Vücut analizim', icon: 'heart' },
   { href: '/takibim', label: 'Takibim', icon: 'pulse' },
   { href: '/kulup', label: 'Kulüp ve maç', icon: 'ball', also: ['/maclarim'] },
   { href: '/saglik', label: 'Sağlığım', icon: 'heart' },

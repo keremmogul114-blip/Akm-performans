@@ -166,6 +166,22 @@ export const HELP: Record<string, Help> = {
     ],
     tips: ['Norm girilmeyen testlerde seviye gösterilmez, sadece gelişim gösterilir.'],
   },
+  '/tanita': {
+    title: 'Tanita (vücut analizi)',
+    intro: 'Tanita ölçümlerini dosyadan aktar ya da elle gir. Sporcu ve velisi sonuçları kendi ekranında görür.',
+    steps: [
+      '"1 · Sporcu"dan sporcuyu seç (dosyada sporcu adı varsa satırlar ada göre kendiliğinden eşleşir).',
+      '"2 · Dosyadan aktar"da "Dosya seç"e bas: Tanita\'nın SD kartından ya da bilgisayar programından aldığın CSV dosyasını ya da Excel tablosunu seç.',
+      'Önizlemede tarih, sporcu ve değerleri kontrol et. Kırmızı satırlar (tarih yok, sporcu bulunamadı) kaydedilmez; olağan dışı değerler (ör. 750 kg) alınmaz.',
+      '"… ölçümü kaydet"e bas. Aynı gün ve saatteki ölçüm tekrar aktarılırsa üzerine yazılır, çift kayıt olmaz.',
+      'Cihaz yanında değilse "+ Elle gir"den kilo, yağ %, kas, kemik, su, viseral yağ, BMR ve metabolik yaşı yaz.',
+    ],
+    tips: ['Excel\'de sütun adları Türkçe ya da İngilizce olabilir: Tarih, Ad soyad, Kilo, Yağ %, Kas kütlesi, Kemik, Su %, Viseral, BMR, Metabolik yaş.', 'Ölçümü her seferinde aynı saatte, aç karnına ve antrenmandan önce yaptır; değişimler ancak böyle karşılaştırılabilir.'],
+  },
+  '/vucut': {
+    title: 'Vücut analizim',
+    steps: ['Antrenörünün girdiği Tanita ölçümlerini görürsün: kilo, yağ oranı, kas, kemik, su, viseral yağ ve daha fazlası.', 'Her değerin altında bir önceki ölçüme göre değişim yazar: yeşil hedefe doğru, kırmızı tersine.', '"Tüm ölçümler"e dokunarak geçmişi aç.'],
+  },
   '/takip': {
     title: 'Takip',
     intro: 'Antrenman yükü ve katılım: günlük, haftalık, aylık.',

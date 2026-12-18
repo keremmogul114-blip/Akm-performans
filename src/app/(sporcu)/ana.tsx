@@ -216,6 +216,7 @@ export default function Ana() {
           <Quick icon="pulse" title="Günlük durumum" sub={filled ? 'Bugün gönderildi ✓' : '30 sn · henüz girilmedi'} href="/durum" accent={!filled} />
           <Quick icon="plus" title="Ağrı / sakatlık bildir" sub="Nerede, ne kadar ağrıyor" href="/sakatlik" />
           <Quick icon="wallet" title="Randevu ve paketim" sub="Boş saat seç, kalan seansını gör" href="/paketim" />
+          <Quick icon="heart" title="Vücut analizim" sub="Tanita: kilo, yağ, kas, su" href="/vucut" />
           <Quick icon="chart" title="Testlerim" sub="Sonuçların ve gelişimin" href="/testler" />
           <Quick icon="pulse" title="Takibim" sub="Yük, katılım, haftalık özet" href="/takibim" />
           {fit.plan ? <Quick icon="dumbbell" title="Salon programım" sub={fit.plan.title || 'Ağırlıklarını gir'} href="/fitness" /> : null}

@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { Achievements } from '@/components/Achievements';
 import { AthleteMatches } from '@/components/AthleteMatches';
+import { BodyCompCard } from '@/components/BodyCompCard';
 import { DevProfileView } from '@/components/DevProfile';
 import { InjuryPanel } from '@/components/Injuries';
 import { HealthPanel } from '@/components/HealthPanel';
@@ -164,6 +165,9 @@ export default function SporcuDetay() {
       </Row>
 
       <AthleteMatches athleteId={p.id} name={p.full_name} />
+
+      <BodyCompCard athleteId={p.id} coach />
+      <Btn title="Tanita ölçümü ekle / dosya aktar" kind="ghost" onPress={() => router.push({ pathname: '/tanita', params: { a: p.id } })} />
 
       <ResetPassword id={p.id} name={p.full_name} />
 

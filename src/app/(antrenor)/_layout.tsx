@@ -13,6 +13,7 @@ const ALL_ITEMS: NavItem[] = [
   { href: '/gps-yukle', label: 'GPS', icon: 'gps', mode: 'takim' },
   { href: '/danisanlar', label: 'Paket ve randevu', short: 'Randevu', icon: 'wallet', mode: 'bireysel', tab: 'bireysel' },
   { href: '/test-girisi', label: 'Testler', icon: 'table', tab: 'bireysel', also: ['/normlar', '/cmj'] },
+  { href: '/tanita', label: 'Tanita (vücut analizi)', short: 'Tanita', icon: 'heart' },
   { href: '/takip', label: 'Takip ve rapor', icon: 'pulse' },
   { href: '/gelen-kutusu', label: 'Mesajlar', icon: 'chat' },
   { href: '/hesap', label: 'Hesap', icon: 'user', tab: true },
