@@ -1,8 +1,8 @@
-// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070).
+// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…014).
 // Yalnız kaynakta yazan bilgi tutulur: "Kaynakta belirtilmemiş" / "Doğrulanamıyor" olan alanlar alınmadı.
 // inferred: kaynakta alt kategori etiketi yok, listede içeriğine göre sınıflandırılmış.
 
-export type ExosCat = 'Pillar Prep' | 'Movement Prep';
+export type ExosCat = 'Pillar Prep' | 'Movement Prep' | 'Plyometrics';
 export type ExosEx = { id: string; cat: ExosCat; sub: string; en: string; tr: string; purpose: string; pattern: string | null; equipment: string[]; sources: string[]; inferred: boolean };
 
 const PP1 = 'Pillar Prep Presentation-EXOS 1.pdf', MP4 = 'Movement Prep Presentation EXOS 4.pdf', ACC = 'Accleration 13.pdf', ABS = 'Absolute Speed Presentation 20.pdf',
@@ -111,10 +111,30 @@ const MP: Row[] = [
   ['070', NA, 'Drop Squat to Rot. Pogos', "Drop Squat'tan Rotasyonel Pogo Sıçramasına Geçiş", 'Çok Yönlü Sürat (Crossover) seansı öncesi rotasyonel nöral aktivasyon (1x3 tekrar)', 'Rotational', [], [MDS, MDP], 1],
 ];
 
+// Plyometrics: alt kategoriler kaynakta EXOS değişkenlerine (yön / vurgu) göre yorumlanmış → hepsi inferred
+const LV = 'Linear / Vertical', LH = 'Linear / Horizontal', TV = 'Lateral / Vertical', TH = 'Lateral / Horizontal';
+const HU = ['Hurdle'];
+const PLY: Row[] = [
+  ['001', LV, 'NCM Vertical Jump', 'Karşı Hareketsiz Dikey Sıçrama', 'İvmelenme seansı kapsamında dikey kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Vertical / Non-countermovement', [], [ACC, PERF], 1],
+  ['002', LV, 'CM Vertical Jump', 'Karşı Hareketli Dikey Sıçrama', 'İvmelenme seansı kapsamında dikey kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Vertical / Countermovement', [], [ACC, PERF], 1],
+  ['003', LH, 'CM Horizontal Jump', 'Karşı Hareketli Yatay Sıçrama', 'İvmelenme seansı kapsamında yatay kuvvet üretimi (2x5 tekrar)', 'Jump / Linear / Horizontal / Countermovement', [], [ACC, PERF], 1],
+  ['004', LH, 'CM Horizontal Broad-Hop / CM Horizontal Broad Hop', 'Karşı Hareketli Tek Bacak Yatay Uzun Sıçrama', 'İvmelenme seansı kapsamında tek bacak yatay kuvvet üretimi (her iki taraf 2x5 tekrar)', 'Hop / Linear / Horizontal / Countermovement', [], [ACC, PERF], 1],
+  ['005', LV, 'CM Vertical Hurdle Jump', 'Karşı Hareketli Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında dikey kuvvet üretimi (1x6 tekrar)', 'Jump / Linear / Vertical / Countermovement', HU, [PERF], 1],
+  ['006', LV, 'Double Contact Vertical Hurdle Jump', 'Çift Temaslı Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında dikey kuvvet üretimi (2x6 tekrar)', 'Jump / Linear / Vertical / Double Contact', HU, [PERF], 1],
+  ['007', LV, 'Continuous Vertical Hurdle Jump', 'Sürekli Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında dikey kuvvet üretimi (2x6 tekrar)', 'Jump / Linear / Vertical / Continuous', HU, [PERF], 1],
+  ['008', LV, 'CM Vertical Hurdle Hop', 'Karşı Hareketli Tek Bacak Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında tek bacak dikey kuvvet üretimi (2x6 tekrar)', 'Hop / Linear / Vertical / Countermovement', HU, [PERF], 1],
+  ['009', LV, 'Continuous Vertical Hurdle Hop', 'Sürekli Tek Bacak Dikey Engel Sıçraması', 'Maksimum Sürat seansı kapsamında tek bacak dikey kuvvet üretimi (2x6 tekrar)', 'Hop / Linear / Vertical / Continuous', HU, [PERF], 1],
+  ['010', TV, 'CM Vertical Lateral Jump', 'Karşı Hareketli Dikey Yanal Sıçrama', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal pliometrik hazırlık (her iki taraf 1x4 tekrar)', 'Jump / Lateral / Vertical / Countermovement', [], [MDP], 1],
+  ['011', TH, 'CM Horizontal Lateral Jump', 'Karşı Hareketli Yatay Yanal Sıçrama', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal pliometrik hazırlık (her iki taraf 1x4 tekrar)', 'Jump / Lateral / Horizontal / Countermovement', [], [MDP], 1],
+  ['012', TH, 'CM Horizontal Lateral Jump Quick & Stick', 'Karşı Hareketli Yatay Yanal Sıçrama (Hızlı ve Sabitleme)', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal kuvvet üretimi ve sabitleme (her iki taraf 1x4 tekrar)', 'Jump / Lateral / Horizontal / Countermovement', [], [MDP], 1],
+  ['013', TV, 'CM Vertical Lateral Bound', 'Karşı Hareketli Dikey Yanal Bound', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal bound çalışması (her iki taraf 2x3 tekrar)', 'Bound / Lateral / Vertical / Countermovement', [], [MDP], 1],
+  ['014', TH, 'CM Horizontal Lateral Bound', 'Karşı Hareketli Yatay Yanal Bound', 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yatay yanal bound çalışması (her iki taraf 2x3 tekrar)', 'Bound / Lateral / Horizontal / Countermovement', [], [MDP], 1],
+];
+
 const build = (cat: ExosCat, pre: string, rows: Row[]): ExosEx[] => rows.map(([n, sub, en, tr, purpose, pattern, equipment, sources, inf]) =>
   ({ id: `EXOS-${pre}-${n}`, cat, sub, en, tr, purpose, pattern: pattern || null, equipment, sources, inferred: !!inf }));
 
-export const EXOS: ExosEx[] = [...build('Pillar Prep', 'PP', PP), ...build('Movement Prep', 'MP', MP)];
+export const EXOS: ExosEx[] = [...build('Pillar Prep', 'PP', PP), ...build('Movement Prep', 'MP', MP), ...build('Plyometrics', 'PLY', PLY)];
 
 // Program editöründeki gruplar. k: programda saklanan grup anahtarı (önceden kaydedilenler PP_* ile uyumlu)
 export const EXOS_GROUPS: { k: string; cat: ExosCat; sub: string; l: string }[] = [
@@ -126,8 +146,12 @@ export const EXOS_GROUPS: { k: string; cat: ExosCat; sub: string; l: string }[] 
   { k: 'MP_Dyn', cat: 'Movement Prep', sub: DF, l: 'Dinamik esneklik' },
   { k: 'MP_Skill', cat: 'Movement Prep', sub: MS, l: 'Hareket becerisi entegrasyonu' },
   { k: 'MP_Neural', cat: 'Movement Prep', sub: NA, l: 'Nöral aktivasyon' },
+  { k: 'PLY_LinV', cat: 'Plyometrics', sub: LV, l: 'Doğrusal · dikey' },
+  { k: 'PLY_LinH', cat: 'Plyometrics', sub: LH, l: 'Doğrusal · yatay' },
+  { k: 'PLY_LatV', cat: 'Plyometrics', sub: TV, l: 'Yanal · dikey' },
+  { k: 'PLY_LatH', cat: 'Plyometrics', sub: TH, l: 'Yanal · yatay' },
 ];
-export const EXOS_CATS: ExosCat[] = ['Pillar Prep', 'Movement Prep'];
+export const EXOS_CATS: ExosCat[] = ['Pillar Prep', 'Movement Prep', 'Plyometrics'];
 export const isExosGroup = (k: string) => EXOS_GROUPS.some((g) => g.k === k);
 
 /** Gruptaki hareket (aynı ad iki modülde olabilir: Glute Bridge Marching) */
