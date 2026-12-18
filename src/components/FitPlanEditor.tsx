@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { FitTracker } from '@/components/FitTracker';
 import { Btn, Card, Chip, Field, H2, Row, Segmented, Sub } from '@/components/ui';
 import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
-import { doseOf, EXOS_CATS, EXOS_GROUPS, exosOf, isExosGroup } from '@/data/exos';
+import { doseOf, roleOf, EXOS_CATS, EXOS_GROUPS, exosOf, isExosGroup } from '@/data/exos';
 import { FitDay, FitItem, useFitPlan } from '@/data/fitness';
 import { newItemId } from '@/data/program';
 import { supabase, trError } from '@/lib/supabase';
@@ -159,7 +159,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                       if (!x) return null;
                       return (
                         <>
-                          <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[x.tr !== e ? x.tr : null, doseOf(x) || null].filter(Boolean).join(' · ')}</Text>
+                          <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[roleOf(x) || null, x.tr !== e ? x.tr : null, doseOf(x) || null].filter(Boolean).join(' · ')}</Text>
                           {x.steps.length > 2 ? x.steps.map((st) => <Text key={st} style={{ fontFamily: F.r, fontSize: 12, color: C.text2 }}>• {st}</Text>) : null}
                         </>
                       );
