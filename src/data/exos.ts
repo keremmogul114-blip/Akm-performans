@@ -1,4 +1,4 @@
-// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…056, Movement Skills EXOS-MS-001…044, Movement Based Program Design EXOS-MBD-001…044,
+// EXOS hareketleri: antrenörün verdiği listelerden (Pillar Prep EXOS-PP-001…024, Movement Prep EXOS-MP-001…070, Plyometrics EXOS-PLY-001…056, Movement Skills EXOS-MS-001…044, Movement Based Program Design EXOS-MBD-001…085,
 // Medicine Ball EXOS-MB-001…030, Energy Systems Development EXOS-ESD-001…005, Regeneration EXOS-REG-001…007).
 // steps: kaynakta yazan uygulama/protokol satırları (ESD, Regeneration)..
 // Yalnız kaynakta yazan bilgi tutulur: "Kaynakta belirtilmemiş" / "Doğrulanamıyor" olan alanlar alınmadı.
@@ -298,8 +298,9 @@ const REG: Row[] = [
 
 // Movement Based Program Design (EXOS-MBD-…): alt kategorinin rol eki (Primary / Secondary / Complementary / Accessory) sub'da kalır, grup ana örüntüye göre
 const MBD17 = 'Movement Based Program Design Practicals 17.pdf', MBD19 = 'Programming within Movement Based Program Design Presentation 19.pdf';
-const UPH = 'Upper Body Push - Horizontal', ULH = 'Upper Body Pull - Horizontal', UPV = 'Upper Body Push - Vertical', ULV = 'Upper Body Pull - Vertical', LBP = 'Lower Body Push';
-const CAB = ['Cable'], KB = ['Kettlebell'], DB = ['Dumbbell'], P17 = [MBD17, PH1];
+const UPH = 'Upper Body Push - Horizontal', ULH = 'Upper Body Pull - Horizontal', UPV = 'Upper Body Push - Vertical', ULV = 'Upper Body Pull - Vertical', LBP = 'Lower Body Push', LBL = 'Lower Body Pull',
+  RST = 'Rotational - Stability', RPR = 'Rotational - Propulsive';
+const CAB = ['Cable'], CABBAR = ['Cable', 'Cable Bar'], KB = ['Kettlebell'], DB = ['Dumbbell'], P17 = [MBD17, PH1];
 const MBD: Row[] = [
   ['001', UPH, 'Chest Press - Reverse Lunge to Single Leg Stance 1 Arm Cable Ipsi', "Geriye Lunge'dan Tek Bacak Duruşa Tek Kol Ipsilateral Cable Chest Press", '', 'Upper Body Push / Horizontal / 1 Arm / Reverse Lunge to Single Leg Stance', CAB, P17],
   ['002', UPH + ' (Primary)', 'Bench Press - BB', 'Barbell Bench Press', 'Ana yatay itiş kuvveti (Primary)', 'Upper Body Push / Horizontal / 2 Arm', ['Barbell', 'Bench'], [MBD19]],
@@ -344,7 +345,47 @@ const MBD: Row[] = [
   ['041', LBP, 'Split Squat - 1 Arm KB Racked Contralateral', 'Tek Kol Kontralateral Kettlebell Rack Split Squat', '', 'Lower Body Push / 1 Leg Emphasis', KB, [MBD17]],
   ['042', LBP, 'Split Squat - 1 Arm KB Racked Ipsilateral w/ Free Arm Driver', 'Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Rack Split Squat', '', 'Lower Body Push / 1 Leg Emphasis', KB, [MBD17]],
   ['043', LBP, 'Split Squat - 1 Arm KB Suitcase Carry Ipsilateral w/ Free Arm Driver', 'Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Suitcase Carry Split Squat', '', 'Lower Body Push / 1 Leg Emphasis', KB, [MBD17]],
-  ['044', LBP, 'Split Squat - w/ Crossbody Rotation Medicine Ball Ipsilateral (Can be plate, 1 DB/KB 2 hands, etc.)', 'Çapraz Vücut Rotasyonlu Ipsilateral Sağlık Topu Split Squat', '', 'Lower Body Push / 1 Leg Emphasis / Rotation', ['Medicine Ball', 'Plate', 'Dumbbell', 'Kettlebell'], [MBD17]],
+  ['044', LBP, 'Split Squat - w/ Crossbody Rotation Medicine Ball Ipsilateral (Can be plate, 1 DB/KB 2 hands, etc.)', 'Çapraz Vücut Rotasyonlu Ipsilateral Sağlık Topu Split Squat', '', 'Lower Body Push / 1 Leg Emphasis / Rotation', ['Medicine Ball', 'Plate', 'Dumbbell', 'Kettlebell'], [MBD17]],  ['045', LBP, "Reverse Lunge - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver", "Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Rack Geriye Lunge", "", "Lower Body Push / 1 Leg Emphasis", KB, [MBD17]],
+  ['046', LBP, "Forward Lunge - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver", "Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Rack İleri Lunge", "", "Lower Body Push / 1 Leg Emphasis", KB, [MBD17]],
+  ['047', LBP, "Lateral Squat - w/ Crossbody Rotation Medicine Ball Ipsilateral (Can be plate, 1 DB/KB 2 hands, etc.)", "Çapraz Vücut Rotasyonlu Ipsilateral Sağlık Topu Yanal Squat", "", "Lower Body Push / Lateral / Rotation", ['Medicine Ball', 'Plate', 'Dumbbell', 'Kettlebell'], [MBD17]],
+  ['048', LBP, "Lateral Squat - 1 Arm KB Racked Ipsilateral w/ Free Arm Driver", "Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Rack Yanal Squat", "", "Lower Body Push / Lateral", KB, [MBD17]],
+  ['049', LBP, "Lateral Squat - 1 Arm KB Contralateral w/ Free Arm Driver", "Serbest Kol Yönlendirmeli Tek Kol Kontralateral Kettlebell Yanal Squat", "", "Lower Body Push / Lateral", KB, [MBD17]],
+  ['050', LBP, "Lateral Lunge - 1 Arm KB Contralateral w/ Free Arm Driver", "Serbest Kol Yönlendirmeli Tek Kol Kontralateral Kettlebell Yanal Lunge", "", "Lower Body Push / Lateral", KB, [MBD17]],
+  ['051', LBP, "Lateral Lunge - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver", "Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Rack Yanal Lunge", "", "Lower Body Push / Lateral", KB, [MBD17]],
+  ['052', LBP, "Goblet Squat", "Goblet Squat", "", "Lower Body Push / 2 Leg Emphasis", ['Kettlebell', 'Dumbbell'], [MBD17]],
+  ['053', LBP, "Goblet Squat - Staggered Stance (**emphasize rotation)", "Asimetrik Duruşta Goblet Squat (Rotasyon Vurgulu)", "", "Lower Body Push / Staggered Stance / Rotation", ['Kettlebell', 'Dumbbell'], [MBD17]],
+  ['054', LBP, "Front Squat - 1 Arm KB Racked", "Tek Kol Kettlebell Rack Front Squat", "", "Lower Body Push / 2 Leg Emphasis", KB, [MBD17]],
+  ['055', LBP, "Front Squat - Staggered Stance 1 Arm KB Racked Ipsilateral (**emphasize rotation)", "Asimetrik Duruşta Tek Kol Ipsilateral Kettlebell Rack Front Squat (Rotasyon Vurgulu)", "", "Lower Body Push / Staggered Stance / Rotation", KB, [MBD17]],
+  ['056', LBP, "Step Up - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver", "Serbest Kol Yönlendirmeli Tek Kol Ipsilateral Kettlebell Rack Step Up", "", "Lower Body Push / 1 Leg Emphasis", ['Kettlebell', 'Box'], [MBD17]],
+  ['057', LBP + ' (Primary)', "Front Squat - BB", "Barbell Front Squat", "Ana alt gövde itiş kuvveti (Primary)", "Lower Body Push / Knee Dominant / 2 Leg", ['Barbell'], [MBD19]],
+  ['058', LBP + ' (Secondary)', "Reverse Lunge - Racked KB Ipsilateral", "Ipsilateral Kettlebell Rack Geriye Lunge", "İkincil tek taraflı alt gövde itiş kuvveti (Secondary)", "Lower Body Push / 1 Leg", KB, [MBD19]],
+  ['059', LBP + ' (Complementary)', "Quad/Hip-Flexor Stretch 1/2 Kneeling RFE w/ Rotation", "Yarım Diz Çökmüş (Arka Ayak Yükseltilmiş) Rotasyonlu Kuadriseps/Kalça Fleksörü Esnetme", "Alt gövde itiş hareketini destekleyen mobilite (Complementary)", "Mobility / Hip Flexor", ['Bench / Box'], [MBD19]],
+  ['060', LBP + ' (Accessory)', "Leg Extensions", "Leg Extensions", "Alt gövde itişi destekleyen bölgesel aksesuar çalışma (Accessory)", "Lower Body Push / Knee Dominant / Accessory", ['Machine'], [MBD19]],
+  ['061', LBL, "Glute Bridge - 1 Leg 1 Arm Core Activation Contralateral w/ Free Arm Driver", "Serbest Kol Yönlendirmeli Tek Bacak Tek Kol Kontralateral Kalça Köprüsü (Core Aktivasyonu)", "", "Lower Body Pull / Hip Dominant / 1 Leg", [], [MBD17]],
+  ['062', LBL, "Glute Bridge - 1 Leg w/ Arm Bar - Supine 1 Arm Ipsilateral", "Sırtüstü Tek Kol Ipsilateral Arm Bar ile Tek Bacak Kalça Köprüsü", "", "Lower Body Pull / Hip Dominant / 1 Leg", KB, [MBD17]],
+  ['063', LBL, "RDL - 1 Arm KB", "Tek Kol Kettlebell RDL (Romanian Deadlift)", "", "Lower Body Pull / Hip Dominant", KB, [MBD17]],
+  ['064', LBL, "RDL - Staggered Stance 1 Arm KB Contralateral w/ Free Arm Driver (**emphasize rotation)", "Asimetrik Duruşta Serbest Kol Yönlendirmeli Tek Kol Kontralateral Kettlebell RDL (Rotasyon Vurgulu)", "", "Lower Body Pull / Hip Dominant / Rotation", KB, [MBD17]],
+  ['065', LBL, "RDL to Row - Staggered Stance to Single Leg Stance 1 Arm Cable Contralateral", "Asimetrik Duruştan Tek Bacak Duruşa Tek Kol Kontralateral Cable RDL'den Row'a Geçiş", "", "Lower Body Pull / Upper Body Pull / 1 Leg", CAB, [PH1]],
+  ['066', LBL, "Deadlift - Staggered Stance 1 Arm KB Ipsilateral", "Asimetrik Duruşta Tek Kol Ipsilateral Kettlebell Deadlift", "", "Lower Body Pull / Hip Dominant / Staggered Stance", KB, [PH1]],
+  ['067', LBL, "Deadlift - Staggered stance 1 Arm KB Contralateral (**emphasize rotation)", "Asimetrik Duruşta Tek Kol Kontralateral Kettlebell Deadlift (Rotasyon Vurgulu)", "", "Lower Body Pull / Hip Dominant / Staggered Stance / Rotation", KB, [PH1]],
+  ['068', LBL, "Deadlift - Staggered Stance Hex Bar", "Asimetrik Duruşta Hex Bar Deadlift", "", "Lower Body Pull / Hip Dominant / Staggered Stance", ['Hex Bar'], [PH1]],
+  ['069', LBL, "Swing - 1 Arm KB", "Tek Kol Kettlebell Swing", "", "Lower Body Pull / Hip Dominant / 1 Arm", KB, [PH1]],
+  ['070', LBL, "Swing - Staggered 1 Arm KB Contralateral", "Asimetrik Duruşta Tek Kol Kontralateral Kettlebell Swing", "", "Lower Body Pull / Hip Dominant / Staggered Stance", KB, [PH1]],
+  ['071', LBL, "Swing - Staggered 1 Arm KB Suitcase Swing Ipsilateral", "Asimetrik Duruşta Tek Kol Ipsilateral Kettlebell Suitcase Swing", "", "Lower Body Pull / Hip Dominant / Staggered Stance", KB, [PH1]],
+  ['072', LBL + ' (Primary)', "Deadlift - Trap Bar", "Trap Bar Deadlift", "Ana alt gövde çekiş kuvveti (Primary)", "Lower Body Pull / Hip Dominant / 2 Leg", ['Trap Bar'], [MBD19]],
+  ['073', LBL + ' (Secondary)', "RDL - 1 Leg 1 Arm KB Contralateral (Vasso)", "Tek Bacak Tek Kol Kontralateral Kettlebell RDL", "İkincil tek bacak alt gövde çekiş kuvveti (Secondary)", "Lower Body Pull / Hip Dominant / 1 Leg", KB, [MBD19]],
+  ['074', LBL + ' (Complementary)', "Hamstring Stretch - Bent Leg", "Bükülü Bacak Hamstring Esnetme", "Alt gövde çekişi destekleyen mobilite (Complementary)", "Mobility / Hamstring", [], [MBD19]],
+  ['075', LBL + ' (Accessory)', "T-Hip Mobility (Vasso)", "T-Kalça Mobilitesi", "Alt gövde çekişi destekleyen aksesuar/mobilite çalışması (Accessory)", "Hip Mobility", [], [MBD19]],
+  ['076', RST, "Stability Chop - Half Kneeling Cable (Bar) (**anti rotation)", "Yarım Diz Çökmüş Cable (Bar) Stability Chop (Anti-Rotasyon)", "Rotasyonel stabilite ve anti-rotasyon kontrolü", "Rotational / Stability / Anti-Rotation", CABBAR, [PH1]],
+  ['077', RST, "Stability Lift - Half Kneeling Cable (Bar)", "Yarım Diz Çökmüş Cable (Bar) Stability Lift", "Rotasyonel stabilite", "Rotational / Stability", CABBAR, P17],
+  ['078', RST, "Stability Lift - Half Kneeling Cable (Bar) Inside to Outside (**emphasize rotation across midline)", "Yarım Diz Çökmüş İçten Dışa Cable (Bar) Stability Lift (Orta Hat Çapraz Rotasyon Vurgulu)", "Orta hat boyunca rotasyonel stabilite", "Rotational / Stability / Across Midline", CABBAR, P17],
+  ['079', RST, "Stability Lift - Half Kneeling Cable (Bar) Rear Foot Elevated Inside to Outside (**emphasize rotation across midline)", "Yarım Diz Çökmüş Arka Ayak Yükseltilmiş İçten Dışa Cable (Bar) Stability Lift (Rotasyon Vurgulu)", "Orta hat boyunca rotasyonel stabilite", "Rotational / Stability / Across Midline", CABBAR, P17],
+  ['080', RST, "Stability Lift - Half Kneeling Cable (Bar) 180 Degree (**emphasize rotation across midline)", "Yarım Diz Çökmüş 180 Derece Cable (Bar) Stability Lift (Rotasyon Vurgulu)", "Orta hat boyunca 180 derece rotasyonel stabilite", "Rotational / Stability / 180 Degree", CABBAR, P17],
+  ['081', RST, "Stability Lift - Half Kneeling Cable (Bar) 180 Degree, Rear Foot Elevated (**emphasize rotation across midline)", "Yarım Diz Çökmüş Arka Ayak Yükseltilmiş 180 Derece Cable (Bar) Stability Lift (Rotasyon Vurgulu)", "Orta hat boyunca 180 derece rotasyonel stabilite", "Rotational / Stability / 180 Degree", CABBAR, P17],
+  ['082', RPR, "Rotational Chop - Standing Cable (Rope)", "Ayakta Cable (Halat) Rotational Chop", "İtici/patlayıcı rotasyonel kuvvet", "Rotational / Propulsive / Diagonal", ['Cable', 'Rope'], [PH1]],
+  ['083', RPR, "Rotational Lift - Standing Cable (Rope)", "Ayakta Cable (Halat) Rotational Lift", "İtici/patlayıcı rotasyonel kuvvet", "Rotational / Propulsive / Diagonal", ['Cable', 'Rope'], [PH1]],
+  ['084', RPR, "Rotational Row - Standing 1 Arm Cable", "Ayakta Tek Kol Cable Rotational Row", "İtici/patlayıcı rotasyonel çekiş kuvveti", "Rotational / Propulsive / Horizontal", CAB, [PH1]],
+  ['085', RPR, "Rotational Push-Pull - Staggered Stance Cable", "Asimetrik Duruşta Cable Rotational Push-Pull", "İtici/patlayıcı rotasyonel itiş-çekiş kuvveti", "Rotational / Propulsive / Horizontal", CAB, [PH1]],
 ];
 
 // Editör grubu: PP/MP/PLY alt kategoriye göre; Medicine Ball kaynaktaki hareket tipinin ilk kelimesine (Linear / Rotational) göre;
@@ -355,7 +396,7 @@ const SUB_KEY: Record<string, string> = {
   [LV]: 'PLY_LinV', [LH]: 'PLY_LinH', [TV]: 'PLY_LatV', [TH]: 'PLY_LatH', [LM]: 'PLY_LatMed', [D45]: 'PLY_45',
   [LFN]: 'PLY_LinF', [LFA]: 'PLY_LinF', [MFN]: 'PLY_MultiF', [MFA]: 'PLY_MultiF', [ASA]: 'PLY_Abs', [MPP]: 'PLY_Ment',
   [APN]: 'MS_AccPre', [ARX]: 'MS_AccRx', [SPN]: 'MS_AbsPre', [SRX]: 'MS_AbsRx', [SAP]: 'MS_AbsApp',
-  [UPH]: 'MBD_PushH', [ULH]: 'MBD_PullH', [UPV]: 'MBD_PushV', [ULV]: 'MBD_PullV', [LBP]: 'MBD_LowPush',
+  [UPH]: 'MBD_PushH', [ULH]: 'MBD_PullH', [UPV]: 'MBD_PushV', [ULV]: 'MBD_PullV', [LBP]: 'MBD_LowPush', [LBL]: 'MBD_LowPull', [RST]: 'MBD_RotStab', [RPR]: 'MBD_RotProp',
   [SCN]: 'MS_ShNR', [SCR]: 'MS_ShRx', [CRN]: 'MS_CrNR', [CRR]: 'MS_CrRx', [CLS]: 'MS_Closed',
   'Neural Session': 'REG_Neural', 'Mechanical Session': 'REG_Mech', 'Metabolic Session': 'REG_Meta',
 };
@@ -407,6 +448,9 @@ export const EXOS_GROUPS: { k: string; cat: ExosCat; l: string }[] = [
   { k: 'MBD_PushV', cat: 'Movement Based Program Design', l: 'Üst gövde itiş · dikey' },
   { k: 'MBD_PullV', cat: 'Movement Based Program Design', l: 'Üst gövde çekiş · dikey' },
   { k: 'MBD_LowPush', cat: 'Movement Based Program Design', l: 'Alt gövde itiş' },
+  { k: 'MBD_LowPull', cat: 'Movement Based Program Design', l: 'Alt gövde çekiş' },
+  { k: 'MBD_RotStab', cat: 'Movement Based Program Design', l: 'Rotasyonel · stabilite' },
+  { k: 'MBD_RotProp', cat: 'Movement Based Program Design', l: 'Rotasyonel · itici' },
   { k: 'MB_Lin', cat: 'Medicine Ball', l: 'Doğrusal' },
   { k: 'MB_Rot', cat: 'Medicine Ball', l: 'Rotasyonel' },
   { k: 'ESD_Green', cat: 'ESD', l: 'Yeşil bölge' },
