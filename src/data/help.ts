@@ -71,6 +71,17 @@ export const HELP: Record<string, Help> = {
     ],
     tips: ['Sezon planında dönem tanımladıysan üstteki şerit hangi dönemde olduğunu gösterir.'],
   },
+  '/panel': {
+    title: 'Ana Sayfa',
+    intro: 'Günün özeti, hızlı işlemler ve senden bekleyen işler tek ekranda.',
+    steps: [
+      'Üstteki kutular: aktif sporcu, bugün durum bildiren, bugünkü randevu ve takip gerektiren iş sayısı. Kutuya dokununca ilgili sayfa açılır.',
+      'Hızlı işlemler: program oluştur, sporcu ekle, test sonucu gir, Tanita verisi ekle, mesaj yaz, randevu ve paket.',
+      'İşlem merkezi: onay bekleyen kayıt, yeni ağrı/sakatlık, kulüp raporunda ağrı, biten paket, programı olmayan sporcu, eksik profil, okunmamış mesaj. Satıra dokununca ilgili yere gider.',
+      'Son işlemlerin: girdiğin program, test, Tanita, mesaj ve 3P kayıtları; en yenisi üstte.',
+    ],
+    tips: ['Menü 5 bölümdür: Ana Sayfa, Sporcular, Antrenman, Performans, İletişim ve Yönetim. Bölümün alt sayfaları başlığın altındaki sekmelerdedir.'],
+  },
   '/program-olustur': {
     title: 'Antrenman programı oluştur',
     intro: 'Tek sporcuya salon programı yazdığın yer.',

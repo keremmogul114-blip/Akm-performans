@@ -24,7 +24,7 @@ export default function Login() {
   const [forgot, setForgot] = useState(false);
 
   if (role === 'sporcu') return <Redirect href="/ana" />;
-  if (role === 'antrenor') return <Redirect href="/antrenman" />;
+  if (role === 'antrenor') return <Redirect href="/panel" />;
   if (role === 'veli') return <Redirect href="/cocugum" />;
 
   const login = async () => {
@@ -36,7 +36,7 @@ export default function Login() {
   };
   const demo = (r: 'sporcu' | 'antrenor') => {
     startDemo(r);
-    router.replace(r === 'sporcu' ? '/ana' : '/sporcular');
+    router.replace(r === 'sporcu' ? '/ana' : '/panel');
   };
 
   const input = {

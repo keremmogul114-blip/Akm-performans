@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Norm } from '@/data/mock';
 import { HelpButton } from '@/components/Help';
+import { SectionTabs } from '@/components/kit';
+import { sectionOf } from '@/data/tabs';
 import { C, F, WIDE } from '@/theme';
 
 export function useWide() {
@@ -35,6 +37,7 @@ export function Screen({ title, sub, right, back, children, maxWidth = 720, dark
           <HelpButton dark={dark} />
           {right}
         </View>
+        <SectionNav maxWidth={maxWidth} />
       </View>
       <View style={{ width: '100%', maxWidth: maxWidth + (wide ? 64 : 40), alignSelf: wide ? 'flex-start' : 'center', paddingHorizontal: wide ? 32 : 20, paddingTop: 16, gap: 12 }}>
         {children}
@@ -216,6 +219,19 @@ export function Segmented<T extends string>({ items, value, onChange }: { items:
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+// Antrenör menü bölümünün alt sayfaları: başlığın altında sekme olarak (bölümde tek sayfa varsa görünmez)
+function SectionNav({ maxWidth }: { maxWidth: number }) {
+  const path = usePathname();
+  const wide = useWide();
+  const sec = sectionOf(path);
+  if (!sec || sec.items.length < 2) return null;
+  return (
+    <View style={{ width: '100%', maxWidth, alignSelf: wide ? 'flex-start' : 'center', marginTop: 12 }}>
+      <SectionTabs items={sec.items} current={path} />
     </View>
   );
 }

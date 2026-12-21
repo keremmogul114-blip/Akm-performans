@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
 
 const PAGES: Record<string, string[]> = {
-  antrenor: ['/sporcular', '/dongu', '/program-yaz', '/hareketler', '/sezon', '/takvim', '/yoklama', '/gps-yukle', '/danisanlar', '/fitness-yaz',
+  antrenor: ['/panel', '/sporcular', '/antrenman', '/program-olustur', '/tanita', '/dongu', '/program-yaz', '/hareketler', '/sezon', '/takvim', '/yoklama', '/gps-yukle', '/danisanlar', '/fitness-yaz',
     '/test-girisi', '/normlar', '/cmj', '/takip', '/gelen-kutusu'],
   sporcu: ['/ana', '/program', '/testler', '/durum', '/takibim', '/mesajlar', '/kulup', '/gps', '/fitness', '/saglik', '/paketim'],
   veli: ['/cocugum', '/odemeler'],

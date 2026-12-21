@@ -1,0 +1,146 @@
+// Ortak tasarım bileşenleri (UX yeniden tasarım, Faz 2): bildirim, sayı kartı, hızlı işlem, boş durum,
+// gönderilmeyi bekleyen kayıt göstergesi, bölüm sekmeleri ve adım çubuğu. Renk tek başına anlam taşımaz: her durumda ikon + metin var.
+import { Href, router } from 'expo-router';
+import { ReactNode, useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { Icon, IconName } from '@/components/Icon';
+import { subscribe } from '@/lib/offline';
+import { C, F } from '@/theme';
+
+/* ───────── Bildirim (bilgi / uyarı / başarı / hata) ───────── */
+export type Tone = 'info' | 'warn' | 'ok' | 'bad';
+const TONE: Record<Tone, { bg: string; fg: string; mark: string; a11y: string }> = {
+  info: { bg: C.bg, fg: C.text2, mark: 'i', a11y: 'Bilgi' },
+  warn: { bg: C.warnBg, fg: C.warn, mark: '!', a11y: 'Uyarı' },
+  ok: { bg: C.greenLight, fg: C.greenDark, mark: '✓', a11y: 'Tamam' },
+  bad: { bg: C.badBg, fg: C.bad, mark: '×', a11y: 'Hata' },
+};
+export function Notice({ tone = 'info', title, children, action }: { tone?: Tone; title?: string; children?: ReactNode; action?: ReactNode }) {
+  const t = TONE[tone];
+  return (
+    <View accessibilityRole={tone === 'bad' || tone === 'warn' ? 'alert' : undefined}
+      style={{ flexDirection: 'row', gap: 10, backgroundColor: t.bg, borderRadius: 12, padding: 12, alignItems: 'flex-start' }}>
+      <View accessibilityLabel={t.a11y} style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: t.fg, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+        <Text style={{ fontFamily: F.b, fontSize: 12, color: t.fg }}>{t.mark}</Text>
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        {title ? <Text style={{ fontFamily: F.b, fontSize: 14, color: t.fg }}>{title}</Text> : null}
+        {typeof children === 'string' ? <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: t.fg }}>{children}</Text> : children}
+        {action}
+      </View>
+    </View>
+  );
+}
+
+/* ───────── Sayı kartı ───────── */
+export function StatTile({ label, value, sub, tone, onPress }: { label: string; value: string; sub?: string; tone?: Tone; onPress?: () => void }) {
+  const fg = tone ? TONE[tone].fg : C.text;
+  const body = (
+    <>
+      <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}>{label}</Text>
+      <Text style={{ fontFamily: F.h, fontSize: 26, color: fg }}>{value}</Text>
+      {sub ? <Text style={{ fontFamily: F.r, fontSize: 12, color: tone ? fg : C.text3 }}>{sub}</Text> : null}
+    </>
+  );
+  const style = { flexGrow: 1, flexBasis: 150, minHeight: 92, backgroundColor: C.white, borderRadius: 16, padding: 14, gap: 2, borderWidth: 1, borderColor: tone && tone !== 'info' ? TONE[tone].bg : C.border2 } as const;
+  return onPress
+    ? <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}${sub ? `, ${sub}` : ''}`} onPress={onPress} style={({ pressed }) => [style, { opacity: pressed ? 0.7 : 1 }]}>{body}</Pressable>
+    : <View accessible accessibilityLabel={`${label}: ${value}${sub ? `, ${sub}` : ''}`} style={style}>{body}</View>;
+}
+
+/* ───────── Hızlı işlem düğmesi ───────── */
+export function QuickAction({ icon, label, href, onPress }: { icon: IconName; label: string; href?: string; onPress?: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress ?? (() => href && router.push(href as Href))}
+      style={({ pressed }) => ({ flexGrow: 1, flexBasis: 140, minHeight: 72, borderRadius: 14, borderWidth: 1, borderColor: C.border2, backgroundColor: pressed ? C.greenLight : C.white,
+        padding: 12, gap: 6, justifyContent: 'center' })}>
+      <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={18} color={C.green} />
+      </View>
+      <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/* ───────── Liste satırı (işlem merkezi, son işlemler) ───────── */
+export function ListRow({ title, sub, tone, onPress, right }: { title: string; sub?: string; tone?: Tone; onPress?: () => void; right?: string }) {
+  const mark = tone ? TONE[tone] : null;
+  const inner = (
+    <>
+      {mark ? <View accessibilityLabel={mark.a11y} style={{ width: 8, alignSelf: 'stretch', borderRadius: 4, backgroundColor: mark.fg }} /> : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{title}</Text>
+        {sub ? <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.text3 }}>{sub}</Text> : null}
+      </View>
+      {right ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}>{right}</Text> : null}
+      {onPress ? <Icon name="chevron" size={16} color={C.text4} /> : null}
+    </>
+  );
+  const style = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, minHeight: 52, paddingVertical: 8, borderTopWidth: 1, borderColor: C.border3 };
+  return onPress
+    ? <Pressable accessibilityRole="button" accessibilityLabel={[title, sub].filter(Boolean).join(', ')} onPress={onPress} style={({ pressed }) => [style, { opacity: pressed ? 0.6 : 1 }]}>{inner}</Pressable>
+    : <View style={style}>{inner}</View>;
+}
+
+/* ───────── Boş durum ───────── */
+export function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
+  return (
+    <View style={{ alignItems: 'center', gap: 8, paddingVertical: 14 }}>
+      <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text3, textAlign: 'center' }}>{text}</Text>
+      {action}
+    </View>
+  );
+}
+
+/* ───────── Gönderilmeyi bekleyen kayıt göstergesi ───────── */
+export function useSyncState() {
+  const [s, setS] = useState({ n: 0, failed: 0, online: true });
+  useEffect(() => subscribe((x) => setS({ n: x.ops.length, failed: x.failed.length, online: x.online })), []);
+  return s;
+}
+export function SyncBadge() {
+  const s = useSyncState();
+  if (!s.n && !s.failed && s.online) return null;
+  const tone: Tone = s.failed ? 'bad' : 'warn';
+  const t = s.failed ? `${s.failed} kayıt gönderilemedi` : s.n ? `${s.n} kayıt gönderilmeyi bekliyor${s.online ? '' : ' (internet yok)'}` : 'İnternet yok';
+  return <Notice tone={tone}>{t}</Notice>;
+}
+
+/* ───────── Bölüm sekmeleri (menü bölümünün alt sayfaları) ───────── */
+export type Section = { label: string; href: string };
+export function SectionTabs({ items, current }: { items: Section[]; current: string }) {
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {items.map((it) => {
+        const on = it.href === current;
+        return (
+          <Pressable key={it.href} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={it.label}
+            onPress={() => !on && router.replace(it.href as Href)}
+            style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.green : C.white }}>
+            <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.text2 }}>{it.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/* ───────── Adım çubuğu ───────── */
+export function Stepper({ steps, current, onPick }: { steps: string[]; current: number; onPick?: (i: number) => void }) {
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+      {steps.map((s, i) => {
+        const on = i === current, done = i < current;
+        return (
+          <Pressable key={s} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${i + 1}. adım: ${s}${done ? ', tamamlandı' : ''}`}
+            onPress={() => onPick?.(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 10, borderRadius: 20,
+              backgroundColor: on ? C.green : done ? C.greenLight : C.white, borderWidth: 1, borderColor: on || done ? C.green : C.border2 }}>
+            <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.green }}>{done ? '✓' : i + 1}</Text>
+            <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.white : C.text2 }}>{s}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}

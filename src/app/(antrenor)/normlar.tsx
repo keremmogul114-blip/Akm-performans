@@ -2,8 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
-import { Btn, Card, Chip, H2, Row, Screen, Segmented, Sub, SubTabs } from '@/components/ui';
-import { C_TEST_TABS } from '@/data/tabs';
+import { Btn, Card, Chip, H2, Row, Screen, Segmented, Sub } from '@/components/ui';
 import { clearNormCache, LEVELS, NormRow, suggest } from '@/data/norms';
 import { catLabel, sectionOf, SECTIONS, TEST_CATALOG } from '@/data/tests';
 import { supabase, trError } from '@/lib/supabase';
@@ -81,7 +80,6 @@ export default function Normlar() {
   const has = new Set((all ?? []).map((r) => r.test_key));
   return (
     <Screen title="Test normları" sub="Her sonuç yaşa ve cinsiyete göre Çok iyi · İyi · Ortalama · Ort. altı · Zayıf olarak etiketlenir" maxWidth={1000}>
-      <SubTabs items={C_TEST_TABS} />
       <Segmented items={SECTIONS.map((x) => ({ k: x.k, l: x.l }))} value={sectionOf(cat)} onChange={(k) => pickCat(SECTIONS.find((x) => x.k === k)!.cats[0])} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {SECTIONS.find((x) => x.k === sectionOf(cat))!.cats.map((c) => <Chip key={c} text={catLabel(c)} on={cat === c} onPress={() => pickCat(c)} />)}

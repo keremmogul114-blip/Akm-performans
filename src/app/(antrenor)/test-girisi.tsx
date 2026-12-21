@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { GroupPicker } from '@/components/GroupPicker';
-import { Btn, Card, Chip, Field, Row, Screen, Segmented, Sub, SubTabs } from '@/components/ui';
-import { C_TEST_TABS } from '@/data/tabs';
+import { Btn, Card, Chip, Field, Row, Screen, Segmented, Sub } from '@/components/ui';
 import { ATHLETES } from '@/data/mock';
 import { catLabel, SectionKey, SECTIONS, TEST_CATALOG } from '@/data/tests';
 import { todayKey, useStore } from '@/data/store';
@@ -95,7 +94,6 @@ export default function TestGirisi() {
 
   return (
     <Screen title="Test ve ölçüm girişi" sub="Ölçüm raporu ve antropometri bataryası" maxWidth={1200}>
-      <SubTabs items={C_TEST_TABS} />
       <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <View style={{ flexGrow: 1, flexBasis: 260 }}><GroupPicker value={group} onChange={setGroup} people={people.map((p) => p.group)} /></View>
         <View style={{ width: 150 }}>

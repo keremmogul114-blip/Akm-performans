@@ -7,12 +7,11 @@ import { Pressable, Text, View } from 'react-native';
 import { GroupPicker } from '@/components/GroupPicker';
 import { Avatar } from '@/components/Avatar';
 import { CmjPanel } from '@/components/CmjPanel';
-import { Card, Chip, H2, Pill, Row, Screen, Sub, SubTabs } from '@/components/ui';
+import { Card, Chip, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { groupLabel } from '@/data/groups';
 import { CmjDay, LEVEL_TEXT, teamCmj } from '@/data/fatigue';
 import { GROUPS } from '@/data/program';
 import { useStore } from '@/data/store';
-import { C_TEST_TABS } from '@/data/tabs';
 import { addDays, today } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
@@ -47,7 +46,6 @@ export default function CmjCoach() {
 
   return (
     <Screen title="CMJ yorgunluk kontrolü" sub="Sıçrama yüksekliği kişisel ortalamanın %5 altı dikkat, %10 altı yorgun" maxWidth={1000}>
-      <SubTabs items={C_TEST_TABS} />
       {demo ? <Card><Sub style={{ fontSize: 14 }}>Örnek modda ölçüm yapılamaz.</Sub></Card> : (
         <>
           <GroupPicker value={group} onChange={(g) => { setGroup(g); setSel(null); }} people={people.map((p) => p.team_group)} />
