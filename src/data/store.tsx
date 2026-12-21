@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 import { ME } from '@/data/mock';
-import { clearDataCache } from '@/lib/netcache';
+import { clearDataCache, setNetToken } from '@/lib/netcache';
 import { write } from '@/lib/offline';
 import { Profile, supabase, trError } from '@/lib/supabase';
 
@@ -101,8 +101,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((raw) => { if (raw) setLocal({ ...initial, ...JSON.parse(raw) }); })
       .catch(() => {})
       .finally(() => setLoaded(true));
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthReady(true); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    supabase.auth.getSession().then(({ data }) => { setNetToken(data.session?.access_token ?? null); setSession(data.session); setAuthReady(true); });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setNetToken(s?.access_token ?? null); setSession(s); });
     return () => sub.subscription.unsubscribe();
   }, []);
 

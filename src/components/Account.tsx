@@ -161,6 +161,7 @@ export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: Reac
 
       <View style={{ gap: 4 }}>
         <Btn title="Çıkış yap" kind="ghost" onPress={exit} icon={<Icon name="logout" size={18} color={C.text} />} />
+        <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text2, textAlign: 'center' }}>Sürüm: {(process.env.EXPO_PUBLIC_BUILD ?? 'yerel').slice(0, 7)}</Text>
       </View>
     </Screen>
   );

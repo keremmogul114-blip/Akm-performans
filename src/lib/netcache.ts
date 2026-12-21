@@ -29,7 +29,10 @@ const keyOf = (method: string, url: string, uid: string, h: Headers) =>
 // Oturum anahtarı okunamadığında (kilit zaman aşımı vb.) istemci isteği herkese açık anahtarla gönderir ve sunucu
 // "permission denied" (401) döner. Bu durumda cihazda kayıtlı geçerli oturum anahtarını kullan.
 const AUTH_KEY = 'sb-dnormylfnhyefgbtouwx-auth-token';
+let memToken: string | null = null; // açık oturumun anahtarı (store.tsx günceller)
+export const setNetToken = (t: string | null) => { memToken = t; };
 async function storedToken(): Promise<string | null> {
+  if (memToken) return memToken;
   try {
     const raw = await AsyncStorage.getItem(AUTH_KEY);
     if (!raw) return null;

@@ -28,6 +28,7 @@ jobs:
         run: npx expo export --platform web --output-dir dist
         env:
           EXPO_BASE_URL: /${{ github.event.repository.name }}
+          EXPO_PUBLIC_BUILD: ${{ github.sha }}
       - name: GitHub Pages ayarları
         run: |
           touch dist/.nojekyll
