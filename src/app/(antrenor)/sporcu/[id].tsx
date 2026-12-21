@@ -11,6 +11,7 @@ import { AthleteMatches } from '@/components/AthleteMatches';
 import { BodyCompCard } from '@/components/BodyCompCard';
 import { DevProfileView } from '@/components/DevProfile';
 import { InjuryPanel } from '@/components/Injuries';
+import { AnalysisCard, SkillGate, ThreePCard } from '@/components/ExosDecision';
 import { HealthPanel } from '@/components/HealthPanel';
 import { ProgressShare } from '@/components/ProgressShare';
 import { ParentInvite } from '@/components/ParentInvite';
@@ -170,6 +171,10 @@ export default function SporcuDetay() {
       <Btn title="Tanita ölçümü ekle / dosya aktar" kind="ghost" onPress={() => router.push({ pathname: '/tanita', params: { a: p.id } })} />
 
       <ResetPassword id={p.id} name={p.full_name} />
+
+      <AnalysisCard athleteId={p.id} tests={testRows.slice(0, 6).map(({ c, last }) => `${c.name} ${String(last!.value).replace('.', ',')} ${c.unit}`).join(' · ')} />
+      <ThreePCard athleteId={p.id} />
+      <SkillGate athleteId={p.id} />
 
       <InjuryPanel athleteId={p.id} coach />
 

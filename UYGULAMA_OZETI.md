@@ -64,6 +64,12 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 
 ---
 
+## EXOS karar destek (0026)
+- Program oluştur: faz seçimi (Temel / Hipertrofi / Kuvvet / Güç) → reçete (egzersiz sayısı, set, tekrar, %1RM, TUT, dinlenme); bölünme teması Total / Mixed / Upper-Lower; %1RM → tahmini 1RM'e göre kg; ters orantı uyarısı (şiddet yüksekken hacim/yoğunluk fazla).
+- ESD hesaplayıcı: Red Zone seçiliyken kaynaktaki Red Zone protokollerinin yoğunluk/süre sınırı aşılırsa uyarı.
+- Sporcu detay: Analiz kartı (antrenman yaşı, nitelikler, değerlendirme, yaşam/takvim + 21 gün kulüp yükü ve maç yoğunluğu uyarısı), 3P (Position–Pattern–Power) kartı, Step 1 → Step 2 beceri onayı.
+- Sporcu: dinlenme sayacı, uyku/beslenme hatırlatması, ağrı/sakatlıkta Pillar Prep sırası (yumuşak doku → mobilite → stabilite).
+
 ## Diğer özellikler
 - İnternetsiz çalışma: uygulama kabuğu önbellekte, kayıtlar internet gelince gönderilir (kayıt kuyruğu).
 - Kuvvet takibi: 1RM tahmini ve grafik.

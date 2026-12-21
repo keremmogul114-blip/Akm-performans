@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { FitTracker } from '@/components/FitTracker';
+import { AnalysisCard, RecoveryReminders, RestTimer, SkillGate } from '@/components/ExosDecision';
 import { ExosRegenCard } from '@/components/ExosRegenCard';
 import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
 import { currentWeek, dayVolume, FitLog, logKey, num, targetReps, useFitPlan, volumeOf } from '@/data/fitness';
@@ -102,6 +103,7 @@ export default function Fitness() {
                 {it.note ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.greenDark }}>{it.note}</Text> : null}
                 <ExerciseHelp name={it.exercise} indent={0} />
               </View>
+              {it.rest ? <RestTimer rest={it.rest} label={it.exercise} /> : null}
               <Row>
                 <Box label="Ağırlık (kg)" value={vals[it.id]?.w ?? ''} onChange={(t) => set(it.id, 'w', t)} a11y={`${it.exercise} ağırlık`} />
                 <Box label="Toplam tekrar" value={vals[it.id]?.r ?? ''} onChange={(t) => set(it.id, 'r', t)} a11y={`${it.exercise} toplam tekrar`} ph={tr ? `ör. ${tr}` : '—'} />
@@ -120,10 +122,13 @@ export default function Fitness() {
       </Row>
       {msg ? <Text style={{ fontFamily: F.b, fontSize: 14, color: msg.ok ? C.green : C.bad }}>{msg.t}</Text> : null}
       <ExosRegenCard stressor={d.stressor} title="Antrenman sonrası toparlanma" />
+      <RecoveryReminders />
       <Btn title="Programı yazdır / PDF" kind="ghost" onPress={() => router.push(`/salon/${plan.athlete_id}`)} />
       <Sub>Toplam tekrar: tüm setlerde yaptığın tekrarların toplamı (ör. 3 set × 10 = 30). Hacim = ağırlık × toplam tekrar.</Sub>
 
       <FitTracker plan={plan} logs={logs} />
+      <AnalysisCard athleteId={plan.athlete_id} coach={false} />
+      <SkillGate athleteId={plan.athlete_id} coach={false} />
     </Screen>
   );
 }

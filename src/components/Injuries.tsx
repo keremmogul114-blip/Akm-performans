@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { BodyMap } from '@/components/BodyMap';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Sub } from '@/components/ui';
+import { PillarFlow } from '@/components/ExosDecision';
 import { Injury, injuryTitle, KINDS, RTP, STATUS, useInjuries } from '@/data/injury';
 import { diffDays, parseTr, today, trDate } from '@/lib/dates';
 import { supabase, trError } from '@/lib/supabase';
@@ -30,6 +31,7 @@ export function InjuryPanel({ athleteId, coach }: { athleteId: string; coach?: b
         {active.length > 0 && <BodyMap marks={active.map((i) => ({ region: i.region, side: i.side, tone: toneColor[STATUS[i.status].tone] }))} width={300} />}
         {active.length === 0 && !err && <Sub style={{ fontSize: 14 }}>Aktif sakatlık yok.</Sub>}
         {active.map((i) => <Item key={i.id} i={i} coach={coach} onChange={reload} />)}
+        {active.length > 0 && <PillarFlow regions={[...new Set(active.map((i) => i.region))]} />}
         {old.length > 0 && (
           <Pressable accessibilityRole="button" onPress={() => setShowOld(!showOld)}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>{showOld ? 'Geçmişi gizle' : `Geçmiş sakatlıklar (${old.length})`}</Text>

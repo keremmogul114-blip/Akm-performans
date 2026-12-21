@@ -8,6 +8,8 @@ import {
   ANAEROBIC_ALACTIC, ESD_CALC_NOTE, ESD_COMPLEXITY, ESD_PROTOS, ESD_STIMULUS, ESD_VOLUME_DEF, ESD_WEEK, esdDensity, esdDuration,
   EsdProto, MODALITIES, RED_ZONE_OPTS,
 } from '@/data/exosRules';
+import { InfoDot } from '@/components/ExosDecision';
+import { esdInverse, EsdZone, INVERSE_MSG } from '@/data/exosDecision';
 import { C, F } from '@/theme';
 
 export type EsdAdd = { exercise: string; muscle: string; reps: string; note: string };
@@ -23,10 +25,12 @@ export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
   const [w, setW] = useState(''); const [r, setR] = useState(''); const [k, setK] = useState('');
   const [mod, setMod] = useState(MODALITIES[0].k);
   const [rules, setRules] = useState(false);
+  const [zone, setZone] = useState<EsdZone | null>(null);
   const m = MODALITIES.find((x) => x.k === mod)!;
   const wn = n(w), rn = n(r), kn = n(k);
   const d = wn != null && rn != null ? esdDensity(wn, rn) : null;
   const t = wn != null && rn != null && kn != null ? esdDuration(wn, rn, kn) : null;
+  const inv = esdInverse(zone, d, t);
   const modNote = `${m.k} · Direnç: ${m.resL} · Tempo: ${m.paceL}`;
 
   return (
@@ -66,11 +70,17 @@ export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
         ))}
         {RED_ZONE_OPTS.reps.map((x) => <Chip key={`r${x}`} text={`${x} tekrar`} on={k === x} onPress={() => setK(x)} />)}
       </Row>
+      <Row style={{ flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+        <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Şiddet bölgesi</Text>
+        {(['Green Zone', 'Yellow Zone', 'Red Zone'] as EsdZone[]).map((z) => <Chip key={z} text={z} on={zone === z} onPress={() => setZone(zone === z ? null : z)} />)}
+        <InfoDot k="inverse" />
+      </Row>
       <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>
         {t != null ? `Seans süresi: ${dur(t)} (${t} sn)` : 'Seans süresi: —'} · {d != null ? `Yoğunluk: ${pct(d)}` : 'Yoğunluk: —'}
       </Text>
+      {inv.length ? <Text accessibilityRole="alert" style={{ fontFamily: F.s, fontSize: 13, color: C.warn, backgroundColor: C.warnBg, borderRadius: 8, padding: 8 }}>⚠ {INVERSE_MSG}. {inv.join(' ')}</Text> : null}
       <Btn title="Hesaplananı programa ekle" kind="ghost" disabled={t == null || d == null} onPress={() => t != null && d != null && onAdd({
-        exercise: `ESD (${w} sn iş / ${r} sn dinlenme)`, muscle: 'ESD_Custom',
+        exercise: `ESD (${w} sn iş / ${r} sn dinlenme)${zone ? ` · ${zone}` : ''}`, muscle: 'ESD_Custom',
         reps: `${w} sn iş / ${r} sn dinlenme x ${k} · ${dur(t)} · Density ${pct(d)}`, note: modNote,
       })} />
 

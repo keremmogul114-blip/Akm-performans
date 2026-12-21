@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 /** tempo: ör. 3-1-1-0; load: yük tipi/şiddet (ör. %70-80 1RM, RPE 8, bant); group: süperset etiketi (ör. A1, A2) */
 export type FitItem = { id: string; muscle: string; exercise: string; sets: string; reps: string; rest: string; weight: string; note: string; tempo?: string; load?: string; group?: string };
 /** split: EXOS haftalık bölünme şablonu (SPLITS.k); session: seans şablonu (SESSIONS.k); stressor: toparlanma önerisi için seans stresörü */
-export type FitDay = { name: string; items: FitItem[]; split?: string; session?: string; stressor?: string };
+export type FitDay = { name: string; items: FitItem[]; split?: string; session?: string; stressor?: string; phase?: string; theme?: string };
 export type FitPlan = { id: number; athlete_id: string; title: string; weeks: number; days: FitDay[]; active: boolean; created_at: string; updated_at: string };
 export type FitLog = { plan_id: number; athlete_id: string; week: number; day_idx: number; item_id: string; weight: number | null; total_reps: number | null };
 
@@ -23,7 +23,7 @@ export const logKey = (week: number, day: number, item: string) => `${week}:${da
 
 // Hedef toplam tekrar: set × alt tekrar sınırı
 export const targetReps = (it: FitItem) => {
-  const s = num(it.sets), r = num(it.reps.split('-')[0]);
+  const s = num(it.sets.split('-')[0]), r = num(it.reps.split('-')[0]);
   return s && r ? s * r : null;
 };
 
@@ -72,8 +72,15 @@ export function currentWeek(plan: FitPlan, logs: Map<string, FitLog>) {
 // Set başına 12'den fazla tekrarda tahmin güvenilmez olduğundan hesaplanmaz.
 export function e1rm(it: FitItem, l?: Pick<FitLog, 'weight' | 'total_reps'> | null) {
   if (!l?.weight || !l.total_reps) return null;
-  const sets = num(it.sets) || 1;
+  const sets = num(it.sets.split('-')[0]) || 1; // aralık yazılmışsa (ör. 3-6) alt sınır
   const reps = l.total_reps / sets;
   if (reps < 1 || reps > 12) return null;
   return reps <= 1 ? l.weight : l.weight * (1 + reps / 30);
+}
+
+/** Egzersizin en son haftadaki tahmini 1RM'i (kayıt yoksa ya da hesaplanamıyorsa null) */
+export function lastE1rm(it: FitItem, logs: Map<string, FitLog>) {
+  const ls = [...logs.values()].filter((l) => l.item_id === it.id).sort((a, b) => b.week - a.week);
+  for (const l of ls) { const v = e1rm(it, l); if (v != null) return v; }
+  return null;
 }

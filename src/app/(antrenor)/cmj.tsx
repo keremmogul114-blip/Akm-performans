@@ -1,4 +1,5 @@
 // Antrenör: CMJ ile takım yorgunluk kontrolü. Grup seç, sporcuyu seç, kamerayla ya da elle ölç.
+import { ThreePCard } from '@/components/ExosDecision';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -74,6 +75,7 @@ export default function CmjCoach() {
             <>
               <H2>{chosen.full_name}</H2>
               <CmjPanel key={chosen.id} athleteId={chosen.id} coach onSaved={() => setTick((x) => x + 1)} />
+              <ThreePCard key={`3p-${chosen.id}`} athleteId={chosen.id} context="cmj" />
             </>
           ) : <Sub style={{ fontSize: 14 }}>Ölçmek için listeden sporcu seç.</Sub>}
         </>

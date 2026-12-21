@@ -49,6 +49,9 @@ export const HELP: Record<string, Help> = {
     title: 'Sporcu sayfası',
     intro: 'Bir sporcunun tüm verisi tek yerde.',
     steps: [
+      'Analiz kartı: antrenman yaşı, hedef nitelikler, değerlendirme ve yaşam/takvim. Son 21 gün kulüp yükü ve maç takvimi yoğunsa uyarı çıkar.',
+      '3P kartı: Position (mobilite/stabilite), Pattern (mekanik) ve Power (kuvvet-zaman) gözlemlerini kaydet.',
+      'Beceri onayı: Step 1 kapalı beceri onayı; Step 2 reaktif aşama. Step 1 yoksa uyarı çıkar.',
       'Maçları: sporcunun maçını tarihiyle gir. MD günleri (MD-2, MD-1, MD) yalnız bu sporcunun takvimini ve programını değiştirir, diğer sporcular etkilenmez.',
       'Grup ve takım: sporcunun grubunu (Sporcu / Sedanter) seç; "Takımı" kutusuna oynadığı takımın adını yaz, kutudan çıkınca kaydedilir.',
       'Günlük durum, kulüp antrenmanı, CMJ, testler ve GPS kartlarında son değerleri görürsün.',
@@ -72,6 +75,9 @@ export const HELP: Record<string, Help> = {
     title: 'Antrenman programı oluştur',
     intro: 'Tek sporcuya salon programı yazdığın yer.',
     steps: [
+      'Faz seç (Temel, Hipertrofi, Kuvvet, Güç): reçete görünür; "Reçeteyi boş alanlara uygula" boş set/tekrar/%1RM/TUT/dinlenmeyi doldurur. Bölünme teması: Total, Mixed, Upper/Lower.',
+      '%1RM yazınca sporcunun tahmini 1RM\'i varsa kg aralığı çıkar. Şiddet yüksekken tekrar/set fazla ya da dinlenme kısa ise ters orantı uyarısı görünür.',
+      'Reaktif beceri eklerken sporcunun Step 1 onayı yoksa uyarı çıkar.',
       '"Sporcu ara"ya sporcunun numarasını (ör. 3) ya da adını yaz, listeden seç. Başka sporcuya geçmek için "Başka sporcu seç"e bas.',
       'Gün gün egzersiz, set, tekrar, dinlenme ve ağırlık gir; "Programı kaydet"e bas. Sporcu salon programında görür, haftalık ağırlıklarını girer; kuvvet takibi altta görünür.',
       'Egzersiz ekle kartındaki "Hareket ara" kutusu EXOS (İngilizce ve Türkçe ad), fitness listesi ve hareket kütüphanesinde birlikte arar. EXOS dallarında "Ekipman" süzgeci de vardır.',
@@ -219,6 +225,7 @@ export const HELP: Record<string, Help> = {
     title: 'CMJ yorgunluk kontrolü',
     intro: 'Sıçrama yüksekliği kişisel ortalamanın %5 altı dikkat, %10 altı yorgun sayılır.',
     steps: [
+      'Ölçümün altındaki 3P kartıyla sıçrama mekaniğini (Position, Pattern, Power) kaydedebilirsin.',
       'Grubu seç; son 7 günün durumu listede görünür.',
       'Ölçüm yapmak için sporcuyu seç, "Ölç"e bas.',
       'Kamera ile: telefonu yere sabitle, sporcu kadrajda sıçrasın. "◀ 1 kare / 1 kare ▶" ile ayakların yerden kesildiği ve yere değdiği kareyi bul, işaretle; yükseklik hesaplanır.',
@@ -269,6 +276,7 @@ export const HELP: Record<string, Help> = {
   '/durum': {
     title: 'Bugün nasılsın?',
     steps: [
+      'Kas ağrısını 1 ya da 2 işaretlersen Pillar Prep hazırlık sırası (yumuşak doku → mobilite → stabilite) ve uyku/beslenme hatırlatması çıkar.',
       'Uyku, enerji, kas ağrısı, stres ve moral için 1–5 arası seç.',
       'Uyku saatini ve dünkü antrenmanın zorluğunu (RPE) gir.',
       'Kaydet. Antrenörün bugünkü durumunu görür; düşük değerlerde seni uyarır.',
@@ -318,6 +326,7 @@ export const HELP: Record<string, Help> = {
   '/sakatlik': {
     title: 'Sakatlık ve ağrı',
     steps: [
+      'Aktif ağrı ya da sakatlık varsa bölgeye göre Pillar Prep hazırlık sırası görünür. Tedavi programı değildir.',
       'Vücut haritasında ağrıyan bölgelere dokun; birden fazla bölge seçebilirsin, tekrar dokununca seçim kalkar. Sonra ağrı şiddetini seç.',
       'Kısa açıklama yaz ve bildir; antrenörün hemen görür.',
       'Antrenörün sahaya dönüş aşamalarını işaretledikçe ilerlemeni burada görürsün.',
@@ -350,6 +359,8 @@ export const HELP: Record<string, Help> = {
   '/fitness': {
     title: 'Fitness programım',
     steps: [
+      'Dinlenme yazılı hareketlerde ⏱ düğmesi dinlenme sayacını başlatır; süre dolunca telefon titrer.',
+      'En altta antrenörünün analiz notları ve beceri onayların var; yaşam ve takvim notunu (okul, sınav, yolculuk) kendin yazabilirsin.',
       'Günü seç; hareketler set, tekrar ve dinlenmeyle listelenir.',
       'Her hareket için kullandığın ağırlığı ve yaptığın tekrarı yaz.',
       'Haftalar ilerledikçe tahmini 1RM ve hacim grafiğin oluşur.',

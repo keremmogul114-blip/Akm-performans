@@ -27,6 +27,7 @@ const LABELS: Record<string, string> = {
   health_logs: 'Sağlık ölçümü', club_logs: 'Kulüp antrenmanı', program_done: 'Program', program_complete: 'Program', messages: 'Mesaj',
   appointments: 'Randevu', payments: 'Ödeme', packages: 'Paket', programs: 'Program', cmj_checks: 'Sıçrama testi', injuries: 'Sakatlık',
   matches: 'Maç', cycle_days: 'Haftalık döngü', fit_plans: 'Fitness programı', season_phases: 'Sezon planı', exercises: 'Hareket',
+  exos_assessments: '3P değerlendirme', exos_skill_approvals: 'Beceri onayı', exos_analysis: 'Analiz',
 };
 const tableOf = (url: string) => url.split('/rest/v1/')[1]?.split('?')[0] ?? '';
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

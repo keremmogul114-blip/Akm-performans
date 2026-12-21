@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { EsdCalc } from '@/components/EsdCalc';
+import { ExosAthleteSummary, ItemRx, PhasePanel } from '@/components/ExosDecision';
 import { ExosDayGuide } from '@/components/ExosDayGuide';
 import { ExosRulesInfo } from '@/components/ExosRulesInfo';
 import { FitTracker } from '@/components/FitTracker';
@@ -11,7 +12,8 @@ import { Btn, Card, Chip, Field, H2, Row, Segmented, Sub } from '@/components/ui
 import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
 import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf, isExosGroup } from '@/data/exos';
 import { FILTERS, SPLIT_TITLE, SPLITS } from '@/data/exosRules';
-import { FitDay, FitItem, useFitPlan } from '@/data/fitness';
+import { openSkillWarning, useApprovals } from '@/data/exosDecision';
+import { FitDay, FitItem, lastE1rm, useFitPlan } from '@/data/fitness';
 import { useLibrary } from '@/data/library';
 import { newItemId } from '@/data/program';
 import { supabase, trError } from '@/lib/supabase';
@@ -32,6 +34,8 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const { list: lib } = useLibrary();
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const { list: approvals } = useApprovals(who);
+  const [skillWarn, setSkillWarn] = useState('');
 
 
   // Seçilen sporcunun mevcut programını forma al
@@ -53,6 +57,8 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
     const pp = exosOf(exercise, m);
     const item = pp ? { sets: '', reps: doseOf(pp), rest: '', note: pp.tr } : { sets: '3', reps: '8 - 12', rest: '90', note: '' };
     upDay({ ...d, items: [...d.items, { id: newItemId(), muscle: m, exercise, weight: '', ...item }] });
+    // Açık (reaktif) beceri: Step 1 onayı yoksa uyar (engellemez)
+    setSkillWarn(openSkillWarning(approvals, m) ?? '');
   };
   const addEsd = (a: { exercise: string; muscle: string; reps: string; note: string }) => {
     if (d.items.length >= MAX_ITEMS) return setMsg({ ok: false, t: `Bir güne en çok ${MAX_ITEMS} egzersiz eklenir.` });
@@ -130,6 +136,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
               <Sub>{SPLIT_TITLE}: ilk üç güne Mixed A, Mixed B, Total Body A yuvaları bağlanır; eklediğin egzersizler silinmez.</Sub>
             </Row>
             <ExosRulesInfo />
+            <ExosAthleteSummary athleteId={who} />
           </Card>
 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -150,6 +157,8 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
             </Row>
             {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Aşağıdan kas grubu seçip egzersiz ekle.</Sub>}
             <ExosDayGuide day={d} onChange={upDay} onJump={jump} />
+            <PhasePanel day={d} onChange={upDay} />
+            {skillWarn ? <Text accessibilityRole="alert" style={{ fontFamily: F.s, fontSize: 13, color: C.warn, backgroundColor: C.warnBg, borderRadius: 8, padding: 8 }}>⚠ {skillWarn}</Text> : null}
             {d.items.map((it, i) => (
               <View key={it.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12, gap: 8 }}>
                 <Row>
@@ -181,6 +190,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                     <Field label="Not" value={it.note} onChangeText={(t) => upItem(it.id, { note: t })} placeholder="Ör. tempo 3-1-1, son sette RIR 2" accessibilityLabel={`${it.exercise} not`} />
                   </View>
                 </Row>
+                <ItemRx it={it} rm={lastE1rm(it, logs)} />
               </View>
             ))}
           </Card>

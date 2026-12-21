@@ -1,7 +1,9 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Btn, Card, Field, Row, Screen, Scale, Sub, SubTabs } from '@/components/ui';
+import { PillarFlow, RecoveryReminders } from '@/components/ExosDecision';
 import { DURUM_TABS } from '@/data/tabs';
 import { todayKey, useStore, Wellness } from '@/data/store';
 import { C, F } from '@/theme';
@@ -52,7 +54,16 @@ export default function Durum() {
           <Text style={{ fontFamily: F.b, fontSize: 15, color: C.greenDark }}>Gönderildi · hazır olma puanı {score} / 25</Text>
           <Sub>Antrenörün bugünkü durumunu görebilir. Değiştirmek istersen seçimlerini düzeltip tekrar gönder.</Sub>
         </View>
-      ) : (
+      ) : null}
+      {sent && v.soreness > 0 && v.soreness <= 2 ? (
+        <Card style={{ gap: 10 }}>
+          <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Kas ağrısı bildirdin</Text>
+          <Sub>Belirli bir yer ağrıyorsa bildir; antrenörün görsün. Antrenman öncesi hazırlık sırası aşağıda.</Sub>
+          <Btn title="Ağrıyan yeri bildir" kind="ghost" onPress={() => router.push('/sakatlik')} />
+          <PillarFlow regions={[]} />
+        </Card>
+      ) : sent ? <RecoveryReminders /> : null}
+      {sent ? null : (
         <>
           {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{err}</Text> : null}
           <Btn title={busy ? 'Gönderiliyor…' : complete ? 'Gönder' : 'Tüm soruları yanıtla'} disabled={!complete || busy} onPress={send} />
