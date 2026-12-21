@@ -9,6 +9,7 @@ import {
   EsdProto, MODALITIES, RED_ZONE_OPTS,
 } from '@/data/exosRules';
 import { InfoDot } from '@/components/ExosDecision';
+import { AerobicBadge, AtpTimer, isAlactic } from '@/components/ExosRecovery';
 import { esdInverse, EsdZone, INVERSE_MSG } from '@/data/exosDecision';
 import { C, F } from '@/theme';
 
@@ -79,6 +80,8 @@ export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
         {t != null ? `Seans süresi: ${dur(t)} (${t} sn)` : 'Seans süresi: —'} · {d != null ? `Yoğunluk: ${pct(d)}` : 'Yoğunluk: —'}
       </Text>
       {inv.length ? <Text accessibilityRole="alert" style={{ fontFamily: F.s, fontSize: 13, color: C.warn, backgroundColor: C.warnBg, borderRadius: 8, padding: 8 }}>⚠ {INVERSE_MSG}. {inv.join(' ')}</Text> : null}
+      {isAlactic(wn) ? <AtpTimer /> : null}
+      <AerobicBadge />
       <Btn title="Hesaplananı programa ekle" kind="ghost" disabled={t == null || d == null} onPress={() => t != null && d != null && onAdd({
         exercise: `ESD (${w} sn iş / ${r} sn dinlenme)${zone ? ` · ${zone}` : ''}`, muscle: 'ESD_Custom',
         reps: `${w} sn iş / ${r} sn dinlenme x ${k} · ${dur(t)} · Density ${pct(d)}`, note: modNote,

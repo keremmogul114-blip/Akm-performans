@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { EsdCalc } from '@/components/EsdCalc';
 import { ExosAthleteSummary, ItemRx, PhasePanel } from '@/components/ExosDecision';
 import { ExosDayGuide } from '@/components/ExosDayGuide';
+import { MpSteps, PillarTargets, PrepGuide } from '@/components/ExosRecovery';
 import { ExosRulesInfo } from '@/components/ExosRulesInfo';
 import { FitTracker } from '@/components/FitTracker';
 import { Btn, Card, Chip, Field, H2, Row, Segmented, Sub } from '@/components/ui';
@@ -158,6 +159,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
             {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Aşağıdan kas grubu seçip egzersiz ekle.</Sub>}
             <ExosDayGuide day={d} onChange={upDay} onJump={jump} />
             <PhasePanel day={d} onChange={upDay} />
+            <PrepGuide day={d} onChange={upDay} />
             {skillWarn ? <Text accessibilityRole="alert" style={{ fontFamily: F.s, fontSize: 13, color: C.warn, backgroundColor: C.warnBg, borderRadius: 8, padding: 8 }}>⚠ {skillWarn}</Text> : null}
             {d.items.map((it, i) => (
               <View key={it.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12, gap: 8 }}>
@@ -237,6 +239,8 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                     {activeF.length ? <Sub style={{ fontSize: 13 }}>{list.length} hareket uyuyor.</Sub> : null}
                   </View>
                 ) : null}
+                {exosCat === 'Pillar Prep' ? <PillarTargets prep={d.prep} /> : null}
+                {exosCat === 'Movement Prep' ? <MpSteps prep={d.prep} only={muscle} /> : null}
                 {exosCat === 'ESD' ? <EsdCalc onAdd={addEsd} /> : null}
               </>
             ) : (

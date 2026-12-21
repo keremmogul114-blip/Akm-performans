@@ -15,9 +15,9 @@ import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
 /* ───────── "i" bilgi düğmesi ───────── */
-export function InfoDot({ k }: { k: keyof typeof INFO }) {
+export function InfoDot({ k, info }: { k?: keyof typeof INFO; info?: { t: string; lines: string[] } }) {
   const [open, setOpen] = useState(false);
-  const h = INFO[k];
+  const h = info ?? INFO[k!];
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel={`${h.t}: nasıl çalışır`} onPress={() => setOpen(true)} hitSlop={10}
@@ -242,7 +242,7 @@ export function SkillGate({ athleteId, coach = true }: { athleteId: string; coac
 }
 
 /* ───────── Modül 4: analiz kartı ───────── */
-async function loadLife(athleteId: string): Promise<LifeLoad> {
+export async function loadLife(athleteId: string): Promise<LifeLoad> {
   const t = today(), from21 = addDays(t, -20), from28 = addDays(t, -27);
   const [cl, m] = await Promise.all([
     supabase.from('club_logs').select('day, load_au, pain').eq('athlete_id', athleteId).gte('day', from28),

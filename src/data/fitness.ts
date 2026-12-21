@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 /** tempo: ör. 3-1-1-0; load: yük tipi/şiddet (ör. %70-80 1RM, RPE 8, bant); group: süperset etiketi (ör. A1, A2) */
 export type FitItem = { id: string; muscle: string; exercise: string; sets: string; reps: string; rest: string; weight: string; note: string; tempo?: string; load?: string; group?: string };
 /** split: EXOS haftalık bölünme şablonu (SPLITS.k); session: seans şablonu (SESSIONS.k); stressor: toparlanma önerisi için seans stresörü */
-export type FitDay = { name: string; items: FitItem[]; split?: string; session?: string; stressor?: string; phase?: string; theme?: string };
+export type FitDay = { name: string; items: FitItem[]; split?: string; session?: string; stressor?: string; phase?: string; theme?: string; prep?: string };
 export type FitPlan = { id: number; athlete_id: string; title: string; weeks: number; days: FitDay[]; active: boolean; created_at: string; updated_at: string };
 export type FitLog = { plan_id: number; athlete_id: string; week: number; day_idx: number; item_id: string; weight: number | null; total_reps: number | null };
 

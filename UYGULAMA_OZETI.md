@@ -70,6 +70,11 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 - Sporcu detay: Analiz kartı (antrenman yaşı, nitelikler, değerlendirme, yaşam/takvim + 21 gün kulüp yükü ve maç yoğunluğu uyarısı), 3P (Position–Pattern–Power) kartı, Step 1 → Step 2 beceri onayı.
 - Sporcu: dinlenme sayacı, uyku/beslenme hatırlatması, ağrı/sakatlıkta Pillar Prep sırası (yumuşak doku → mobilite → stabilite).
 
+## EXOS Faz 2 (0027)
+- Program oluştur: seans tipi (Üst gövde kuvvet, Ağırlık, Doğrusal / Çok yönlü sürat, ESD, Kardiyo) → Pillar Prep eklem hedefleri ve Movement Prep adım etiketleri.
+- ESD: iş < 20 sn ise ATP / PCr dinlenme sayacı; 100 / 200 / 400 m aerobik katkı rozeti.
+- Sporcu Durum ve Sağlığım: nefes zamanlayıcısı (6-4-10, 4-2-X, 4-4-4-4; en çok 5 dk, kayıtlı), sirkadiyen / stres aşılama günlük kontrolü; yük ya da stres yüksekse beslenme kartı.
+
 ## Diğer özellikler
 - İnternetsiz çalışma: uygulama kabuğu önbellekte, kayıtlar internet gelince gönderilir (kayıt kuyruğu).
 - Kuvvet takibi: 1RM tahmini ve grafik.

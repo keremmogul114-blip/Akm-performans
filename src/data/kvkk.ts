@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 // Sporcuya bağlı kayıtlar (athlete_id sütunu olan tablolar)
 const ATHLETE_TABLES = [
   'wellness', 'club_logs', 'test_results', 'measurement_notes', 'cmj_checks', 'injuries', 'attendance', 'program_complete', 'program_done',
-  'programs', 'matches', 'gps_data', 'fit_plans', 'fit_logs', 'dev_profiles', 'packages', 'appointments', 'payments', 'ai_reports', 'guardians', 'health_logs', 'health_goals', 'body_comp', 'exos_assessments', 'exos_skill_approvals', 'exos_analysis',
+  'programs', 'matches', 'gps_data', 'fit_plans', 'fit_logs', 'dev_profiles', 'packages', 'appointments', 'payments', 'ai_reports', 'guardians', 'health_logs', 'health_goals', 'body_comp', 'exos_assessments', 'exos_skill_approvals', 'exos_analysis', 'breathwork_logs', 'circadian_checkins',
 ];
 
 export type DelReq = { id: number; target_id: string; requested_by: string | null; reason: string | null; created_at: string };

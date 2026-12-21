@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { Btn, Card, Field, Row, Screen, Scale, Sub, SubTabs } from '@/components/ui';
 import { PillarFlow, RecoveryReminders } from '@/components/ExosDecision';
+import { BreathTimer, CircadianCard, NutritionIfNeeded } from '@/components/ExosRecovery';
 import { DURUM_TABS } from '@/data/tabs';
 import { todayKey, useStore, Wellness } from '@/data/store';
 import { C, F } from '@/theme';
@@ -17,7 +18,7 @@ const Q: { key: keyof Wellness; name: string; hint: string }[] = [
 ];
 
 export default function Durum() {
-  const { wellness, addWellness } = useStore();
+  const { wellness, addWellness, profile, demo } = useStore();
   const existing = wellness.find((w) => w.date === todayKey());
   const [v, setV] = useState<Wellness>(existing ?? { date: todayKey(), sleep: 0, energy: 0, soreness: 0, stress: 0, mood: 0, hours: '', rpe: '' });
   const [sent, setSent] = useState(!!existing);
@@ -69,6 +70,13 @@ export default function Durum() {
           <Btn title={busy ? 'Gönderiliyor…' : complete ? 'Gönder' : 'Tüm soruları yanıtla'} disabled={!complete || busy} onPress={send} />
         </>
       )}
+      {profile && !demo ? (
+        <>
+          <NutritionIfNeeded athleteId={profile.id} stress={sent ? v.stress : undefined} />
+          <BreathTimer athleteId={profile.id} />
+          <CircadianCard athleteId={profile.id} />
+        </>
+      ) : null}
     </Screen>
   );
 }

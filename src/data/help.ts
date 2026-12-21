@@ -75,6 +75,8 @@ export const HELP: Record<string, Help> = {
     title: 'Antrenman programı oluştur',
     intro: 'Tek sporcuya salon programı yazdığın yer.',
     steps: [
+      'Seans tipi seç (Üst gövde kuvvet, Ağırlık, Doğrusal / Çok yönlü sürat, ESD, Kardiyo): Pillar Prep eklem hedefleri ve Movement Prep adım etiketleri (opsiyonel, hafif beceri provası, notlar) gelir.',
+      'ESD\'de iş süresi 20 sn altındaysa ATP / PCr dinlenme sayacı çıkar; 100 / 200 / 400 m için aerobik katkı rozeti görünür.',
       'Faz seç (Temel, Hipertrofi, Kuvvet, Güç): reçete görünür; "Reçeteyi boş alanlara uygula" boş set/tekrar/%1RM/TUT/dinlenmeyi doldurur. Bölünme teması: Total, Mixed, Upper/Lower.',
       '%1RM yazınca sporcunun tahmini 1RM\'i varsa kg aralığı çıkar. Şiddet yüksekken tekrar/set fazla ya da dinlenme kısa ise ters orantı uyarısı görünür.',
       'Reaktif beceri eklerken sporcunun Step 1 onayı yoksa uyarı çıkar.',
@@ -276,6 +278,8 @@ export const HELP: Record<string, Help> = {
   '/durum': {
     title: 'Bugün nasılsın?',
     steps: [
+      'Nefes çalışması: sakinleşme 6-4-10, aktivasyon 4-2-X ya da kutu nefesi 4-4-4-4; en çok 5 dakika.',
+      'Sirkadiyen kontrol: sabah gün ışığı, kafeini ertele, ölçülü stres pratiği. Yük ya da stres yüksekse beslenme kartı çıkar.',
       'Kas ağrısını 1 ya da 2 işaretlersen Pillar Prep hazırlık sırası (yumuşak doku → mobilite → stabilite) ve uyku/beslenme hatırlatması çıkar.',
       'Uyku, enerji, kas ağrısı, stres ve moral için 1–5 arası seç.',
       'Uyku saatini ve dünkü antrenmanın zorluğunu (RPE) gir.',
