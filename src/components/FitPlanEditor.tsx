@@ -407,7 +407,7 @@ const GROUP_OPTS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 function Mini({ t, a, onPress, danger }: { t: string; a: string; onPress: () => void; danger?: boolean }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={a} onPress={onPress} hitSlop={4}
-      style={{ width: 36, height: 36, borderRadius: 10, borderWidth: 1, borderColor: C.border2, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.border2, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontFamily: F.b, fontSize: 16, color: danger ? C.bad : C.text2 }}>{t}</Text>
     </Pressable>
   );
@@ -420,13 +420,13 @@ function Opts({ label, opts, v, on }: { label: string; opts: string[]; v: string
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {opts.map((o) => (
           <Pressable key={o} accessibilityRole="button" accessibilityState={{ selected: o === v }} accessibilityLabel={`${label} ${o}`} onPress={() => on(o)}
-            style={{ paddingHorizontal: 10, minHeight: 32, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: o === v ? C.green : C.border2, backgroundColor: o === v ? C.green : C.white }}>
+            style={{ paddingHorizontal: 10, minHeight: 44, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: o === v ? C.green : C.border2, backgroundColor: o === v ? C.green : C.white }}>
             <Text style={{ fontFamily: F.b, fontSize: 12, color: o === v ? C.white : C.text2 }}>{o}</Text>
           </Pressable>
         ))}
       </ScrollView>
       <TextInput value={opts.includes(v) ? '' : v} onChangeText={on} placeholder="diğer" placeholderTextColor={C.border} accessibilityLabel={`${label} elle`}
-        style={{ width: 64, height: 32, borderRadius: 8, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 8, fontFamily: F.r, fontSize: 12, color: C.text }} />
+        style={{ width: 64, height: 44, borderRadius: 8, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 8, fontFamily: F.r, fontSize: 12, color: C.text }} />
     </Row>
   );
 }

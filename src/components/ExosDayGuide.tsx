@@ -59,7 +59,7 @@ export function ExosDayGuide({ day, onChange, onJump }: { day: FitDay; onChange:
             <Pressable key={i} accessibilityRole="button" disabled={!s.groups.length}
               accessibilityLabel={`${i + 1}. yuva ${s.l}${slotDone?.[i] ? ', dolu' : s.groups.length ? ', boş. Egzersiz ekle' : ''}`}
               onPress={() => s.groups.length && onJump(s.groups[0])}
-              style={{ flexDirection: 'row', gap: 8, alignItems: 'center', minHeight: 32 }}>
+              style={{ flexDirection: 'row', gap: 8, alignItems: 'center', minHeight: 44 }}>
               <Text style={{ width: 22, fontFamily: F.b, fontSize: 14, color: slotDone?.[i] ? C.green : C.text3 }}>{slotDone?.[i] ? '✓' : `${i + 1}.`}</Text>
               <Text style={{ flex: 1, fontFamily: F.r, fontSize: 13, color: C.text }}>{s.l}{s.groups.length ? '' : ' (kütüphanede ayrı grup yok; kendin yaz)'}</Text>
             </Pressable>

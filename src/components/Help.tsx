@@ -18,7 +18,7 @@ export function HelpButton({ dark }: { dark?: boolean }) {
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel="Bu sayfa nasıl kullanılır" onPress={() => setOpen(true)} hitSlop={8}
-        style={({ pressed }) => ({ width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: dark ? 'rgba(255,255,255,0.35)' : C.border, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: dark ? 'rgba(255,255,255,0.35)' : C.border, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
         <Text style={{ fontFamily: F.hBlack, fontSize: 15, color: dark ? C.white : C.green, marginTop: -1 }}>i</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -35,7 +35,7 @@ export function HelpButton({ dark }: { dark?: boolean }) {
                 <Text style={{ fontFamily: F.h, fontSize: 19, color: C.text }}>{h.title}</Text>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={() => setOpen(false)} hitSlop={10}
-                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
+                style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontFamily: F.b, fontSize: 18, color: C.text2 }}>×</Text>
               </Pressable>
             </View>

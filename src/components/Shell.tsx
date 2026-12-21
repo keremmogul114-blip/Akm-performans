@@ -89,7 +89,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
                 <Text numberOfLines={1} style={{ fontFamily: F.r, fontSize: 12, color: C.onDark }}>{whoSub}{demo ? ' · örnek' : ''}</Text>
               </View>
             </View>
-            <Pressable accessibilityRole="button" onPress={exit} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
+            <Pressable accessibilityRole="button" onPress={exit} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
               <Icon name="logout" size={16} color={C.onDark} />
               <Text style={{ fontFamily: F.s, fontSize: 13, color: C.onDark }}>Çıkış yap</Text>
             </Pressable>

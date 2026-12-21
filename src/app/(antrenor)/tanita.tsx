@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { EntryFlow } from '@/components/kit';
 import { BodyCompCard } from '@/components/BodyCompCard';
 import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
 import { normName, saveBodyRows } from '@/data/bodycomp';
@@ -89,6 +90,7 @@ export default function Tanita() {
 
   return (
     <Screen title="Tanita" sub="Vücut analizi: dosyadan aktar ya da elle gir">
+      <EntryFlow current={msg?.ok && !rows ? 3 : rows ? 2 : sel ? 1 : 0} />
       <Card>
         <H2>1 · Sporcu</H2>
         <TextInput value={q} onChangeText={setQ} placeholder="İsim ya da sporcu no ara" placeholderTextColor={C.text4} accessibilityLabel="Sporcu ara"
@@ -100,7 +102,7 @@ export default function Tanita() {
       </Card>
 
       <Card>
-        <H2>2 · Dosyadan aktar</H2>
+        <H2>2 · Dosyadan aktar → önizle → kaydet</H2>
         <Sub style={{ fontSize: 14, lineHeight: 20 }}>Tanita'nın PDF raporunu (bir seferde birden çok seçebilirsin), CSV dosyasını ya da Excel tablosunu seç. Tarih, kilo, yağ, kas, kemik, sıvı, iç yağlanma, BMR, metabolik yaş, bölgesel değerler ve protein, mineral, iskelet kası, fit puanı okunur.</Sub>
         <Btn title={busy && !rows ? 'Okunuyor…' : rows ? 'Başka dosya seç' : 'Dosya seç (PDF / CSV / Excel)'} onPress={pick} disabled={busy} />
         {rows && (

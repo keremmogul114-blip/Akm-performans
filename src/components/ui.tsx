@@ -155,7 +155,7 @@ export function Chip({ text, on, onPress }: { text: string; on: boolean; onPress
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       onPress={onPress}
-      style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white, justifyContent: 'center' }}>
+      style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white, justifyContent: 'center' }}>
       <Text style={{ fontFamily: F.s, fontSize: 14, color: on ? C.white : C.text2 }}>{text}</Text>
     </Pressable>
   );
@@ -211,7 +211,7 @@ export function Segmented<T extends string>({ items, value, onChange }: { items:
         const on = it.k === value;
         return (
           <Pressable key={it.k} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(it.k)}
-            style={{ flex: 1, minHeight: 40, paddingHorizontal: 2, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent',
+            style={{ flex: 1, minHeight: 44, paddingHorizontal: 2, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent',
               shadowColor: '#000', shadowOpacity: on ? 0.08 : 0, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }}>
             <Text numberOfLines={1} style={{ fontFamily: on ? F.b : F.s, fontSize: 13.5, color: on ? C.text : C.text3 }}>
               {it.l}{it.n != null ? <Text style={{ fontFamily: F.s, color: on ? C.green : C.text4 }}>{` ${it.n}`}</Text> : null}

@@ -78,6 +78,16 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 - ESD: iş < 20 sn ise ATP / PCr dinlenme sayacı; 100 / 200 / 400 m aerobik katkı rozeti.
 - Sporcu Durum ve Sağlığım: nefes zamanlayıcısı (6-4-10, 4-2-X, 4-4-4-4; en çok 5 dk, kayıtlı), sirkadiyen / stres aşılama günlük kontrolü; yük ya da stres yüksekse beslenme kartı.
 
+## Kullanılabilirlik yeniden tasarımı (Aralık 2026, 0028)
+- **Antrenör menüsü 5 bölüm:** Ana Sayfa, Sporcular, Antrenman, Performans, İletişim ve Yönetim. Bölüm alt sayfaları başlığın altında sekme.
+- **Ana Sayfa:** günlük özet, hızlı işlemler, işlem merkezi (onay, ağrı, paket, programsız sporcu, eksik profil, okunmamış mesaj, durum bildirmeyenler), son işlemler.
+- **Sporcu profili 9 sekme:** Genel bakış, Programlar, Günlük, Testler, Analiz ve gelişim, Maç ve GPS, Vücut analizi, Sağlık ve durum, Raporlar (`?tab=` ile doğrudan açılır).
+- **Program oluştur 5 adım:** Sporcu → Program → Egzersiz → Dozaj → Kontrol; taslak cihazda sporcu başına otomatik saklanır.
+- **Sporcu:** ana sayfada 4 büyük düğme; salon programında egzersiz bazında "Tamamlandı" işareti (fit_logs.done).
+- **Veli 4 alan:** Çocuğum, Gelişim raporları, Paket ve ödemeler, İletişim. Veli ↔ antrenör yazışması ayrı kanal (messages.parent_id); sporcu görmez.
+- **Test ve Tanita girişi aynı akış:** Seç → Gir/yükle → Önizle → Kaydet. Test girişinde kaydetmeden önce önizleme.
+- **Erişilebilirlik:** denetlenen ekranlarda tüm dokunma alanları en az 44 pt.
+
 ## Diğer özellikler
 - İnternetsiz çalışma: uygulama kabuğu önbellekte, kayıtlar internet gelince gönderilir (kayıt kuyruğu).
 - Kuvvet takibi: 1RM tahmini ve grafik.

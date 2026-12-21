@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { GroupPicker } from '@/components/GroupPicker';
-import { Notice } from '@/components/kit';
-import { Btn, Card, Chip, Field, Row, Screen, Segmented, Sub } from '@/components/ui';
+import { EntryFlow, Notice } from '@/components/kit';
+import { Btn, Card, Chip, Field, H2, Row, Screen, Segmented, Sub } from '@/components/ui';
 import { ATHLETES } from '@/data/mock';
 import { catLabel, SectionKey, SECTIONS, TEST_CATALOG } from '@/data/tests';
 import { todayKey, useStore } from '@/data/store';
@@ -42,6 +42,8 @@ export default function TestGirisi() {
   const [notes, setNotes] = useState<Record<number, Record<string, string>>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (demo) {
@@ -55,7 +57,7 @@ export default function TestGirisi() {
   const onlyP = only ? people.find((a) => a.id === only) : undefined;
   const rows = onlyP ? [onlyP] : people.filter((a) => a.group === group);
   const set = (no: number, k: string, v: string) => {
-    setMsg('');
+    setMsg(''); setSaved(false);
     setVals({ ...vals, [no]: { ...(vals[no] ?? {}), [k]: v.replace('.', ',').replace(/[^0-9,]/g, '') } });
   };
   const setNote = (no: number, k: string, v: string) => { setMsg(''); setNotes({ ...notes, [no]: { ...(notes[no] ?? {}), [k]: v } }); };
@@ -92,13 +94,14 @@ export default function TestGirisi() {
       queued ||= r.queued;
     }
     setBusy(false);
-    setVals({}); setNotes({});
+    setVals({}); setNotes({}); setPreview(false); setSaved(true);
     setMsg(queued ? `İnternet yok: ${inserts.length + noteRows.length} değer cihazda saklandı, bağlantı gelince otomatik gönderilecek.`
       : `${inserts.length + noteRows.length} değer kaydedildi. Sporcular kendi Testler ekranında görebilir.`);
   };
 
   return (
     <Screen title="Test ve ölçüm girişi" sub="Ölçüm raporu ve antropometri bataryası" maxWidth={1200}>
+      <EntryFlow current={saved ? 3 : preview ? 2 : filled ? 1 : 0} />
       {onlyP ? <Notice action={<Btn title="Tüm grubu göster" kind="ghost" onPress={() => { setGroup(onlyP.group || group); setOnly(null); }} />}>Yalnız {onlyP.name} için giriş yapıyorsun.</Notice> : null}
       <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <View style={{ flexGrow: 1, flexBasis: 260 }}><GroupPicker value={group} onChange={setGroup} people={people.map((p) => p.group)} /></View>
@@ -167,10 +170,33 @@ export default function TestGirisi() {
       <Sub>{cat === 'HAREKET KALİTESİ (FMS)' ? 'FMS: her hareket 0–3 puan. Toplam (/21) sağ ve sol puanın düşüğüyle raporda otomatik hesaplanır.'
         : cat === 'ANTROPOMETRİ' ? 'VKİ ve bel-kalça oranı raporda otomatik hesaplanır. Yağ oranı boş bırakılırsa deri kıvrımından (Jackson-Pollock 3) hesaplanır.'
         : 'Başlıklar ve kategoriler arasında geçebilirsin; girdiğin her şey kalır, Kaydet hepsini birlikte kaydeder.'}</Sub>
-      <Row style={{ flexWrap: 'wrap' }}>
-        <Btn title={busy ? 'Kaydediliyor…' : `Kaydet (${filled} değer)`} onPress={save} disabled={busy} style={{ minWidth: 220 }} />
-        {msg ? <Text style={{ fontFamily: F.b, fontSize: 14, color: msg.includes('kaydedildi') ? C.green : C.bad }}>{msg}</Text> : null}
-      </Row>
+      {preview ? (
+        <Card>
+          <H2>Önizle · {date} · {filled} değer</H2>
+          <Sub>Kaydetmeden önce kontrol et. Değerler girdiğin gibi kaydedilir, yuvarlanmaz.</Sub>
+          {rows.filter((a) => Object.values(vals[a.no] ?? {}).some(Boolean) || noteRows.includes(a)).map((a) => (
+            <View key={a.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 2 }}>
+              <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{a.no ? `#${a.no} ` : ''}{a.name}</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text2 }}>
+                {TEST_CATALOG.filter((c) => vals[a.no]?.[c.key]).map((c) => `${c.short ?? c.name} ${vals[a.no][c.key]} ${c.unit}`).join(' · ')}
+              </Text>
+              {TEST_CATALOG.filter((c) => vals[a.no]?.[c.key] && !Number.isFinite(Number(vals[a.no][c.key].replace(',', '.')))).map((c) => (
+                <Notice key={c.key} tone="bad">{c.name}: "{vals[a.no][c.key]}" sayı değil; kaydedilmez.</Notice>
+              ))}
+              {notes[a.no]?.injury?.trim() || notes[a.no]?.notes?.trim() ? <Sub>Not: {[notes[a.no]?.injury, notes[a.no]?.notes].filter((x) => x?.trim()).join(' · ')}</Sub> : null}
+            </View>
+          ))}
+          <Row style={{ flexWrap: 'wrap' }}>
+            <Btn title={busy ? 'Kaydediliyor…' : `Onayla ve kaydet (${filled} değer)`} onPress={save} disabled={busy} style={{ minWidth: 220 }} />
+            <Btn title="Düzenlemeye dön" kind="ghost" onPress={() => setPreview(false)} />
+          </Row>
+        </Card>
+      ) : (
+        <Row style={{ flexWrap: 'wrap' }}>
+          <Btn title={`Önizle (${filled} değer)`} onPress={() => { setMsg(''); if (!toIso(date)) return setMsg('Tarihi GG.AA.YYYY biçiminde yaz.'); if (!filled) return setMsg('Kaydedilecek değer yok.'); setPreview(true); }} style={{ minWidth: 220 }} />
+        </Row>
+      )}
+      {msg ? <Notice tone={saved || msg.includes('kaydedildi') || msg.includes('saklandı') ? 'ok' : 'bad'}>{msg}</Notice> : null}
     </Screen>
   );
 }

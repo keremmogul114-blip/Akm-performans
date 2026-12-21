@@ -21,7 +21,7 @@ export function InfoDot({ k, info }: { k?: keyof typeof INFO; info?: { t: string
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel={`${h.t}: nasıl çalışır`} onPress={() => setOpen(true)} hitSlop={10}
-        style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontFamily: F.hBlack, fontSize: 15, color: C.green }}>i</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>

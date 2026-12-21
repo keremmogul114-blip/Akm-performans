@@ -117,7 +117,7 @@ export function SectionTabs({ items, current }: { items: Section[]; current: str
         return (
           <Pressable key={it.href} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={it.label}
             onPress={() => !on && router.replace(it.href as Href)}
-            style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.green : C.white }}>
+            style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.green : C.white }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.text2 }}>{it.label}</Text>
           </Pressable>
         );
@@ -134,7 +134,7 @@ export function Stepper({ steps, current, onPick }: { steps: string[]; current: 
         const on = i === current, done = i < current;
         return (
           <Pressable key={s} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${i + 1}. adım: ${s}${done ? ', tamamlandı' : ''}`}
-            onPress={() => onPick?.(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 10, borderRadius: 20,
+            onPress={() => onPick?.(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10, borderRadius: 20,
               backgroundColor: on ? C.green : done ? C.greenLight : C.white, borderWidth: 1, borderColor: on || done ? C.green : C.border2 }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.green }}>{done ? '✓' : i + 1}</Text>
             <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.white : C.text2 }}>{s}</Text>
@@ -160,4 +160,10 @@ export function TabRow<K extends string>({ items, current, onPick }: { items: re
       })}
     </ScrollView>
   );
+}
+
+/* ───────── Veri girişi akışı (Test, Tanita): aynı 4 adım ───────── */
+export const ENTRY_STEPS = ['Seç', 'Gir / yükle', 'Önizle', 'Kaydet'];
+export function EntryFlow({ current }: { current: number }) {
+  return <Stepper steps={ENTRY_STEPS} current={current} />;
 }

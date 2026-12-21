@@ -408,7 +408,7 @@ function ResetPassword({ id, name }: { id: string; name: string }) {
       <Row style={{ justifyContent: 'space-between' }}>
         <H2>Şifre</H2>
         {!open && (
-          <Pressable accessibilityRole="button" onPress={() => { setPw(tempPassword()); setMsg(null); setOpen(true); }} hitSlop={6}>
+          <Pressable accessibilityRole="button" onPress={() => { setPw(tempPassword()); setMsg(null); setOpen(true); }} hitSlop={6} style={{ minHeight: 44, justifyContent: 'center' }}>
             <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>Şifreyi sıfırla</Text>
           </Pressable>
         )}

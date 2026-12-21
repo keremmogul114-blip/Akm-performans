@@ -39,7 +39,7 @@ export function ParentInvite({ athleteId, coach }: { athleteId: string; coach?: 
             <Text style={{ fontFamily: F.s, fontSize: 14 }}>{coach && l.name ? l.name : 'Bağlı veli'}{l.relation ? ` · ${l.relation}` : ''}</Text>
             <Sub>Açık rıza: {trDate(l.consent_at.slice(0, 10))}</Sub>
           </View>
-          {coach && <Pressable accessibilityRole="button" onPress={() => remove(l.parent_id)}><Text style={{ fontFamily: F.b, color: C.bad }}>Kaldır</Text></Pressable>}
+          {coach && <Pressable accessibilityRole="button" onPress={() => remove(l.parent_id)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}><Text style={{ fontFamily: F.b, color: C.bad }}>Kaldır</Text></Pressable>}
         </Row>
       )) : <Sub>Henüz bağlı veli yok.</Sub>}
       {code ? (
