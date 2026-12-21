@@ -53,14 +53,14 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 | Dal | Hareket | Gruplar |
 |---|---|---|
 | Pillar Prep | 24 | Yumuşak doku, Mobilite, Stabilizasyon |
-| Movement Prep | 70 | Genel hareket, Kalça aktivasyonu, Dinamik esneklik, Hareket becerisi entegrasyonu, Nöral aktivasyon |
+| Movement Prep | 79 | Genel hareket, Kalça aktivasyonu, Dinamik esneklik, Hareket becerisi entegrasyonu, Nöral aktivasyon |
 | Plyometrics | 56 | Doğrusal/yanal · dikey/yatay, Yanal-medial, 45°, Doğrusal odak, Çok yönlü odak, Maksimum sürat, Mentorluk pratikleri |
 | Movement Skills | 44 | İvmelenme, Maksimum sürat, Çok yönlü (shuffle/cut, crossover, kapalı beceriler) – reaktif / reaktif değil |
 | Movement Based Program Design (kuvvet) | 85 | Üst gövde itiş/çekiş · yatay/dikey, Alt gövde itiş/çekiş, Rotasyonel stabilite/itici. Primary / Secondary / Complementary / Accessory rol etiketi |
 | Medicine Ball | 30 | Doğrusal, Rotasyonel |
 | ESD (enerji sistemleri) | 5 | Yeşil bölge, Kırmızı bölge, Anaerobik alaktik (protokol seçenekleriyle) |
 | Regeneration | 7 | Nöral, Mekanik, Metabolik |
-| **Toplam** | **321** | |
+| **Toplam** | **330** | |
 
 ---
 
@@ -74,4 +74,4 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 - Takım (Saha) tarafı kapalı, ileride açılacak.
 - AI rapor için API anahtarı eklenmedi.
 - KVKK aydınlatma metni avukat kontrolünde.
-- EXOS'ta 326 olması beklenen hareketten 5'i eksik (kaynak listede gelmedi).
+- EXOS: Excel kütüphanesindeki (326) tüm hareketler var. Excel'de olmayan, önceki kaynaktan gelen 4 hareket de duruyor (toplam 330).

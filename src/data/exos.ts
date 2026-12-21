@@ -111,6 +111,15 @@ const MP: Row[] = [
   ['068', NA, 'Drop Squat - 2 to 1 Leg', 'Çift Bacaktan Tek Bacağa Drop Squat', 'Çok Yönlü Sürat seansları öncesi nöral aktivasyon (her iki taraf 1x4 tekrar)', 'Multidirectional', [], [MDS, MDP], 1],
   ['069', NA, 'Drop Squat to Lateral Pogos', "Drop Squat'tan Yanal Pogo Sıçramasına Geçiş", 'Çok Yönlü Sürat (Shuffle/Cut) seansı öncesi yanal nöral aktivasyon (1x3 tekrar)', 'Lateral', [], [MDP], 1],
   ['070', NA, 'Drop Squat to Rot. Pogos', "Drop Squat'tan Rotasyonel Pogo Sıçramasına Geçiş", 'Çok Yönlü Sürat (Crossover) seansı öncesi rotasyonel nöral aktivasyon (1x3 tekrar)', 'Rotational', [], [MDS, MDP], 1],
+  ['071', MS, 'Pillar March Lateral', 'Yanal Pillar Yürüyüşü (Pillar March Lateral)', 'Yanal hareket mekaniği entegrasyonu', 'Lateral', [], [MP4]],
+  ['072', MS, 'Straight Leg Skip', 'Düz Bacak Sekme (Straight Leg Skip)', 'Maksimum sürat bacak aksiyonu entegrasyonu', 'Linear', [], [MP4]],
+  ['073', MS, 'Crossover Pillar Skip', 'Crossover Pillar Sekmesi', 'Çok yönlü crossover hareket entegrasyonu', 'Multidirectional', [], [MP4]],
+  ['074', NA, '2 Inch Runs - In and Out', '2 İnç Hızlı Koşu - İçe ve Dışa', 'Kısa patlayıcı ayak frekansı aktivasyonu', 'Rapid Response', [], [MP4]],
+  ['075', NA, 'Drop Squat to 2 Inch Runs - Moving Forward', "İleri Hareketli Drop Squat'tan 2 İnç Hızlı Koşuya", 'İleri yönlü hızlı tepki aktivasyonu', 'Linear', [], [MP4]],
+  ['076', NA, 'Base Pogo in Place', 'Yerinde Base Pogo', 'Ağırlık antrenmanı öncesi ön-pliometrik aktivasyon', 'Elastic', [], [MP4]],
+  ['077', NA, 'Base Pogo - Side to Side', 'Yandan Yana Base Pogo', 'Yanal ön-pliometrik aktivasyon', 'Lateral', [], [MP4]],
+  ['078', NA, 'Base Rotations', 'Base Rotasyonları', 'Rotasyonel hızlı tepki aktivasyonu', 'Rotational', [], [MP4]],
+  ['079', NA, 'Single Leg Rapid Response - Side to Side', 'Tek Bacak Yandan Yana Hızlı Tepki', 'Tek bacak yanal nöral aktivasyon', 'Lateral', [], [MP4]],
 ];
 
 const MBP = 'Med Ball Practicals 12.pdf', PH1 = 'Phase 1 Practicals 32.pdf', PMB = 'Plyometrics and Med Ball Presentation 7.pdf';
