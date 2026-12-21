@@ -45,7 +45,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
   const path = usePathname();
   const [mode, set] = useMode();
   // Başka alana ait bir sayfaya gidilirse (bağlantı, bildirim) alan kendiliğinden değişir
-  const owner = all.find((i) => i.href === path || i.also?.includes(path))?.mode;
+  const owner = all.find((i) => i.href === path || inAlso(i.also, path))?.mode;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (modes && owner && owner !== mode) set(owner); }, [modes, owner]); // yalnız sayfa değişince
   const items = modes ? itemsFor(all, mode) : all;
@@ -64,7 +64,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
           {modes && <View style={{ marginBottom: 16 }}><ModeSwitch dark owner={owner} /></View>}
           <View style={{ gap: 4, flex: 1 }}>
             {items.map((it) => {
-              const on = path === it.href || !!it.also?.includes(path);
+              const on = path === it.href || !!inAlso(it.also, path);
               return (
                 <Pressable
                   key={it.href}
@@ -116,7 +116,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
         paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 6,
       }}>
         {tabs.map((it) => {
-          const on = path === it.href || !!it.also?.includes(path);
+          const on = path === it.href || !!inAlso(it.also, path);
           return (
             <Pressable key={it.href} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => go(it.href)}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 }}>
@@ -140,4 +140,9 @@ export function BackBtn({ to }: { to: string }) {
       <Icon name="back" size={20} />
     </Pressable>
   );
+}
+
+// Alt sayfa eşleşmesi: '/' ile biten giriş bir önek (ör. '/sporcu/' → her sporcu profili)
+function inAlso(also: string[] | undefined, path: string) {
+  return !!also?.some((a) => (a.endsWith('/') ? path.startsWith(a) : path === a));
 }

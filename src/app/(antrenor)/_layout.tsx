@@ -8,7 +8,7 @@ import { useStore } from '@/data/store';
 // Takım sayfaları (yoklama, maç takvimi, GPS) takım açıkken bölümlere eklenir.
 const ALL_ITEMS: NavItem[] = [
   { href: '/panel', label: 'Ana Sayfa', icon: 'home', tab: true },
-  { href: '/sporcular', label: 'Sporcular', icon: 'users', tab: true },
+  { href: '/sporcular', label: 'Sporcular', icon: 'users', tab: true, also: ['/sporcu/', '/rapor/', '/aylik/'] },
   { href: '/antrenman', label: 'Antrenman', icon: 'calendar', tab: true, also: ['/program-olustur', '/hareketler', '/program-yaz', '/dongu', '/fitness-yaz', '/seans-planla', '/sezon'] },
   { href: '/test-girisi', label: 'Performans', icon: 'chart', tab: true, also: ['/cmj', '/normlar', '/tanita', '/takip', '/gps-yukle'] },
   { href: '/gelen-kutusu', label: 'İletişim ve Yönetim', short: 'Yönetim', icon: 'chat', tab: true, also: ['/danisanlar', '/hesap', '/yoklama', '/takvim'] },

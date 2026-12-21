@@ -1,4 +1,5 @@
 // Antrenör: sporcularla birebir yazışmalar + gruba duyuru
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
@@ -18,7 +19,8 @@ export default function MesajlarAntrenor() {
   const me = demo ? undefined : profile?.id;
   const m = useMessages(me, { coach: true });
   const [people, setPeople] = useState<P[]>([]);
-  const [sel, setSel] = useState<string | 'duyuru' | null>(null);
+  const prm = useLocalSearchParams<{ a?: string }>();
+  const [sel, setSel] = useState<string | 'duyuru' | null>(prm.a ?? null);
   const [grp, setGrp] = useState('Herkes');
   const [q, setQ] = useState('');
 

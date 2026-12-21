@@ -1,7 +1,9 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { GroupPicker } from '@/components/GroupPicker';
+import { Notice } from '@/components/kit';
 import { Btn, Card, Chip, Field, Row, Screen, Segmented, Sub } from '@/components/ui';
 import { ATHLETES } from '@/data/mock';
 import { catLabel, SectionKey, SECTIONS, TEST_CATALOG } from '@/data/tests';
@@ -29,6 +31,8 @@ const toIso = (t: string) => {
 
 export default function TestGirisi() {
   const { demo } = useStore();
+  const prm = useLocalSearchParams<{ a?: string }>();
+  const [only, setOnly] = useState<string | null>(prm.a ?? null);
   const [group, setGroup] = useState('Sporcu');
   const [people, setPeople] = useState<R[]>([]);
   const [vals, setVals] = useState<Record<number, Record<string, string>>>(demo ? START : {});
@@ -48,7 +52,8 @@ export default function TestGirisi() {
       .then(({ data }) => setPeople((data ?? []).map((p) => ({ id: p.id, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '' }))));
   }, [demo]);
 
-  const rows = people.filter((a) => a.group === group);
+  const onlyP = only ? people.find((a) => a.id === only) : undefined;
+  const rows = onlyP ? [onlyP] : people.filter((a) => a.group === group);
   const set = (no: number, k: string, v: string) => {
     setMsg('');
     setVals({ ...vals, [no]: { ...(vals[no] ?? {}), [k]: v.replace('.', ',').replace(/[^0-9,]/g, '') } });
@@ -94,6 +99,7 @@ export default function TestGirisi() {
 
   return (
     <Screen title="Test ve ölçüm girişi" sub="Ölçüm raporu ve antropometri bataryası" maxWidth={1200}>
+      {onlyP ? <Notice action={<Btn title="Tüm grubu göster" kind="ghost" onPress={() => { setGroup(onlyP.group || group); setOnly(null); }} />}>Yalnız {onlyP.name} için giriş yapıyorsun.</Notice> : null}
       <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <View style={{ flexGrow: 1, flexBasis: 260 }}><GroupPicker value={group} onChange={setGroup} people={people.map((p) => p.group)} /></View>
         <View style={{ width: 150 }}>

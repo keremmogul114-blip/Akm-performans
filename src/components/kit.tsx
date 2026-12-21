@@ -2,7 +2,7 @@
 // gönderilmeyi bekleyen kayıt göstergesi, bölüm sekmeleri ve adım çubuğu. Renk tek başına anlam taşımaz: her durumda ikon + metin var.
 import { Href, router } from 'expo-router';
 import { ReactNode, useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Icon, IconName } from '@/components/Icon';
 import { subscribe } from '@/lib/offline';
@@ -142,5 +142,22 @@ export function Stepper({ steps, current, onPick }: { steps: string[]; current: 
         );
       })}
     </View>
+  );
+}
+
+/* ───────── Sayfa içi sekmeler (ör. sporcu profili) ───────── */
+export function TabRow<K extends string>({ items, current, onPick }: { items: readonly { k: K; label: string }[]; current: K; onPick: (k: K) => void }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
+      {items.map((it) => {
+        const on = it.k === current;
+        return (
+          <Pressable key={it.k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={it.label} onPress={() => onPick(it.k)}
+            style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.green : C.white }}>
+            <Text style={{ fontFamily: F.b, fontSize: 14, color: on ? C.white : C.text2 }}>{it.label}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }

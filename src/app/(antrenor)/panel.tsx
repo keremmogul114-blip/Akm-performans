@@ -50,10 +50,10 @@ async function load(me: string): Promise<Data> {
 
   pending.forEach((p) => tasks.push({ key: `onay-${p.id}`, title: `${p.full_name ?? 'Yeni sporcu'} onay bekliyor`, sub: 'Kaydı onayla ya da reddet', tone: 'warn', href: '/sporcular' }));
   ((inj.data ?? []) as { id: number; athlete_id: string; region: string; status: string }[]).filter((i) => i.status === 'bildirildi' && ids.has(i.athlete_id))
-    .forEach((i) => tasks.push({ key: `inj-${i.id}`, title: `${nameOf(athletes, i.athlete_id)}: yeni ağrı / sakatlık bildirimi`, sub: 'Değerlendirip durumunu güncelle', tone: 'bad', href: `/sporcu/${i.athlete_id}` }));
+    .forEach((i) => tasks.push({ key: `inj-${i.id}`, title: `${nameOf(athletes, i.athlete_id)}: yeni ağrı / sakatlık bildirimi`, sub: 'Değerlendirip durumunu güncelle', tone: 'bad', href: `/sporcu/${i.athlete_id}?tab=saglik` }));
   const painSeen = new Set<string>();
   ((cl.data ?? []) as { athlete_id: string; day: string; note: string | null }[]).filter((c) => ids.has(c.athlete_id) && !painSeen.has(c.athlete_id) && painSeen.add(c.athlete_id))
-    .forEach((c) => tasks.push({ key: `pain-${c.athlete_id}`, title: `${nameOf(athletes, c.athlete_id)}: kulüp raporunda ağrı`, sub: `${trDate(c.day)}${c.note ? ` · ${c.note}` : ''}`, tone: 'warn', href: `/sporcu/${c.athlete_id}` }));
+    .forEach((c) => tasks.push({ key: `pain-${c.athlete_id}`, title: `${nameOf(athletes, c.athlete_id)}: kulüp raporunda ağrı`, sub: `${trDate(c.day)}${c.note ? ` · ${c.note}` : ''}`, tone: 'warn', href: `/sporcu/${c.athlete_id}?tab=gunluk` }));
   // Her sporcunun en son paketi: 7 gün içinde bitiyor ya da bitmiş
   const lastPkg = new Map<string, { name: string; ends_on: string | null }>();
   ((pk.data ?? []) as { athlete_id: string; name: string; ends_on: string | null }[]).forEach((p) => { if (!lastPkg.has(p.athlete_id)) lastPkg.set(p.athlete_id, p); });
@@ -68,11 +68,11 @@ async function load(me: string): Promise<Data> {
   if (missing.length) tasks.push({ key: 'missing', title: `${missing.length} sporcunun profil bilgisi eksik`, sub: 'Doğum yılı ya da cinsiyet yok (norm karşılaştırması için gerekli)', tone: 'info', href: `/sporcu/${missing[0].id}` });
 
   const recent: Act[] = [
-    ...((fp.data ?? []) as { athlete_id: string; title: string; updated_at: string }[]).map((f) => ({ at: f.updated_at, title: `Salon programı: ${f.title}`, sub: nameOf(athletes, f.athlete_id), href: `/sporcu/${f.athlete_id}` })),
-    ...((tr.data ?? []) as { athlete_id: string; test_key: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Test sonucu girildi', sub: nameOf(athletes, x.athlete_id), href: `/sporcu/${x.athlete_id}` })),
-    ...((bc.data ?? []) as { athlete_id: string; measured_on: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Tanita ölçümü eklendi', sub: `${nameOf(athletes, x.athlete_id)} · ${trDate(x.measured_on)}`, href: `/sporcu/${x.athlete_id}` })),
+    ...((fp.data ?? []) as { athlete_id: string; title: string; updated_at: string }[]).map((f) => ({ at: f.updated_at, title: `Salon programı: ${f.title}`, sub: nameOf(athletes, f.athlete_id), href: `/sporcu/${f.athlete_id}?tab=program` })),
+    ...((tr.data ?? []) as { athlete_id: string; test_key: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Test sonucu girildi', sub: nameOf(athletes, x.athlete_id), href: `/sporcu/${x.athlete_id}?tab=test` })),
+    ...((bc.data ?? []) as { athlete_id: string; measured_on: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Tanita ölçümü eklendi', sub: `${nameOf(athletes, x.athlete_id)} · ${trDate(x.measured_on)}`, href: `/sporcu/${x.athlete_id}?tab=vucut` })),
     ...((ms.data ?? []) as { athlete_id: string | null; body: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Mesaj gönderildi', sub: `${x.athlete_id ? nameOf(athletes, x.athlete_id) : 'Grup'} · ${x.body.slice(0, 50)}`, href: '/gelen-kutusu' })),
-    ...((ea.data ?? []) as { athlete_id: string; assessed_on: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: '3P değerlendirmesi', sub: nameOf(athletes, x.athlete_id), href: `/sporcu/${x.athlete_id}` })),
+    ...((ea.data ?? []) as { athlete_id: string; assessed_on: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: '3P değerlendirmesi', sub: nameOf(athletes, x.athlete_id), href: `/sporcu/${x.athlete_id}?tab=analiz` })),
   ].filter((x) => x.at).sort((a, b) => b.at.localeCompare(a.at))
     // aynı anda girilen test sonuçlarını tek satırda topla
     .filter((x, i, arr) => !(i > 0 && arr[i - 1].title === x.title && arr[i - 1].sub === x.sub && arr[i - 1].at.slice(0, 16) === x.at.slice(0, 16)))
