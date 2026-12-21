@@ -34,7 +34,6 @@ const PP: Row[] = [
   ['020', 'Stability', 'Glute Bridge Marching', 'Kalça Köprüsünde Yürüyüş (Glute Bridge Marching)', 'İvmelenme seansı öncesi gövde ve kalça stabilizasyonu (her iki taraf 1x10 tekrar)', 'Kalça ve gövde stabilizasyonu', [], [ACC, PERF]],
   ['021', 'Stability', 'Long Lever 1 Leg Glute Bridge', 'Uzun Kaldıraçlı Tek Bacak Kalça Köprüsü', 'Maksimum Sürat (Absolute Speed) seansı öncesi gövde ve kalça stabilizasyonu (her iki taraf 1x10 tekrar)', 'Kalça ve gövde stabilizasyonu', [], [PERF]],
   ['022', 'Stability', 'Pillar Bridge with Arm Lift', 'Kol Kaldırmalı Pillar Köprüsü', 'İvmelenme seansı öncesi gövde ve kalça stabilizasyonu (her iki taraf 1x5 tekrar)', 'Gövde stabilizasyonu', [], [ACC, PERF]],
-  ['023', 'Stability', 'Plank w/ Arm Lift', 'Kol Kaldırmalı Plank', 'Maksimum Sürat (1x6 tekrar) ve Çok Yönlü Sürat (1x8 tekrar) seansları öncesi gövde stabilizasyonu', 'Gövde stabilizasyonu', [], [MDS, MDP, PERF]],
   ['024', 'Stability', 'Star Pattern w/ Reach', 'Uzanmalı Yıldız Paterni', 'Çok Yönlü Sürat (Multidirectional Speed) seansları öncesi gövde ve kalça hazırlığı (her iki taraf 1x8 tekrar)', 'Çok yönlü stabilizasyon ve uzanma', [], [MDS, MDP], 1],
 ];
 
@@ -51,7 +50,6 @@ const MP: Row[] = [
   ['008', GM, 'Carioca', 'Carioca (Çapraz Adımlama)', 'Sürat antrenmanı öncesi çok yönlü vücut ağırlığı hareketi ile ısınma', 'Multidirectional', [], [MP4]],
   ['009', GA, 'Glute Bridge - 1 Leg w/ Hip Flexion-Extension', 'Kalça Fleksiyon-Ekstansiyonlu Tek Bacak Kalça Köprüsü', 'Proksimal kalça stabilitesini hedeflemek ve kinetik bağlantıyı desteklemek', 'Hip flexion/extension', [], [MP4]],
   ['010', GA, 'Glute Bridge Marching', 'Kalça Köprüsünde Yürüyüş', 'Proksimal kalça stabilitesini hedeflemek ve kinetik bağlantıyı desteklemek', '', [], [MP4]],
-  ['011', GA, 'Hip Flexion', 'Kalça Fleksiyonu', 'Proksimal kalça stabilitesini hedeflemek ve kinetik bağlantıyı desteklemek', 'Hip flexion', [], [MP4]],
   ['012', GA, 'Mini Band – Straight Leg Walk', 'Mini Bant ile Düz Bacak Yürüyüşü', 'Proksimal kalça stabilitesini hedeflemek ve kinetik bağlantıyı desteklemek', '', MB, [MP4]],
   ['013', GA, 'Glute Bridge w/ Mini Band', 'Mini Bantlı Kalça Köprüsü', 'Ağırlık antrenmanı öncesi kalça aktivasyonu ve proksimal kalça stabilitesi', '', MB, [MP4]],
   ['014', GA, 'Glute Bridge – 1 Leg w/ Activation', 'Aktivasyonlu Tek Bacak Kalça Köprüsü', 'Ağırlık antrenmanı öncesi tek bacak kalça aktivasyonu', '', [], [MP4]],
@@ -62,7 +60,6 @@ const MP: Row[] = [
   ['019', GA, 'Linear March - Tall w/o Mini-band', 'Mini Bantsız Yüksek Doğrusal Yürüyüş', 'Kalça aktivasyonu (her iki taraf 1x10 tekrar)', 'Linear', [], [MP4]],
   ['020', GA, '1 Leg Hip-Abduction: Standing w/o mini-band', 'Mini Bantsız Ayakta Tek Bacak Kalça Abdüksiyonu', 'Kalça aktivasyonu (her iki taraf 1x10 tekrar)', 'Hip abduction', [], [MP4]],
   ['021', GA, 'Int./Ext. Rotation - 2 Legs w/ Mini-band', 'Mini Bantlı Çift Bacak İnternal/Eksternal Rotasyon', 'Ağırlık antrenmanı öncesi bilateral kalça aktivasyonu (1x12 tekrar)', 'Hip internal/external rotation', MB, [MP4]],
-  ['022', GA, 'Low Lateral March w/ Mini-band / Lateral Low March with mini-band', 'Mini Bantlı Alçak Yanal Yürüyüş', 'Ağırlık ve Çok Yönlü Sürat antrenmanları öncesi kalça aktivasyonu (her iki taraf 1x10-12 tekrar)', 'Lateral', MB, [MP4, MDS, MDP]],
   ['023', GA, 'Low March w/ Mini-band', 'Mini Bantlı Alçak Yürüyüş', 'İvmelenme (1x10m/yds) ve Çok Yönlü Sürat (1x10 tekrar) öncesi doğrusal kalça aktivasyonu', 'Linear', MB, [ACC, MDS, MDP, PERF], 1],
   ['024', GA, 'Lateral March w/ Mini-band', 'Mini Bantlı Yanal Yürüyüş', 'İvmelenme seansı öncesi yanal kalça aktivasyonu (1x10m/yds)', 'Lateral', MB, [ACC, PERF], 1],
   ['025', GA, 'Tall Walk with mini-band', 'Mini Bantlı Yüksek Yürüyüş', 'Maksimum Sürat (Absolute Speed) seansı öncesi kalça aktivasyonu (her iki taraf 1x10 tekrar)', 'Linear', MB, [PERF], 1],
@@ -94,7 +91,6 @@ const MP: Row[] = [
   ['051', MS, 'Power Skip – Vertical', 'Dikey Güç Sekmesi (Power Skip)', 'Kardiyo öncesi beceri provası ve hız/kuvvet maruziyetini artırma', 'Vertical', [], [MP4]],
   ['052', MS, 'Pillar March - in Place / Marching (in place)', 'Yerinde Pillar Yürüyüşü (Marching)', 'Ağırlık antrenmanı öncesi yerinde yürüyüş beceri entegrasyonu (1x10 sn)', 'Marching', [], [MP4]],
   ['053', MS, 'Skipping (in place)', 'Yerinde Sekme (Skipping)', 'Ağırlık antrenmanı öncesi yerinde sekme beceri entegrasyonu (1x15 sn)', 'Skipping', [], [MP4]],
-  ['054', MS, 'Light load repetitions of primary movement (warm up sets)', 'Ana Hareketin Hafif Yüklü Tekrarları (Isınma Setleri)', 'Ağırlık antrenmanı öncesi ana hareketin düşükten yükseğe doğru ısınma tekrarları', '', [], [MP4]],
   ['055', MS, 'Linear Marching', 'Doğrusal Yürüyüş (Linear Marching)', 'Doğrusal yürüyüş beceri entegrasyonu (1-2x15m/yds)', 'Linear', [], [MP4, PERF]],
   ['056', MS, 'Linear Skipping', 'Doğrusal Sekme (Linear Skipping)', 'Doğrusal sekme beceri entegrasyonu (1x15m/yds)', 'Linear', [], [MP4]],
   ['057', MS, 'Linear Marching + Skipping', 'Doğrusal Yürüyüş + Sekme', 'İvmelenme seansı öncesi doğrusal yürüyüş ve sekme geçişi (1x5+10m/yds)', 'Linear', [], [ACC, PERF], 1],
