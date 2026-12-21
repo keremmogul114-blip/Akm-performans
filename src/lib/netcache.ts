@@ -3,6 +3,7 @@
 // Yazma: internet yoksa istek kuyruğa alınır (src/lib/offline.ts) ve başarılı sayılır; sonucu beklenen
 // yazmalar (dönen satırı kullananlar) ve sunucu işlemleri (rpc) kuyruğa alınmaz, hata döner.
 // Kayıtlar yalnız web'de tutulur (Cache API). Çıkış yapınca silinir.
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 const CACHE = 'akm-veri-v1';
@@ -25,10 +26,30 @@ const offlineNow = () => typeof navigator !== 'undefined' && navigator.onLine ==
 const keyOf = (method: string, url: string, uid: string, h: Headers) =>
   `https://akm-veri.local/${encodeURIComponent([uid, method, url, h.get('prefer') ?? '', h.get('range') ?? '', h.get('accept') ?? ''].join('|'))}`;
 
+// Oturum anahtarı okunamadığında (kilit zaman aşımı vb.) istemci isteği herkese açık anahtarla gönderir ve sunucu
+// "permission denied" (401) döner. Bu durumda cihazda kayıtlı geçerli oturum anahtarını kullan.
+const AUTH_KEY = 'sb-dnormylfnhyefgbtouwx-auth-token';
+async function storedToken(): Promise<string | null> {
+  try {
+    const raw = await AsyncStorage.getItem(AUTH_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as { access_token?: string; expires_at?: number };
+    if (!s.access_token || (s.expires_at && s.expires_at * 1000 < Date.now())) return null;
+    return s.access_token;
+  } catch { return null; }
+}
+
 export const netFetch: typeof fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   const method = (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase();
   const h = new Headers(init?.headers ?? (typeof input === 'object' && 'headers' in input ? input.headers : undefined));
+  if (/\.supabase\.co\/(rest|functions|storage)\/v1\//.test(url) && !/^Bearer\s+eyJ/i.test(h.get('authorization') ?? '')) {
+    const tok = await storedToken();
+    if (tok) {
+      h.set('authorization', `Bearer ${tok}`);
+      init = { ...(init ?? {}), headers: h };
+    }
+  }
   const rest = !!hooks && url.startsWith(hooks.base + '/rest/v1/');
   const authUser = !!hooks && url.startsWith(hooks.base + '/auth/v1/user') && method === 'GET';
   if (!rest && !authUser) return fetch(input, init);

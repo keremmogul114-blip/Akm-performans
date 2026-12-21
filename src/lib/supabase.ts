@@ -1,7 +1,7 @@
 // Supabase bağlantısı. Bu anahtar herkese açık (publishable); verileri veritabanındaki kurallar korur.
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, processLock } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { netFetch } from '@/lib/netcache';
@@ -15,6 +15,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: Platform.OS === 'web',
+    // Tarayıcı kilidi (navigator.locks) Safari'de takılınca istekler oturumsuz gidiyordu (401); uygulama içi kilit kullan
+    lock: processLock,
   },
   // İnternetsiz kullanım: okumalar saklanır, yazmalar kuyruğa alınır (netcache.ts, offline.ts)
   global: { fetch: netFetch },
