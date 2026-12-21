@@ -74,6 +74,8 @@ export const HELP: Record<string, Help> = {
     steps: [
       '"Sporcu ara"ya sporcunun numarasını (ör. 3) ya da adını yaz, listeden seç. Başka sporcuya geçmek için "Başka sporcu seç"e bas.',
       'Gün gün egzersiz, set, tekrar, dinlenme ve ağırlık gir; "Programı kaydet"e bas. Sporcu salon programında görür, haftalık ağırlıklarını girer; kuvvet takibi altta görünür.',
+      'Egzersiz ekle kartındaki "Hareket ara" kutusu EXOS (İngilizce ve Türkçe ad), fitness listesi ve hareket kütüphanesinde birlikte arar. EXOS dallarında "Ekipman" süzgeci de vardır.',
+      'Her harekette süperset (A1, A2…; aynı harf art arda yapılır), tempo ve yük/şiddet (ör. %70-80 1RM, RPE 8, bant) girebilirsin. Kaydettikten sonra "PDF / paylaş" ile yazdır ya da WhatsApp\'tan gönder.',
       'EXOS: "EXOS 3 günlük bölünmeyi kur" ilk üç güne Mixed A, Mixed B, Total Body A yuvalarını bağlar. Gün kartındaki "EXOS seans akışı"nda faza ya da yuvaya dokununca ekleme listesi o gruba geçer; boş yuvalar numarayla, dolular ✓ ile görünür.',
       'Seans şablonu (Acceleration, Absolute Speed, Multidirectional) blok odaklarını gösterir. "Seansın stresörü"nü seçersen (Nöral, Mekanik, Metabolik, Psikolojik) toparlanma önerisi sporcunun programında da çıkar.',
       'EXOS → ESD: hazır bölge protokolleri (kaynak ve hesaplanan yüzde birlikte) ya da iş/dinlenme/tekrar girerek seans süresi ve yoğunluk hesaplanır; "programa ekle" ile güne eklenir. Plyometrics, Medicine Ball ve Movement Skills dallarında ilerleme süzgeçleri (başlatma, yön, duruş, reaksiyon) vardır.',
@@ -412,6 +414,14 @@ export const HELP: Record<string, Help> = {
       '"Önceki ay" / "Sonraki ay" ile ayı seçin.',
       'Katılım, antrenman yükü, sıçrama ve test değişimi özetlenir.',
       '"Yazdır / PDF kaydet" ile raporu yazdırın ya da PDF olarak saklayın.',
+    ],
+  },
+  '/salon/': {
+    title: 'Salon programı (PDF ve paylaş)',
+    steps: [
+      'Sporcunun kayıtlı salon programını tablo hâlinde gösterir: süperset etiketi, doz, tempo, yük/şiddet ve dinlenme.',
+      '"Yazdır / PDF kaydet" ile PDF olarak sakla. "WhatsApp\'ta gönder" programı metin olarak gönderir; "Paylaş / kopyala" telefonun paylaş menüsünü açar ya da metni kopyalar.',
+      'Kaydedilmemiş değişiklikler burada görünmez: önce programı kaydet.',
     ],
   },
   '/rapor/': {

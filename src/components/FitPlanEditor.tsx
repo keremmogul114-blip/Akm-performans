@@ -1,5 +1,6 @@
 // Salon (fitness) programı editörü: gün → egzersiz, set, tekrar, dinlenme, ağırlık, not. Kuvvet takibi altta.
 import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { EsdCalc } from '@/components/EsdCalc';
@@ -11,6 +12,7 @@ import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST
 import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf, isExosGroup } from '@/data/exos';
 import { FILTERS, SPLIT_TITLE, SPLITS } from '@/data/exosRules';
 import { FitDay, FitItem, useFitPlan } from '@/data/fitness';
+import { useLibrary } from '@/data/library';
 import { newItemId } from '@/data/program';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
@@ -26,6 +28,8 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const [muscle, setMuscle] = useState(EXOS_GROUPS[0].k);
   const [custom, setCustom] = useState('');
   const [flt, setFlt] = useState<Record<string, string>>({});
+  const [q, setQ] = useState('');
+  const { list: lib } = useLibrary();
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -89,11 +93,23 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const exosCat = EXOS_GROUPS.find((g) => g.k === muscle)?.cat;
   const jump = (k: string) => { setMuscle(k); setFlt({}); };
   // İlerleme süzgeci açıksa dalın tamamından süzülür; değilse seçili grup
-  const filters = FILTERS.filter((f) => exosCat && f.cats.includes(exosCat));
+  // Ekipman süzgeci: dalda kaynakta yazan ekipmanlar (parantezli açıklama atılır: "Box (Kutu)" → "Box")
+  const eqName = (e: string) => e.replace(/\s*\(.*\)\s*$/, '').trim();
+  const eqOpts = exosCat ? [...new Set(EXOS.filter((x) => x.cat === exosCat).flatMap((x) => x.equipment.map(eqName)))].sort((a, b) => a.localeCompare(b, 'tr')) : [];
+  const eqFilter = eqOpts.length ? [{ k: 'eq', l: 'Ekipman', cats: [exosCat!], o: eqOpts.map((l) => ({ l, test: (_p: string, _s: string, eq?: string[]) => !!eq?.some((e) => eqName(e) === l) })) }] : [];
+  const filters: { k: string; l: string; o: { l: string; test: (p: string, s: string, eq?: string[]) => boolean }[] }[] = [...FILTERS.filter((f) => exosCat && f.cats.includes(exosCat)), ...eqFilter];
   const activeF = filters.filter((f) => flt[f.k]);
   const list: { e: string; g: string }[] = exosCat && activeF.length
-    ? EXOS.filter((x) => x.cat === exosCat && activeF.every((f) => f.o.find((o) => o.l === flt[f.k])!.test(x.pattern ?? '', x.sub))).map((x) => ({ e: x.en, g: x.grp }))
+    ? EXOS.filter((x) => x.cat === exosCat && activeF.every((f) => f.o.find((o) => o.l === flt[f.k])!.test(x.pattern ?? '', x.sub, x.equipment))).map((x) => ({ e: x.en, g: x.grp }))
     : mus.ex.map((e) => ({ e, g: mus.k }));
+  // Arama: EXOS (İngilizce ve Türkçe ad), fitness listesi ve hareket kütüphanesi
+  const nq = (t: string) => t.toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+  const qq = nq(q);
+  const found: { e: string; g: string; src: string }[] = qq.length < 2 ? [] : [
+    ...EXOS.filter((x) => nq(x.en).includes(qq) || nq(x.tr).includes(qq)).map((x) => ({ e: x.en, g: x.grp, src: `EXOS · ${x.cat}` })),
+    ...MUSCLES.flatMap((m) => m.ex.filter((e) => nq(e).includes(qq)).map((e) => ({ e, g: m.k, src: `Fitness · ${m.l}` }))),
+    ...(lib ?? []).filter((x) => nq(x.name).includes(qq)).map((x) => ({ e: x.name, g: x.category ?? 'Kütüphane', src: `Kütüphane${x.category ? ` · ${x.category}` : ''}` })),
+  ];
 
   if (plan === undefined) return <ActivityIndicator color={C.green} />;
   return (
@@ -138,7 +154,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
               <View key={it.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12, gap: 8 }}>
                 <Row>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{i + 1}. {it.exercise}</Text>
+                    <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{it.group ? `${it.group} · ` : `${i + 1}. `}{it.exercise}</Text>
                     <Sub>{muscleLabel(it.muscle)}</Sub>
                   </View>
                   <Mini t="↑" a={`${it.exercise} yukarı`} onPress={() => move(i, -1)} />
@@ -148,6 +164,15 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                 <Opts label="Set" opts={SET_OPTS} v={it.sets} on={(v) => upItem(it.id, { sets: v })} />
                 <Opts label="Tekrar" opts={REP_OPTS} v={it.reps} on={(v) => upItem(it.id, { reps: v })} />
                 <Opts label="Dinlenme (sn)" opts={REST_OPTS} v={it.rest} on={(v) => upItem(it.id, { rest: v })} />
+                <Opts label="Süperset" opts={GROUP_OPTS} v={it.group ?? ''} on={(v) => upItem(it.id, { group: v.toUpperCase() === (it.group ?? '') ? '' : v.toUpperCase() })} />
+                <Row style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                  <View style={{ width: 150 }}>
+                    <Field label="Tempo" value={it.tempo ?? ''} onChangeText={(t) => upItem(it.id, { tempo: t })} placeholder="ör. 3-1-1-0" accessibilityLabel={`${it.exercise} tempo`} />
+                  </View>
+                  <View style={{ flexBasis: 220, flexGrow: 1 }}>
+                    <Field label="Yük / şiddet" value={it.load ?? ''} onChangeText={(t) => upItem(it.id, { load: t })} placeholder="ör. %70-80 1RM, RPE 8, kırmızı bant" accessibilityLabel={`${it.exercise} yük`} />
+                  </View>
+                </Row>
                 <Row style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
                   <View style={{ width: 130 }}>
                     <Field label="Başlangıç ağırlığı (kg)" value={it.weight} onChangeText={(t) => upItem(it.id, { weight: t.replace(/[^0-9.,]/g, '') })} keyboardType="decimal-pad" placeholder="—" accessibilityLabel={`${it.exercise} ağırlık`} />
@@ -162,6 +187,24 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
 
           <Card>
             <H2>Egzersiz ekle · {d.name || `${di + 1}. gün`} ({d.items.length}/{MAX_ITEMS})</H2>
+            <Field label="Hareket ara" value={q} onChangeText={setQ} placeholder="Ad ya da Türkçe ad (ör. deadlift, köprü, sprint)" accessibilityLabel="Hareket ara" />
+            {qq.length >= 2 ? (
+              <View style={{ gap: 6 }}>
+                <Sub style={{ fontSize: 13 }}>{found.length ? `${found.length} sonuç${found.length > 40 ? ' (ilk 40 gösteriliyor; aramayı daralt)' : ''}` : 'Sonuç yok. Aşağıdan kendin yazıp ekleyebilirsin.'}</Sub>
+                {found.slice(0, 40).map(({ e, g, src }) => {
+                  const x = exosOf(e, g);
+                  const used = d.items.some((it) => it.exercise === e);
+                  return (
+                    <Pressable key={`${src}:${g}:${e}`} accessibilityRole="button" accessibilityLabel={`${x?.tr ?? e} ekle, ${src}`} onPress={() => addItem(e, g)}
+                      style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
+                      <Text style={{ fontFamily: F.m, fontSize: 13, color: C.text }}>+ {e}</Text>
+                      <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[src, x && x.tr !== e ? x.tr : null, x ? doseOf(x) || null : null].filter(Boolean).join(' · ')}</Text>
+                    </Pressable>
+                  );
+                })}
+                <Btn title="Aramayı temizle" kind="ghost" onPress={() => setQ('')} />
+              </View>
+            ) : null}
             <Segmented items={[{ k: 'fit', l: 'Fitness' }, { k: 'exos', l: 'EXOS' }]} value={isExosGroup(muscle) ? 'exos' : 'fit'}
               onChange={(k) => jump(k === 'exos' ? EXOS_GROUPS[0].k : MUSCLES[0].k)} />
             {exosCat ? (
@@ -221,6 +264,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
           <Row style={{ flexWrap: 'wrap' }}>
             <Btn title={busy ? 'Kaydediliyor…' : plan ? 'Programı güncelle' : 'Programı kaydet'} onPress={() => save(false)} disabled={busy} style={{ minWidth: 220 }} />
             {plan && <Btn title="Yeni program olarak başlat" kind="ghost" onPress={() => save(true)} disabled={busy} />}
+            {plan && <Btn title="PDF / paylaş" kind="ghost" onPress={() => router.push(`/salon/${who}`)} />}
           </Row>
           {msg ? <Text style={{ fontFamily: F.b, fontSize: 14, color: msg.ok ? C.green : C.bad }}>{msg.t}</Text> : null}
           <Sub>“Güncelle” mevcut programı ve kayıtlarını korur. “Yeni program olarak başlat” eskisini arşivler, haftalar 1’den başlar.</Sub>
@@ -230,6 +274,8 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
           </>
   );
 }
+
+const GROUP_OPTS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 function Mini({ t, a, onPress, danger }: { t: string; a: string; onPress: () => void; danger?: boolean }) {
   return (
