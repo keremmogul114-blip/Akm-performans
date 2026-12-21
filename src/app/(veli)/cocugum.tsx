@@ -1,4 +1,4 @@
-// Veli ana sayfası: çocuğun bu haftası, yorgunluk (CMJ), sakatlık, yük ve katılım takibi, test raporu.
+// Veli ana sayfası: çocuğun bu haftası, yorgunluk (CMJ), sakatlık; raporlar, ödeme ve iletişime hızlı erişim.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -6,9 +6,8 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { ChildPicker } from '@/components/ChildPicker';
 import { CmjStatus } from '@/components/CmjPanel';
-import { BodyCompCard } from '@/components/BodyCompCard';
 import { HealthPanel } from '@/components/HealthPanel';
-import { Tracking } from '@/components/Tracking';
+import { QuickAction } from '@/components/kit';
 import { Btn, Card, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { useCmj } from '@/data/fatigue';
 import { useChildren } from '@/data/guardian';
@@ -89,12 +88,15 @@ function ChildView({ c }: { c: Profile }) {
           <CmjStatus d={last} />
         </Card>
       )}
-      <Btn title="Aylık gelişim raporu" onPress={() => router.push(`/aylik/${c.id}`)} />
-      <Btn title="Test ve ölçüm raporu" kind="ghost" onPress={() => router.push(`/rapor/${c.id}`)} />
-      <Tracking ids={[c.id]} />
-      <BodyCompCard athleteId={c.id} title="Vücut analizi (Tanita)" />
       {c.team_group === 'Sedanter' && <HealthPanel athleteId={c.id} mode="parent" />}
-      <H2>Antrenman günlüğü</H2>
+      <Card>
+        <H2>Hızlı erişim</H2>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <QuickAction icon="chart" label="Gelişim raporları" href="/veli-rapor" />
+          <QuickAction icon="wallet" label="Paket ve ödemeler" href="/odemeler" />
+          <QuickAction icon="chat" label="Antrenöre yaz" href="/veli-mesaj" />
+        </View>
+      </Card>
     </>
   );
 }

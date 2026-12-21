@@ -47,6 +47,21 @@ function Quick({ icon, title, sub, href, accent }: { icon: IconName; title: stri
   );
 }
 
+// Ana sayfadaki 4 büyük düğme: telefonda 2×2, geniş ekranda tek sıra
+function Big({ icon, title, sub, href, accent }: { icon: IconName; title: string; sub: string; href: string; accent?: boolean }) {
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${sub}`} onPress={() => router.push(href as Href)}
+      style={({ pressed }) => ({ flexGrow: 1, flexBasis: '40%', minHeight: 112, padding: 14, gap: 8, borderRadius: 18, opacity: pressed ? 0.85 : 1,
+        backgroundColor: accent ? C.green : C.white, borderWidth: 1, borderColor: accent ? C.green : C.border2 })}>
+      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: accent ? 'rgba(255,255,255,0.18)' : C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={22} color={accent ? C.white : C.green} />
+      </View>
+      <Text style={{ fontFamily: F.h, fontSize: 17, lineHeight: 21, color: accent ? C.white : C.text }}>{title}</Text>
+      <Text style={{ fontFamily: F.r, fontSize: 13, color: accent ? C.white : C.text3 }} numberOfLines={2}>{sub}</Text>
+    </Pressable>
+  );
+}
+
 export default function Ana() {
   const wide = useWide();
   const insets = useSafeAreaInsets();
@@ -114,6 +129,12 @@ export default function Ana() {
       </View>
 
       <View style={{ maxWidth: 784, width: '100%', paddingHorizontal: wide ? 32 : 20, paddingTop: 16, gap: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <Big icon="dumbbell" title="Bugünkü antrenmanım" sub={fit.plan ? fit.plan.title || 'Salon programım' : prog ? prog.title : 'Programını aç'} href={fit.plan ? '/fitness' : '/program'} accent />
+          <Big icon="calendar" title="Antrenman günlüğüm" sub="Seanslarını ve notlarını gir" href="/gunluk" />
+          <Big icon="chat" title="Hocama yaz" sub={inbox.unread.length ? `${inbox.unread.length} yeni mesaj` : 'Soru, not, randevu'} href="/mesajlar" />
+          <Big icon="chart" title="Gelişimimi gör" sub="Testlerin ve rekorların" href="/testler" />
+        </View>
         {todo.length > 0 && (
           <Card style={{ gap: 0, paddingVertical: 4, borderWidth: 2, borderColor: C.greenLine }}>
             {todo.map((x, i) => (

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { supabase } from '@/lib/supabase';
 
-export type Msg = { id: number; sender_id: string; athlete_id: string | null; team_group: string | null; kind: 'mesaj' | 'duyuru' | 'hatirlatma'; body: string; created_at: string };
+export type Msg = { id: number; sender_id: string; athlete_id: string | null; team_group: string | null; kind: 'mesaj' | 'duyuru' | 'hatirlatma'; body: string; created_at: string; parent_id?: string | null };
 export const ANNOUNCE_GROUPS = ['Herkes', 'Sporcu', 'Sedanter'];
 
 export function useMessages(me: string | undefined, opts: { coach?: boolean } = {}) {
@@ -29,9 +29,9 @@ export function useMessages(me: string | undefined, opts: { coach?: boolean } = 
     setRead(new Set([...read, ...fresh]));
     await supabase.from('message_reads').upsert(fresh.map((id) => ({ user_id: me, message_id: id })), { onConflict: 'user_id,message_id', ignoreDuplicates: true });
   };
-  const send = async (body: { athlete_id?: string | null; team_group?: string | null; kind?: Msg['kind']; text: string }) => {
+  const send = async (body: { athlete_id?: string | null; parent_id?: string | null; team_group?: string | null; kind?: Msg['kind']; text: string }) => {
     const { data, error } = await supabase.from('messages')
-      .insert({ athlete_id: body.athlete_id ?? null, team_group: body.team_group ?? null, kind: body.kind ?? 'mesaj', body: body.text, sender_id: me })
+      .insert({ athlete_id: body.athlete_id ?? null, ...(body.parent_id ? { parent_id: body.parent_id } : {}), team_group: body.team_group ?? null, kind: body.kind ?? 'mesaj', body: body.text, sender_id: me })
       .select('*').single();
     if (error) return error.message;
     setList([...(list ?? []), data as Msg]);

@@ -12,6 +12,8 @@ import { supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
 type P = { id: string; name: string; group: string | null; avatar: string | null };
+// Veli kanalı: bir veli + çocuğu (sporcu bu yazışmayı görmez)
+type V = { key: string; parent: string; athlete: string; pname: string; aname: string };
 
 export default function MesajlarAntrenor() {
   const { demo, profile } = useStore();
@@ -23,22 +25,34 @@ export default function MesajlarAntrenor() {
   const [sel, setSel] = useState<string | 'duyuru' | null>(prm.a ?? null);
   const [grp, setGrp] = useState('Herkes');
   const [q, setQ] = useState('');
+  const [vel, setVel] = useState<V[]>([]);
 
   useEffect(() => {
     if (demo) return;
     supabase.from('profiles').select('*').eq('role', 'sporcu').order('full_name')
       .then(({ data }) => setPeople((data ?? []).filter((x) => x.approved_at !== null).map((x) => ({ id: x.id, name: x.full_name || '—', group: x.team_group, avatar: x.avatar_path ?? null }))));
+    (async () => {
+      const { data: g } = await supabase.from('guardians').select('parent_id, athlete_id');
+      const gs = (g ?? []) as { parent_id: string; athlete_id: string }[];
+      if (!gs.length) return;
+      const ids = [...new Set(gs.flatMap((x) => [x.parent_id, x.athlete_id]))];
+      const { data: ps } = await supabase.from('profiles').select('id, full_name').in('id', ids);
+      const nm = new Map(((ps ?? []) as { id: string; full_name: string | null }[]).map((x) => [x.id, x.full_name || '—']));
+      setVel(gs.map((x) => ({ key: `v:${x.parent_id}:${x.athlete_id}`, parent: x.parent_id, athlete: x.athlete_id, pname: nm.get(x.parent_id) ?? 'Veli', aname: nm.get(x.athlete_id) ?? 'Sporcu' })));
+    })();
   }, [demo]);
 
   const list = m.list ?? [];
-  const thread = sel && sel !== 'duyuru' ? list.filter((x) => x.athlete_id === sel) : [];
+  const curV = vel.find((v) => v.key === sel);
+  const thread = curV ? list.filter((x) => x.parent_id === curV.parent && x.athlete_id === curV.athlete)
+    : sel && sel !== 'duyuru' ? list.filter((x) => x.athlete_id === sel && !x.parent_id) : [];
   useEffect(() => { if (thread.length) m.markRead(thread.filter((x) => x.sender_id !== me).map((x) => x.id)); }, [sel, m.list]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (demo || !profile) return <Screen title="Mesajlar"><Card><Sub style={{ fontSize: 14 }}>Antrenör hesabınla giriş yap.</Sub></Card></Screen>;
 
   const rows = people.map((p) => {
-    const msgs = list.filter((x) => x.athlete_id === p.id);
-    return { p, last: msgs[msgs.length - 1], unread: m.unread.filter((x) => x.athlete_id === p.id).length };
+    const msgs = list.filter((x) => x.athlete_id === p.id && !x.parent_id);
+    return { p, last: msgs[msgs.length - 1], unread: m.unread.filter((x) => x.athlete_id === p.id && !x.parent_id).length };
   }).filter((r) => (q ? r.p.name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')) : true))
     .sort((a, b) => b.unread - a.unread || (b.last?.created_at ?? '').localeCompare(a.last?.created_at ?? '') || a.p.name.localeCompare(b.p.name, 'tr'));
   const announcements = list.filter((x) => !x.athlete_id);
@@ -69,6 +83,24 @@ export default function MesajlarAntrenor() {
             : last ? <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>{timeLabel(last.created_at)}</Text> : null}
         </Pressable>
       ))}
+      {vel.length ? <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.6, color: C.text3, paddingTop: 14, paddingBottom: 4 }}>VELİLER</Text> : null}
+      {vel.map((v) => {
+        const msgs = list.filter((x) => x.parent_id === v.parent && x.athlete_id === v.athlete);
+        const last = msgs[msgs.length - 1];
+        const unread = m.unread.filter((x) => x.parent_id === v.parent && x.athlete_id === v.athlete).length;
+        return (
+          <Pressable key={v.key} accessibilityRole="button" accessibilityLabel={`${v.pname}, ${v.aname} velisi, ile mesajlar${unread ? `, ${unread} okunmamış` : ''}`} onPress={() => setSel(v.key)}
+            style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderColor: C.border3, backgroundColor: sel === v.key ? C.greenLight : undefined }}>
+            <Avatar path={null} name={v.pname} size={40} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }} numberOfLines={1}>{v.pname} <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{v.aname} velisi</Text></Text>
+              <Text style={{ fontFamily: unread ? F.b : F.r, fontSize: 13, color: unread ? C.text : C.text3 }} numberOfLines={1}>{last ? last.body : 'Mesaj yok'}</Text>
+            </View>
+            {unread ? <View style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ fontFamily: F.b, fontSize: 12, color: C.white }}>{unread}</Text></View>
+              : last ? <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>{timeLabel(last.created_at)}</Text> : null}
+          </Pressable>
+        );
+      })}
     </Card>
   );
 
@@ -82,6 +114,15 @@ export default function MesajlarAntrenor() {
         <Compose placeholder={`${grp === 'Herkes' ? 'Herkese' : `${grp} grubuna`} duyuru yaz…`} cta="Duyur" onSend={(text) => m.send({ team_group: grp, kind: 'duyuru', text })} />
       </Card>
       <Bubbles msgs={announcements.slice(-30)} me={profile.id} />
+    </View>
+  ) : curV ? (
+    <View style={{ flex: wide ? 2 : undefined, gap: 12 }}>
+      <Row>
+        <Avatar path={null} name={curV.pname} size={40} />
+        <View style={{ flex: 1 }}><H2>{curV.pname}</H2><Sub>{curV.aname} velisi · bu yazışmayı sporcu görmez</Sub></View>
+      </Row>
+      <Bubbles msgs={thread} me={profile.id} name={() => curV.pname.split(' ')[0]} />
+      <Compose placeholder="Veliye yaz…" onSend={(text) => m.send({ athlete_id: curV.athlete, parent_id: curV.parent, text })} />
     </View>
   ) : cur ? (
     <View style={{ flex: wide ? 2 : undefined, gap: 12 }}>

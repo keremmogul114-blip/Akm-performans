@@ -10,7 +10,7 @@ export type FitItem = { id: string; muscle: string; exercise: string; sets: stri
 /** split: EXOS haftalık bölünme şablonu (SPLITS.k); session: seans şablonu (SESSIONS.k); stressor: toparlanma önerisi için seans stresörü */
 export type FitDay = { name: string; items: FitItem[]; split?: string; session?: string; stressor?: string; phase?: string; theme?: string; prep?: string };
 export type FitPlan = { id: number; athlete_id: string; title: string; weeks: number; days: FitDay[]; active: boolean; created_at: string; updated_at: string };
-export type FitLog = { plan_id: number; athlete_id: string; week: number; day_idx: number; item_id: string; weight: number | null; total_reps: number | null };
+export type FitLog = { plan_id: number; athlete_id: string; week: number; day_idx: number; item_id: string; weight: number | null; total_reps: number | null; done?: boolean };
 
 export const num = (s: string | number | null | undefined) => {
   if (s == null || s === '') return null;
@@ -35,7 +35,7 @@ export function useFitPlan(athleteId: string | undefined) {
     if (!athleteId) return;
     const { data, error } = await supabase.from('fit_plans').select('*').eq('athlete_id', athleteId).eq('active', true)
       .order('created_at', { ascending: false }).limit(1);
-    if (error) { setErr('Fitness programı yüklenemedi.'); setPlan(null); return; }
+    if (error) { setErr('Salon programı yüklenemedi.'); setPlan(null); return; }
     const p = ((data ?? []) as FitPlan[])[0] ?? null;
     if (!p) { setLogs(new Map()); setPlan(null); return; }
     const { data: l } = await supabase.from('fit_logs').select('*').eq('plan_id', p.id);

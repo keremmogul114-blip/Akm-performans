@@ -27,13 +27,13 @@ export default function FitnessYaz() {
       });
   }, [demo, a]);
 
-  if (demo) return <Screen title="Fitness programı"><Card><Sub style={{ fontSize: 14 }}>Program kurmak için antrenör hesabınla giriş yap.</Sub></Card></Screen>;
+  if (demo) return <Screen title="Salon programı"><Card><Sub style={{ fontSize: 14 }}>Program kurmak için antrenör hesabınla giriş yap.</Sub></Card></Screen>;
 
   const list = people.filter((p) => p.group === group);
   const name = people.find((p) => p.id === who)?.name;
   
   return (
-    <Screen title="Fitness programı" sub="Salon üyeleri için gün gün program · haftalık hacim ve kuvvet takibi" maxWidth={1100}>
+    <Screen title="Salon programı" sub="Salon üyeleri için gün gün program · haftalık hacim ve kuvvet takibi" maxWidth={1100}>
       <Card>
         <H2>Üye seç</H2>
         <GroupPicker fixed="bireysel" value={group} onChange={setGroup} />

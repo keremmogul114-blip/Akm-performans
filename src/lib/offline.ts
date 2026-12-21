@@ -23,10 +23,10 @@ const persist = () => AsyncStorage.setItem(KEY, JSON.stringify(state.ops)).catch
 const load = () => (loaded ??= AsyncStorage.getItem(KEY).then((v) => { try { state = { ...state, ops: v ? JSON.parse(v) : [] }; } catch { /* bozuk kayıt */ } emit(); }).catch(() => {}));
 
 const LABELS: Record<string, string> = {
-  attendance: 'Yoklama', test_results: 'Test sonuçları', measurement_notes: 'Ölçüm notları', wellness: 'Günlük durum', fit_logs: 'Fitness',
+  attendance: 'Yoklama', test_results: 'Test sonuçları', measurement_notes: 'Ölçüm notları', wellness: 'Günlük durum', fit_logs: 'Salon programı kaydı',
   health_logs: 'Sağlık ölçümü', club_logs: 'Kulüp antrenmanı', program_done: 'Program', program_complete: 'Program', messages: 'Mesaj',
   appointments: 'Randevu', payments: 'Ödeme', packages: 'Paket', programs: 'Program', cmj_checks: 'Sıçrama testi', injuries: 'Sakatlık',
-  matches: 'Maç', cycle_days: 'Haftalık döngü', fit_plans: 'Fitness programı', season_phases: 'Sezon planı', exercises: 'Hareket',
+  matches: 'Maç', cycle_days: 'Haftalık döngü', fit_plans: 'Salon programı', season_phases: 'Sezon planı', exercises: 'Hareket',
   exos_assessments: '3P değerlendirme', exos_skill_approvals: 'Beceri onayı', exos_analysis: 'Analiz', breathwork_logs: 'Nefes çalışması', circadian_checkins: 'Sirkadiyen kontrol',
 };
 const tableOf = (url: string) => url.split('/rest/v1/')[1]?.split('?')[0] ?? '';

@@ -360,6 +360,7 @@ function PlanSummary({ athleteId }: { athleteId: string }) {
       </Row>
       <Sub>{plan.weeks} hafta · {plan.days.length} gün · {items} hareket · güncelleme {trDate(plan.updated_at.slice(0, 10))}</Sub>
       <Sub>{weeks.length ? `Sporcu ${weeks.length} haftaya sonuç girdi (son: ${weeks[weeks.length - 1]}. hafta).` : 'Sporcu henüz sonuç girmedi.'}</Sub>
+      {(() => { const n = [...logs.values()].filter((l) => l.plan_id === plan.id && l.done).length; return n ? <Sub>“Tamamlandı” işaretli hareket: {n}</Sub> : null; })()}
       {plan.days.map((d, i) => (
         <View key={i} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 2 }}>
           <Text style={{ fontFamily: F.b, fontSize: 14 }}>{d.name || `${i + 1}. gün`}</Text>

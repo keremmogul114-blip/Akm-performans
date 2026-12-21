@@ -38,7 +38,13 @@ async function onMessage(id: number) {
   if (!m) return 0;
   const { data: sender } = await db.from('profiles').select('full_name, role').eq('id', m.sender_id).maybeSingle();
   let to: string[] = [];
-  if (m.athlete_id) {
+  if (m.parent_id) {
+    // Veli kanalı: veli yazdıysa antrenörlere, antrenör yazdıysa yalnız o veliye (sporcuya gitmez)
+    if (m.parent_id === m.sender_id) {
+      const { data } = await db.from('profiles').select('id').eq('role', 'antrenor');
+      to = (data ?? []).map((r) => r.id);
+    } else to = [m.parent_id];
+  } else if (m.athlete_id) {
     if (m.athlete_id === m.sender_id) {
       const { data } = await db.from('profiles').select('id').eq('role', 'antrenor');
       to = (data ?? []).map((r) => r.id);
@@ -51,7 +57,7 @@ async function onMessage(id: number) {
   }
   to = to.filter((x) => x !== m.sender_id);
   const head = m.kind === 'duyuru' ? 'Duyuru' : m.kind === 'hatirlatma' ? 'Hatırlatma' : `Mesaj · ${sender?.full_name ?? 'AKM'}`;
-  return sendTo(to, (role) => ({ title: head, body: short(m.body), url: role === 'antrenor' ? '/gelen-kutusu' : '/mesajlar' }));
+  return sendTo(to, (role) => ({ title: head, body: short(m.body), url: role === 'antrenor' ? '/gelen-kutusu' : role === 'veli' ? '/veli-mesaj' : '/mesajlar' }));
 }
 
 // Antrenör yeni seans planladı → sporcuya

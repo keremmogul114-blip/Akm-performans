@@ -138,7 +138,7 @@ function RealProgram() {
             <Icon name="dumbbell" size={22} color={C.green} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Salon programım</Text>
-              <Sub>{fit.plan.title || 'Fitness programı'} · ağırlıklarını gir, gelişimini gör</Sub>
+              <Sub>{fit.plan.title || 'Salon programı'} · ağırlıklarını gir, gelişimini gör</Sub>
             </View>
             <Icon name="chevron" size={18} color={C.text4} />
           </Card>

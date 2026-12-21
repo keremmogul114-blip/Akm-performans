@@ -1,7 +1,7 @@
-// Üye: fitness programı. Hafta ve gün seçilir, her egzersiz için ağırlık + toplam tekrar girilir.
+// Sporcu: salon programı. Hafta ve gün seçilir, her egzersiz için ağırlık + toplam tekrar girilir.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { FitTracker } from '@/components/FitTracker';
 import { AnalysisCard, RecoveryReminders, RestTimer, SkillGate } from '@/components/ExosDecision';
@@ -20,7 +20,7 @@ export default function Fitness() {
   const { plan, logs, setLogs, err } = useFitPlan(demo ? undefined : profile?.id);
   const [week, setWeek] = useState(1);
   const [day, setDay] = useState(0);
-  const [vals, setVals] = useState<Record<string, { w: string; r: string }>>({});
+  const [vals, setVals] = useState<Record<string, { w: string; r: string; d?: boolean }>>({});
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -30,26 +30,26 @@ export default function Fitness() {
   useEffect(() => {
     if (!plan) return;
     const d = plan.days[day]; if (!d) return;
-    const v: Record<string, { w: string; r: string }> = {};
+    const v: Record<string, { w: string; r: string; d?: boolean }> = {};
     for (const it of d.items) {
       const l = logs.get(logKey(week, day, it.id));
       let prevW: number | null = null;
       for (let w = week - 1; w >= 1 && prevW == null; w--) prevW = logs.get(logKey(w, day, it.id))?.weight ?? null;
       const wt = l?.weight ?? prevW ?? num(it.weight);
-      v[it.id] = { w: wt != null ? String(wt).replace('.', ',') : '', r: l?.total_reps != null ? String(l.total_reps) : '' };
+      v[it.id] = { w: wt != null ? String(wt).replace('.', ',') : '', r: l?.total_reps != null ? String(l.total_reps) : '', d: !!l?.done };
     }
     setVals(v);
   }, [plan, week, day, logs]);
 
   if (demo) {
-    return <Screen title="Fitness programım"><Card><Sub style={{ fontSize: 14 }}>Giriş yapınca antrenörünün hazırladığı fitness programını burada takip edersin.</Sub></Card></Screen>;
+    return <Screen title="Salon programım"><Card><Sub style={{ fontSize: 14 }}>Giriş yapınca antrenörünün hazırladığı salon programını burada takip edersin.</Sub></Card></Screen>;
   }
-  if (plan === undefined) return <Screen title="Fitness programım"><ActivityIndicator color={C.green} /></Screen>;
+  if (plan === undefined) return <Screen title="Salon programım"><ActivityIndicator color={C.green} /></Screen>;
   if (!plan) {
     return (
-      <Screen title="Fitness programım" sub="Salon antrenmanı">
+      <Screen title="Salon programım" sub="Salon antrenmanı">
         <Card>
-          <H2>Henüz fitness programın yok</H2>
+          <H2>Henüz salon programın yok</H2>
           <Sub style={{ fontSize: 14, lineHeight: 20 }}>{err || 'Antrenörün programını hazırladığında günlerin ve egzersizlerin burada çıkacak.'}</Sub>
         </Card>
       </Screen>
@@ -62,13 +62,13 @@ export default function Fitness() {
   const total = d.items.reduce((s, it) => s + (preview(it.id) ?? 0), 0);
 
   const save = async () => {
-    const rows = d.items.filter((it) => vals[it.id]?.r || vals[it.id]?.w).map((it) => ({
+    const rows = d.items.filter((it) => vals[it.id]?.r || vals[it.id]?.w || vals[it.id]?.d || logs.get(logKey(week, day, it.id))?.done).map((it) => ({
       plan_id: plan.id, athlete_id: plan.athlete_id, week, day_idx: day, item_id: it.id,
-      weight: num(vals[it.id]?.w), total_reps: num(vals[it.id]?.r), updated_at: new Date().toISOString(),
+      weight: num(vals[it.id]?.w), total_reps: num(vals[it.id]?.r), done: !!vals[it.id]?.d, updated_at: new Date().toISOString(),
     }));
-    if (!rows.length) return setMsg({ ok: false, t: 'En az bir egzersiz için tekrar gir.' });
+    if (!rows.length) return setMsg({ ok: false, t: 'En az bir egzersiz için tekrar gir ya da “Tamamlandı” işaretle.' });
     setBusy(true);
-    const { error, queued } = await write('fit_logs', 'upsert', rows, { onConflict: 'plan_id,week,day_idx,item_id', label: 'Fitness' });
+    const { error, queued } = await write('fit_logs', 'upsert', rows, { onConflict: 'plan_id,week,day_idx,item_id', label: 'Salon programı' });
     setBusy(false);
     if (error) return setMsg({ ok: false, t: 'Kaydedilemedi. Değerleri kontrol et.' });
     const next = new Map(logs);
@@ -78,7 +78,7 @@ export default function Fitness() {
   };
 
   return (
-    <Screen title={plan.title || 'Fitness programım'} sub={`${plan.days.length} gün · ${plan.weeks} hafta`}>
+    <Screen title={plan.title || 'Salon programım'} sub={`${plan.days.length} gün · ${plan.weeks} hafta`}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {Array.from({ length: plan.weeks }, (_, i) => i + 1).map((w) => {
           const has = plan.days.some((x, di) => x.items.some((it) => logs.get(logKey(w, di, it.id))?.total_reps));
@@ -104,6 +104,11 @@ export default function Fitness() {
                 <ExerciseHelp name={it.exercise} indent={0} />
               </View>
               {it.rest ? <RestTimer rest={it.rest} label={it.exercise} /> : null}
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: !!vals[it.id]?.d }} accessibilityLabel={`${it.exercise} tamamlandı`}
+                onPress={() => { setMsg(null); setVals({ ...vals, [it.id]: { ...vals[it.id], d: !vals[it.id]?.d } }); }}
+                style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: vals[it.id]?.d ? C.green : C.border2, backgroundColor: vals[it.id]?.d ? C.green : C.white }}>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: vals[it.id]?.d ? C.white : C.text2 }}>{vals[it.id]?.d ? '✓ Tamamlandı' : 'Tamamlandı olarak işaretle'}</Text>
+              </Pressable>
               <Row>
                 <Box label="Ağırlık (kg)" value={vals[it.id]?.w ?? ''} onChange={(t) => set(it.id, 'w', t)} a11y={`${it.exercise} ağırlık`} />
                 <Box label="Toplam tekrar" value={vals[it.id]?.r ?? ''} onChange={(t) => set(it.id, 'r', t)} a11y={`${it.exercise} toplam tekrar`} ph={tr ? `ör. ${tr}` : '—'} />
@@ -118,7 +123,7 @@ export default function Fitness() {
       </Card>
       <Row style={{ flexWrap: 'wrap' }}>
         <Btn title={busy ? 'Kaydediliyor…' : 'Günü kaydet'} onPress={save} disabled={busy} style={{ minWidth: 200 }} />
-        <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text2 }}>Gün hacmi: {fmt(total || dayVolume(plan, logs, week, day))}</Text>
+        <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text2 }}>Tamamlanan: {d.items.filter((it) => vals[it.id]?.d).length}/{d.items.length} · Gün hacmi: {fmt(total || dayVolume(plan, logs, week, day))}</Text>
       </Row>
       {msg ? <Text style={{ fontFamily: F.b, fontSize: 14, color: msg.ok ? C.green : C.bad }}>{msg.t}</Text> : null}
       <ExosRegenCard stressor={d.stressor} title="Antrenman sonrası toparlanma" />

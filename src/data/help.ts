@@ -71,6 +71,24 @@ export const HELP: Record<string, Help> = {
     ],
     tips: ['Sezon planında dönem tanımladıysan üstteki şerit hangi dönemde olduğunu gösterir.'],
   },
+  '/veli-rapor': {
+    title: 'Gelişim raporları',
+    intro: 'Çocuğunuzun aylık gelişim raporu, test ve ölçüm raporu, antrenman yükü ve vücut analizi.',
+    steps: [
+      'Birden çok çocuğunuz varsa üstten seçin.',
+      'Aylık gelişim raporu: katılım, yük, sıçrama ve testlerin ay özeti; yazdırılabilir.',
+      'Test ve ölçüm raporu: son test sonuçları ve norm karşılaştırması.',
+    ],
+  },
+  '/veli-mesaj': {
+    title: 'İletişim',
+    intro: 'Antrenörle yazışma. Her çocuğunuz için ayrı yazışma tutulur.',
+    steps: [
+      'Mesajınızı yazıp Gönder\'e basın; antrenöre bildirim gider.',
+      'Bu yazışmayı yalnız siz ve antrenör görürsünüz; sporcu görmez.',
+      'Antrenörün genel duyuruları sayfanın altında listelenir.',
+    ],
+  },
   '/panel': {
     title: 'Ana Sayfa',
     intro: 'Günün özeti, hızlı işlemler ve senden bekleyen işler tek ekranda.',
@@ -260,7 +278,7 @@ export const HELP: Record<string, Help> = {
     tips: ['Paketin bitmesine az kalınca sporcuya, veliye ve sana otomatik hatırlatma gider.', 'Sporcu en geç 24 saat önce iptal edebilir.'],
   },
   '/fitness-yaz': {
-    title: 'Fitness programı',
+    title: 'Salon programı',
     intro: 'Salon üyeleri için gün gün program; haftalık hacim ve kuvvet takibi.',
     steps: [
       '"Üye seç" ile sporcuyu seç.',
@@ -280,6 +298,7 @@ export const HELP: Record<string, Help> = {
   '/ana': {
     title: 'Ana sayfa',
     steps: [
+      'Üstteki 4 büyük düğme: Bugünkü antrenmanım, Antrenman günlüğüm, Hocama yaz, Gelişimimi gör.',
       'Bugünün programı, maça kalan gün ve haftalık özetin burada.',
       'Her sabah "Bugün nasılsın?" kartından günlük durumunu gir (30 saniye).',
       'Kartlara dokunarak ilgili sayfaya geç.',
@@ -372,12 +391,13 @@ export const HELP: Record<string, Help> = {
   },
   '/gps': { title: 'GPS verilerim', steps: ['Antrenörünün onayladığı maç ve antrenman GPS verilerini görürsün.', 'Mesafe, yüksek hızda koşu, sprint, max hız ve ivmelenmeler seans seans listelenir.'] },
   '/fitness': {
-    title: 'Fitness programım',
+    title: 'Salon programım',
     steps: [
       'Dinlenme yazılı hareketlerde ⏱ düğmesi dinlenme sayacını başlatır; süre dolunca telefon titrer.',
       'En altta antrenörünün analiz notları ve beceri onayların var; yaşam ve takvim notunu (okul, sınav, yolculuk) kendin yazabilirsin.',
       'Günü seç; hareketler set, tekrar ve dinlenmeyle listelenir.',
       'Her hareket için kullandığın ağırlığı ve yaptığın tekrarı yaz.',
+      'Bitirdiğin harekete "Tamamlandı olarak işaretle" de; antrenörün hangi hareketleri tamamladığını görür. Ağırlık ve tekrar girmesen de işaret kaydedilir.',
       'Haftalar ilerledikçe tahmini 1RM ve hacim grafiğin oluşur.',
     ],
   },
@@ -411,8 +431,8 @@ export const HELP: Record<string, Help> = {
     title: 'Çocuğum',
     steps: [
       'Birden fazla çocuğunuz varsa üstten seçin.',
-      'Günlük durum, yoklama, yorgunluk (CMJ), testler, sakatlık ve antrenman günlüğü özetini görürsünüz.',
-      '"Aylık rapor" ile ayın katılım, yük, sıçrama ve test özetini açın.',
+      'Son 7 günün hazır olma ve uyku özeti, yorgunluk (CMJ) ve sakatlık takibini görürsünüz.',
+      'Raporlar, ödemeler ve antrenöre yazma alttaki hızlı erişimde ve alt menüde.',
       'Yeni çocuk eklemek için çocuğunuzun hesabında oluşturduğu kodu Hesap sayfasına girin.',
     ],
     tips: ['Veli hesabı sadece görüntüler; kayıtları sporcu ve antrenör girer.'],
