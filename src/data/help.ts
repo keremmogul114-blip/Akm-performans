@@ -82,7 +82,7 @@ export const HELP: Record<string, Help> = {
       'Reaktif beceri eklerken sporcunun Step 1 onayı yoksa uyarı çıkar.',
       '"Sporcu ara"ya sporcunun numarasını (ör. 3) ya da adını yaz, listeden seç. Başka sporcuya geçmek için "Başka sporcu seç"e bas.',
       'Gün gün egzersiz, set, tekrar, dinlenme ve ağırlık gir; "Programı kaydet"e bas. Sporcu salon programında görür, haftalık ağırlıklarını girer; kuvvet takibi altta görünür.',
-      'Egzersiz ekle kartındaki "Hareket ara" kutusu EXOS (İngilizce ve Türkçe ad), fitness listesi ve hareket kütüphanesinde birlikte arar. EXOS dallarında "Ekipman" süzgeci de vardır.',
+      'Egzersizler yalnız EXOS listesinden eklenir. "Hareket ara" kutusu EXOS hareketlerini İngilizce ve Türkçe adla arar. EXOS dallarında "Ekipman" süzgeci de vardır.',
       'Her harekette süperset (A1, A2…; aynı harf art arda yapılır), tempo ve yük/şiddet (ör. %70-80 1RM, RPE 8, bant) girebilirsin. Kaydettikten sonra "PDF / paylaş" ile yazdır ya da WhatsApp\'tan gönder.',
       'EXOS: "EXOS 3 günlük bölünmeyi kur" ilk üç güne Mixed A, Mixed B, Total Body A yuvalarını bağlar. Gün kartındaki "EXOS seans akışı"nda faza ya da yuvaya dokununca ekleme listesi o gruba geçer; boş yuvalar numarayla, dolular ✓ ile görünür.',
       'Seans şablonu (Acceleration, Absolute Speed, Multidirectional) blok odaklarını gösterir. "Seansın stresörü"nü seçersen (Nöral, Mekanik, Metabolik, Psikolojik) toparlanma önerisi sporcunun programında da çıkar.',

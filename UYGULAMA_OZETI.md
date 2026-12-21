@@ -2,7 +2,7 @@
 
 Bir performans antrenörünün (futbol odaklı, bireysel sporcular) sporcularını, velilerini ve antrenmanlarını yönettiği uygulama. Telefon, tablet ve web'de çalışır; masaüstüne/telefona uygulama olarak kurulabilir (PWA) ve internetsiz de kullanılabilir.
 
-**Teknik altyapı:** Expo (React Native + web), Expo Router, TypeScript. Veritabanı ve giriş: Supabase (PostgreSQL, satır bazlı yetki/RLS, 25 migration). Yayın: GitHub Actions → GitHub Pages.
+**Teknik altyapı:** Expo (React Native + web), Expo Router, TypeScript. Veritabanı ve giriş: Supabase (PostgreSQL, satır bazlı yetki/RLS, 27 migration). Yayın: GitHub Actions → GitHub Pages.
 
 **Öncelik:** Erişilebilirlik ve kullanım kolaylığı (büyük dokunma alanları, ekran okuyucu etiketleri, her sayfada "i" yardım düğmesi). Şu an odak Bireysel sporcular; Takım tarafı sonra.
 
@@ -15,7 +15,10 @@ Bir performans antrenörünün (futbol odaklı, bireysel sporcular) sporcuların
 ### 1. Antrenör
 - **Sporcular:** Liste, arama (forma numarası ya da ad), sporcu detay sayfası, Excel'den toplu sporcu ekleme. Sporcular "Sporcu" ve "Sedanter" diye ayrılır, takım adı profilde görünür.
 - **Program oluştur:** Sporcu seçilir (numara/ad ile arama) → Salon programı yazılır (Saha kısmı şimdilik kapalı). Yanında sporcunun son 21 gündeki takım (kulüp) antrenmanı raporları görünür.
-  - Egzersiz ekleme iki sekme: **Fitness** (kas gruplarına göre) ve **EXOS** (aşağıda).
+  - Egzersizler yalnız **EXOS** listesinden eklenir (Fitness listesi ve elle yazma kaldırıldı). Arama EXOS'ta İngilizce/Türkçe adla; EXOS dallarında ilerleme ve ekipman süzgeci.
+  - Her harekette set, tekrar, dinlenme, süperset (A1…C2), tempo, yük/şiddet, not.
+  - EXOS 3 günlük bölünme (Mixed A/B, Total Body A), faz akışı ve sıralama, seans şablonu (ivmelenme, maks. sürat, çok yönlü), stresöre göre toparlanma önerisi.
+  - Kaydedilen program PDF olarak yazdırılır, WhatsApp'ta ya da paylaş ile gönderilir (sporcu da yazdırabilir).
 - **Antrenman merkezi:** Gün / Hafta / Ay / Yıl görünümü, saha programı yazma, metinden program okuma (yapıştırılan metni kurallı okur, video linklerini hareketin yanına koyar), program şablonları, seans planlama, sezon planı, döngü (periyotlama).
 - **Testler:** Test girişi, norm tabloları, CMJ (kamerayla sıçrama ölçümü), gelişim takibi.
 - **GPS:** Maç/antrenman GPS dosyası yükleme.
@@ -85,4 +88,6 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 - Takım (Saha) tarafı kapalı, ileride açılacak.
 - AI rapor için API anahtarı eklenmedi.
 - KVKK aydınlatma metni avukat kontrolünde.
-- EXOS: Excel kütüphanesiyle birebir aynı, 326 hareket.
+- Maç gününe (MD) göre hareket süzgeci: başlandı, yarıda kaldı.
+- Veli ekranında EXOS kartları (3P, beceri onayı, nefes) yok; veri izni hazır.
+- Saha/Sprint ekranında ATP/PCr ve aerobik katkı yok (saha kapalı).

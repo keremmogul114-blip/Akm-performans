@@ -9,13 +9,12 @@ import { ExosDayGuide } from '@/components/ExosDayGuide';
 import { MpSteps, PillarTargets, PrepGuide } from '@/components/ExosRecovery';
 import { ExosRulesInfo } from '@/components/ExosRulesInfo';
 import { FitTracker } from '@/components/FitTracker';
-import { Btn, Card, Chip, Field, H2, Row, Segmented, Sub } from '@/components/ui';
-import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, MUSCLES, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
-import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf, isExosGroup } from '@/data/exos';
+import { Btn, Card, Chip, Field, H2, Row, Sub } from '@/components/ui';
+import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
+import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf } from '@/data/exos';
 import { FILTERS, SPLIT_TITLE, SPLITS } from '@/data/exosRules';
 import { openSkillWarning, useApprovals } from '@/data/exosDecision';
 import { FitDay, FitItem, lastE1rm, useFitPlan } from '@/data/fitness';
-import { useLibrary } from '@/data/library';
 import { newItemId } from '@/data/program';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
@@ -29,10 +28,8 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const [days, setDays] = useState<FitDay[]>([emptyDay(0)]);
   const [day, setDay] = useState(0);
   const [muscle, setMuscle] = useState(EXOS_GROUPS[0].k);
-  const [custom, setCustom] = useState('');
   const [flt, setFlt] = useState<Record<string, string>>({});
   const [q, setQ] = useState('');
-  const { list: lib } = useLibrary();
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const { list: approvals } = useApprovals(who);
@@ -42,7 +39,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   // Seçilen sporcunun mevcut programını forma al
   useEffect(() => {
     if (plan === undefined) return;
-    setTitle(plan?.title ?? 'Fitness programı');
+    setTitle(plan?.title ?? 'Salon programı');
     setWeeks(plan?.weeks ?? 16);
     setDays(plan?.days?.length ? plan.days : [emptyDay(0)]);
     setDay((x) => (plan?.days?.length && x < plan.days.length ? x : 0));
@@ -83,7 +80,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
     if (!who) return;
     if (!days.some((x) => x.items.length)) return setMsg({ ok: false, t: 'En az bir egzersiz ekle.' });
     setBusy(true);
-    const body = { athlete_id: who, title: title.trim() || 'Fitness programı', weeks, days, active: true, updated_at: new Date().toISOString() };
+    const body = { athlete_id: who, title: title.trim() || 'Salon programı', weeks, days, active: true, updated_at: new Date().toISOString() };
     let error;
     if (plan && !asNew) ({ error } = await supabase.from('fit_plans').update(body).eq('id', plan.id));
     else {
@@ -96,7 +93,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
     setMsg({ ok: true, t: asNew && plan ? 'Yeni program başlatıldı; eski programın kayıtları saklandı.' : 'Program kaydedildi. Üye “Fitness programım” ekranında görür.' });
   };
 
-  const mus = [...EXOS_MUSCLES, ...MUSCLES].find((m) => m.k === muscle)!;
+  const mus = EXOS_MUSCLES.find((m) => m.k === muscle) ?? EXOS_MUSCLES[0];
   const exosCat = EXOS_GROUPS.find((g) => g.k === muscle)?.cat;
   const jump = (k: string) => { setMuscle(k); setFlt({}); };
   // İlerleme süzgeci açıksa dalın tamamından süzülür; değilse seçili grup
@@ -109,13 +106,11 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
   const list: { e: string; g: string }[] = exosCat && activeF.length
     ? EXOS.filter((x) => x.cat === exosCat && activeF.every((f) => f.o.find((o) => o.l === flt[f.k])!.test(x.pattern ?? '', x.sub, x.equipment))).map((x) => ({ e: x.en, g: x.grp }))
     : mus.ex.map((e) => ({ e, g: mus.k }));
-  // Arama: EXOS (İngilizce ve Türkçe ad), fitness listesi ve hareket kütüphanesi
+  // Arama: yalnız EXOS (İngilizce ve Türkçe ad)
   const nq = (t: string) => t.toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
   const qq = nq(q);
   const found: { e: string; g: string; src: string }[] = qq.length < 2 ? [] : [
     ...EXOS.filter((x) => nq(x.en).includes(qq) || nq(x.tr).includes(qq)).map((x) => ({ e: x.en, g: x.grp, src: `EXOS · ${x.cat}` })),
-    ...MUSCLES.flatMap((m) => m.ex.filter((e) => nq(e).includes(qq)).map((e) => ({ e, g: m.k, src: `Fitness · ${m.l}` }))),
-    ...(lib ?? []).filter((x) => nq(x.name).includes(qq)).map((x) => ({ e: x.name, g: x.category ?? 'Kütüphane', src: `Kütüphane${x.category ? ` · ${x.category}` : ''}` })),
   ];
 
   if (plan === undefined) return <ActivityIndicator color={C.green} />;
@@ -156,7 +151,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                 <Btn title="Günü sil" kind="ghost" onPress={() => { setDays(days.filter((_, i) => i !== di)); setDay(Math.max(0, di - 1)); }} />
               )}
             </Row>
-            {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Aşağıdan kas grubu seçip egzersiz ekle.</Sub>}
+            {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Aşağıdan EXOS dalını seçip egzersiz ekle.</Sub>}
             <ExosDayGuide day={d} onChange={upDay} onJump={jump} />
             <PhasePanel day={d} onChange={upDay} />
             <PrepGuide day={d} onChange={upDay} />
@@ -199,10 +194,10 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
 
           <Card>
             <H2>Egzersiz ekle · {d.name || `${di + 1}. gün`} ({d.items.length}/{MAX_ITEMS})</H2>
-            <Field label="Hareket ara" value={q} onChangeText={setQ} placeholder="Ad ya da Türkçe ad (ör. deadlift, köprü, sprint)" accessibilityLabel="Hareket ara" />
+            <Field label="Hareket ara" value={q} onChangeText={setQ} placeholder="EXOS hareketi: İngilizce ya da Türkçe ad (ör. deadlift, köprü)" accessibilityLabel="Hareket ara" />
             {qq.length >= 2 ? (
               <View style={{ gap: 6 }}>
-                <Sub style={{ fontSize: 13 }}>{found.length ? `${found.length} sonuç${found.length > 40 ? ' (ilk 40 gösteriliyor; aramayı daralt)' : ''}` : 'Sonuç yok. Aşağıdan kendin yazıp ekleyebilirsin.'}</Sub>
+                <Sub style={{ fontSize: 13 }}>{found.length ? `${found.length} sonuç${found.length > 40 ? ' (ilk 40 gösteriliyor; aramayı daralt)' : ''}` : 'EXOS listesinde sonuç yok.'}</Sub>
                 {found.slice(0, 40).map(({ e, g, src }) => {
                   const x = exosOf(e, g);
                   const used = d.items.some((it) => it.exercise === e);
@@ -217,8 +212,6 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                 <Btn title="Aramayı temizle" kind="ghost" onPress={() => setQ('')} />
               </View>
             ) : null}
-            <Segmented items={[{ k: 'fit', l: 'Fitness' }, { k: 'exos', l: 'EXOS' }]} value={isExosGroup(muscle) ? 'exos' : 'fit'}
-              onChange={(k) => jump(k === 'exos' ? EXOS_GROUPS[0].k : MUSCLES[0].k)} />
             {exosCat ? (
               <>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -243,11 +236,7 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                 {exosCat === 'Movement Prep' ? <MpSteps prep={d.prep} only={muscle} /> : null}
                 {exosCat === 'ESD' ? <EsdCalc onAdd={addEsd} /> : null}
               </>
-            ) : (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {MUSCLES.map((m) => <Chip key={m.k} text={m.l} on={muscle === m.k} onPress={() => setMuscle(m.k)} />)}
-              </View>
-            )}
+            ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {list.map(({ e, g }) => {
                 const used = d.items.some((x) => x.exercise === e);
@@ -269,10 +258,6 @@ export function FitPlanEditor({ who, name }: { who: string; name?: string }) {
                 );
               })}
             </View>
-            <Row style={{ alignItems: 'flex-end' }}>
-              <Field label="Listede yoksa kendin yaz" value={custom} onChangeText={setCustom} placeholder="Ör. Sled push" />
-              <Btn title="Ekle" kind="ghost" disabled={!custom.trim()} onPress={() => { addItem(custom.trim(), muscle); setCustom(''); }} />
-            </Row>
           </Card>
 
           <Row style={{ flexWrap: 'wrap' }}>
