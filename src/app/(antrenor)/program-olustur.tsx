@@ -6,7 +6,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { ClubLogList } from '@/components/ClubLogList';
-import { FitPlanEditor } from '@/components/FitPlanEditor';
+import { FitPlanEditor, STEPS } from '@/components/FitPlanEditor';
+import { Stepper } from '@/components/kit';
 import { ProgramEditor } from '@/components/ProgramEditor';
 import { Btn, Card, Field, H2, Pill, Row, Screen, Segmented, Sub, useWide } from '@/components/ui';
 import { Program, PROGRAM_COLS } from '@/data/program';
@@ -46,6 +47,7 @@ export default function ProgramOlustur() {
 
   return (
     <Screen title="Antrenman programı oluştur" sub={SAHA_ENABLED ? "Sporcuyu seç, saha ya da salon programını yaz" : "Sporcuyu numarası ya da adıyla bul, salon programını yaz"} maxWidth={1100}>
+      {!cur ? <Stepper steps={STEPS} current={0} /> : null}
       <Card>
         <H2>Sporcu</H2>
         {cur ? (
@@ -87,7 +89,7 @@ export default function ProgramOlustur() {
             <View style={{ flex: wide ? 3 : undefined, width: wide ? undefined : '100%', gap: 12 }}>
               {kind === 'saha'
                 ? <SahaPrograms key={cur.id} ath={cur} />
-                : <FitPlanEditor key={cur.id} who={cur.id} name={cur.full_name} />}
+                : <FitPlanEditor key={cur.id} who={cur.id} name={cur.full_name} onChangeAthlete={() => setSel(null)} />}
             </View>
             <View style={{ flex: wide ? 2 : undefined, width: wide ? undefined : '100%' }}>
               <ClubLogList athleteId={cur.id} />
