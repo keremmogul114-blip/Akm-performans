@@ -27,4 +27,4 @@ export const SET_OPTS = ['1', '2', '3', '4', '5', '6'];
 export const REP_OPTS = ['4 - 6', '6 - 8', '8 - 10', '8 - 12', '12 - 15', '15 - 20', '20 - 25'];
 export const REST_OPTS = ['30', '60', '90', '120', '150', '180', '240', '300'];
 export const WEEK_OPTS = [4, 8, 12, 16];
-export const MAX_DAYS = 8, MAX_ITEMS = 12;
+export const MAX_DAYS = 8, MAX_ITEMS = 30;

@@ -2,11 +2,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { EsdCalc } from '@/components/EsdCalc';
 import { ExosAthleteSummary, ItemRx, PhasePanel } from '@/components/ExosDecision';
-import { ExosDayGuide } from '@/components/ExosDayGuide';
+import { ExercisePicker, OWN_GROUP, PickTarget } from '@/components/ExercisePicker';
+import { ExosDayGuide, withSplit } from '@/components/ExosDayGuide';
 import { MpSteps, PillarTargets, PrepGuide } from '@/components/ExosRecovery';
 import { ExosRulesInfo } from '@/components/ExosRulesInfo';
 import { FitTracker } from '@/components/FitTracker';
@@ -49,6 +50,8 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
   const [days, setDays] = useState<FitDay[]>([emptyDay(0)]);
   const [day, setDay] = useState(0);
   const [muscle, setMuscle] = useState(EXOS_GROUPS[0].k);
+  const [pick, setPick] = useState<PickTarget | null>(null);
+  const top = useRef<{ scrollIntoView?: (o: object) => void }>(null);
   const [flt, setFlt] = useState<Record<string, string>>({});
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -80,6 +83,13 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     }).catch(() => {});
   }, [plan, who]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Adım değişince sayfanın başına dön: yoksa yeni adım ortasından görünür
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (Platform.OS === 'web') top.current?.scrollIntoView?.({ block: 'start' });
+  }, [step]);
+
   // Taslak otomatik kaydı (yalnız cihazda): değişiklik varsa 600 ms sonra yazar
   useEffect(() => {
     if (plan === undefined || draft || !base.current) return;
@@ -97,12 +107,15 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
   const di = days.indexOf(d);
   const upDay = (nd: FitDay) => { setMsg(null); setDays(days.map((x, i) => (i === di ? nd : x))); };
   const upItem = (id: string, patch: Partial<FitItem>) => upDay({ ...d, items: d.items.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
-  const addItem = (exercise: string, m: string) => {
+  const addItem = (exercise: string, m: string, slot?: number) => {
     if (d.items.length >= MAX_ITEMS) return setMsg({ ok: false, t: `Bir güne en çok ${MAX_ITEMS} egzersiz eklenir.` });
     // Pillar Prep: doz kaynaktaki gibi tekrar alanına, Türkçe adı nota; set ve dinlenme antrenöre kalır
     const pp = exosOf(exercise, m);
-    const item = pp ? { sets: '', reps: doseOf(pp), rest: '', note: pp.tr } : { sets: '3', reps: '8 - 12', rest: '90', note: '' };
-    upDay({ ...d, items: [...d.items, { id: newItemId(), muscle: m, exercise, weight: '', ...item }] });
+    // Antrenörün kendi yazdığı harekette doz boş kalır: Dozaj adımında kendisi girer
+    const item = m === OWN_GROUP ? { sets: '', reps: '', rest: '', note: '' } : pp ? { sets: '', reps: doseOf(pp), rest: '', note: pp.tr } : { sets: '3', reps: '8 - 12', rest: '90', note: '' };
+    // Yuvaya eklenen hareket, sonraki yuvaların önüne girer (seans sırası bozulmaz)
+    const next = slot == null ? -1 : d.items.findIndex((x) => x.slot != null && x.slot > slot), at = next < 0 ? d.items.length : next;
+    upDay({ ...d, items: [...d.items.slice(0, at), { id: newItemId(), muscle: m, exercise, weight: '', ...item, ...(slot == null ? {} : { slot }) }, ...d.items.slice(at)] });
     // Açık (reaktif) beceri: Step 1 onayı yoksa uyar (engellemez)
     setSkillWarn(openSkillWarning(approvals, m) ?? '');
   };
@@ -115,9 +128,9 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     const nd = [...days];
     SPLITS.forEach((sp, i) => {
       const cur = nd[i] ?? emptyDay(i);
-      nd[i] = { ...cur, split: sp.k, name: cur.items.length || (cur.name && cur.name !== `${i + 1}. gün`) ? cur.name : `${sp.day} · ${sp.name}` };
+      nd[i] = { ...withSplit(cur, sp.k), name: cur.items.length || (cur.name && cur.name !== `${i + 1}. gün`) ? cur.name : `${sp.day} · ${sp.name}` };
     });
-    setDays(nd.slice(0, MAX_DAYS)); setDay(0); setMsg(null);
+    setDays(nd.slice(0, MAX_DAYS)); setDay(0); setMsg(null); setStep(2); // yuvalar Egzersiz adımında doldurulur
   };
   const move = (i: number, dir: -1 | 1) => {
     const j = i + dir; if (j < 0 || j >= d.items.length) return;
@@ -214,7 +227,9 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
   );
   return (
     <>
-      <Stepper steps={STEPS} current={step} onPick={go} />
+      <View ref={top as never}><Stepper steps={STEPS} current={step} onPick={go} /></View>
+      {pick ? <ExercisePicker target={pick} dayName={d.name || `${di + 1}. gün`} items={d.items} max={MAX_ITEMS} onAdd={(e, g) => addItem(e, g, pick.slot)}
+        onRemove={(id) => upDay({ ...d, items: d.items.filter((x) => x.id !== id) })} onClose={() => setPick(null)} /> : null}
       {draft ? (
         <Notice tone="info" title="Kaydedilmemiş taslak var" action={<Row style={{ flexWrap: 'wrap' }}><Btn title="Kaldığın yerden devam et" onPress={resume} /><Btn title="Taslağı sil" kind="ghost" onPress={dropDraft} /></Row>}>
           {new Date(draft.at).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · {draft.days.reduce((n, x) => n + x.items.length, 0)} hareket. Taslak yalnız bu cihazda saklanır.
@@ -235,7 +250,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             </Row>
             <Row style={{ flexWrap: 'wrap' }}>
               <Btn title="EXOS 3 günlük bölünmeyi kur" kind="ghost" onPress={applySplit} />
-              <Sub>{SPLIT_TITLE}: ilk üç güne Mixed A, Mixed B, Total Body A yuvaları bağlanır; eklediğin egzersizler silinmez.</Sub>
+              <Sub>{SPLIT_TITLE}: ilk üç güne Mixed A, Mixed B, Total Body A yuvaları bağlanır ve hareket seçme adımı açılır; eklediğin egzersizler silinmez.</Sub>
             </Row>
             <ExosRulesInfo />
             {bulk ? null : <ExosAthleteSummary athleteId={who} />}
@@ -279,7 +294,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
           </View>
           <Card>
             <H2>Seçilenler · {d.name || `${di + 1}. gün`} ({d.items.length}/{MAX_ITEMS})</H2>
-            {d.items.length === 0 ? <Sub style={{ fontSize: 14 }}>Aşağıdan EXOS dalını seçip egzersiz ekle.</Sub> : d.items.map((it, i) => (
+            {d.items.length === 0 ? <Sub style={{ fontSize: 14 }}>Henüz hareket yok.</Sub> : d.items.map((it, i) => (
               <Row key={it.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 6 }}>
                 <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14, color: C.text }}>{it.group ? `${it.group} · ` : `${i + 1}. `}{it.exercise}</Text>
                 <Mini t="↑" a={`${it.exercise} yukarı`} onPress={() => move(i, -1)} />
@@ -287,7 +302,8 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                 <Mini t="×" a={`${it.exercise} sil`} danger onPress={() => upDay({ ...d, items: d.items.filter((x) => x.id !== it.id) })} />
               </Row>
             ))}
-            <ExosDayGuide day={d} onChange={upDay} onJump={jump} />
+            <Btn title="+ Hareket ekle" onPress={() => setPick({ title: 'Hareket ekle', groups: [] })} />
+            <ExosDayGuide day={d} onChange={upDay} onPick={setPick} />
             {skillWarn ? <Notice tone="warn">{skillWarn}</Notice> : null}
           </Card>
           <Card>
@@ -301,7 +317,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                   const used = d.items.some((it) => it.exercise === e);
                   return (
                     <Pressable key={`${src}:${g}:${e}`} accessibilityRole="button" accessibilityLabel={`${x?.tr ?? e} ekle, ${src}`} onPress={() => addItem(e, g)}
-                      style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
+                      style={{ maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
                       <Text style={{ fontFamily: F.m, fontSize: 13, color: C.text }}>+ {e}</Text>
                       <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[src, x && x.tr !== e ? x.tr : null, x ? doseOf(x) || null : null].filter(Boolean).join(' · ')}</Text>
                     </Pressable>
@@ -340,7 +356,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                 const used = d.items.some((x) => x.exercise === e);
                 return (
                   <Pressable key={`${g}:${e}`} accessibilityRole="button" accessibilityLabel={`${exosOf(e, g)?.tr ?? e} ekle`} onPress={() => addItem(e, g)}
-                    style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
+                    style={{ maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: used ? C.green : C.border2, backgroundColor: used ? C.greenLight : C.white }}>
                     <Text style={{ fontFamily: F.m, fontSize: 13, color: C.text }}>+ {e}</Text>
                     {(() => {
                       const x = exosOf(e, g);
@@ -380,7 +396,8 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
           </View>
           <Card>
             <H2>Dozaj · {d.name || `${di + 1}. gün`}</H2>
-            {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Bu günde hareket yok. Egzersiz adımından ekle.</Sub>}
+            {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Bu günde hareket yok.</Sub>}
+            <Btn title="+ Hareket ekle" kind="ghost" onPress={() => setPick({ title: 'Hareket ekle', groups: [] })} />
             {d.items.map((it, i) => (
               <View key={it.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12, gap: 8 }}>
                 <Row>

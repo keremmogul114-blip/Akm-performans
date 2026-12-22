@@ -72,13 +72,14 @@ export function Label({ children }: { children: ReactNode }) {
   return <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3, letterSpacing: 0.5 }}>{children}</Text>;
 }
 
-export function Btn({ title, onPress, kind = 'primary', disabled, icon, style }: {
-  title: string; onPress?: () => void; kind?: 'primary' | 'ghost' | 'dark' | 'emerald'; disabled?: boolean; icon?: ReactNode; style?: StyleProp<ViewStyle>;
+export function Btn({ title, onPress, kind = 'primary', disabled, icon, style, label }: {
+  title: string; onPress?: () => void; kind?: 'primary' | 'ghost' | 'dark' | 'emerald'; disabled?: boolean; icon?: ReactNode; style?: StyleProp<ViewStyle>; label?: string;
 }) {
   const bg = { primary: C.green, ghost: C.white, dark: C.text, emerald: C.emerald }[kind];
   const fg = kind === 'ghost' ? C.text : kind === 'emerald' ? C.black : C.white;
   return (
     <Pressable
+      accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
@@ -164,7 +165,7 @@ export function Chip({ text, on, onPress }: { text: string; on: boolean; onPress
       aria-selected={on}
       {...({ 'aria-pressed': !!on } as object)}
       onPress={onPress}
-      style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white, justifyContent: 'center' }}>
+      style={{ minHeight: 44, maxWidth: '100%', paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white, justifyContent: 'center' }}>
       <Text style={{ fontFamily: F.s, fontSize: 14, color: on ? C.white : C.text2 }}>{text}</Text>
     </Pressable>
   );

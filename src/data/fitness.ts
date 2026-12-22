@@ -7,7 +7,9 @@ import { dateOf, keyOf, today } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 
 /** tempo: ör. 3-1-1-0; load: yük tipi/şiddet (ör. %70-80 1RM, RPE 8, bant); group: süperset etiketi (ör. A1, A2) */
-export type FitItem = { id: string; muscle: string; exercise: string; sets: string; reps: string; rest: string; weight: string; note: string; tempo?: string; load?: string; group?: string };
+export type FitItem = { id: string; muscle: string; exercise: string; sets: string; reps: string; rest: string; weight: string; note: string; tempo?: string; load?: string; group?: string;
+  /** Haftalık bölünmede hangi yuvaya eklendi (SPLITS.slots sırası) */
+  slot?: number };
 /** split: EXOS haftalık bölünme şablonu (SPLITS.k); session: seans şablonu (SESSIONS.k); stressor: toparlanma önerisi için seans stresörü */
 export type FitDay = { name: string; items: FitItem[]; split?: string; session?: string; stressor?: string; phase?: string; theme?: string; prep?: string;
   /** Haftanın günleri (0 = Pazartesi … 6 = Pazar); boşsa sporcu sırayla gider */
