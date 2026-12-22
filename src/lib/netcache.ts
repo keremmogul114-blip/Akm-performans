@@ -3,7 +3,6 @@
 // Yazma: internet yoksa istek kuyruğa alınır (src/lib/offline.ts) ve başarılı sayılır; sonucu beklenen
 // yazmalar (dönen satırı kullananlar) ve sunucu işlemleri (rpc) kuyruğa alınmaz, hata döner.
 // Kayıtlar yalnız web'de tutulur (Cache API). Çıkış yapınca silinir.
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 const CACHE = 'akm-veri-v1';
@@ -22,37 +21,26 @@ const subOf = (auth: string | null) => {
   try { return (JSON.parse(atob(t.replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: string }).sub ?? null; } catch { return null; }
 };
 const isNet = (e: unknown) => e instanceof TypeError || /fetch|network/i.test(String((e as Error)?.message ?? ''));
-const offlineNow = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+// İstek takılırsa sonsuza dek beklemesin: okumada süre dolunca kayıtlı kopya döner, yazmada hata gösterilir.
+class Timeout extends TypeError { constructor() { super('Failed to fetch (zaman aşımı)'); } }
+const timed = async (input: RequestInfo | URL, init: RequestInit | undefined, ms: number) => {
+  const ac = new AbortController();
+  const outer = init?.signal;
+  if (outer) { if (outer.aborted) ac.abort(); else outer.addEventListener('abort', () => ac.abort(), { once: true }); }
+  let late = false;
+  const t = setTimeout(() => { late = true; ac.abort(); }, ms);
+  try { return await fetch(input, { ...(init ?? {}), signal: ac.signal }); } catch (e) {
+    if (late) throw new Timeout();
+    throw e;
+  } finally { clearTimeout(t); }
+};
 const keyOf = (method: string, url: string, uid: string, h: Headers) =>
   `https://akm-veri.local/${encodeURIComponent([uid, method, url, h.get('prefer') ?? '', h.get('range') ?? '', h.get('accept') ?? ''].join('|'))}`;
-
-// Oturum anahtarı okunamadığında (kilit zaman aşımı vb.) istemci isteği herkese açık anahtarla gönderir ve sunucu
-// "permission denied" (401) döner. Bu durumda cihazda kayıtlı geçerli oturum anahtarını kullan.
-const AUTH_KEY = 'sb-dnormylfnhyefgbtouwx-auth-token';
-let memToken: string | null = null; // açık oturumun anahtarı (store.tsx günceller)
-export const setNetToken = (t: string | null) => { memToken = t; };
-async function storedToken(): Promise<string | null> {
-  if (memToken) return memToken;
-  try {
-    const raw = await AsyncStorage.getItem(AUTH_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw) as { access_token?: string; expires_at?: number };
-    if (!s.access_token || (s.expires_at && s.expires_at * 1000 < Date.now())) return null;
-    return s.access_token;
-  } catch { return null; }
-}
 
 export const netFetch: typeof fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   const method = (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase();
   const h = new Headers(init?.headers ?? (typeof input === 'object' && 'headers' in input ? input.headers : undefined));
-  if (/\.supabase\.co\/(rest|functions|storage)\/v1\//.test(url) && !/^Bearer\s+eyJ/i.test(h.get('authorization') ?? '')) {
-    const tok = await storedToken();
-    if (tok) {
-      h.set('authorization', `Bearer ${tok}`);
-      init = { ...(init ?? {}), headers: h };
-    }
-  }
   const rest = !!hooks && url.startsWith(hooks.base + '/rest/v1/');
   const authUser = !!hooks && url.startsWith(hooks.base + '/auth/v1/user') && method === 'GET';
   if (!rest && !authUser) return fetch(input, init);
@@ -67,9 +55,8 @@ export const netFetch: typeof fetch = async (input, init) => {
       hooks?.status(false, hit.headers.get('x-akm-at') ?? undefined);
       return hit;
     };
-    if (offlineNow()) return fromCache(new TypeError('Failed to fetch'));
     let res: Response;
-    try { res = await fetch(input, init); } catch (e) {
+    try { res = await timed(input, init, 20000); } catch (e) {
       if ((e as Error)?.name === 'AbortError') throw e;
       return fromCache(e);
     }
@@ -91,9 +78,8 @@ export const netFetch: typeof fetch = async (input, init) => {
     hooks!.status(false);
     return new Response(null, { status: method === 'POST' ? 201 : 204 });
   };
-  if (queueable && offlineNow()) return queue();
-  try { return await fetch(input, init); } catch (e) {
-    if (queueable && isNet(e)) return queue();
+  try { return await timed(input, init, 30000); } catch (e) {
+    if (queueable && isNet(e) && !(e instanceof Timeout)) return queue(); // zaman aşımında sunucuya ulaşmış olabilir: iki kez yazmasın
     throw e;
   }
 };

@@ -9,10 +9,21 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 let deferred: InstallEvent | null = null;
 const listeners = new Set<() => void>();
 
+let fresh = false;
+const updateSubs = new Set<() => void>();
+export const updateReady = () => fresh;
+export const onUpdate = (f: () => void) => { updateSubs.add(f); return () => { updateSubs.delete(f); }; };
+
 export function startPwa() {
   if (!isWeb) return;
   if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
-    navigator.serviceWorker.register(`${webBase()}/sw.js`, { scope: `${webBase()}/` }).catch(() => {});
+    navigator.serviceWorker.register(`${webBase()}/sw.js`, { scope: `${webBase()}/` }).then((reg) => {
+      // Uzun süre açık kalan sayfa eski sürümde kalmasın: öne gelince yeni sürüm aranır, bulununca "Yenile" uyarısı çıkar
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      setInterval(() => reg.update().catch(() => {}), 600000);
+    }).catch(() => {});
+    let had = !!navigator.serviceWorker.controller; // ilk kurulum güncelleme sayılmaz
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { fresh = true; updateSubs.forEach((f) => f()); } had = true; });
   }
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as InstallEvent; listeners.forEach((f) => f()); });
   window.addEventListener('appinstalled', () => { deferred = null; listeners.forEach((f) => f()); });

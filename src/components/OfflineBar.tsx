@@ -3,12 +3,22 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { clearFailed, flush, startOfflineSync, subscribe } from '@/lib/offline';
+import { onUpdate, updateReady } from '@/lib/pwa';
 import { C, F } from '@/theme';
 
 export function OfflineBar({ top = 0 }: { top?: number }) {
   const [s, setS] = useState<{ n: number; failed: { label: string; msg: string }[]; online: boolean; at: string | null }>({ n: 0, failed: [], online: true, at: null });
   useEffect(() => { startOfflineSync(); return subscribe((x) => setS({ n: x.ops.length, failed: x.failed, online: x.online, at: x.cachedAt })); }, []);
-  if (!s.n && !s.failed.length && s.online) return null;
+  const [fresh, setFresh] = useState(updateReady());
+  useEffect(() => onUpdate(() => setFresh(updateReady())), []);
+  if (!s.n && !s.failed.length && s.online) {
+    if (!fresh) return null;
+    return (
+      <Pressable onPress={() => location.reload()} accessibilityRole="button" style={{ backgroundColor: C.warnBg, minHeight: 44, justifyContent: 'center', paddingTop: 8 + top, paddingBottom: 8, paddingHorizontal: 14 }}>
+        <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text }}>Yeni sürüm hazır. Yazdığını kaydettikten sonra buraya dokun, sayfa yenilensin.</Text>
+      </Pressable>
+    );
+  }
   if (s.failed.length) {
     return (
       <Pressable onPress={clearFailed} accessibilityRole="button" style={{ backgroundColor: C.badBg, paddingTop: 8 + top, paddingBottom: 8, paddingHorizontal: 14 }}>
