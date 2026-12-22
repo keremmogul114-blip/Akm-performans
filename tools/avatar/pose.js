@@ -3,15 +3,15 @@ const HAND={};for(const [s,sg] of [['L',1],['R',-1]]){const w=rest['wrist.'+s].h
 const dirv=a=>V(0,-Math.cos(a*R),Math.sin(a*R));
 window.J={};
 window.pose=(P,o={})=>{
- const st=o.stance??1.12,to=o.toe??14; for(const b of list)b.quaternion.identity(); root.rotation.y=0; const rz=a=>Q().setFromAxisAngle(V(0,0,1),a*R),YW=P.yaw??0,LN=P.lean??0,TQ=(t,k)=>rz(-LN*k).multiply(rx(t)).multiply(ry(YW*k)),AQ=rz(-LN).multiply(ry(YW)),TO=s=>P.toe?P.toe[s==='L'?0:1]:to,KN=s=>P.kn?P.kn[s==='L'?0:1]:(o.knee??4);
- const pel=B[data.bones[0].n],rp=rest[data.bones[0].n].h,pt=P.t+(o.pel??0),qp=rx(pt),hc=V(P.px??0,FL+K*P.h[1],K*P.h[0]);
+ const st=o.stance??1.12,to=o.toe??14; for(const b of list)b.quaternion.identity(); root.rotation.y=0;root.position.set(0,0,0); const rz=a=>Q().setFromAxisAngle(V(0,0,1),a*R),YW=P.yaw??0,LN=P.lean??0,TQ=(t,k)=>rz(-LN*k).multiply(rx(t)).multiply(ry(YW*k)),AQ=rz(-LN).multiply(ry(YW)),TO=s=>P.toe?P.toe[s==='L'?0:1]:to,KN=s=>P.kn?P.kn[s==='L'?0:1]:(o.knee??4);
+ const pel=B[data.bones[0].n],rp=rest[data.bones[0].n].h,pt=P.t+(o.pel??0),qp=ry(P.hy??0).multiply(rx(pt)),hc=V(P.px??0,FL+K*P.h[1],K*P.h[0]);
  const place=()=>{pel.position.copy(hc).add(rp.clone().sub(hipC).applyQuaternion(qp));pel.quaternion.copy(qp);root.updateMatrixWorld(true)};
  const feet={};for(const [s,sg,f] of [['L',1,P.n],['R',-1,P.f]]){const bz=rest['foot.'+s].h.z+13*K,ball=V(P.fx?P.fx[s==='L'?0:1]:sg*rest['foot.L'].h.x*st,FL+K*f[1],K*f[0]),off=rest['foot.'+s].h.clone().sub(V(sg*rest['foot.L'].h.x,FL,bz)),q=ry(sg*TO(s)).multiply(rx(f[2]));feet[s]={q,an:ball.add(off.applyQuaternion(q))}}
  place(); if(!o.nofit)for(let i=0;i<12;i++){let ex=0;for(const s of 'LR'){const d=wp('upperleg01.'+s).distanceTo(feet[s].an)-(LT+LS)*.9985;ex=Math.max(ex,d)}if(ex<=0)break;hc.y-=ex*1.02;place()}
  const hd=P.hd??P.t,ar=o.arch??0; setW('spine03',TQ(P.t+ar,.55));setW('spine01',TQ(P.t+ar*1.6,1));
  const g=k=>TQ(P.t+(hd-P.t)*k,1-.35*k);setW('neck01',g(.35));setW('neck02',g(.6));setW('neck03',g(.8));setW('head',g(1));
  J={hip:hc.clone(),t:P.t};
- for(const [s,sg] of [['L',1],['R',-1]]){const f=feet[s],h=wp('upperleg01.'+s),d=f.an.clone().sub(h),ya=sg*(TO(s)+KN(s))*R,pz=-d.y,py=d.z,pole=V(Math.sin(ya)*pz,py,Math.cos(ya)*pz),kn=ik(h,f.an,LT,LS,pole),a=rest['upperleg01.'+s].h,b=rest['lowerleg01.'+s].h,c=rest['foot.'+s].h,F=V(0,0,1),X=V(1,0,0).applyQuaternion(ry(sg*(TO(s)+KN(s)-4))),td=kn.clone().sub(h),sd=f.an.clone().sub(kn);
+ for(const [s,sg] of [['L',1],['R',-1]]){const f=feet[s],h=wp('upperleg01.'+s),d=f.an.clone().sub(h),ya=sg*(TO(s)+KN(s))*R,pz=-d.y,py=d.z,pole=V(Math.sin(ya)*pz,py,Math.cos(ya)*pz),kw=P.kw?P.kw[s==='L'?0:1]:0;if(kw)pole.normalize().lerp(V(sg*1,.12,.32).normalize(),kw);const kn=ik(h,f.an,LT,LS,pole),a=rest['upperleg01.'+s].h,b=rest['lowerleg01.'+s].h,c=rest['foot.'+s].h,F=V(0,0,1),X=V(1,0,0).applyQuaternion(ry(sg*(TO(s)+KN(s)-4+60*kw))),td=kn.clone().sub(h),sd=f.an.clone().sub(kn);
   align('upperleg01.'+s,b.clone().sub(a),F,td,td.clone().cross(X));align('lowerleg01.'+s,c.clone().sub(b),F,sd,sd.clone().cross(X));setW('foot.'+s,f.q);J['k'+s]=kn;J['h'+s]=h;J['a'+s]=f.an}
  const shC=()=>wp('upperarm01.L').add(wp('upperarm01.R')).multiplyScalar(.5), sc0=shC(); J.sh=sc0;
  for(const [s,sg,ang,pt2,i] of [['L',1,P.an,P.pn,0],['R',-1,P.af,P.pf,1]]){
@@ -34,5 +34,5 @@ window.pose=(P,o={})=>{
   const ta=H.f.clone().multiplyScalar(-sg);if(gr){B['finger1-1.'+s].quaternion.setFromAxisAngle(ta,-38*gr*R);B['finger1-2.'+s].quaternion.setFromAxisAngle(ta,-20*gr*R);B['finger1-3.'+s].quaternion.setFromAxisAngle(ta,-25*gr*R)}
   B['wrist.'+s].updateMatrixWorld(true);
   J['w'+s]=wp('wrist.'+s);J['g'+s]=J['w'+s].clone().add(H.g.clone().applyQuaternion(hq));J['f'+s]=fd.clone().normalize();J['x'+s]=H.a.clone().applyQuaternion(hq);J['n'+s]=H.n.clone().applyQuaternion(hq)}
- root.rotation.y=(P.ry??0)*R; root.updateMatrixWorld(true)};
+ root.rotation.y=(P.ry??0)*R;root.position.set(P.wx??0,0,(P.wz??0)*K);root.updateMatrixWorld(true);if(P.wx||P.wz||P.ry)for(const k in J)if(J[k].isVector3){if(/^[fxn][LR]$/.test(k))J[k].applyQuaternion(root.quaternion);else J[k].applyMatrix4(root.matrixWorld)}};
 window.heat=w=>{for(const n of ['skin','shirt','shorts']){const x=data.mesh[n].x,c=meshes[n].geometry.attributes.color,b=baseCol[n],k=x.length/c.count,G=HOT.g*(n==='skin'?.55:1);for(let i=0;i<c.count;i++){let h=0;for(let m=0;m<9;m++)h+=x[i*k+m]*w[m];h=Math.min(1,Math.max(0,h-.12)*1.2)*(n==='skin'?.62:.82);let r=b.r+(HOT.r-b.r)*h,g=b.g+(G-b.g)*h,l=b.b+(HOT.b-b.b)*h;if(n==='skin'){const d=x[i*k+9];r+=(.045-r)*d;g+=(.035-g)*d;l+=(.035-l)*d}c.setXYZ(i,r,g,l)}c.needsUpdate=true}};
