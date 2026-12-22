@@ -12,6 +12,7 @@ import { useStore } from '@/data/store';
 import { groupLabel } from '@/data/groups';
 import {
   asrZones, bmi, CATS, fatFromSkinfolds, fmsTotal, hrZones, Latest, masZones, TEST_CATALOG, TestDef, waistHip,
+  catLabel,
 } from '@/data/tests';
 import { trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
@@ -126,25 +127,24 @@ export default function Rapor() {
             <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>Atletik performans test ve ölçüm raporu</Text>
-              <Text style={{ fontFamily: F.b, fontSize: 11, color: C.emerald }}>Birisi her zaman en iyisi olmuştur</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: 14, gap: 14, alignItems: 'center', borderBottomWidth: 3, borderColor: C.emerald }}>
             <Avatar path={p.avatar_path} name={p.full_name} size={56} />
-            <Info l="SPORCU NO" v={p.athlete_no != null ? String(p.athlete_no) : '—'} />
-            <Info l="SPORCU" v={p.full_name || '—'} wide />
-            <Info l="DOĞUM YILI" v={p.birth_year ? String(p.birth_year) : '—'} />
-            <Info l="YAŞ" v={age != null ? String(age) : '—'} />
-            <Info l="BRANŞ" v={['Futbol', p.position].filter(Boolean).join(' · ')} />
-            <Info l="GRUP" v={groupLabel(p.team_group)} />
-            <Info l="TEST TARİHİ" v={lastDate ? trDate(lastDate) : '—'} />
+            <Info l="Sporcu no" v={p.athlete_no != null ? String(p.athlete_no) : '—'} />
+            <Info l="Sporcu" v={p.full_name || '—'} wide />
+            <Info l="Doğum yılı" v={p.birth_year ? String(p.birth_year) : '—'} />
+            <Info l="Yaş" v={age != null ? String(age) : '—'} />
+            <Info l="Branş" v={['Futbol', p.position].filter(Boolean).join(' · ')} />
+            <Info l="Grup" v={groupLabel(p.team_group)} />
+            <Info l="Test tarihi" v={lastDate ? trDate(lastDate) : '—'} />
           </View>
 
           {tests.length === 0 && <Text style={{ padding: 16, fontFamily: F.r, fontSize: 14, color: C.text3 }}>Henüz ölçüm girilmedi.</Text>}
 
           {/* Hesaplananlar */}
           {(bmi(L) || waistHip(L) || fat || fms != null) ? (
-            <Sec title="ÖZET">
+            <Sec title="Özet">
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 10 }}>
                 {bmi(L) ? <Kpi l="Vücut kitle indeksi" v={dec(bmi(L)!, 1)} u="kg/m²" /> : null}
                 {fat ? <Kpi l={L.yag ? 'Yağ oranı' : 'Yağ oranı (deri kıvrımı)'} v={dec(fat, 1)} u="%" /> : null}
@@ -158,7 +158,7 @@ export default function Rapor() {
             const items = TEST_CATALOG.filter((t) => t.cat === cat && L[t.key]);
             if (!items.length) return null;
             return (
-              <Sec key={cat} title={cat}>
+              <Sec key={cat} title={catLabel(cat)}>
                 {items.map((t, i) => <Line key={t.key} t={t} v={L[t.key]!} odd={i % 2 === 1}
                   g={gradeOf(norms, t.key, L[t.key]!.value, p.sex, p.birth_year ? Number(L[t.key]!.on.slice(0, 4)) - p.birth_year : null)} />)}
               </Sec>
@@ -166,23 +166,23 @@ export default function Rapor() {
           })}
 
           {hr && (
-            <Sec title="KALP ATIM HIZI REZERVLERİ (KARVONEN)">
+            <Sec title="Kalp atım hızı rezervleri (Karvonen)">
               <Zones head={['Yoğunluk', 'Atım/dk']} rows={hr.map((z) => [pct(z.p), String(Math.round(z.bpm))])} />
             </Sec>
           )}
           {mas && (
-            <Sec title="MAKSİMAL AEROBİK HIZ (MAS) BÖLGELERİ">
+            <Sec title="Maksimal aerobik hız (MAS) bölgeleri">
               <Zones head={['% MAS', 'km/sa', 'm / 15 sn']} rows={mas.map((z) => [pct(z.p), dec(z.kmh, 1), String(Math.round(z.m15))])} />
             </Sec>
           )}
           {asr && (
-            <Sec title="ANAEROBİK SPRİNT REZERVİ (ASR) BÖLGELERİ · MAS + %ASR">
+            <Sec title="Anaerobik sprint rezervi (ASR) bölgeleri · MAS + %ASR">
               <Zones head={['% ASR', 'km/sa', 'm / 15 sn']} rows={asr.map((z) => [pct(z.p), dec(z.kmh, 1), String(Math.round(z.m15))])} />
             </Sec>
           )}
 
           {ins && (
-            <Sec title="OTOMATİK DEĞERLENDİRME">
+            <Sec title="Otomatik değerlendirme">
               <View style={{ padding: 12, gap: 8 }}>
                 <Text style={{ fontFamily: F.s, fontSize: 14, lineHeight: 21, color: C.text }}>{ins.summary}</Text>
                 <Bullets t="Güçlü yanlar" items={ins.strengths} color={C.greenDark} />
@@ -195,7 +195,7 @@ export default function Rapor() {
           )}
 
           {(ai || role === 'antrenor') && tests.length > 0 ? (
-            <Sec title={`ANTRENÖR DEĞERLENDİRMESİ${ai ? ` · ${trDate(ai.created_at.slice(0, 10))}` : ''}`}>
+            <Sec title={`Antrenör değerlendirmesi${ai ? ` · ${trDate(ai.created_at.slice(0, 10))}` : ''}`}>
               <View style={{ padding: 12, gap: 8 }}>
                 {ai ? ai.body.split('\n').filter((x) => x.trim()).map((x, i) => {
                   const head = /^[^-•].{0,30}:$/.test(x.trim());
@@ -213,7 +213,7 @@ export default function Rapor() {
           ) : null}
 
           {note && (note.injury || note.notes) ? (
-            <Sec title={`GÖZLEM VE YORUMLAR · ${trDate(note.measured_on)}`}>
+            <Sec title={`Gözlem ve yorumlar · ${trDate(note.measured_on)}`}>
               <View style={{ padding: 12, gap: 6 }}>
                 {note.injury ? <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20 }}><Text style={{ fontFamily: F.b }}>Sakatlık durumu: </Text>{note.injury}</Text> : null}
                 {note.notes ? <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20 }}>{note.notes}</Text> : null}

@@ -174,11 +174,11 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: 14, gap: 14, alignItems: 'center', borderBottomWidth: 3, borderColor: C.emerald }}>
         <Avatar path={p.avatar_path} name={p.full_name} size={52} />
-        <Info l="SPORCU" v={p.full_name || '—'} wide />
-        <Info l="NO" v={p.athlete_no != null ? String(p.athlete_no) : '—'} />
-        <Info l="GRUP" v={groupLabel(p.team_group)} />
-        <Info l="MEVKİ" v={p.position || '—'} />
-        <Info l="DÖNEM" v={`${trDate(cur.from)} – ${trDate(partial ? today() : cur.to)}`} />
+        <Info l="Sporcu" v={p.full_name || '—'} wide />
+        <Info l="No" v={p.athlete_no != null ? String(p.athlete_no) : '—'} />
+        <Info l="Grup" v={groupLabel(p.team_group)} />
+        <Info l="Mevki" v={p.position || '—'} />
+        <Info l="Dönem" v={`${trDate(cur.from)} – ${trDate(partial ? today() : cur.to)}`} />
       </View>
 
       {(hi.length || watch.length) ? (
@@ -188,7 +188,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         </View>
       ) : null}
 
-      <Sec title="KATILIM">
+      <Sec title="Katılım">
         <Kpis>
           <Kpi l="Antrenmana katılım" v={attPct != null ? `%${Math.round(attPct * 100)}` : '—'} s={attPct != null && pAttPct != null ? `geçen ay %${Math.round(pAttPct * 100)}` : attIn + attOut ? `${attIn}/${attIn + attOut} antrenman` : 'yoklama alınmadı'} />
           {(['gelmedi', 'sakat', 'izinli'] as const).map((s) => <Kpi key={s} l={ATT_LABEL[s]} v={String(cnt(s))} s="antrenman" />)}
@@ -196,7 +196,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         </Kpis>
       </Sec>
 
-      <Sec title="ANTRENMAN YÜKÜ">
+      <Sec title="Antrenman yükü">
         <Kpis>
           <Kpi l="Toplam yük" v={fmt(Math.round(L.load))} u="AU" s={loadChg != null ? `geçen aya göre ${loadChg >= 0 ? '+' : '−'}%${Math.abs(Math.round(loadChg * 100))}` : 'dakika × zorluk'} />
           <Kpi l="Antrenman" v={String(L.sessions)} s={L.prog ? `${L.prog} bireysel program` : `geçen ay ${PL.sessions}`} />
@@ -205,7 +205,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         </Kpis>
       </Sec>
 
-      <Sec title="GÜNLÜK DURUM">
+      <Sec title="Günlük durum">
         <Kpis>
           <Kpi l="Form doldurma" v={possible ? `%${Math.round((Wc.n / possible) * 100)}` : '—'} s={`${Wc.n} / ${possible} gün`} />
           <Kpi l="Hazır olma puanı" v={Wc.score != null ? dec(Wc.score, 1) : '—'} u="/ 25" s={chg(Wc.score, Wp.score, 1) ? `geçen aya göre ${chg(Wc.score, Wp.score, 1)}` : undefined} />
@@ -213,7 +213,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         </Kpis>
       </Sec>
 
-      <Sec title="SIÇRAMA (CMJ) · YORGUNLUK TAKİBİ">
+      <Sec title="Sıçrama (CMJ) · yorgunluk takibi">
         {Jc ? (
           <Kpis>
             <Kpi l="Ayın en iyisi" v={dec(Jc.best, 1)} u="cm" s={Jp ? `geçen ay ${dec(Jp.best, 1)} cm` : undefined} />
@@ -223,7 +223,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         ) : <Empty t="Bu ay sıçrama ölçümü yapılmadı." />}
       </Sec>
 
-      <Sec title="BU AY YAPILAN TESTLER">
+      <Sec title="Bu ay yapılan testler">
         {testRows.length ? testRows.map((r, i) => (
           <View key={r.t.test_key} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7, backgroundColor: i % 2 ? C.bg : C.white }}>
             <Text style={{ flex: 1, fontFamily: F.r, fontSize: 13, color: C.text }}>{r.def!.name}</Text>
@@ -236,7 +236,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         {testRows.some((r) => r.before) ? <Text style={{ paddingHorizontal: 12, paddingBottom: 8, fontFamily: F.r, fontSize: 11, color: C.text4 }}>Değişim, bir önceki ölçüme göredir. Yeşil gelişme, kırmızı gerileme demektir (süre testlerinde düşük değer daha iyidir).</Text> : null}
       </Sec>
 
-      <Sec title="SAKATLIK">
+      <Sec title="Sakatlık">
         {inj.length ? inj.map((i) => (
           <View key={i.id} style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 2, borderBottomWidth: 1, borderColor: C.border2 }}>
             <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{injuryTitle(i)} · <Text style={{ color: i.status === 'iyilesti' ? C.greenDark : C.warn }}>{STATUS[i.status].l}</Text></Text>
