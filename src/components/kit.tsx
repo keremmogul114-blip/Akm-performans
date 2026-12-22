@@ -2,7 +2,7 @@
 // gönderilmeyi bekleyen kayıt göstergesi, bölüm sekmeleri ve adım çubuğu. Renk tek başına anlam taşımaz: her durumda ikon + metin var.
 import { Href, router } from 'expo-router';
 import { ReactNode, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Icon, IconName } from '@/components/Icon';
 import { subscribe } from '@/lib/offline';
@@ -115,7 +115,7 @@ export function SectionTabs({ items, current }: { items: Section[]; current: str
       {items.map((it) => {
         const on = it.href === current;
         return (
-          <Pressable key={it.href} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={it.label}
+          <Pressable key={it.href} accessibilityRole="tab" aria-selected={on} accessibilityLabel={it.label}
             onPress={() => !on && router.replace(it.href as Href)}
             style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.green : C.white }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.text2 }}>{it.label}</Text>
@@ -133,7 +133,7 @@ export function Stepper({ steps, current, onPick }: { steps: string[]; current: 
       {steps.map((s, i) => {
         const on = i === current, done = i < current;
         return (
-          <Pressable key={s} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${i + 1}. adım: ${s}${done ? ', tamamlandı' : ''}`}
+          <Pressable key={s} accessibilityRole="tab" aria-selected={on} accessibilityLabel={`${i + 1}. adım: ${s}${done ? ', tamamlandı' : ''}`}
             onPress={() => onPick?.(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10, borderRadius: 20,
               backgroundColor: on ? C.green : done ? C.greenLight : C.white, borderWidth: 1, borderColor: on || done ? C.green : C.border2 }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.green }}>{done ? '✓' : i + 1}</Text>
@@ -148,17 +148,17 @@ export function Stepper({ steps, current, onPick }: { steps: string[]; current: 
 /* ───────── Sayfa içi sekmeler (ör. sporcu profili) ───────── */
 export function TabRow<K extends string>({ items, current, onPick }: { items: readonly { k: K; label: string }[]; current: K; onPick: (k: K) => void }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 2 }}>
       {items.map((it) => {
         const on = it.k === current;
         return (
-          <Pressable key={it.k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={it.label} onPress={() => onPick(it.k)}
+          <Pressable key={it.k} accessibilityRole="tab" aria-selected={on} accessibilityLabel={it.label} onPress={() => onPick(it.k)}
             style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.green : C.white }}>
             <Text style={{ fontFamily: F.b, fontSize: 14, color: on ? C.white : C.text2 }}>{it.label}</Text>
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 

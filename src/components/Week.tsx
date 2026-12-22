@@ -16,7 +16,7 @@ export function WeekStrip({ start, sel, onSel, label, mark }: {
         const on = k === sel;
         const m = mark(k);
         return (
-          <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={longDate(k)} onPress={() => onSel(k)}
+          <Pressable key={k} accessibilityRole="button" aria-selected={on} accessibilityLabel={longDate(k)} onPress={() => onSel(k)}
             style={{ flex: 1, minWidth: 0, paddingVertical: 10, borderRadius: 14, alignItems: 'center', gap: 2, borderWidth: k === t && !on ? 2 : 1,
               borderColor: on ? C.green : k === t ? C.green : C.border, backgroundColor: on ? C.green : m === 'match' ? C.black : C.white }}>
             <Text numberOfLines={1} style={{ fontFamily: F.b, fontSize: 10, color: on || m === 'match' ? C.white : C.text3 }}>{label(k)}</Text>

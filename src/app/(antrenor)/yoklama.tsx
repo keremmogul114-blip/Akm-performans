@@ -97,7 +97,7 @@ export default function Yoklama() {
               {ATT.map((a) => {
                 const on = marks[p.id] === a.k;
                 return (
-                  <Pressable key={a.k} accessibilityRole="button" accessibilityLabel={`${p.full_name} ${a.l}`} accessibilityState={{ selected: on }}
+                  <Pressable key={a.k} accessibilityRole="button" accessibilityLabel={`${p.full_name} ${a.l}`} aria-selected={on}
                     onPress={() => save([{ athlete_id: p.id, status: a.k }])}
                     style={{ flex: 1, minHeight: 40, borderRadius: 10, borderWidth: 1, borderColor: on ? a.c : C.border, backgroundColor: on ? a.c : C.white, alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.text2 }}>{a.l}</Text>

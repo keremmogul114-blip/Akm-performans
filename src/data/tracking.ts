@@ -86,7 +86,7 @@ function buckets(period: Period, n: number, end: string) {
   return out;
 }
 
-const dailyLoad = (r: Raw, id: string, day: string) =>
+export const dailyLoad = (r: Raw, id: string, day: string) =>
   r.club.filter((c) => c.athlete_id === id && c.day === day).reduce((s, c) => s + (c.load_au ?? 0), 0)
   + r.prog.filter((p) => p.athlete_id === id && p.day === day).reduce((s, p) => s + (p.rpe ?? 0) * p.min, 0);
 
@@ -135,6 +135,14 @@ export function acwr(r: Raw, id: string, end = today()) {
   // Kronik yük için 4 haftanın en az 3'ünde kayıt olmalı; yoksa oran yanıltıcı olur
   return c > 0 && weeks.size >= 3 ? { acute: a, chronic: c / 4, ratio: a / (c / 4) } : null;
 }
+
+/** Akut/kronik oranın yorumu. Eşikler antrenörün belirlediği yorum aralıklarıdır; tıbbi değerlendirme değildir. */
+export type AcwrBand = { k: 'dusuk' | 'dengeli' | 'artan' | 'yogun'; text: string };
+export const acwrBand = (r: number): AcwrBand =>
+  r >= 1.5 ? { k: 'yogun', text: 'Yoğun yük haftası · Dinlenme önemli' }
+    : r > 1.3 ? { k: 'artan', text: 'Artan yük · Yakın takip' }
+      : r >= 0.8 ? { k: 'dengeli', text: 'Dengeli yüklenme · Sakatlık riski düşük' }
+        : { k: 'dusuk', text: 'Düşük yük / Toparlanma dönemi' };
 
 /** Takım listesi için: seçili kovadaki sporcu bazlı satırlar */
 export function perAthlete(r: Raw, from: string, to: string, end = today()) {

@@ -21,8 +21,12 @@ export default function MesajlarAntrenor() {
   const me = demo ? undefined : profile?.id;
   const m = useMessages(me, { coach: true });
   const [people, setPeople] = useState<P[]>([]);
-  const prm = useLocalSearchParams<{ a?: string }>();
-  const [sel, setSel] = useState<string | 'duyuru' | null>(prm.a ?? null);
+  const prm = useLocalSearchParams<{ a?: string; v?: string; taslak?: string }>();
+  // v: veli kimliği (a ile birlikte o çocuğun veli yazışmasını açar) · taslak: kutuya hazır gelen metin (gönderilmez)
+  const want = prm.v && prm.a ? `v:${prm.v}:${prm.a}` : prm.a ?? null;
+  const [sel, setSel] = useState<string | 'duyuru' | null>(want);
+  useEffect(() => { if (want) setSel(want); }, [want]);
+  const draft = sel === want ? prm.taslak ?? '' : '';
   const [grp, setGrp] = useState('Herkes');
   const [q, setQ] = useState('');
   const [vel, setVel] = useState<V[]>([]);
@@ -122,7 +126,7 @@ export default function MesajlarAntrenor() {
         <View style={{ flex: 1 }}><H2>{curV.pname}</H2><Sub>{curV.aname} velisi · bu yazışmayı sporcu görmez</Sub></View>
       </Row>
       <Bubbles msgs={thread} me={profile.id} name={() => curV.pname.split(' ')[0]} />
-      <Compose placeholder="Veliye yaz…" onSend={(text) => m.send({ athlete_id: curV.athlete, parent_id: curV.parent, text })} />
+      <Compose key={curV.key} initial={draft} placeholder="Veliye yaz…" onSend={(text) => m.send({ athlete_id: curV.athlete, parent_id: curV.parent, text })} />
     </View>
   ) : cur ? (
     <View style={{ flex: wide ? 2 : undefined, gap: 12 }}>
@@ -131,7 +135,7 @@ export default function MesajlarAntrenor() {
         <H2 style={{ flex: 1 }}>{cur.name}</H2>
       </Row>
       <Bubbles msgs={thread} me={profile.id} name={() => cur.name.split(' ')[0]} />
-      <Compose placeholder={`${cur.name.split(' ')[0]}'a yaz…`} onSend={(text) => m.send({ athlete_id: cur.id, text })} />
+      <Compose key={cur.id} initial={draft} placeholder={`${cur.name.split(' ')[0]}'a yaz…`} onSend={(text) => m.send({ athlete_id: cur.id, text })} />
     </View>
   ) : wide ? <Card style={{ flex: 2 }}><Sub style={{ fontSize: 14 }}>Soldan bir sporcu ya da “Duyuru gönder” seç.</Sub></Card> : null;
 

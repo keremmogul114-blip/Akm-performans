@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Card, Chip, H2, Row, Sub } from '@/components/ui';
-import { acwr, aggregate, Bucket, loadRaw, perAthlete, Period, PERIODS, rangeOf, Raw } from '@/data/tracking';
+import { acwr, AcwrBand, acwrBand, aggregate, Bucket, loadRaw, perAthlete, Period, PERIODS, rangeOf, Raw } from '@/data/tracking';
 import { addDays, today, trDate } from '@/lib/dates';
-import { C, dec, F, fmt } from '@/theme';
+import { C, F, fmt, num2 } from '@/theme';
 
 const COL = { club: C.green, match: C.text, prog: C.emerald };
-const pct = (x: number | null) => (x == null ? '—' : `%${Math.round(x * 100)}`);
+const pct = (x: number | null) => (x == null ? '—' : `%${num2(x * 100)}`);
 const ch = (a: number, b: number) => (b > 0 ? (a - b) / b : null);
 
 export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
@@ -44,6 +44,7 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
   const ac = ratios.length ? ratios.reduce((s, x) => s + x, 0) / ratios.length : null;
   const tgt = period === 'hafta' && target ? target : null;
   const max = Math.max(1, tgt ?? 0, ...bs.map((b) => b.load));
+  const ongoing = i === bs.length - 1; // dönem bitmedi: önceki dönemle yüzde karşılaştırması yanıltır
   const unit = period === 'gun' ? 'gün' : period === 'hafta' ? 'hafta' : 'ay';
 
   return (
@@ -62,9 +63,9 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
             </View>
           )}
           {bs.map((b, j) => (
-            <Pressable key={b.key} onPress={() => setSel(j)} accessibilityRole="button" accessibilityLabel={`${b.label} ${Math.round(b.load)} AU`}
+            <Pressable key={b.key} onPress={() => setSel(j)} accessibilityRole="button" accessibilityLabel={`${b.label} ${num2(b.load)} AU`}
               style={{ flex: 1, height: '100%', justifyContent: 'flex-end', opacity: j === i ? 1 : 0.7 }}>
-              {j === i && b.load > 0 && <Text style={{ fontFamily: F.b, fontSize: 10, textAlign: 'center', color: C.text }}>{fmt(Math.round(b.load))}</Text>}
+              {j === i && b.load > 0 && <Text style={{ fontFamily: F.b, fontSize: 10, textAlign: 'center', color: C.text }}>{num2(b.load)}</Text>}
               <View style={{ height: `${(b.load / max) * 88}%`, minHeight: b.load ? 3 : 1, borderRadius: 4, overflow: 'hidden', backgroundColor: C.border2 }}>
                 {(['prog', 'match', 'club'] as const).map((k) => b[k] > 0 ? <View key={k} style={{ flex: b[k], backgroundColor: COL[k] }} /> : null)}
               </View>
@@ -82,14 +83,14 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
       </Card>
 
       <Text style={{ fontFamily: F.b, fontSize: 13, letterSpacing: 0.4, color: C.text3 }}>
-        {period === 'gun' ? trDate(cur.from) : `${trDate(cur.from)} – ${trDate(cur.to)}`}{i === bs.length - 1 ? ` · bu ${unit}` : ''}{prev ? ` · ${period === 'gun' ? 'önceki güne' : period === 'hafta' ? 'önceki haftaya' : 'önceki aya'} göre` : ''}
+        {period === 'gun' ? trDate(cur.from) : `${trDate(cur.from)} – ${trDate(cur.to)}`}{i === bs.length - 1 ? ` · bu ${unit}` : ''}{prev && !ongoing ? ` · ${period === 'gun' ? 'önceki güne' : period === 'hafta' ? 'önceki haftaya' : 'önceki aya'} göre` : ''}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Kpi l="Toplam yük" v={fmt(Math.round(cur.load))} u="AU" d={prev ? ch(cur.load, prev.load) : null} />
-        {tgt != null && <Kpi l="Sezon hedefi" v={`%${Math.round((cur.load / tgt) * 100)}`} s={`hedef ${fmt(tgt)} AU / hafta`} warn={cur.load > tgt * 1.2 || (i < bs.length - 1 && cur.load < tgt * 0.8)} />}
-        <Kpi l="Seans" v={dec(cur.sessions, team ? 1 : 0)} s={`${fmt(Math.round(cur.minutes))} dk`} />
-        {i === bs.length - 1 && <Kpi l="Akut / kronik oran" v={ac != null ? dec(ac, 2) : '—'} s={ac == null ? 'en az 4 haftalık kayıt gerekir' : ac > 1.5 ? 'yük ani arttı' : ac < 0.8 ? 'yük düştü' : 'güvenli aralık (0,8–1,3)'} warn={ac != null && (ac > 1.5 || ac < 0.8)} />}
-        {cur.monotony != null && <Kpi l="Monotoni" v={dec(cur.monotony, 2)} s={cur.monotony > 2 ? 'yüksek: günler çok benzer' : 'iyi: yük dalgalı'} warn={cur.monotony > 2} />}
+        <Kpi l="Toplam yük" v={num2(cur.load)} u="AU" d={prev && !ongoing ? ch(cur.load, prev.load) : null} s={ongoing ? `${period === 'gun' ? 'Gün' : period === 'hafta' ? 'Hafta' : 'Ay'} devam ediyor · ${num2(cur.sessions)} seans tamamlandı` : undefined} />
+        {tgt != null && <Kpi l="Sezon hedefi" v={`%${num2((cur.load / tgt) * 100)}`} s={`hedef ${fmt(tgt)} AU / hafta`} warn={cur.load > tgt * 1.2 || (i < bs.length - 1 && cur.load < tgt * 0.8)} />}
+        <Kpi l="Seans" v={num2(cur.sessions)} s={`${num2(cur.minutes)} dk`} />
+{ongoing && <Kpi l="Akut / kronik oran" v={ac != null ? num2(ac) : '—'} s={ac == null ? 'en az 3 haftalık kayıt gerekir' : undefined} badge={ac != null ? BAND[acwrBand(ac).k] : undefined} badgeText={ac != null ? acwrBand(ac).text : undefined} />}
+        {cur.monotony != null && <Kpi l="Monotoni" v={num2(cur.monotony)} badge={cur.monotony > 2 ? BAND.artan : BAND.dengeli} badgeText={cur.monotony > 2 ? 'Günler çok benzer · Kolay gün ekle' : 'Zor ve kolay günler dengeli'} />}
       </View>
 
       <Card style={{ gap: 10 }}>
@@ -97,7 +98,7 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {(cur.attIn + cur.attOut) > 0 && <Kpi l="Antrenmana katılım" v={pct(cur.attIn / (cur.attIn + cur.attOut))} s={`${cur.attIn} geldi · ${cur.attOut} gelmedi`} warn={cur.attOut / (cur.attIn + cur.attOut) > 0.2} />}
           <Kpi l="Günlük durum girişi" v={pct(cur.possibleDays ? cur.wellDays / cur.possibleDays : null)} s={team ? `${cur.wellDays} / ${cur.possibleDays} giriş` : `${cur.wellDays} / ${cur.possibleDays} gün`} warn={cur.possibleDays > 0 && cur.wellDays / cur.possibleDays < 0.6} />
-          <Kpi l="Tamamlanan program" v={dec(cur.progDone, team ? 1 : 0)} s={team ? 'sporcu başına' : undefined} />
+          <Kpi l="Tamamlanan program" v={num2(cur.progDone)} s={team ? 'sporcu başına' : undefined} />
           {(cur.apptDone + cur.apptMissed) > 0 && <Kpi l="Randevu" v={`${cur.apptDone} geldi`} s={cur.apptMissed ? `${cur.apptMissed} gelmedi` : 'hepsine geldi'} warn={cur.apptMissed > 0} />}
         </View>
         <View style={{ flexDirection: 'row', gap: 4, alignItems: 'flex-end', height: 44 }}>
@@ -131,23 +132,29 @@ function TeamTable({ raw, b, names }: { raw: Raw; b: Bucket; names: Record<strin
         <Pressable key={r.id} accessibilityRole="link" onPress={() => router.push(`/sporcu/${r.id}`)}
           style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, borderTopWidth: 1, borderColor: C.border3, gap: 8 }}>
           <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14 }} numberOfLines={1}>{names[r.id] ?? '—'}</Text>
-          <Text style={{ width: 64, textAlign: 'right', fontFamily: F.b, fontSize: 14 }}>{fmt(Math.round(r.load))}</Text>
-          <Text style={{ width: 50, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.acwr != null && (r.acwr > 1.5 || r.acwr < 0.8) ? C.bad : C.text2 }}>{r.acwr != null ? dec(r.acwr, 2) : '—'}</Text>
+          <Text style={{ width: 64, textAlign: 'right', fontFamily: F.b, fontSize: 14 }}>{num2(r.load)}</Text>
+          <Text style={{ width: 50, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.acwr != null && (r.acwr > 1.5 || r.acwr < 0.8) ? C.bad : C.text2 }}>{r.acwr != null ? num2(r.acwr) : '—'}</Text>
           <Text style={{ width: 58, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.wellPct != null && r.wellPct < 0.6 ? C.warn : C.text2 }}>{pct(r.wellPct)}</Text>
           <Text style={{ width: 50, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.attPct != null && r.attPct < 0.8 ? C.warn : C.text2 }}>{pct(r.attPct)}</Text>
         </Pressable>
       ))}
-      <Sub style={{ paddingTop: 8 }}>A/K: akut/kronik yük oranı (son 7 gün / son 4 hafta). 0,8–1,3 güvenli; 1,5 üstü sakatlık riski artar.</Sub>
+      <Sub style={{ paddingTop: 8 }}>A/K: akut/kronik yük oranı (son 7 gün / son 4 hafta). 0,80–1,30 dengeli · 1,31–1,49 artan · 1,50 ve üstü yoğun yük.</Sub>
     </Card>
   );
 }
 
-function Kpi({ l, v, u, s, d, warn }: { l: string; v: string; u?: string; s?: string; d?: number | null; warn?: boolean }) {
+// Yorum rozeti renkleri; anlam metinde de yazar
+const BAND: Record<AcwrBand['k'], { fg: string; bg: string }> = {
+  dengeli: { fg: C.greenDark, bg: C.greenLight }, artan: { fg: C.warn, bg: C.warnBg }, yogun: { fg: C.bad, bg: C.badBg }, dusuk: { fg: '#1F4E79', bg: '#E8F0F8' },
+};
+
+function Kpi({ l, v, u, s, d, warn, badge, badgeText }: { badge?: { fg: string; bg: string }; badgeText?: string; l: string; v: string; u?: string; s?: string; d?: number | null; warn?: boolean }) {
   return (
     <View style={{ flexGrow: 1, flexBasis: 140, borderWidth: 1, borderColor: warn ? C.warn : C.border2, borderRadius: 12, padding: 12, gap: 2, backgroundColor: C.white }}>
       <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{l}</Text>
       <Text style={{ fontFamily: F.hBlack, fontSize: 22, color: C.text }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}> {u}</Text> : null}</Text>
-      {d != null && <Text style={{ fontFamily: F.b, fontSize: 12, color: d > 0.3 ? C.warn : d < 0 ? C.text3 : C.greenDark }}>{d >= 0 ? '▲' : '▼'} %{Math.round(Math.abs(d) * 100)}</Text>}
+      {d != null && <Text style={{ fontFamily: F.b, fontSize: 12, color: d > 0.3 ? C.warn : d < 0 ? C.text3 : C.greenDark }}>{d >= 0 ? '▲' : '▼'} %{num2(Math.abs(d) * 100)}</Text>}
+      {badge && badgeText ? <Text style={{ alignSelf: 'flex-start', marginTop: 4, borderRadius: 8, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 4, fontFamily: F.b, fontSize: 12, lineHeight: 16, color: badge.fg, backgroundColor: badge.bg }}>{badgeText}</Text> : null}
       {s ? <Text style={{ fontFamily: F.r, fontSize: 12, color: warn ? C.warn : C.text3 }}>{s}</Text> : null}
     </View>
   );

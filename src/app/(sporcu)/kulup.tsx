@@ -41,7 +41,7 @@ export default function Kulup() {
       <SubTabs items={KULUP_TABS} />
       <Row style={{ backgroundColor: C.border3, borderRadius: 14, padding: 4, gap: 4 }}>
         {(['Antrenman', 'Maç', 'Bireysel'] as const).map((t) => (
-          <Pressable key={t} accessibilityRole="button" accessibilityState={{ selected: type === t }} onPress={() => setType(t)}
+          <Pressable key={t} accessibilityRole="button" aria-selected={type === t} onPress={() => setType(t)}
             style={{ flex: 1, minHeight: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: type === t ? C.white : 'transparent' }}>
             <Text style={{ fontFamily: type === t ? F.b : F.s, fontSize: 14, color: type === t ? C.text : C.text3 }}>{t}</Text>
           </Pressable>
@@ -61,7 +61,7 @@ export default function Kulup() {
           {CONTENT.map((c) => {
             const on = content.includes(c);
             return (
-              <Pressable key={c} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => setContent(on ? content.filter((x) => x !== c) : [...content, c])}
+              <Pressable key={c} accessibilityRole="checkbox" aria-checked={on} onPress={() => setContent(on ? content.filter((x) => x !== c) : [...content, c])}
                 style={{ minHeight: 40, paddingHorizontal: 12, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.greenLight : C.white }}>
                 <Text style={{ fontFamily: F.s, fontSize: 14, color: on ? C.greenDark : C.text2 }}>{c}</Text>
               </Pressable>

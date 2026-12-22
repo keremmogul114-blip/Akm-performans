@@ -14,6 +14,8 @@ export const C = {
   warn: '#8A4A00',
   badBg: '#FBE1E1',
   bad: '#9B1C1C',
+  coral: '#C8402F', // seçili 1–2 (beyaz yazı)
+  amber: '#F2B544', // seçili 3 (koyu yazı)
   border: '#D5DCD8',
   border2: '#E3E8E5',
   border3: '#EEF1EF',
@@ -39,3 +41,11 @@ export const WIDE = 768;
 export const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 // Ondalığı virgülle yazar
 export const dec = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
+
+// Sayıyı yuvarlamadan yazar: en çok 2 ondalık (fazlası kesilir; pad: en az bu kadar ondalık, 4,3 → 4,30), binlik boşluk, ondalık virgül. Kayan nokta artığı atılır.
+export const num2 = (n: number, pad = 0) => {
+  const t = Math.trunc(Number((Math.abs(n) * 100).toFixed(6))) / 100;
+  const [a, b0 = ''] = String(t).split('.');
+  const b = b0.padEnd(Math.min(pad, 2), '0');
+  return `${n < 0 && t ? '−' : ''}${a.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}${b ? `,${b}` : ''}`;
+};

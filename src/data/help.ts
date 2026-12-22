@@ -95,15 +95,16 @@ export const HELP: Record<string, Help> = {
     steps: [
       'Üstteki kutular: aktif sporcu, bugün durum bildiren, bugünkü randevu ve takip gerektiren iş sayısı. Kutuya dokununca ilgili sayfa açılır.',
       'Hızlı işlemler: program oluştur, sporcu ekle, test sonucu gir, Tanita verisi ekle, mesaj yaz, randevu ve paket.',
-      'İşlem merkezi: onay bekleyen kayıt, yeni ağrı/sakatlık, kulüp raporunda ağrı, biten paket, programı olmayan sporcu, eksik profil, okunmamış mesaj. Satıra dokununca ilgili yere gider.',
+      'İşlem merkezi üç önceliğe ayrılır: acil sağlık, onay ve iletişim, planlama. Satıra ya da düğmesine dokununca ilgili yere gider.',
       'Son işlemlerin: girdiğin program, test, Tanita, mesaj ve 3P kayıtları; en yenisi üstte.',
     ],
     tips: ['Menü 5 bölümdür: Ana Sayfa, Sporcular, Antrenman, Performans, İletişim ve Yönetim. Bölümün alt sayfaları başlığın altındaki sekmelerdedir.'],
   },
   '/program-olustur': {
     title: 'Antrenman programı oluştur',
-    intro: 'Tek sporcuya salon programı yazdığın yer.',
+    intro: 'Tek sporcuya ya da birden çok sporcuya salon programı yazdığın yer.',
     steps: [
+      '"Grup / takım" sekmesinde sporcuları seçip aynı programı hepsine birlikte atarsın; sonra tek tek düzenleyebilirsin. "Kayıtlı şablonlar"da sakladığın programlar durur.',
       'Seans tipi seç (Üst gövde kuvvet, Ağırlık, Doğrusal / Çok yönlü sürat, ESD, Kardiyo): Pillar Prep eklem hedefleri ve Movement Prep adım etiketleri (opsiyonel, hafif beceri provası, notlar) gelir.',
       'ESD\'de iş süresi 20 sn altındaysa ATP / PCr dinlenme sayacı çıkar; 100 / 200 / 400 m için aerobik katkı rozeti görünür.',
       'Faz seç (Temel, Hipertrofi, Kuvvet, Güç): reçete görünür; "Reçeteyi boş alanlara uygula" boş set/tekrar/%1RM/TUT/dinlenmeyi doldurur. Bölünme teması: Total, Mixed, Upper/Lower.',
@@ -393,11 +394,12 @@ export const HELP: Record<string, Help> = {
   '/fitness': {
     title: 'Salon programım',
     steps: [
-      'Dinlenme yazılı hareketlerde ⏱ düğmesi dinlenme sayacını başlatır; süre dolunca telefon titrer.',
+      'Dinlenme sayacı set tamamlanınca kendiliğinden başlar; süre dolunca ekranda uyarı çıkar, destekleyen telefonlar titrer.',
       'En altta antrenörünün analiz notları ve beceri onayların var; yaşam ve takvim notunu (okul, sınav, yolculuk) kendin yazabilirsin.',
       'Günü seç; hareketler set, tekrar ve dinlenmeyle listelenir.',
-      'Her hareket için kullandığın ağırlığı ve yaptığın tekrarı yaz.',
-      'Bitirdiğin harekete "Tamamlandı olarak işaretle" de; antrenörün hangi hareketleri tamamladığını görür. Ağırlık ve tekrar girmesen de işaret kaydedilir.',
+      'Bitirdiğin sete dokun; yeşil olur ve dinlenme sayacı altta açılır. Tekrar ya da ağırlık farklıysa ✎ ile yalnız o seti düzenle.',
+      'Tüm setler bitince hareket kendiliğinden kaydedilir. Yarım kalan setler için "Günü kaydet"e bas.',
+      'Hareketin yanındaki ▶ videoyu ve antrenörünün notlarını sayfadan çıkmadan açar.',
       'Haftalar ilerledikçe tahmini 1RM ve hacim grafiğin oluşur.',
     ],
   },
@@ -485,4 +487,51 @@ export function helpFor(path: string): Help | undefined {
   if (HELP[p]) return HELP[p];
   const k = Object.keys(HELP).find((x) => x.endsWith('/') && p.startsWith(x));
   return k ? HELP[k] : undefined;
+}
+
+/** "i" düğmesinde önce açılan 3 maddelik kavram kartı: o ekrandaki terimlerin sade açıklaması */
+export type Concept = { t: string; d: string };
+const LOAD: Concept[] = [
+  { t: 'AU (yük birimi)', d: 'Antrenman süresi (dakika) × zorluk (RPE). Örnek: 60 dakika × 7 = 420 AU.' },
+  { t: 'Akut / kronik oran', d: 'Son 7 günün yükü ÷ son 4 haftanın haftalık ortalaması. 0,80–1,30 dengeli, 1,31–1,49 artan yük, 1,50 ve üstü yoğun yük.' },
+  { t: 'Monotoni', d: 'Haftanın günleri birbirine ne kadar benziyor. 2’nin üstü: her gün aynı zorlukta, kolay gün az.' },
+];
+const CMJ: Concept[] = [
+  { t: 'CMJ', d: 'Yerinde dikey sıçrama. Yüksekliğin kendi ortalamanla karşılaştırılması yorgunluk hakkında fikir verir.' },
+  { t: '−%5: Dikkat', d: 'Kişisel ortalamanın %5 ya da daha fazla altı: hafif düşüş, yakından izle.' },
+  { t: '−%10: Yorgun', d: 'Kişisel ortalamanın %10 ya da daha fazla altı: belirgin düşüş, yükü gözden geçir. En az 3 günlük ölçüm gerekir.' },
+];
+export const CONCEPTS: Record<string, Concept[]> = {
+  '/veli-rapor': LOAD, '/takip': LOAD, '/takibim': LOAD,
+  '/cmj': CMJ, '/sicrama': CMJ,
+  '/durum': [
+    { t: '1–5 puanlama', d: '1 en kötü, 5 en iyi. Kas ağrısında ve streste de 5 “yok” demektir.' },
+    { t: 'RPE (1–10)', d: 'Dünkü antrenmanın sana ne kadar zor geldiği. 1 çok kolay, 10 yapabileceğinin en fazlası.' },
+    { t: 'Toplam puan', d: '5 sorunun toplamı, en çok 25. 18 ve üstü “hazır” sayılır.' },
+  ],
+  '/fitness': [
+    { t: 'Set kutucukları', d: 'Dokununca set tamamlanır. ✎ ya da uzun basma yalnız o setin tekrarını ve ağırlığını değiştirir.' },
+    { t: 'Hacim', d: 'Tamamlanan her setin ağırlığı × tekrarı, hepsinin toplamı. 4 set × 5 tekrar × 60 kg = 1 200 kg.' },
+    { t: 'Tempo', d: 'Hareketin saniyeleri: iniş - altta bekleme - kalkış - üstte bekleme. Örnek: 3-1-1-0.' },
+  ],
+  '/ana': [
+    { t: 'MD günleri', d: 'Maç gününe göre sayım. MD maç günü, MD-2 maça 2 gün var, MD+1 maçtan sonraki gün.' },
+    { t: 'Bugünkü antrenmanım', d: 'Programında bugüne düşen gün ya da sıradaki bitmemiş gün. 0/4: 4 hareketten 0’ı tamamlandı.' },
+    { t: 'Seri', d: 'Günlük durumunu üst üste kaç gün girdiğin.' },
+  ],
+  '/cocugum': [
+    { t: 'Hazır olma', d: 'Uyku, enerji, kas ağrısı, stres ve moral puanlarının toplamı; en çok 25.' },
+    { t: 'Yorgunluk (CMJ)', d: 'Yerinde sıçrama yüksekliği, çocuğunuzun kendi ortalamasıyla karşılaştırılır. −%5 dikkat, −%10 yorgun.' },
+    { t: 'Öne çıkan gelişim', d: 'Son 30 günde kırılan test rekorları ve Tanita kas / yağ değişimi. Yalnız kayıtlı ölçümlerden hesaplanır.' },
+  ],
+  '/panel': [
+    { t: 'Acil sağlık (kırmızı)', d: 'Yeni ağrı ya da sakatlık bildirimi ve kulüp raporundaki ağrı. Dokununca bildirim ve aktif program birlikte açılır.' },
+    { t: 'Onay ve iletişim (sarı)', d: 'Onay bekleyen kayıtlar ve okunmamış mesajlar.' },
+    { t: 'Planlama (gri)', d: 'Biten paketler, programı ya da profil bilgisi eksik sporcular. “Hatırlat” hazır mesaj açar, kendiliğinden göndermez.' },
+  ],
+  '/sporcu/': [LOAD[0], LOAD[1], { t: 'CMJ uyarısı', d: 'Sıçrama kişisel ortalamanın %5 altındaysa Dikkat, %10 altındaysa Yorgun.' }],
+};
+export function conceptsFor(path: string): Concept[] | undefined {
+  const p = path.replace(/\/+$/, '') || '/';
+  return CONCEPTS[p] ?? CONCEPTS[Object.keys(CONCEPTS).find((x) => x.endsWith('/') && p.startsWith(x)) ?? ''];
 }

@@ -2,7 +2,7 @@
 
 Bir performans antrenörünün (futbol odaklı, bireysel sporcular) sporcularını, velilerini ve antrenmanlarını yönettiği uygulama. Telefon, tablet ve web'de çalışır; masaüstüne/telefona uygulama olarak kurulabilir (PWA) ve internetsiz de kullanılabilir.
 
-**Teknik altyapı:** Expo (React Native + web), Expo Router, TypeScript. Veritabanı ve giriş: Supabase (PostgreSQL, satır bazlı yetki/RLS, 27 migration). Yayın: GitHub Actions → GitHub Pages.
+**Teknik altyapı:** Expo (React Native + web), Expo Router, TypeScript. Veritabanı ve giriş: Supabase (PostgreSQL, satır bazlı yetki/RLS, 29 migration). Yayın: GitHub Actions → GitHub Pages.
 
 **Öncelik:** Erişilebilirlik ve kullanım kolaylığı (büyük dokunma alanları, ekran okuyucu etiketleri, her sayfada "i" yardım düğmesi). Şu an odak Bireysel sporcular; Takım tarafı sonra.
 
@@ -28,7 +28,7 @@ Bir performans antrenörünün (futbol odaklı, bireysel sporcular) sporcuların
 - **Yoklama.**
 - **Paket ve randevu:** Paket takibi, paket bitiş hatırlatması, online randevu (boş saat açılır, sporcu/veli seçer).
 - **Mesajlar (gelen kutusu)**, yeni seans bildirimi.
-- **Hareket kütüphanesi:** ~883 hareket, her biri YouTube linkiyle.
+- **Hareket kütüphanesi:** 2883 hareket, her biri YouTube linkiyle.
 - **Hesap:** Şifre, profil, KVKK veri indirme/silme talepleri.
 
 ### 2. Sporcu
@@ -81,7 +81,7 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 ## Kullanılabilirlik yeniden tasarımı (Aralık 2026, 0028)
 - **Antrenör menüsü 5 bölüm:** Ana Sayfa, Sporcular, Antrenman, Performans, İletişim ve Yönetim. Bölüm alt sayfaları başlığın altında sekme.
 - **Ana Sayfa:** günlük özet, hızlı işlemler, işlem merkezi (onay, ağrı, paket, programsız sporcu, eksik profil, okunmamış mesaj, durum bildirmeyenler), son işlemler.
-- **Sporcu profili 9 sekme:** Genel bakış, Programlar, Günlük, Testler, Analiz ve gelişim, Maç ve GPS, Vücut analizi, Sağlık ve durum, Raporlar (`?tab=` ile doğrudan açılır).
+- **Sporcu profili 5 sekme:** Özet, Program, Günlük & Yük, Ölçümler (Testler / CMJ / Tanita), Rapor & Paket (`?tab=` ile açılır; eski 9 sekmenin bağlantıları yeni yerlerine gider).
 - **Program oluştur 5 adım:** Sporcu → Program → Egzersiz → Dozaj → Kontrol; taslak cihazda sporcu başına otomatik saklanır.
 - **Sporcu:** ana sayfada 4 büyük düğme; salon programında egzersiz bazında "Tamamlandı" işareti (fit_logs.done).
 - **Veli 4 alan:** Çocuğum, Gelişim raporları, Paket ve ödemeler, İletişim. Veli ↔ antrenör yazışması ayrı kanal (messages.parent_id); sporcu görmez.
@@ -101,3 +101,11 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 - Maç gününe (MD) göre hareket süzgeci: başlandı, yarıda kaldı.
 - Veli ekranında EXOS kartları (3P, beceri onayı, nefes) yok; veri izni hazır.
 - Saha/Sprint ekranında ATP/PCr ve aerobik katkı yok (saha kapalı).
+
+## Akış ve etkileşim iyileştirmeleri (Aralık 2026, 0029)
+
+- **Bugünün antrenmanı tek kaynaktan** (`todayFit`, `src/data/fitness.ts`): ana sayfadaki sayaç, yeşil kart, durum kartı ve salon ekranı aynı sonucu kullanır. Program günlerine isteğe bağlı haftanın günü atanır.
+- **Set kutucukları:** her set tek dokunuşla tamamlanır, tek setin tekrarı ve ağırlığı ayrıca değiştirilir (`fit_logs.sets`). Yapışkan dinlenme sayacı, sayfadan çıkmadan video ve antrenör notu.
+- **Koç:** üç öncelikli işlem merkezi, hızlı müdahale çekmecesi, bildirmeyenlere hatırlatma, hazır paket mesajı, toplu program atama, salon şablonları (`fit_templates`), program öncesi sağlık ve CMJ uyarısı.
+- **Veli:** öne çıkan gelişim kartı, akut/kronik oran ve monotoni yorumları, devam eden haftada yanıltıcı yüzde yok.
+- **Ortak:** küçük çevrimdışı rozeti, ekrana özel 3 maddelik kavram kartı, web'de seçili/işaretli durum ekran okuyucuya iletilir.

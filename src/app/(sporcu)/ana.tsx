@@ -11,17 +11,17 @@ import { PROGRAM } from '@/data/mock';
 import { useAchievements } from '@/data/badges';
 import { injuryTitle, RTP, useInjuries } from '@/data/injury';
 import { timeLabel, useMessages } from '@/data/messages';
-import { useFitPlan } from '@/data/fitness';
+import { todayFit, useFitPlan } from '@/data/fitness';
 import { Compose } from '@/components/Chat';
 import { useAthleteDays } from '@/data/program';
 import { todayKey, useStore } from '@/data/store';
 import { addDays, daysToMatch, today } from '@/lib/dates';
-import { C, dec, F } from '@/theme';
+import { C, F, num2 } from '@/theme';
 
 function Stat({ v, l }: { v: string; l: string }) {
   return (
-    <View style={{ flex: 1, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.05)', padding: 12, gap: 2 }}>
-      <Text style={{ fontFamily: F.h, fontSize: 20, color: C.emerald }}>{v}</Text>
+    <View style={{ flex: 1, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.05)', paddingVertical: 12, paddingHorizontal: 10, gap: 2 }}>
+      <Text style={{ fontFamily: F.h, fontSize: v.length > 6 ? 14 : 20, lineHeight: 24, color: C.emerald }}>{v}</Text>
       <Text style={{ fontFamily: F.m, fontSize: 12, color: C.onDark }}>{l}</Text>
     </View>
   );
@@ -82,11 +82,21 @@ export default function Ana() {
   const fit = useFitPlan(me);
   const lastCoach = [...(inbox.list ?? [])].reverse().find((x) => x.sender_id !== me && x.kind !== 'hatirlatma');
 
+  // Bugünün antrenmanı: üst kutu, yeşil kart ve alttaki durum kartı bu tek kaynaktan beslenir
+  const salon = todayFit(fit.plan, fit.logs, toMatch === 0, t);
+  const workout = salon ? { title: fit.plan!.title || 'Salon programı', name: salon.name, done: salon.done, total: salon.total, href: '/fitness' }
+    : prog ? { title: prog.title, name: prog.place ?? '', done: prog.items.filter((e) => w.done.has(`${prog.id}:${t}:${e.id}`)).length, total: prog.items.length, href: '/program' } : null;
+  const loading = !demo && !!me && (fit.plan === undefined || w.loading);
+  const hasPlan = !!fit.plan || !!prog;
+  const restLabel = toMatch === 0 ? 'Maç günü' : toMatch != null && toMatch <= 2 ? 'Maç öncesi' : hasPlan ? 'Dinlenme' : 'Serbest';
+  const mine = wellness.find((x) => x.date === t);
+  const score = mine ? mine.sleep + mine.energy + mine.soreness + mine.stress + mine.mood : null;
+
   // Uygulama içi hatırlatmalar
   const y = addDays(t, -1);
   const todo: { icon: IconName; t: string; s: string; href: string }[] = [];
   if (!demo) {
-    if (!filled) todo.push({ icon: 'pulse', t: 'Günlük durumunu gir', s: '30 saniye · antrenörün bugünkü hazır olma durumunu görsün', href: '/durum' });
+    if (!filled && !workout && !loading) todo.push({ icon: 'pulse', t: 'Günlük durumunu gir', s: '30 saniye · antrenörün bugünkü hazır olma durumunu görsün', href: '/durum' });
     if (w.matchDays.includes(y) && !clubLogs.some((l) => l.date === y)) todo.push({ icon: 'ball', t: 'Dünkü maçını kaydet', s: 'Süre ve zorluk · yük hesabı için gerekli', href: '/kulup' });
     if (inbox.unread.length) todo.push({ icon: 'chat', t: `${inbox.unread.length} yeni mesaj`, s: inbox.unread[inbox.unread.length - 1].body.slice(0, 60), href: '/mesajlar' });
     for (const i of (inj.list ?? []).filter((x) => x.status === 'aktif' || x.status === 'rehab')) {
@@ -121,7 +131,7 @@ export default function Ana() {
           ) : (
             <Row>
               <Stat v={md ?? '—'} l={toMatch === 0 ? 'Maç günü' : toMatch != null ? `Maça ${toMatch} gün` : 'Maç girilmedi'} />
-              <Stat v={prog ? `${prog.items.filter((e) => w.done.has(`${prog.id}:${t}:${e.id}`)).length}/${prog.items.length}` : '—'} l="Bugünkü hareket" />
+              <Stat v={loading ? '…' : workout ? `${workout.done}/${workout.total}` : restLabel} l={workout || loading ? 'hareket' : 'Bugün'} />
               <Stat v={ach ? `${ach.streak} 🔥` : filled ? '✓' : '—'} l={ach ? 'Gün seri' : 'Bugün durum'} />
             </Row>
           )}
@@ -130,11 +140,32 @@ export default function Ana() {
 
       <View style={{ maxWidth: 784, width: '100%', paddingHorizontal: wide ? 32 : 20, paddingTop: 16, gap: 12 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          <Big icon="dumbbell" title="Bugünkü antrenmanım" sub={fit.plan ? fit.plan.title || 'Salon programım' : prog ? prog.title : 'Programını aç'} href={fit.plan ? '/fitness' : '/program'} accent />
+          {workout || loading || demo
+            ? <Big icon="dumbbell" title="Bugünkü antrenmanım" sub={workout ? `${[workout.title, workout.name].filter(Boolean).join(' · ')} (${workout.total} hareket)` : demo ? 'Programını aç' : 'Yükleniyor…'} href={workout?.href ?? '/program'} accent />
+            : <Big icon="dumbbell" title="Haftalık programım" sub={hasPlan ? 'Tüm günlere ve bloklara göz at' : 'Antrenörün yazınca burada açılır'} href={fit.plan ? '/fitness' : '/program'} />}
           <Big icon="calendar" title="Antrenman günlüğüm" sub="Seanslarını ve notlarını gir" href="/gunluk" />
           <Big icon="chat" title="Hocama yaz" sub={inbox.unread.length ? `${inbox.unread.length} yeni mesaj` : 'Soru, not, randevu'} href="/mesajlar" />
           <Big icon="chart" title="Gelişimimi gör" sub="Testlerin ve rekorların" href="/testler" />
         </View>
+            {loading || demo ? null : workout ? (
+              filled ? (
+                <Card style={{ backgroundColor: C.greenLight }}>
+                  <Text style={{ fontFamily: F.b, fontSize: 15, color: C.greenDark }}>Günlük durumun kaydedildi · {score! >= 18 ? 'Hazır ✓' : `${score} / 25`}</Text>
+                </Card>
+              ) : (
+                <Card>
+                  <H2 style={{ fontSize: 17 }}>Bugünkü durumunu bildir (30 sn)</H2>
+                  <Sub style={{ fontSize: 14 }}>Antrenörün antrenmanı bugünkü haline göre ayarlasın.</Sub>
+                  <Btn title="Durumumu bildir" onPress={() => router.push('/durum')} />
+                </Card>
+              )
+            ) : (
+              <Card>
+                <H2 style={{ fontSize: 17 }}>{toMatch === 0 ? 'Bugün maç günü. Başarılar!'
+                  : toMatch != null && toMatch <= 7 ? `Maça ${toMatch} gün kaldı${md ? ` (${md})` : ''}` : hasPlan ? 'Bugün aktif dinlenme günü' : 'Bugün serbest günün'}</H2>
+                <Sub style={{ fontSize: 14 }}>{toMatch === 0 ? 'Maçtan sonra süreni ve zorluğunu kaydetmeyi unutma.' : hasPlan || toMatch != null ? 'Toparlanma ve uyku odağı.' : 'Programın yazılınca bugünkü antrenmanın burada görünür.'}</Sub>
+              </Card>
+            )}
         {todo.length > 0 && (
           <Card style={{ gap: 0, paddingVertical: 4, borderWidth: 2, borderColor: C.greenLine }}>
             {todo.map((x, i) => (
@@ -154,8 +185,8 @@ export default function Ana() {
           <Pressable accessibilityRole="link" onPress={() => router.push('/rozetler')}>
             <Card style={{ backgroundColor: C.black }}>
               <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.emerald }}>🎉 YENİ REKOR</Text>
-              <Text style={{ fontFamily: F.h, fontSize: 18, color: C.white }}>{fresh[0].name}: {dec(fresh[0].best, fresh[0].dp)} {fresh[0].unit}</Text>
-              <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>Önceki en iyin {dec(fresh[0].prev!, fresh[0].dp)} · rozetlerini gör →</Text>
+              <Text style={{ fontFamily: F.h, fontSize: 18, color: C.white }}>{fresh[0].name}: {num2(fresh[0].best, fresh[0].dp)} {fresh[0].unit}</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>Önceki en iyin {num2(fresh[0].prev!, fresh[0].dp)} · rozetlerini gör →</Text>
             </Card>
           </Pressable>
         )}
@@ -183,27 +214,6 @@ export default function Ana() {
           </>
         ) : (
           <>
-            <Card>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <H2 style={{ fontSize: 17, flex: 1 }}>{prog ? prog.title : 'Bugünkü antrenman'}</H2>
-                {prog?.place ? <Pill text={prog.place} /> : md ? <Pill text={md} tone="mute" /> : null}
-              </Row>
-              {w.loading ? <Sub>Yükleniyor…</Sub> : !prog ? (
-                <Sub style={{ fontSize: 14 }}>{toMatch === 0 ? 'Bugün maç günü. Başarılar!' : 'Bugün için antrenörünün yazdığı program yok.'}</Sub>
-              ) : (
-                <>
-                  {prog.items.slice(0, 4).map((e) => (
-                    <Row key={e.id} style={{ justifyContent: 'space-between', paddingVertical: 4 }}>
-                      <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text, flex: 1 }}>{w.done.has(`${prog.id}:${t}:${e.id}`) ? '✓ ' : ''}{e.name}</Text>
-                      {e.dose ? <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text3 }}>{e.dose}</Text> : null}
-                    </Row>
-                  ))}
-                  {prog.items.length > 4 && <Sub>+{prog.items.length - 4} hareket daha</Sub>}
-                  {w.complete.has(`${prog.id}:${t}`) ? <Pill text="Tamamlandı" /> : null}
-                </>
-              )}
-              <Btn title={prog && !w.complete.has(`${prog.id}:${t}`) ? 'Antrenmana başla' : 'Programı aç'} kind={prog ? 'primary' : 'ghost'} onPress={() => router.push('/program')} />
-            </Card>
             {prog?.note ? (
               <Card>
                 <H2 style={{ fontSize: 17 }}>Antrenörden not</H2>

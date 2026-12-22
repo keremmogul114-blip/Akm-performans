@@ -100,7 +100,7 @@ function HistoryRow({ x, open, onToggle, coach, onDeleted }: { x: BodyComp; open
   const short = [x.weight != null ? `${showVal(x.weight, 1)} kg` : null, x.fat_pct != null ? `yağ %${showVal(x.fat_pct)}` : null, x.muscle_mass != null ? `kas ${showVal(x.muscle_mass)} kg` : null].filter(Boolean).join(' · ');
   return (
     <View style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 6 }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={onToggle} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Pressable accessibilityRole="button" aria-expanded={open} onPress={onToggle} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={{ width: 96, fontFamily: F.b, fontSize: 14, color: C.text }}>{trDate(x.measured_on)}</Text>
         <Text style={{ flex: 1, fontFamily: F.r, fontSize: 14, color: C.text2 }}>{short || '—'}</Text>
       </Pressable>

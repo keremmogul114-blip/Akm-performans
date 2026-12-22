@@ -94,7 +94,7 @@ function NewSession({ role, types, templates, athleteId, onCreated, onClose, onD
   };
 
   const chip = (on: boolean, label: string, press: () => void, key: string) => (
-    <Pressable key={key} onPress={press} accessibilityRole="button" accessibilityState={{ selected: on }}
+    <Pressable key={key} onPress={press} accessibilityRole="button" aria-selected={on}
       style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: on ? D.green : D.row, borderWidth: 1, borderColor: on ? D.green : D.line }}>
       <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.black : D.text }}>{label}</Text>
     </Pressable>

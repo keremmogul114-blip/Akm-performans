@@ -34,8 +34,8 @@ export function Bubbles({ msgs, me, name }: { msgs: Msg[]; me: string; name?: (m
   );
 }
 
-export function Compose({ onSend, placeholder, cta = 'Gönder' }: { onSend: (t: string) => Promise<string | null>; placeholder: string; cta?: string }) {
-  const [t, setT] = useState('');
+export function Compose({ onSend, placeholder, cta = 'Gönder', initial = '' }: { onSend: (t: string) => Promise<string | null>; placeholder: string; cta?: string; initial?: string }) {
+  const [t, setT] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
@@ -51,7 +51,7 @@ export function Compose({ onSend, placeholder, cta = 'Gönder' }: { onSend: (t: 
     <View style={{ gap: 6 }}>
       <Row style={{ alignItems: 'flex-end' }}>
         <TextInput value={t} onChangeText={(x) => { setT(x); setSent(false); }} placeholder={placeholder} placeholderTextColor={C.text4} multiline maxLength={2000} accessibilityLabel="Mesaj"
-          style={{ flex: 1, minHeight: 48, maxHeight: 140, borderRadius: 14, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12, fontFamily: F.r, fontSize: 15, color: C.text, backgroundColor: C.white }} />
+          style={{ flex: 1, minHeight: initial ? 132 : 48, maxHeight: 140, borderRadius: 14, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12, fontFamily: F.r, fontSize: 15, color: C.text, backgroundColor: C.white }} />
         <Btn title={busy ? '…' : cta} onPress={go} disabled={busy || !t.trim()} style={{ minHeight: 48 }} />
       </Row>
       {err ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{err}</Text> : null}

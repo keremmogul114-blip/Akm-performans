@@ -142,7 +142,7 @@ export function BreathTimer({ athleteId }: { athleteId?: string }) {
 
 /* ───────── Modül 9: sirkadiyen ritim ve stres aşılama ───────── */
 const Check = ({ on, l, onPress }: { on: boolean; l: string; onPress: () => void }) => (
-  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={l} onPress={onPress}
+  <Pressable accessibilityRole="checkbox" aria-checked={on} accessibilityLabel={l} onPress={onPress}
     style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
     <View style={{ width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: on ? C.green : C.border, backgroundColor: on ? C.green : C.white, alignItems: 'center', justifyContent: 'center' }}>
       {on ? <Text style={{ color: C.white, fontFamily: F.b, fontSize: 15 }}>✓</Text> : null}

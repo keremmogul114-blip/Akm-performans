@@ -50,7 +50,7 @@ export function SlotBooking({ athleteId, upcoming, onChange }: { athleteId: stri
           {d && <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>{longDate(d)}</Text>}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {free.filter((s) => localDay(s.starts_at) === d).map((s) => (
-              <Pressable key={s.id} accessibilityRole="button" accessibilityState={{ selected: pick === s.id }} onPress={() => setPick(s.id)}
+              <Pressable key={s.id} accessibilityRole="button" aria-selected={pick === s.id} onPress={() => setPick(s.id)}
                 style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1.5, borderColor: pick === s.id ? C.green : C.border2, backgroundColor: pick === s.id ? C.greenLight : C.white }}>
                 <Text style={{ fontFamily: F.h, fontSize: 16, color: C.text }}>{apptTime(s.starts_at)}</Text>
                 <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{s.minutes} dk</Text>

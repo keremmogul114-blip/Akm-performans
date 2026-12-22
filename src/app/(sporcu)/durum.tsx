@@ -5,16 +5,18 @@ import { Text, View } from 'react-native';
 import { Btn, Card, Field, Row, Screen, Scale, Sub, SubTabs } from '@/components/ui';
 import { PillarFlow, RecoveryReminders } from '@/components/ExosDecision';
 import { BreathTimer, CircadianCard, NutritionIfNeeded } from '@/components/ExosRecovery';
+import { Sheet } from '@/components/Sheet';
+import { useCmj } from '@/data/fatigue';
 import { DURUM_TABS } from '@/data/tabs';
 import { todayKey, useStore, Wellness } from '@/data/store';
 import { C, F } from '@/theme';
 
 const Q: { key: keyof Wellness; name: string; hint: string }[] = [
-  { key: 'sleep', name: 'Uyku kalitesi', hint: '1 Çok kötü · 5 Çok iyi' },
-  { key: 'energy', name: 'Zindelik', hint: '1 Çok yorgun · 5 Çok zinde' },
-  { key: 'soreness', name: 'Kas ağrısı', hint: '1 Çok ağrılı · 5 Ağrı yok' },
-  { key: 'stress', name: 'Stres', hint: '1 Çok yüksek · 5 Yok' },
-  { key: 'mood', name: 'Ruh hali', hint: '1 Çok kötü · 5 Çok iyi' },
+  { key: 'sleep', name: 'Uyku kalitesi', hint: '1: Çok kötü · 5: Çok iyi' },
+  { key: 'energy', name: 'Zindelik', hint: '1: Çok yorgun · 5: Çok zinde' },
+  { key: 'soreness', name: 'Kas ağrısı', hint: '1: Çok ağrılı · 5: Ağrı yok' },
+  { key: 'stress', name: 'Stres', hint: '1: Çok yüksek · 5: Yok' },
+  { key: 'mood', name: 'Ruh hali', hint: '1: Çok kötü · 5: Çok iyi' },
 ];
 
 export default function Durum() {
@@ -24,11 +26,15 @@ export default function Durum() {
   const [sent, setSent] = useState(!!existing);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [askCmj, setAskCmj] = useState(false);
+  const cmj = useCmj(demo ? undefined : profile?.id);
   const send = async () => {
     setBusy(true); setErr('');
     const e = await addWellness(v);
     setBusy(false);
-    if (e) setErr(e); else setSent(true);
+    if (e) return setErr(e);
+    setSent(true);
+    if (profile && !demo && cmj.rows && cmj.days.at(-1)?.day !== todayKey()) setAskCmj(true); // bugün ölçtüyse sorma
   };
   const complete = Q.every((q) => (v[q.key] as number) > 0);
   const score = Q.reduce((s, q) => s + (v[q.key] as number), 0);
@@ -37,23 +43,25 @@ export default function Durum() {
   return (
     <Screen title="Bugün nasılsın?" sub={`${date} · 30 saniyede doldur`}>
       <SubTabs items={DURUM_TABS} />
+      <Card style={{ gap: 10, paddingVertical: 12, paddingHorizontal: 14 }}>
       {Q.map((q) => (
-        <Card key={q.key} style={{ gap: 10, padding: 14 }}>
+        <View key={q.key} style={{ gap: 4 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{q.name}</Text>
-            <Sub>{q.hint}</Sub>
+            <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text2 }}>{q.hint}</Text>
           </Row>
-          <Scale value={v[q.key] as number} onChange={(n) => { setV({ ...v, [q.key]: n }); setSent(false); }} />
-        </Card>
+          <Scale mood label={q.name} value={v[q.key] as number} onChange={(n) => { setV({ ...v, [q.key]: n }); setSent(false); }} />
+        </View>
       ))}
+      </Card>
       <Row style={{ alignItems: 'flex-start' }}>
         <Field label="Uyku süresi (saat)" keyboardType="decimal-pad" placeholder="7,5" value={v.hours} onChangeText={(t) => setV({ ...v, hours: t })} />
         <Field label="Dünkü seans RPE (1–10)" keyboardType="number-pad" placeholder="7" value={v.rpe} onChangeText={(t) => setV({ ...v, rpe: t.replace(/[^0-9]/g, '').slice(0, 2) })} />
       </Row>
       {sent ? (
         <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14, gap: 4 }}>
-          <Text style={{ fontFamily: F.b, fontSize: 15, color: C.greenDark }}>Gönderildi · hazır olma puanı {score} / 25</Text>
-          <Sub>Antrenörün bugünkü durumunu görebilir. Değiştirmek istersen seçimlerini düzeltip tekrar gönder.</Sub>
+          <Text style={{ fontFamily: F.b, fontSize: 15, color: C.greenDark }}>Kaydedildi · hazır olma puanı {score} / 25</Text>
+          <Sub>Antrenörün bugünkü durumunu görebilir. Değiştirmek istersen seçimlerini düzeltip tekrar kaydet.</Sub>
         </View>
       ) : null}
       {sent && v.soreness > 0 && v.soreness <= 2 ? (
@@ -67,7 +75,7 @@ export default function Durum() {
       {sent ? null : (
         <>
           {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{err}</Text> : null}
-          <Btn title={busy ? 'Gönderiliyor…' : complete ? 'Gönder' : 'Tüm soruları yanıtla'} disabled={!complete || busy} onPress={send} />
+          <Btn title={busy ? 'Kaydediliyor…' : complete ? 'Kaydet' : 'Tüm soruları yanıtla'} disabled={!complete || busy} onPress={send} />
         </>
       )}
       {profile && !demo ? (
@@ -77,6 +85,11 @@ export default function Durum() {
           <CircadianCard athleteId={profile.id} />
         </>
       ) : null}
+      <Sheet open={askCmj} onClose={() => setAskCmj(false)} title="Günlük durumun kaydedildi" kicker="Sıçrama (CMJ)"
+        footer={<><Btn title="Evet, CMJ ölç" onPress={() => { setAskCmj(false); router.push('/sicrama'); }} /><Btn title="Şimdilik geç" kind="ghost" onPress={() => setAskCmj(false)} /></>}>
+        <Text style={{ fontFamily: F.r, fontSize: 16, lineHeight: 23, color: C.text }}>Bugün kamera ile sıçrama (CMJ) ölçümü yapacak mısın?</Text>
+        <Sub style={{ fontSize: 14 }}>Video telefonundan çıkmaz, yalnız sonuç kaydedilir.</Sub>
+      </Sheet>
     </Screen>
   );
 }

@@ -1,0 +1,52 @@
+// Hızlı müdahale: ağrı / sakatlık bildirimi ile sporcunun aktif salon programı yan yana.
+import { Href, router } from 'expo-router';
+import { ActivityIndicator, Text, View } from 'react-native';
+
+import { Sheet } from '@/components/Sheet';
+import { Btn, Pill, Row, Sub } from '@/components/ui';
+import { useFitPlan } from '@/data/fitness';
+import { Injury, injuryTitle, STATUS } from '@/data/injury';
+import { trDate } from '@/lib/dates';
+import { C, F } from '@/theme';
+
+export type Health = { athlete: string; name: string; injuries: Injury[]; club: { day: string; note: string | null } | null };
+
+export function InterventionSheet({ h, onClose }: { h: Health | null; onClose: () => void }) {
+  return h ? <Body h={h} onClose={onClose} /> : null;
+}
+
+function Body({ h, onClose }: { h: Health; onClose: () => void }) {
+  const { plan } = useFitPlan(h.athlete);
+  const go = (to: string) => { onClose(); router.push(to as Href); };
+  return (
+    <Sheet open onClose={onClose} title={h.name} kicker="Ağrı / sakatlık"
+      footer={<>
+        <Btn title="Sağlık kaydını aç" onPress={() => go(`/sporcu/${h.athlete}?tab=saglik`)} />
+        <Row><Btn title={plan ? 'Programı düzenle' : 'Program yaz'} kind="ghost" style={{ flex: 1 }} onPress={() => go(`/program-olustur?a=${h.athlete}`)} /><Btn title="Mesaj yaz" kind="ghost" style={{ flex: 1 }} onPress={() => go(`/gelen-kutusu?a=${h.athlete}`)} /></Row>
+      </>}>
+      {h.injuries.map((i) => (
+        <View key={i.id} style={{ backgroundColor: C.badBg, borderRadius: 12, padding: 12, gap: 4 }}>
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text, flexShrink: 1 }}>{injuryTitle(i)}</Text>
+            <Pill text={STATUS[i.status].l} tone={STATUS[i.status].tone} />
+          </Row>
+          <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text2 }}>{[i.kind, i.pain != null ? `ağrı ${i.pain}/10` : null, `başlangıç ${trDate(i.started_on)}`].filter(Boolean).join(' · ')}</Text>
+          {i.note ? <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 21, color: C.text }}>{i.note}</Text> : null}
+        </View>
+      ))}
+      {h.club ? (
+        <View style={{ backgroundColor: C.badBg, borderRadius: 12, padding: 12, gap: 4 }}>
+          <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Kulüp raporunda ağrı · {trDate(h.club.day)}</Text>
+          <Text style={{ fontFamily: F.r, fontSize: 15, color: C.text }}>{h.club.note || 'Not yazılmamış.'}</Text>
+        </View>
+      ) : null}
+      <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text, marginTop: 4 }}>Aktif program{plan ? ` · ${plan.title}` : ''}</Text>
+      {plan === undefined ? <ActivityIndicator color={C.green} /> : !plan ? <Sub style={{ fontSize: 14 }}>Aktif salon programı yok.</Sub> : plan.days.map((d, k) => (
+        <View key={k} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 2 }}>
+          <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{d.name || `${k + 1}. gün`}</Text>
+          {d.items.map((it) => <Sub key={it.id} style={{ fontSize: 14 }}>{it.exercise}{it.sets && it.reps ? ` · ${it.sets} × ${it.reps}` : ''}{it.load ? ` · ${it.load}` : ''}</Sub>)}
+        </View>
+      ))}
+    </Sheet>
+  );
+}

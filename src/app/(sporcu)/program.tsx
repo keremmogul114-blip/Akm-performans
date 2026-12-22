@@ -28,7 +28,7 @@ function DemoProgram() {
         {MD_DAYS.map((d, i) => {
           const on = i === day;
           return (
-            <Pressable key={d.md} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setDay(i)}
+            <Pressable key={d.md} accessibilityRole="button" aria-selected={on} onPress={() => setDay(i)}
               style={{ width: 54, paddingVertical: 10, borderRadius: 14, alignItems: 'center', gap: 2, borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.green : C.white }}>
               <Text style={{ fontFamily: F.b, fontSize: 11, color: on ? C.white : C.text3 }}>{d.md}</Text>
               <Text style={{ fontFamily: F.h, fontSize: 18, color: on ? C.white : C.text }}>{d.d}</Text>
@@ -49,7 +49,7 @@ function DemoProgram() {
             {PROGRAM.items.map((e, i) => {
               const on = !!done[e.id];
               return (
-                <Pressable key={e.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => toggleDone(e.id)}
+                <Pressable key={e.id} accessibilityRole="checkbox" aria-checked={on} onPress={() => toggleDone(e.id)}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
                   <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: on ? 0 : 1.5, borderColor: C.border, backgroundColor: on ? C.green : C.white, alignItems: 'center', justifyContent: 'center' }}>
                     {on && <Icon name="check" size={16} color={C.white} stroke={3} />}
@@ -176,7 +176,7 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
             return (
               <View key={e.id} style={{ borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: !canMark }} disabled={!canMark} onPress={() => w.toggle(p.id, day, e.id)}
+              <Pressable accessibilityRole="checkbox" aria-checked={on} aria-disabled={!canMark} disabled={!canMark} onPress={() => w.toggle(p.id, day, e.id)}
                 accessibilityLabel={`${e.name}${e.dose ? `, ${e.dose}` : ''}${canMark ? (on ? ', yapıldı' : ', yapıldı olarak işaretle') : ''}`}
                 style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, minHeight: 56 }}>
                 {canMark && (

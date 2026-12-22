@@ -90,7 +90,7 @@ export function MetricTypeManager({ types, onSaved }: { types: MetricType[] | nu
 
 function Pill2({ t, on, press }: { t: string; on: boolean; press: () => void }) {
   return (
-    <Pressable onPress={press} accessibilityRole="button" accessibilityState={{ selected: on }}
+    <Pressable onPress={press} accessibilityRole="button" aria-selected={on}
       style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white }}>
       <Text style={{ fontFamily: F.s, fontSize: 12.5, color: on ? C.white : C.text2 }}>{t}</Text>
     </Pressable>

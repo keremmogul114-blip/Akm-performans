@@ -47,7 +47,7 @@ export function ProgressShare({ athleteId, name, group }: { athleteId: string; n
         {gains.slice(0, 12).map((x) => {
           const on = pick.includes(x.key);
           return (
-            <Pressable key={x.key} onPress={() => toggle(x.key)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+            <Pressable key={x.key} onPress={() => toggle(x.key)} accessibilityRole="checkbox" aria-checked={on}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 10, borderWidth: 1.5, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.greenLight : C.white }}>
               <Text style={{ width: 20, fontFamily: F.b, fontSize: 16, color: C.green }}>{on ? '✓' : ''}</Text>
               <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14, color: C.text }}>{x.name}</Text>
@@ -58,7 +58,7 @@ export function ProgressShare({ athleteId, name, group }: { athleteId: string; n
         })}
       </View>
       {first ? (
-        <Pressable onPress={() => setShowName(!showName)} accessibilityRole="checkbox" accessibilityState={{ checked: showName }} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <Pressable onPress={() => setShowName(!showName)} accessibilityRole="checkbox" aria-checked={showName} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: showName ? C.green : C.border, backgroundColor: showName ? C.green : C.white, alignItems: 'center', justifyContent: 'center' }}>
             {showName && <Text style={{ color: C.white, fontFamily: F.b, fontSize: 13 }}>✓</Text>}
           </View>

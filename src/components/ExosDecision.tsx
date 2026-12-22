@@ -130,7 +130,7 @@ export function RestTimer({ rest, label }: { rest: string; label: string }) {
 const MarkBtns = ({ v, on, label }: { v?: Mark; on: (m?: Mark) => void; label: string }) => (
   <Row style={{ gap: 6 }}>
     {(['ok', 'limit'] as Mark[]).map((m) => (
-      <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: v === m }} accessibilityLabel={`${label}: ${m === 'ok' ? 'yeterli' : 'yetersiz'}`}
+      <Pressable key={m} accessibilityRole="button" aria-selected={v === m} accessibilityLabel={`${label}: ${m === 'ok' ? 'yeterli' : 'yetersiz'}`}
         onPress={() => on(v === m ? undefined : m)}
         style={{ minHeight: 40, minWidth: 76, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, justifyContent: 'center', alignItems: 'center',
           borderColor: v === m ? (m === 'ok' ? C.green : C.bad) : C.border2, backgroundColor: v === m ? (m === 'ok' ? C.green : C.bad) : C.white }}>

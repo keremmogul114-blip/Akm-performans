@@ -16,7 +16,7 @@ import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, muscleLabel, REP_OPTS, REST_OPTS, SE
 import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf } from '@/data/exos';
 import { FILTERS, SPLIT_TITLE, SPLITS } from '@/data/exosRules';
 import { exCountMsg, inverseCheck, openSkillWarning, PHASES_RX, useApprovals } from '@/data/exosDecision';
-import { FitDay, FitItem, lastE1rm, useFitPlan } from '@/data/fitness';
+import { FitDay, FitItem, lastE1rm, useFitPlan, WD } from '@/data/fitness';
 import { newItemId } from '@/data/program';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
@@ -27,8 +27,15 @@ export const STEPS = ['Sporcu', 'Program', 'Egzersiz', 'Dozaj', 'Kontrol'];
 type Draft = { title: string; weeks: number; days: FitDay[]; step: number; at: string };
 const draftKey = (who: string) => `fitdraft:${who}`;
 
-export function FitPlanEditor({ who, name, onChangeAthlete }: { who: string; name?: string; onChangeAthlete?: () => void }) {
-  const { plan, logs, reload } = useFitPlan(who);
+/** bulk: programı birden çok sporcuya birlikte atar · initial: şablondan gelen başlangıç */
+export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAssigned }: {
+  who: string; name?: string; onChangeAthlete?: () => void; bulk?: { id: string; name: string; hasPlan: boolean }[]; initial?: { title: string; weeks: number; days: FitDay[] }; onAssigned?: () => void;
+}) {
+  const own = useFitPlan(bulk ? undefined : who);
+  const { logs, reload } = own;
+  const plan = bulk ? null : own.plan;
+  const [ask, setAsk] = useState(false);
+  const [tplMsg, setTplMsg] = useState('');
   const wide = useWide();
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -42,18 +49,18 @@ export function FitPlanEditor({ who, name, onChangeAthlete }: { who: string; nam
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const { list: approvals } = useApprovals(who);
+  const { list: approvals } = useApprovals(bulk ? null : who);
   const [skillWarn, setSkillWarn] = useState('');
 
 
   // Seçilen sporcunun mevcut programını forma al
   useEffect(() => {
     if (plan === undefined) return;
-    setTitle(plan?.title ?? 'Salon programı');
-    setWeeks(plan?.weeks ?? 16);
-    setDays(plan?.days?.length ? plan.days : [emptyDay(0)]);
-    setDay((x) => (plan?.days?.length && x < plan.days.length ? x : 0));
-    base.current = JSON.stringify({ title: plan?.title ?? 'Salon programı', weeks: plan?.weeks ?? 16, days: plan?.days?.length ? plan.days : [emptyDay(0)] });
+    const src = plan ?? initial;
+    const b = { title: src?.title ?? 'Salon programı', weeks: src?.weeks ?? 16, days: src?.days?.length ? src.days : [emptyDay(0)] };
+    setTitle(b.title); setWeeks(b.weeks); setDays(b.days);
+    setDay((x) => (x < b.days.length ? x : 0));
+    base.current = JSON.stringify(b);
     // Kaydedilmemiş taslak: programdan sonra değiştiyse sun
     AsyncStorage.getItem(draftKey(who)).then((v) => {
       if (!v) return;
@@ -64,7 +71,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete }: { who: string; nam
         else setDraft(dr);
       } catch { /* bozuk taslak */ }
     }).catch(() => {});
-  }, [plan, who]);
+  }, [plan, who]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Taslak otomatik kaydı (yalnız cihazda): değişiklik varsa 600 ms sonra yazar
   useEffect(() => {
@@ -128,6 +135,36 @@ export function FitPlanEditor({ who, name, onChangeAthlete }: { who: string; nam
     setMsg({ ok: true, t: asNew && plan ? 'Yeni program başlatıldı; eski programın kayıtları saklandı.' : 'Program kaydedildi. Sporcu “Salon programım” ekranında görür.' });
   };
 
+  // Toplu atama: önce yeni programlar yazılır, sonra eskiler arşivlenir (yazma başarısız olursa kimse programsız kalmaz)
+  const assign = async () => {
+    if (!bulk) return;
+    if (!days.some((x) => x.items.length)) return setMsg({ ok: false, t: 'En az bir egzersiz ekle.' });
+    setBusy(true); setMsg(null);
+    const ids = bulk.map((b) => b.id), at = new Date().toISOString();
+    const { data: old, error: e0 } = await supabase.from('fit_plans').select('id').in('athlete_id', ids).eq('active', true);
+    const { error } = e0 ? { error: e0 } : await supabase.from('fit_plans').insert(ids.map((id) => ({ athlete_id: id, title: title.trim() || 'Salon programı', weeks, days, active: true, updated_at: at })));
+    if (error) { setBusy(false); return setMsg({ ok: false, t: `Atanamadı: ${trError(error.message)}` }); }
+    const olds = ((old ?? []) as { id: number }[]).map((x) => x.id);
+    const arch = olds.length ? await supabase.from('fit_plans').update({ active: false }).in('id', olds) : { error: null };
+    setBusy(false); setAsk(false);
+    AsyncStorage.removeItem(draftKey(who)).catch(() => {});
+    base.current = JSON.stringify({ title, weeks, days });
+    setMsg({ ok: true, t: `${ids.length} sporcuya atandı. Her sporcunun programını “Tek sporcu” sekmesinden ayrıca düzenleyebilirsin.${arch.error ? ' Eski programlar arşivlenemedi; sporcular yeni programı görür.' : ''}` });
+    onAssigned?.();
+  };
+  const saveTemplate = async () => {
+    if (!days.some((x) => x.items.length)) return setTplMsg('En az bir egzersiz ekle.');
+    setTplMsg('Kaydediliyor…');
+    const { error } = await supabase.from('fit_templates').insert({ name: title.trim() || 'Salon programı', weeks, days });
+    setTplMsg(error ? 'Şablon kaydedilemedi. İnterneti kontrol edip tekrar dene.' : 'Şablon kaydedildi; “Kayıtlı şablonlar” sekmesinde.');
+  };
+  // Haftanın günü tek bir program gününe ait olabilir
+  const toggleWd = (k: number) => {
+    const on = !!d.wd?.includes(k);
+    setMsg(null);
+    setDays(days.map((x, i) => (i === di ? { ...x, wd: on ? x.wd!.filter((n) => n !== k) : [...(x.wd ?? []), k].sort((a, b) => a - b) } : x.wd?.includes(k) ? { ...x, wd: x.wd.filter((n) => n !== k) } : x)));
+  };
+
   const mus = EXOS_MUSCLES.find((m) => m.k === muscle) ?? EXOS_MUSCLES[0];
   const exosCat = EXOS_GROUPS.find((g) => g.k === muscle)?.cat;
   const jump = (k: string) => { setMuscle(k); setFlt({}); };
@@ -171,7 +208,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete }: { who: string; nam
         <>
           <Card>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-              <H2>{name} · {plan ? 'mevcut program' : 'yeni program'}</H2>
+              <H2>{name} · {plan ? 'mevcut program' : bulk ? 'toplu program' : 'yeni program'}</H2>
               {plan && <Sub>Son güncelleme {new Date(plan.updated_at).toLocaleDateString('tr-TR')}</Sub>}
             </Row>
             <Field label="Program adı" value={title} onChangeText={(t) => { setTitle(t); setMsg(null); }} placeholder="Ör. Başlangıç tüm vücut" />
@@ -184,7 +221,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete }: { who: string; nam
               <Sub>{SPLIT_TITLE}: ilk üç güne Mixed A, Mixed B, Total Body A yuvaları bağlanır; eklediğin egzersizler silinmez.</Sub>
             </Row>
             <ExosRulesInfo />
-            <ExosAthleteSummary athleteId={who} />
+            {bulk ? null : <ExosAthleteSummary athleteId={who} />}
           </Card>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             {days.map((x, i) => <Chip key={i} text={`${x.name || `${i + 1}. gün`} · ${x.items.length}`} on={i === di} onPress={() => setDay(i)} />)}
@@ -201,6 +238,11 @@ export function FitPlanEditor({ who, name, onChangeAthlete }: { who: string; nam
                 <Btn title="Günü sil" kind="ghost" onPress={() => { setDays(days.filter((_, i) => i !== di)); setDay(Math.max(0, di - 1)); }} />
               )}
             </Row>
+            <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Haftanın günleri (isteğe bağlı)</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {WD.map((l, k) => <Chip key={l} text={l} on={!!d.wd?.includes(k)} onPress={() => toggleWd(k)} />)}
+            </View>
+            <Sub>Seçersen sporcunun ana sayfasında yalnız o günler “Bugünkü antrenmanım” çıkar, diğer günler dinlenme görünür. Seçmezsen sıradaki bitmemiş gün gösterilir.</Sub>
             <PhasePanel day={d} onChange={upDay} />
             <PrepGuide day={d} onChange={upDay} />
           </Card>
@@ -388,12 +430,20 @@ export function FitPlanEditor({ who, name, onChangeAthlete }: { who: string; nam
             {noDose.length ? <Notice tone="info" title="Dozu boş hareketler">{noDose.join(' · ')}</Notice> : null}
           </Card>
           <Row style={{ flexWrap: 'wrap' }}>
-            <Btn title={busy ? 'Kaydediliyor…' : plan ? 'Programı güncelle' : 'Programı kaydet'} onPress={() => save(false)} disabled={busy} style={{ minWidth: 220 }} />
+            {bulk ? <Btn title={busy ? 'Atanıyor…' : `${bulk.length} sporcuya ata`} onPress={() => (bulk.some((b) => b.hasPlan) ? setAsk(true) : assign())} disabled={busy || ask} style={{ minWidth: 220 }} />
+              : <Btn title={busy ? 'Kaydediliyor…' : plan ? 'Programı güncelle' : 'Programı kaydet'} onPress={() => save(false)} disabled={busy} style={{ minWidth: 220 }} />}
+            <Btn title="Şablon olarak kaydet" kind="ghost" onPress={saveTemplate} />
             {plan && <Btn title="Yeni program olarak başlat" kind="ghost" onPress={() => save(true)} disabled={busy} />}
             {plan && <Btn title="PDF / paylaş" kind="ghost" onPress={() => router.push(`/salon/${who}`)} />}
           </Row>
+          {ask && bulk ? (
+            <Notice tone="warn" title={`${bulk.filter((b) => b.hasPlan).length} sporcunun aktif programı var`} action={<Row style={{ flexWrap: 'wrap' }}><Btn title={busy ? 'Atanıyor…' : 'Arşivle ve ata'} onPress={assign} disabled={busy} /><Btn title="Vazgeç" kind="ghost" onPress={() => setAsk(false)} /></Row>}>
+              {`${bulk.filter((b) => b.hasPlan).map((b) => b.name).join(', ')}: eski program arşivlenir, girilen kayıtlar silinmez.`}
+            </Notice>
+          ) : null}
+          {tplMsg ? <Sub style={{ fontSize: 14 }}>{tplMsg}</Sub> : null}
           {msg ? <Notice tone={msg.ok ? 'ok' : 'bad'}>{msg.t}</Notice> : null}
-          <Sub>“Güncelle” mevcut programı ve kayıtlarını korur. “Yeni program olarak başlat” eskisini arşivler, haftalar 1’den başlar.</Sub>
+          {bulk ? null : <Sub>“Güncelle” mevcut programı ve kayıtlarını korur. “Yeni program olarak başlat” eskisini arşivler, haftalar 1’den başlar.</Sub>}
           {nav}
           {plan && <FitTracker plan={plan} logs={logs} />}
         </>
@@ -419,7 +469,7 @@ function Opts({ label, opts, v, on }: { label: string; opts: string[]; v: string
       <Text style={{ width: 96, fontFamily: F.s, fontSize: 12, color: C.text3 }}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {opts.map((o) => (
-          <Pressable key={o} accessibilityRole="button" accessibilityState={{ selected: o === v }} accessibilityLabel={`${label} ${o}`} onPress={() => on(o)}
+          <Pressable key={o} accessibilityRole="button" aria-selected={o === v} accessibilityLabel={`${label} ${o}`} onPress={() => on(o)}
             style={{ paddingHorizontal: 10, minHeight: 44, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: o === v ? C.green : C.border2, backgroundColor: o === v ? C.green : C.white }}>
             <Text style={{ fontFamily: F.b, fontSize: 12, color: o === v ? C.white : C.text2 }}>{o}</Text>
           </Pressable>

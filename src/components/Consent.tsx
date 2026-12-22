@@ -13,7 +13,7 @@ import { C, F } from '@/theme';
 
 export function Check({ on, onPress, children, dark }: { on: boolean; onPress: () => void; children: React.ReactNode; dark?: boolean }) {
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+    <Pressable accessibilityRole="checkbox" aria-checked={on} onPress={onPress} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
       <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: on ? 0 : 1.5, borderColor: dark ? C.onDark : C.border, backgroundColor: on ? C.green : dark ? 'transparent' : C.white, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
         {on && <Icon name="check" size={16} color={C.white} stroke={3} />}
       </View>

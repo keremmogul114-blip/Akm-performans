@@ -49,7 +49,7 @@ export default function SeansPlanla() {
             <Field value={q} onChangeText={setQ} placeholder="Sporcu ara" accessibilityLabel="Sporcu ara" />
             <View style={{ gap: 2, maxHeight: wide ? 560 : 220 }}>
               {list.map((p) => (
-                <Pressable key={p.id} onPress={() => setSel(p.id)} accessibilityRole="button" accessibilityState={{ selected: p.id === sel }}
+                <Pressable key={p.id} onPress={() => setSel(p.id)} accessibilityRole="button" aria-selected={p.id === sel}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 10, backgroundColor: p.id === sel ? C.greenLight : 'transparent' }}>
                   <Avatar path={p.avatar_path} name={p.full_name} size={30} />
                   <Text style={{ flex: 1, fontFamily: p.id === sel ? F.b : F.s, fontSize: 14, color: C.text }} numberOfLines={1}>{p.full_name}</Text>

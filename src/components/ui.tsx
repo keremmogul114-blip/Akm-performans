@@ -17,12 +17,14 @@ export function useWide() {
 }
 
 // Sayfa iskeleti: başlık + kaydırılabilir içerik. Geniş ekranda içerik ortalanır.
-export function Screen({ title, sub, right, back, children, maxWidth = 720, dark }: {
+export function Screen({ title, sub, right, back, children, maxWidth = 720, dark, footer }: {
   title: string; sub?: string; right?: ReactNode; back?: ReactNode; children: ReactNode; maxWidth?: number; dark?: boolean;
+  /** Sayfanın altında, menünün hemen üstünde sabit duran çubuk */
+  footer?: ReactNode;
 }) {
   const wide = useWide();
   const insets = useSafeAreaInsets();
-  return (
+  const page = (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 32 }}>
       <View style={{
         backgroundColor: dark ? C.black : C.white, borderBottomWidth: dark ? 0 : 1, borderColor: C.border2,
@@ -44,6 +46,7 @@ export function Screen({ title, sub, right, back, children, maxWidth = 720, dark
       </View>
     </ScrollView>
   );
+  return footer === undefined ? page : <View style={{ flex: 1 }}>{page}{footer}</View>;
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -103,7 +106,7 @@ export function Pill({ text, tone = 'ok' }: { text: string; tone?: 'ok' | 'warn'
     solid: [C.green, C.white], run: ['#E4ECFA', '#1F4E9B'],
   }[tone];
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
+    <View style={{ backgroundColor: bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, maxWidth: '100%' }}>
       <Text style={{ fontFamily: F.b, fontSize: 12, color: fg }}>{text}</Text>
     </View>
   );
@@ -112,38 +115,43 @@ export function Pill({ text, tone = 'ok' }: { text: string; tone?: 'ok' | 'warn'
 export function NormBadge({ norm }: { norm: Norm }) {
   const [bg, fg] = NORM_COLORS[norm];
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
+    <View style={{ backgroundColor: bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, maxWidth: '100%' }}>
       <Text style={{ fontFamily: F.b, fontSize: 12, color: fg }}>{norm}</Text>
     </View>
   );
 }
 
 // Seçmeli kutu (tek seçim). Seçili olan koyu/yeşil.
-export function Choice({ label, sub, on, onPress, tone = 'green', style }: {
-  label: string; sub?: string; on: boolean; onPress: () => void; tone?: 'green' | 'dark'; style?: StyleProp<ViewStyle>;
+export function Choice({ label, sub, on, onPress, tone = 'green', style, a11y }: {
+  label: string; sub?: string; on: boolean; onPress: () => void; tone?: 'green' | 'dark' | 'amber' | 'red'; style?: StyleProp<ViewStyle>; a11y?: string;
 }) {
-  const active = tone === 'dark' ? C.text : C.green;
+  const active = { dark: C.text, green: C.green, amber: C.amber, red: C.coral }[tone];
+  const fg = tone === 'amber' ? C.text : C.white;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: on }}
+      aria-selected={on}
+      {...({ 'aria-pressed': !!on } as object)}
+      accessibilityLabel={a11y}
       onPress={onPress}
       style={[{
         minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: on ? active : C.border, backgroundColor: on ? active : C.white,
         alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 6,
       }, style]}>
-      <Text style={{ fontFamily: F.b, fontSize: 15, color: on ? C.white : C.text2 }}>{label}</Text>
-      {sub ? <Text style={{ fontFamily: F.m, fontSize: 11, color: on ? C.white : C.text3, opacity: 0.9 }}>{sub}</Text> : null}
+      <Text style={{ fontFamily: F.b, fontSize: 15, color: on ? fg : C.text2 }}>{label}</Text>
+      {sub ? <Text style={{ fontFamily: F.m, fontSize: 11, color: on ? fg : C.text3, opacity: 0.9 }}>{sub}</Text> : null}
     </Pressable>
   );
 }
 
 // 1..n ölçek satırı
-export function Scale({ n = 5, value, onChange, subs }: { n?: number; value: number; onChange: (v: number) => void; subs?: string[] }) {
+// mood: seçilen değere anlam rengi verir (1–2 kırmızı, 3 sarı, 4–5 yeşil); renk tek başına anlam taşımaz, uç etiketleri yanında yazar
+export function Scale({ n = 5, value, onChange, subs, mood, label }: { n?: number; value: number; onChange: (v: number) => void; subs?: string[]; mood?: boolean; label?: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
       {Array.from({ length: n }, (_, i) => i + 1).map((v) => (
-        <Choice key={v} label={String(v)} sub={subs?.[v - 1]} on={value === v} onPress={() => onChange(v)} style={{ flex: 1, paddingHorizontal: 2 }} />
+        <Choice key={v} label={String(v)} sub={subs?.[v - 1]} on={value === v} onPress={() => onChange(v)} style={{ flex: 1, paddingHorizontal: 2 }}
+          a11y={label ? `${label}: ${v}` : undefined} tone={mood ? (v <= 2 ? 'red' : v === 3 ? 'amber' : 'green') : 'green'} />
       ))}
     </View>
   );
@@ -153,7 +161,8 @@ export function Chip({ text, on, onPress }: { text: string; on: boolean; onPress
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: on }}
+      aria-selected={on}
+      {...({ 'aria-pressed': !!on } as object)}
       onPress={onPress}
       style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white, justifyContent: 'center' }}>
       <Text style={{ fontFamily: F.s, fontSize: 14, color: on ? C.white : C.text2 }}>{text}</Text>
@@ -210,7 +219,7 @@ export function Segmented<T extends string>({ items, value, onChange }: { items:
       {items.map((it) => {
         const on = it.k === value;
         return (
-          <Pressable key={it.k} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(it.k)}
+          <Pressable key={it.k} accessibilityRole="tab" aria-selected={on} onPress={() => onChange(it.k)}
             style={{ flex: 1, minHeight: 44, paddingHorizontal: 2, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent',
               shadowColor: '#000', shadowOpacity: on ? 0.08 : 0, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }}>
             <Text numberOfLines={1} style={{ fontFamily: on ? F.b : F.s, fontSize: 13.5, color: on ? C.text : C.text3 }}>

@@ -81,7 +81,7 @@ export default function Sporcular() {
       const INJ = (inj ?? []) as { athlete_id: string; region: string; side: string | null; status: string; rtp_stage: number }[];
       // approved_at hiç yoksa (0006 çalıştırılmadı) herkes onaylı sayılır
       const all = ps ?? [];
-      setPending(all.filter((p) => p.approved_at === null).map((p) => ({ id: p.id, name: p.full_name || '—', group: p.team_group ?? '—', year: p.birth_year, at: p.created_at })));
+      setPending(all.filter((p) => p.approved_at === null && p.full_name?.trim()).map((p) => ({ id: p.id, name: p.full_name || '—', group: p.team_group ?? '—', year: p.birth_year, at: p.created_at })));
       const active = all.filter((p) => p.approved_at !== null);
       const cmj = await teamCmj(active.map((p) => p.id), addDays(t, -1)).catch(() => new Map());
       const L = logs ?? [];
@@ -207,7 +207,7 @@ export default function Sporcular() {
             <Pressable key={a.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/sporcu/[id]', params: { id: a.id } })}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 10, borderTopWidth: 1, borderColor: C.border3, opacity: pressed ? 0.8 : 1 })}>
               <Avatar path={a.avatar} name={a.name} size={38} />
-              <View style={{ flex: 1, gap: 4 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
                 <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{a.name} <Text style={{ fontFamily: F.r, color: C.text3 }}>· {groupLabel(a.group)}</Text></Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {a.reasons.map((r) => <Pill key={r.t} text={r.t} tone={r.bad ? 'bad' : 'warn'} />)}

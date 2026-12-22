@@ -6,6 +6,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { ClubLogList } from '@/components/ClubLogList';
+import { AthleteAlerts } from '@/components/AthleteAlerts';
+import { BulkAssign, FitTemplate, TemplateList } from '@/components/BulkAssign';
 import { FitPlanEditor, STEPS } from '@/components/FitPlanEditor';
 import { Stepper } from '@/components/kit';
 import { ProgramEditor } from '@/components/ProgramEditor';
@@ -16,17 +18,21 @@ import { addDays, longDate, today } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
+type Mode = 'tek' | 'grup' | 'sablon';
 type Kind = 'saha' | 'salon';
 // Şimdilik yalnız salon programı; saha açılınca true yap
 const SAHA_ENABLED = false;
 
 export default function ProgramOlustur() {
-  const prm = useLocalSearchParams<{ a?: string; t?: string }>();
+  const prm = useLocalSearchParams<{ a?: string; t?: string; m?: string }>();
   const { demo } = useStore();
   const wide = useWide();
   const [people, setPeople] = useState<Profile[]>([]);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string | null>(prm.a ?? null);
+  // m=grup: toplu atama; programı olmayanlar seçili gelir (ana sayfadaki "Toplu ata")
+  const [mode, setMode] = useState<Mode>(prm.m === 'grup' ? 'grup' : 'tek');
+  const [tpl, setTpl] = useState<FitTemplate | null>(null);
   const [kind, setKind] = useState<Kind>(SAHA_ENABLED && prm.t === 'saha' ? 'saha' : 'salon');
 
   useEffect(() => {
@@ -47,6 +53,11 @@ export default function ProgramOlustur() {
 
   return (
     <Screen title="Antrenman programı oluştur" sub={SAHA_ENABLED ? "Sporcuyu seç, saha ya da salon programını yaz" : "Sporcuyu numarası ya da adıyla bul, salon programını yaz"} maxWidth={1100}>
+      {mode === 'tek' && cur ? <AthleteAlerts people={[{ id: cur.id, name: cur.full_name }]} /> : null}
+      <Segmented items={[{ k: 'tek', l: 'Tek sporcu' }, { k: 'grup', l: 'Grup / takım' }, { k: 'sablon', l: 'Kayıtlı şablonlar' }]} value={mode} onChange={(k) => setMode(k as Mode)} />
+      {mode === 'grup' ? <BulkAssign key={tpl?.id ?? 'bos'} people={people} tpl={tpl} onClearTpl={() => setTpl(null)} preNoPlan={prm.m === 'grup'} /> : null}
+      {mode === 'sablon' ? <TemplateList onUse={(x) => { setTpl(x); setMode('grup'); }} /> : null}
+      {mode === 'tek' ? <>
       {!cur ? <Stepper steps={STEPS} current={0} /> : null}
       <Card>
         <H2>Sporcu</H2>
@@ -97,6 +108,7 @@ export default function ProgramOlustur() {
           </View>
         </>
       )}
+      </> : null}
     </Screen>
   );
 }

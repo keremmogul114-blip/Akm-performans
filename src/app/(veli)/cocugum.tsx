@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { Highlights } from '@/components/Highlights';
 import { ChildPicker } from '@/components/ChildPicker';
 import { CmjStatus } from '@/components/CmjPanel';
 import { HealthPanel } from '@/components/HealthPanel';
@@ -15,7 +16,7 @@ import { injuryTitle, RTP, STATUS, useInjuries } from '@/data/injury';
 import { useStore } from '@/data/store';
 import { addDays, today, trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
-import { C, dec, F } from '@/theme';
+import { C, F, num2 } from '@/theme';
 
 export default function Cocugum() {
   const { profile } = useStore();
@@ -56,13 +57,14 @@ function ChildView({ c }: { c: Profile }) {
 
   return (
     <>
+      <Highlights athleteId={c.id} />
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Avatar path={c.avatar_path} name={c.full_name} size={64} />
         <View style={{ flex: 1, gap: 6 }}>
           <H2>Son 7 gün</H2>
           <Row style={{ flexWrap: 'wrap', gap: 16 }}>
-            <Stat l="Hazır olma" v={avg != null ? `${dec(avg, 1)} / 25` : '—'} warn={avg != null && avg < 15} />
-            <Stat l="Uyku" v={sleepAvg != null ? `${dec(sleepAvg, 1)} sa` : '—'} warn={sleepAvg != null && sleepAvg < 8} />
+            <Stat l="Hazır olma" v={avg != null ? `${num2(avg)} / 25` : '—'} warn={avg != null && avg < 15} />
+            <Stat l="Uyku" v={sleepAvg != null ? `${num2(sleepAvg)} sa` : '—'} warn={sleepAvg != null && sleepAvg < 8} />
             <Stat l="Durum girişi" v={w ? `${w.length} / 7 gün` : '—'} warn={!!w && w.length < 4} />
           </Row>
         </View>

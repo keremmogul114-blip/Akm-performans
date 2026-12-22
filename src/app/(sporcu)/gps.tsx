@@ -94,7 +94,7 @@ function DemoGps() {
         {GPS_SESSIONS.map((x, k) => {
           const on = k === i;
           return (
-            <Pressable key={x.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setI(k)}
+            <Pressable key={x.id} accessibilityRole="button" aria-selected={on} onPress={() => setI(k)}
               style={{ flex: 1, maxWidth: 140, minHeight: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white }}>
               <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.text2 }}>{x.day}</Text>
               <Text style={{ fontFamily: F.m, fontSize: 11, color: on ? C.white : C.text3 }}>{x.md}</Text>

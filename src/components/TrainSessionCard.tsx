@@ -209,7 +209,7 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
 
   return (
     <View style={{ backgroundColor: D.surface, borderRadius: 14, overflow: 'hidden' }}>
-      <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: !closed }}
+      <Pressable onPress={toggle} accessibilityRole="button" aria-expanded={!closed}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 }}>
         <Text style={{ flex: 1, fontFamily: F.b, fontSize: 15, color: D.text }}>{blockSummary(b)}</Text>
         {doneCount > 0 && <Text style={{ fontFamily: F.s, fontSize: 12, color: D.green }}>{doneCount}/{b.sets.length}</Text>}
@@ -265,7 +265,7 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
                           onCommit={(f, v) => commit(x, m, f, v)} />
                       ))}
                       {canDone && (
-                        <Pressable onPress={() => toggleDone(x)} accessibilityRole="checkbox" accessibilityState={{ checked: x.done }} accessibilityLabel={`${i + 1}. set tamamlandı`}
+                        <Pressable onPress={() => toggleDone(x)} accessibilityRole="checkbox" aria-checked={x.done} accessibilityLabel={`${i + 1}. set tamamlandı`}
                           style={{ width: COL.done, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                           <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: x.done ? D.green : D.line, backgroundColor: x.done ? D.green : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                             {x.done && <Text style={{ fontFamily: F.b, fontSize: 14, color: C.black }}>✓</Text>}
@@ -405,7 +405,7 @@ function FinishPanel({ s, onSave, onClose }: { s: TSession; onSave: (rpe: number
       <Text style={{ fontFamily: F.b, fontSize: 14, color: D.text }}>Seans ne kadar zordu? (RPE 1–10)</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {Array.from({ length: 10 }, (_, i) => i + 1).map((k) => (
-          <Pressable key={k} onPress={() => setRpe(k)} accessibilityRole="button" accessibilityState={{ selected: rpe === k }}
+          <Pressable key={k} onPress={() => setRpe(k)} accessibilityRole="button" aria-selected={rpe === k}
             style={{ width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: rpe === k ? D.green : D.row, borderWidth: 1, borderColor: rpe === k ? D.green : D.line }}>
             <Text style={{ fontFamily: F.b, fontSize: 14, color: rpe === k ? C.black : D.text }}>{k}</Text>
           </Pressable>
@@ -430,7 +430,7 @@ function BlockPicker({ types, onPick, onClose }: { types: MetricType[]; onPick: 
       <Text style={{ fontFamily: F.b, fontSize: 14, color: D.text }}>Egzersiz tipi</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {types.map((t) => (
-          <Pressable key={t.id} onPress={() => setSel(t)} accessibilityRole="button" accessibilityState={{ selected: sel?.id === t.id }}
+          <Pressable key={t.id} onPress={() => setSel(t)} accessibilityRole="button" aria-selected={sel?.id === t.id}
             style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: sel?.id === t.id ? D.green : D.row, borderWidth: 1, borderColor: sel?.id === t.id ? D.green : D.line }}>
             <Text style={{ fontFamily: F.s, fontSize: 13, color: sel?.id === t.id ? C.black : D.text }}>{t.name}</Text>
           </Pressable>
@@ -440,7 +440,7 @@ function BlockPicker({ types, onPick, onClose }: { types: MetricType[]; onPick: 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={{ fontFamily: F.s, fontSize: 13, color: D.text2 }}>Set sayısı</Text>
         {[1, 2, 3, 4, 5, 6, 8].map((k) => (
-          <Pressable key={k} onPress={() => setN(k)} accessibilityRole="button" accessibilityState={{ selected: n === k }} style={{ width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: n === k ? D.green : D.row }}>
+          <Pressable key={k} onPress={() => setN(k)} accessibilityRole="button" aria-selected={n === k} style={{ width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: n === k ? D.green : D.row }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: n === k ? C.black : D.text }}>{k}</Text>
           </Pressable>
         ))}
@@ -475,7 +475,7 @@ function AssignPanel({ s, athletes, onClose }: { s: TSession; athletes: { id: st
         {others.map((a) => {
           const on = sel.includes(a.id);
           return (
-            <Pressable key={a.id} onPress={() => setSel(on ? sel.filter((x) => x !== a.id) : [...sel, a.id])} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+            <Pressable key={a.id} onPress={() => setSel(on ? sel.filter((x) => x !== a.id) : [...sel, a.id])} accessibilityRole="checkbox" aria-checked={on}
               style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? D.green : D.row, borderWidth: 1, borderColor: on ? D.green : D.line }}>
               <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.black : D.text }}>{a.name}</Text>
             </Pressable>

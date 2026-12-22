@@ -30,7 +30,7 @@ function ModeSwitch({ dark, owner }: { dark?: boolean; owner?: Mode }) {
       {MODES.map((x) => {
         const on = x.k === mode;
         return (
-          <Pressable key={x.k} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => pick(x.k)}
+          <Pressable key={x.k} accessibilityRole="tab" aria-selected={on} onPress={() => pick(x.k)}
             style={{ flex: 1, minHeight: dark ? 36 : 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (dark ? C.white : C.green) : 'transparent' }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? (dark ? C.black : C.white) : dark ? C.onDark : C.text3 }}>{x.l}</Text>
           </Pressable>
@@ -69,7 +69,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
                 <Pressable
                   key={it.href}
                   accessibilityRole="link"
-                  accessibilityState={{ selected: on }}
+                  aria-selected={on}
                   onPress={() => go(it.href)}
                   style={({ pressed }) => ({
                     flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12, borderRadius: 10,
@@ -118,7 +118,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
         {tabs.map((it) => {
           const on = path === it.href || !!inAlso(it.also, path);
           return (
-            <Pressable key={it.href} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => go(it.href)}
+            <Pressable key={it.href} accessibilityRole="tab" aria-selected={on} onPress={() => go(it.href)}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 }}>
               <Icon name={it.icon} color={on ? C.green : C.text4} />
               <Text style={{ fontFamily: on ? F.b : F.s, fontSize: 12, color: on ? C.green : C.text4 }} numberOfLines={1}>{it.short ?? it.label}</Text>

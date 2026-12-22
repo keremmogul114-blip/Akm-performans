@@ -161,7 +161,7 @@ function Manual({ athlete, onSaved }: { athlete?: Ath; onSaved: () => void }) {
   };
   return (
     <Card>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ minHeight: 44, justifyContent: 'center' }}>
+      <Pressable accessibilityRole="button" aria-expanded={open} onPress={() => setOpen(!open)} style={{ minHeight: 44, justifyContent: 'center' }}>
         <H2>{open ? '− ' : '+ '}Elle gir{athlete ? ` · ${athlete.full_name}` : ''}</H2>
       </Pressable>
       {open && (

@@ -3,19 +3,24 @@ import { Href, router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
-import { EmptyState, ListRow, Notice, QuickAction, StatTile, SyncBadge, Tone } from '@/components/kit';
-import { Card, H2, Screen, Sub } from '@/components/ui';
-import { useMessages } from '@/data/messages';
+import { EmptyState, ListRow, Notice, QuickAction, StatTile } from '@/components/kit';
+import { Health, InterventionSheet } from '@/components/InterventionSheet';
+import { Sheet } from '@/components/Sheet';
+import { Btn, Card, H2, Row, Screen, Sub } from '@/components/ui';
+import { Injury, injuryTitle } from '@/data/injury';
+import { sendReminders, useMessages } from '@/data/messages';
 import { useStore } from '@/data/store';
 import { addDays, today, trDate } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
-import { C } from '@/theme';
+import { C, F } from '@/theme';
 
 type P = { id: string; full_name: string | null; athlete_no: number | null; approved_at: string | null; birth_year: number | null; sex: string | null; team_name: string | null; team_group: string | null };
-type Task = { key: string; title: string; sub: string; tone: Tone; href: string };
+// Öncelik: health (acil sağlık) → comm (onay ve iletişim) → admin (planlama, satır içi düğmeli)
+type Task = { key: string; title: string; sub: string; href: string; act?: string };
+type Tasks = { health: Health[]; comm: Task[]; admin: Task[] };
 type Act = { at: string; title: string; sub: string; href?: string };
 type Data = {
-  athletes: P[]; pending: P[]; wellToday: Set<string>; apptsToday: number; tasks: Task[]; recent: Act[];
+  athletes: P[]; pending: P[]; wellToday: Set<string>; apptsToday: number; tasks: Tasks; recent: Act[];
 };
 
 const nameOf = (ps: P[], id: string) => { const p = ps.find((x) => x.id === id); return p ? `${p.athlete_no ? `#${p.athlete_no} ` : ''}${p.full_name ?? 'Sporcu'}` : 'Sporcu'; };
@@ -28,10 +33,10 @@ const when = (iso: string) => {
 
 async function load(me: string): Promise<Data> {
   const t = today();
-  const [pr, we, inj, ap, pk, fp, cl, tr, bc, ms, ea] = await Promise.all([
+  const [pr, we, inj, ap, pk, fp, cl, tr, bc, ms, ea, gu] = await Promise.all([
     supabase.from('profiles').select('id, full_name, athlete_no, approved_at, birth_year, sex, team_name, team_group').eq('role', 'sporcu').order('full_name'),
     supabase.from('wellness').select('athlete_id').eq('day', t),
-    supabase.from('injuries').select('id, athlete_id, region, status, created_at').neq('status', 'iyilesti'),
+    supabase.from('injuries').select('*').eq('status', 'bildirildi'),
     supabase.from('appointments').select('id, athlete_id, starts_at, status').gte('starts_at', `${t}T00:00:00`).lt('starts_at', `${addDays(t, 1)}T00:00:00`),
     supabase.from('packages').select('athlete_id, name, ends_on, created_at').order('created_at', { ascending: false }),
     supabase.from('fit_plans').select('athlete_id, title, updated_at, active').eq('active', true),
@@ -40,39 +45,49 @@ async function load(me: string): Promise<Data> {
     supabase.from('body_comp').select('athlete_id, measured_on, created_at').eq('entered_by', me).order('created_at', { ascending: false }).limit(5),
     supabase.from('messages').select('athlete_id, body, created_at').eq('sender_id', me).order('created_at', { ascending: false }).limit(5),
     supabase.from('exos_assessments').select('athlete_id, assessed_on, created_at').eq('coach_id', me).order('created_at', { ascending: false }).limit(5),
+    supabase.from('guardians').select('parent_id, athlete_id'),
   ]);
   const all = (pr.data ?? []) as P[];
   const athletes = all.filter((p) => p.approved_at);
-  const pending = all.filter((p) => !p.approved_at);
+  const waiting = all.filter((p) => !p.approved_at);
+  const pending = waiting.filter((p) => p.full_name?.trim()); // adı olmayan kayıt onay sırasına girmez
   const ids = new Set(athletes.map((a) => a.id));
   const wellToday = new Set(((we.data ?? []) as { athlete_id: string }[]).map((w) => w.athlete_id));
-  const tasks: Task[] = [];
+  const tasks: Tasks = { health: [], comm: [], admin: [] };
 
-  pending.forEach((p) => tasks.push({ key: `onay-${p.id}`, title: `${p.full_name ?? 'Yeni sporcu'} onay bekliyor`, sub: 'Kaydı onayla ya da reddet', tone: 'warn', href: '/sporcular' }));
-  ((inj.data ?? []) as { id: number; athlete_id: string; region: string; status: string }[]).filter((i) => i.status === 'bildirildi' && ids.has(i.athlete_id))
-    .forEach((i) => tasks.push({ key: `inj-${i.id}`, title: `${nameOf(athletes, i.athlete_id)}: yeni ağrı / sakatlık bildirimi`, sub: 'Değerlendirip durumunu güncelle', tone: 'bad', href: `/sporcu/${i.athlete_id}?tab=saglik` }));
-  const painSeen = new Set<string>();
-  ((cl.data ?? []) as { athlete_id: string; day: string; note: string | null }[]).filter((c) => ids.has(c.athlete_id) && !painSeen.has(c.athlete_id) && painSeen.add(c.athlete_id))
-    .forEach((c) => tasks.push({ key: `pain-${c.athlete_id}`, title: `${nameOf(athletes, c.athlete_id)}: kulüp raporunda ağrı`, sub: `${trDate(c.day)}${c.note ? ` · ${c.note}` : ''}`, tone: 'warn', href: `/sporcu/${c.athlete_id}?tab=gunluk` }));
-  // Her sporcunun en son paketi: 7 gün içinde bitiyor ya da bitmiş
+  // 1) Acil sağlık: yeni bildirimler ve son 3 günün kulüp raporlarındaki ağrı, sporcu başına tek satır
+  const injs = ((inj.data ?? []) as Injury[]).filter((i) => ids.has(i.athlete_id));
+  const club = ((cl.data ?? []) as { athlete_id: string; day: string; note: string | null }[]).filter((c) => ids.has(c.athlete_id));
+  for (const id of new Set([...injs.map((i) => i.athlete_id), ...club.map((c) => c.athlete_id)])) {
+    tasks.health.push({ athlete: id, name: nameOf(athletes, id), injuries: injs.filter((i) => i.athlete_id === id), club: club.filter((c) => c.athlete_id === id).sort((x, y) => y.day.localeCompare(x.day))[0] ?? null });
+  }
+  // 2) Onay
+  pending.forEach((p) => tasks.comm.push({ key: `onay-${p.id}`, title: `${p.full_name} onay bekliyor`, sub: 'Kaydı onayla ya da reddet', href: '/sporcular' }));
+  // 3) Planlama. Her sporcunun en son paketi: 7 gün içinde bitiyor ya da bitmiş
+  const parentOf = new Map(((gu.data ?? []) as { parent_id: string; athlete_id: string }[]).map((g) => [g.athlete_id, g.parent_id]));
   const lastPkg = new Map<string, { name: string; ends_on: string | null }>();
   ((pk.data ?? []) as { athlete_id: string; name: string; ends_on: string | null }[]).forEach((p) => { if (!lastPkg.has(p.athlete_id)) lastPkg.set(p.athlete_id, p); });
   lastPkg.forEach((p, id) => {
     if (!ids.has(id) || !p.ends_on || p.ends_on > addDays(t, 7)) return;
-    tasks.push({ key: `pkg-${id}`, title: `${nameOf(athletes, id)}: paket ${p.ends_on < t ? 'bitti' : 'bitiyor'}`, sub: `${p.name} · bitiş ${trDate(p.ends_on)}`, tone: p.ends_on < t ? 'bad' : 'warn', href: '/danisanlar' });
+    const past = p.ends_on < t, par = parentOf.get(id), who = athletes.find((a) => a.id === id)?.full_name ?? '';
+    const text = `Merhaba, ${par ? `${who} için ` : ''}“${p.name}” paketi ${trDate(p.ends_on)} tarihinde ${past ? 'bitti' : 'bitiyor'}. Yenilemek isterseniz uygun gün ve saatleri birlikte planlayalım.`;
+    tasks.admin.push({ key: `pkg-${id}`, title: `${nameOf(athletes, id)}: paket ${past ? 'bitti' : 'bitiyor'}`, sub: `${p.name} · bitiş ${trDate(p.ends_on)} · mesaj ${par ? 'veliye' : 'sporcuya (veli bağlı değil)'}`,
+      act: 'Hatırlat', href: `/gelen-kutusu?a=${id}${par ? `&v=${par}` : ''}&taslak=${encodeURIComponent(text)}` });
   });
   const withPlan = new Set(((fp.data ?? []) as { athlete_id: string }[]).map((f) => f.athlete_id));
   const noPlan = athletes.filter((a) => !withPlan.has(a.id));
-  if (noPlan.length) tasks.push({ key: 'noplan', title: `${noPlan.length} sporcunun salon programı yok`, sub: noPlan.slice(0, 4).map((a) => a.full_name).join(', ') + (noPlan.length > 4 ? '…' : ''), tone: 'info', href: `/program-olustur?a=${noPlan[0].id}` });
+  if (noPlan.length) tasks.admin.push({ key: 'noplan', title: `${noPlan.length} sporcunun salon programı yok`, sub: noPlan.slice(0, 4).map((a) => a.full_name).join(', ') + (noPlan.length > 4 ? '…' : ''), act: 'Toplu ata', href: '/program-olustur?m=grup' });
   const missing = athletes.filter((a) => !a.birth_year || !a.sex);
-  if (missing.length) tasks.push({ key: 'missing', title: `${missing.length} sporcunun profil bilgisi eksik`, sub: 'Doğum yılı ya da cinsiyet yok (norm karşılaştırması için gerekli)', tone: 'info', href: `/sporcu/${missing[0].id}` });
+  if (missing.length) tasks.admin.push({ key: 'missing', title: `${missing.length} sporcunun profil bilgisi eksik`, sub: 'Doğum yılı ya da cinsiyet yok (norm karşılaştırması için gerekli)', act: 'Aç', href: `/sporcu/${missing[0].id}` });
+  const noName = waiting.length - pending.length;
+  if (noName) tasks.admin.push({ key: 'noname', title: `${noName} kaydın adı yok`, sub: 'Onay sırasına alınmadı; sporcunun adıyla yeniden kayıt olması gerekir', href: '/sporcular' });
 
   const recent: Act[] = [
     ...((fp.data ?? []) as { athlete_id: string; title: string; updated_at: string }[]).map((f) => ({ at: f.updated_at, title: `Salon programı: ${f.title}`, sub: nameOf(athletes, f.athlete_id), href: `/sporcu/${f.athlete_id}?tab=program` })),
-    ...((tr.data ?? []) as { athlete_id: string; test_key: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Test sonucu girildi', sub: nameOf(athletes, x.athlete_id), href: `/sporcu/${x.athlete_id}?tab=test` })),
-    ...((bc.data ?? []) as { athlete_id: string; measured_on: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Tanita ölçümü eklendi', sub: `${nameOf(athletes, x.athlete_id)} · ${trDate(x.measured_on)}`, href: `/sporcu/${x.athlete_id}?tab=vucut` })),
+    ...((tr.data ?? []) as { athlete_id: string; test_key: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Test sonucu girildi', sub: nameOf(athletes, x.athlete_id), href: `/sporcu/${x.athlete_id}?tab=olcum&alt=test` })),
+    ...((bc.data ?? []) as { athlete_id: string; measured_on: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Tanita ölçümü eklendi', sub: `${nameOf(athletes, x.athlete_id)} · ${trDate(x.measured_on)}`, href: `/sporcu/${x.athlete_id}?tab=olcum&alt=tanita` })),
     ...((ms.data ?? []) as { athlete_id: string | null; body: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: 'Mesaj gönderildi', sub: `${x.athlete_id ? nameOf(athletes, x.athlete_id) : 'Grup'} · ${x.body.slice(0, 50)}`, href: '/gelen-kutusu' })),
-    ...((ea.data ?? []) as { athlete_id: string; assessed_on: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: '3P değerlendirmesi', sub: nameOf(athletes, x.athlete_id), href: `/sporcu/${x.athlete_id}?tab=analiz` })),
+    ...((ea.data ?? []) as { athlete_id: string; assessed_on: string; created_at: string }[]).map((x) => ({ at: x.created_at, title: '3P değerlendirmesi', sub: nameOf(athletes, x.athlete_id), href: `/sporcu/${x.athlete_id}?tab=program` })),
   ].filter((x) => x.at).sort((a, b) => b.at.localeCompare(a.at))
     // aynı anda girilen test sonuçlarını tek satırda topla
     .filter((x, i, arr) => !(i > 0 && arr[i - 1].title === x.title && arr[i - 1].sub === x.sub && arr[i - 1].at.slice(0, 16) === x.at.slice(0, 16)))
@@ -85,6 +100,10 @@ export default function Panel() {
   const { profile, demo } = useStore();
   const [d, setD] = useState<Data | null>(null);
   const [busy, setBusy] = useState(false);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [list, setList] = useState(false);
+  const [remind, setRemind] = useState<{ ok: boolean; t: string } | null>(null);
+  const [sending, setSending] = useState(false);
   const inbox = useMessages(demo ? undefined : profile?.id, { coach: true });
   const reload = useCallback(async () => {
     if (!profile?.id || demo) return;
@@ -98,26 +117,47 @@ export default function Panel() {
   if (demo) return <Screen title="Ana Sayfa" sub={date}><Notice>Örnek modda günlük özet yok; giriş yapınca gerçek verilerle dolar.</Notice></Screen>;
 
   const noWell = d ? d.athletes.filter((a) => !d.wellToday.has(a.id)) : [];
-  const tasks = d ? [
-    ...(inbox.unread.length ? [{ key: 'msg', title: `${inbox.unread.length} okunmamış mesaj`, sub: 'Gelen kutusunu aç', tone: 'info' as Tone, href: '/gelen-kutusu' }] : []),
-    ...d.tasks,
-  ] : [];
-  const urgent = tasks.filter((x) => x.tone === 'bad' || x.tone === 'warn').length;
+  const tk = d?.tasks ?? { health: [], comm: [], admin: [] };
+  const comm: Task[] = [
+    ...(inbox.unread.length ? [{ key: 'msg', title: `${inbox.unread.length} okunmamış mesaj`, sub: 'Gelen kutusunu aç', href: '/gelen-kutusu' }] : []),
+    ...tk.comm,
+  ];
+  const urgent = tk.health.length + comm.length;
+  const remindAll = async () => {
+    if (!profile || !noWell.length) return;
+    setSending(true);
+    const e = await sendReminders(profile.id, noWell.map((a) => a.id), 'Bugünkü günlük durumunu henüz girmedin. 30 saniye sürüyor 💪');
+    setSending(false);
+    setRemind(e ? { ok: false, t: 'Gönderilemedi. İnterneti kontrol edip tekrar dene.' } : { ok: true, t: `${noWell.length} sporcuya hatırlatma gönderildi.` });
+  };
 
   return (
     <Screen title="Ana Sayfa" sub={date} maxWidth={1000} right={
       <Pressable onPress={reload} disabled={busy} accessibilityRole="button" accessibilityLabel="Özeti yenile" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
         <Text style={{ color: C.green, fontWeight: '700' }}>{busy ? 'Yenileniyor…' : 'Yenile'}</Text>
       </Pressable>}>
-      <SyncBadge />
       {!d ? <ActivityIndicator color={C.green} /> : (
         <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             <StatTile label="Aktif sporcu" value={String(d.athletes.length)} sub={d.pending.length ? `${d.pending.length} onay bekliyor` : undefined} tone={d.pending.length ? 'warn' : undefined} onPress={() => go('/sporcular')} />
-            <StatTile label="Bugün durum bildiren" value={`${d.athletes.length - noWell.length} / ${d.athletes.length}`} sub={noWell.length ? `${noWell.length} sporcu bildirmedi` : 'herkes bildirdi'} tone={noWell.length ? 'warn' : 'ok'} onPress={() => go('/antrenman')} />
+            <StatTile label="Bugün durum bildiren" value={`${d.athletes.length - noWell.length} / ${d.athletes.length}`} sub={noWell.length ? `${noWell.length} sporcu bildirmedi` : 'herkes bildirdi'} tone={noWell.length ? 'warn' : 'ok'} onPress={() => setList(true)} />
             <StatTile label="Bugünkü randevu" value={String(d.apptsToday)} onPress={() => go('/danisanlar')} />
-            <StatTile label="Takip gerektiren" value={String(urgent)} sub={urgent ? 'aşağıdaki işlem merkezinde' : 'acil iş yok'} tone={urgent ? 'bad' : 'ok'} />
+            <StatTile label="Takip gerektiren" value={String(urgent)} sub={urgent ? 'aşağıdaki işlem merkezinde' : 'acil iş yok'} tone={tk.health.length ? 'bad' : urgent ? 'warn' : 'ok'} />
           </View>
+
+          <Card>
+            <H2>İşlem merkezi</H2>
+            {!urgent && !tk.admin.length ? <EmptyState text="Bekleyen iş yok." /> : null}
+            {tk.health.length ? <Tier title="Acil sağlık" n={tk.health.length} color={C.bad} /> : null}
+            {tk.health.map((h) => (
+              <Item key={h.athlete} tier="bad" title={h.name} onPress={() => setHealth(h)}
+                sub={[...h.injuries.map((i) => `${injuryTitle(i)}${i.pain != null ? ` · ağrı ${i.pain}/10` : ''}`), h.club ? `kulüp raporunda ağrı (${trDate(h.club.day)})${h.club.note ? `: ${h.club.note}` : ''}` : null].filter(Boolean).join(' · ')} />
+            ))}
+            {comm.length ? <Tier title="Onay ve iletişim" n={comm.length} color={C.warn} /> : null}
+            {comm.map((x) => <Item key={x.key} tier="warn" title={x.title} sub={x.sub} onPress={() => go(x.href)} />)}
+            {tk.admin.length ? <Tier title="Planlama" n={tk.admin.length} color={C.text2} /> : null}
+            {tk.admin.map((x) => <Item key={x.key} title={x.title} sub={x.sub} act={x.act} onPress={() => go(x.href)} />)}
+          </Card>
 
           <Card>
             <H2>Hızlı işlemler</H2>
@@ -132,22 +172,45 @@ export default function Panel() {
           </Card>
 
           <Card style={{ gap: 0 }}>
-            <H2 style={{ marginBottom: 6 }}>İşlem merkezi</H2>
-            {tasks.length ? tasks.map((x) => <ListRow key={x.key} title={x.title} sub={x.sub} tone={x.tone} onPress={() => go(x.href)} />)
-              : <EmptyState text="Bekleyen iş yok." />}
-            {noWell.length ? (
-              <ListRow title={`Bugün durum bildirmeyenler (${noWell.length})`} sub={noWell.slice(0, 6).map((a) => a.full_name).join(', ') + (noWell.length > 6 ? '…' : '')} tone="info" onPress={() => go('/sporcular')} />
-            ) : null}
-          </Card>
-
-          <Card style={{ gap: 0 }}>
             <H2 style={{ marginBottom: 6 }}>Son işlemlerin</H2>
             {d.recent.length ? d.recent.map((x, i) => <ListRow key={i} title={x.title} sub={x.sub} right={when(x.at)} onPress={x.href ? () => go(x.href!) : undefined} />)
               : <EmptyState text="Henüz işlem yok." />}
             <Sub style={{ marginTop: 8 }}>Program, test, Tanita, mesaj ve 3P kayıtlarından.</Sub>
           </Card>
+          <InterventionSheet h={health} onClose={() => setHealth(null)} />
+          <Sheet open={list} onClose={() => { setList(false); setRemind(null); }} kicker={`${d.athletes.length - noWell.length} / ${d.athletes.length} bildirdi`} title={noWell.length ? `Bugün bildirmeyenler (${noWell.length})` : 'Herkes bildirdi'}
+            footer={noWell.length ? <>
+              {remind ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 14, color: remind.ok ? C.greenDark : C.bad }}>{remind.t}</Text> : null}
+              <Btn title={sending ? 'Gönderiliyor…' : 'Bildirmeyenlere hatırlatma gönder'} onPress={remindAll} disabled={sending || !!remind?.ok} />
+            </> : undefined}>
+            {noWell.map((a) => (
+              <Row key={a.id} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingTop: 10 }}>
+                <View style={{ flex: 1 }}><Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{nameOf(d.athletes, a.id)}</Text><Sub>{[a.team_group, a.team_name].filter(Boolean).join(' · ')}</Sub></View>
+                <Btn title="Aç" kind="ghost" style={{ minHeight: 44 }} onPress={() => { setList(false); go(`/sporcu/${a.id}?tab=gunluk`); }} />
+              </Row>
+            ))}
+            {!noWell.length ? <Sub style={{ fontSize: 14 }}>Bugün tüm sporcular günlük durumunu girdi.</Sub> : null}
+          </Sheet>
         </>
       )}
     </Screen>
   );
+}
+
+function Tier({ title, n, color }: { title: string; n: number; color: string }) {
+  return <Text accessibilityRole="header" style={{ fontFamily: F.b, fontSize: 13, color, marginTop: 4 }}>{title} · {n}</Text>;
+}
+
+// Öncelik satırı: sol şerit ve zemin rengi önceliği, başlık metni anlamını verir
+function Item({ title, sub, tier, act, onPress }: { title: string; sub: string; tier?: 'bad' | 'warn'; act?: string; onPress: () => void }) {
+  const [fg, bg] = tier === 'bad' ? [C.bad, C.badBg] : tier === 'warn' ? [C.amber, C.warnBg] : [C.border, C.bg];
+  const text = (
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{title}</Text>
+      {sub ? <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 18, color: C.text2 }}>{sub}</Text> : null}
+    </View>
+  );
+  const st = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, minHeight: 56, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderLeftWidth: 5, borderLeftColor: fg, backgroundColor: bg };
+  if (act) return <View style={st}>{text}<Btn title={act} kind="ghost" onPress={onPress} style={{ minHeight: 44, paddingHorizontal: 14, backgroundColor: C.white }} /></View>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} onPress={onPress} style={({ pressed }) => [st, { opacity: pressed ? 0.7 : 1 }]}>{text}<Text style={{ fontFamily: F.b, fontSize: 18, color: C.text3 }}>›</Text></Pressable>;
 }

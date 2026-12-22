@@ -55,7 +55,7 @@ export default function CmjCoach() {
             {inGroup.map((p, i) => {
               const d = stat.get(p.id);
               return (
-                <Pressable key={p.id} accessibilityRole="button" accessibilityState={{ selected: sel === p.id }} onPress={() => setSel(p.id)}
+                <Pressable key={p.id} accessibilityRole="button" aria-selected={sel === p.id} onPress={() => setSel(p.id)}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, borderTopWidth: i ? 1 : 0, borderColor: C.border3, backgroundColor: sel === p.id ? C.greenLight : undefined, paddingHorizontal: 6 }}>
                   <Avatar path={p.avatar_path} name={p.full_name} size={32} />
                   <Text style={{ flex: 1, fontFamily: F.s, fontSize: 15 }}>{p.full_name}</Text>

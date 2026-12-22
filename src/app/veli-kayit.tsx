@@ -11,7 +11,8 @@ import { C, F } from '@/theme';
 
 export default function VeliKayit() {
   const { signUp } = useStore();
-  const [name, setName] = useState('');
+  const [ad, setAd] = useState('');
+  const [soyad, setSoyad] = useState('');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [code, setCode] = useState('');
@@ -21,13 +22,14 @@ export default function VeliKayit() {
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
-    if (!name.trim()) return setErr('Adınızı ve soyadınızı yazın.');
+    if (ad.trim().length < 2) return setErr('Adınızı yazın.');
+    if (soyad.trim().length < 2) return setErr('Soyadınızı yazın.');
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setErr('Geçerli bir e-posta yazın.');
     if (pw.length < 6) return setErr('Şifre en az 6 karakter olmalı.');
     if (code.trim().length !== 6) return setErr('Sporcudan ya da antrenörden aldığınız 6 haneli davet kodunu yazın.');
     if (!ok) return setErr('Devam etmek için açık rıza onayını vermeniz gerekiyor.');
     setBusy(true); setErr('');
-    const e = await signUp({ email, password: pw, full_name: name, team_group: '', position: '', birth_year: '', sex: 'E', kvkk_consent: true, parent_consent: true, role: 'veli' });
+    const e = await signUp({ email, password: pw, full_name: `${ad.trim()} ${soyad.trim()}`.replace(/\s+/g, ' '), team_group: '', position: '', birth_year: '', sex: 'E', kvkk_consent: true, parent_consent: true, role: 'veli' });
     if (e) { setBusy(false); return setErr(e === 'ONAY' ? 'E-postanıza gelen bağlantıyla hesabı onaylayın, sonra giriş yapıp kodu Hesap sayfasından girin.' : e); }
     const r = await redeemCode(code, rel);
     setBusy(false);
@@ -45,7 +47,10 @@ export default function VeliKayit() {
   return (
     <Screen title="Veli kaydı" sub="Çocuğunuzun gelişimini takip edin" back={back} maxWidth={560}>
       <Card>
-        <Field label="Ad soyad" value={name} onChangeText={setName} placeholder="Örn. Ayşe Yılmaz" autoComplete="name" />
+        <Row style={{ alignItems: 'flex-start' }}>
+          <Field label="Ad" value={ad} onChangeText={setAd} placeholder="Ayşe" autoComplete="given-name" />
+          <Field label="Soyad" value={soyad} onChangeText={setSoyad} placeholder="Yılmaz" autoComplete="family-name" />
+        </Row>
         <Field label="E-posta" value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
         <Field label="Şifre (en az 6 karakter)" value={pw} onChangeText={setPw} secureTextEntry autoComplete="new-password" />
       </Card>
@@ -56,7 +61,7 @@ export default function VeliKayit() {
         <Row>{RELATIONS.map((r) => <Chip key={r} text={r} on={rel === r} onPress={() => setRel(r)} />)}</Row>
       </Card>
       <Card>
-        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: ok }} onPress={() => setOk(!ok)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+        <Pressable accessibilityRole="checkbox" aria-checked={ok} onPress={() => setOk(!ok)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
           <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: ok ? 0 : 1.5, borderColor: C.border, backgroundColor: ok ? C.green : C.white, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
             {ok && <Icon name="check" size={16} color={C.white} stroke={3} />}
           </View>

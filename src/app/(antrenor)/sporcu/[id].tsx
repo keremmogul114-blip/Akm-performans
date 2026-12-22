@@ -1,13 +1,17 @@
 // Antrenör: tek sporcunun tüm kayıtları (durum, kulüp antrenmanı, yük, test, GPS, program).
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { EmptyState, Notice, QuickAction, TabRow } from '@/components/kit';
 import { Icon } from '@/components/Icon';
-import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
+import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Segmented, Sub } from '@/components/ui';
 import { Achievements } from '@/components/Achievements';
+import { AthleteAlerts } from '@/components/AthleteAlerts';
+import { ExcelCard } from '@/components/ExcelCard';
+import { LineChart, Pt } from '@/components/LineChart';
+import { PackageView } from '@/components/PackageView';
 import { AthleteMatches } from '@/components/AthleteMatches';
 import { BodyCompCard } from '@/components/BodyCompCard';
 import { DevProfileView } from '@/components/DevProfile';
@@ -18,14 +22,17 @@ import { ProgressShare } from '@/components/ProgressShare';
 import { ParentInvite } from '@/components/ParentInvite';
 import { CmjStatus, CmjTrend } from '@/components/CmjPanel';
 import { useCmj } from '@/data/fatigue';
-import { loggedWeeks, useFitPlan } from '@/data/fitness';
+import { currentWeek, dayVolume, FitLog, FitPlan, itemDone, logKey, loggedWeeks, useFitPlan } from '@/data/fitness';
+import { useBodyComp } from '@/data/bodycomp';
+import { acwr, acwrBand, dailyLoad, loadRaw, Raw } from '@/data/tracking';
+import { diffOf, FIELDS } from '@/lib/parseTanita';
 import { gradeOf, useNorms } from '@/data/norms';
 import { TEST_CATALOG } from '@/data/tests';
 import { GROUPS } from '@/data/program';
 import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
 import { addDays, dateOf, today, trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
-import { C, dec, F, fmt } from '@/theme';
+import { C, dec, F, fmt, num2 } from '@/theme';
 
 type W = { day: string; sleep: number; energy: number; soreness: number; stress: number; mood: number; sleep_hours: number | null; prev_rpe: number | null };
 type L = { id: number; day: string; kind: string; minutes: number; rpe: number; feel: number; content: string[]; pain: boolean; note: string | null; load_au: number };
@@ -34,20 +41,25 @@ type G = { session_date: string; total_distance: number | null; hsr: number | nu
 type PC = { program_id: number; day?: string; rpe: number | null; at: string; programs: { title: string; day: string | null } | null };
 
 const TABS = [
-  { k: 'genel', label: 'Genel bakış' }, { k: 'program', label: 'Programlar' }, { k: 'gunluk', label: 'Günlük' },
-  { k: 'test', label: 'Testler' }, { k: 'analiz', label: 'Analiz ve gelişim' }, { k: 'mac', label: 'Maç ve GPS' },
-  { k: 'vucut', label: 'Vücut analizi' }, { k: 'saglik', label: 'Sağlık ve durum' }, { k: 'rapor', label: 'Raporlar' },
+  { k: 'ozet', label: 'Özet' }, { k: 'program', label: 'Program' }, { k: 'gunluk', label: 'Günlük & Yük' },
+  { k: 'olcum', label: 'Ölçümler' }, { k: 'rapor', label: 'Rapor & Paket' },
 ] as const;
 type TabKey = (typeof TABS)[number]['k'];
+type Meas = 'test' | 'cmj' | 'tanita';
+// Eski 9 sekmenin bağlantıları çalışmaya devam eder
+const OLD: Record<string, TabKey> = { genel: 'ozet', saglik: 'ozet', analiz: 'program', mac: 'gunluk', test: 'olcum', vucut: 'olcum' };
+const tabOf = (k?: string): TabKey => (TABS.some((x) => x.k === k) ? (k as TabKey) : (k && OLD[k]) || 'ozet');
+const measOf = (tab?: string, alt?: string): Meas => (alt === 'cmj' || alt === 'tanita' ? alt : tab === 'vucut' ? 'tanita' : 'test');
 
 const short = (k: string) => trDate(k).slice(0, 5);
 const wTone = (score: number) => (score >= 18 ? 'ok' : score >= 13 ? 'warn' : 'bad') as 'ok' | 'warn' | 'bad';
 const cellBg = (v: number) => (v >= 4 ? C.greenLight : v === 3 ? C.white : v === 2 ? C.warnBg : C.badBg);
 
 export default function SporcuDetay() {
-  const { id, tab: tab0 } = useLocalSearchParams<{ id: string; tab?: string }>();
-  const [tab, setTab] = useState<TabKey>(TABS.some((x) => x.k === tab0) ? (tab0 as TabKey) : 'genel');
-  const wide = useWide();
+  const { id, tab: tab0, alt } = useLocalSearchParams<{ id: string; tab?: string; alt?: string }>();
+  const [tab, setTab] = useState<TabKey>(tabOf(tab0));
+  const [meas, setMeas] = useState<Meas>(measOf(tab0, alt));
+  const [raw, setRaw] = useState<Raw | null>(null);
   const [p, setP] = useState<Profile | null>(null);
   const [ws, setWs] = useState<W[]>([]);
   const [logs, setLogs] = useState<L[]>([]);
@@ -74,6 +86,7 @@ export default function SporcuDetay() {
       if (a.error || !a.data) { setErr('Sporcu bulunamadı.'); setLoading(false); return; }
       setP(a.data as Profile); setWs((b.data as W[]) ?? []); setLogs((c.data as L[]) ?? []); setTests((d.data as T[]) ?? []);
       setGps((e.data as unknown as G[]) ?? []); setPcs((f.data as unknown as PC[]) ?? []); setLoading(false);
+      setRaw(await loadRaw([id], addDays(today(), -7 * (TREND_WEEKS - 1) - 27), today()).catch(() => null));
     })();
   }, [id]);
 
@@ -119,12 +132,11 @@ export default function SporcuDetay() {
   if (loading) return <Screen title="Sporcu" back={back}><ActivityIndicator color={C.green} /></Screen>;
   if (err || !p) return <Screen title="Sporcu" back={back}><Card><Sub style={{ fontSize: 14 }}>{err || 'Sporcu bulunamadı.'}</Sub></Card></Screen>;
 
-  // Yük: kulüp antrenmanı dakika × RPE
+  // Yük: kulüp antrenmanı, maç ve AKM programı (dakika × RPE); Takip ekranıyla aynı hesap
   const t = today();
-  const load7 = logs.filter((l) => l.day > addDays(t, -7)).reduce((s, l) => s + l.load_au, 0);
-  const load28 = logs.reduce((s, l) => s + l.load_au, 0);
-  const chronic = load28 / 4;
-  const acwr = chronic > 0 ? load7 / chronic : null;
+  const load7 = raw ? Array.from({ length: 7 }, (_, i) => dailyLoad(raw, p.id, addDays(t, -i))).reduce((s, x) => s + x, 0) : null;
+  const ac = raw ? acwr(raw, p.id, t)?.ratio ?? null : null;
+  const band = ac == null ? null : acwrBand(ac);
   const w7 = ws.filter((w) => w.day > addDays(t, -7));
   const wAvg = w7.length ? w7.reduce((s, w) => s + w.sleep + w.energy + w.soreness + w.stress + w.mood, 0) / w7.length : null;
   const pains = logs.filter((l) => l.pain);
@@ -143,15 +155,16 @@ export default function SporcuDetay() {
     <Screen title={p.full_name || 'Sporcu'} sub={sub} back={back} maxWidth={1000}>
       <TabRow items={TABS} current={tab} onPick={pick} />
 
-      {tab === 'genel' && (
+      {tab === 'ozet' && (
         <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            <Stat l="Son 7 gün yük" v={`${fmt(load7)} AU`} />
-            <Stat l="Yük oranı (7 / 28 gün)" v={acwr == null ? '—' : dec(acwr, 2)} tone={acwr == null ? undefined : acwr > 1.5 ? 'bad' : acwr < 0.8 ? 'warn' : 'ok'} />
-            <Stat l="7 gün ort. durum" v={wAvg == null ? '—' : `${dec(wAvg, 1)} / 25`} tone={wAvg == null ? undefined : wTone(wAvg)} />
+            <Stat l="Son 7 gün yük" v={load7 == null ? '…' : `${num2(load7)} AU`} />
+            <Stat l="Yük oranı (7 / 28 gün)" v={ac == null ? '—' : num2(ac)} s={band?.text ?? (raw ? 'en az 3 haftalık kayıt gerekir' : undefined)} tone={band ? ({ yogun: 'bad', artan: 'warn', dengeli: 'ok', dusuk: undefined } as const)[band.k] : undefined} />
+            <Stat l="7 gün ort. durum" v={wAvg == null ? '—' : `${num2(wAvg)} / 25`} tone={wAvg == null ? undefined : wTone(wAvg)} />
             <Stat l="Ağrı bildirimi (28 gün)" v={String(pains.length)} tone={pains.length ? 'bad' : 'ok'} />
           </View>
-          <Sub>Yük = kulüp antrenmanı süresi × zorluk (RPE). Yük oranı 0,8–1,3 arası dengeli; 1,5 üstü ani artış.</Sub>
+          <Sub>Yük = süre × zorluk (RPE): kulüp antrenmanı, maç ve AKM programı.</Sub>
+          <AthleteAlerts people={[{ id: p.id, name: p.full_name }]} />
           {pains.length ? <Notice tone="warn" action={<Btn title="Günlüğe git" kind="ghost" onPress={() => pick('gunluk')} />}>Son 28 günde {pains.length} kulüp raporunda ağrı bildirildi.</Notice> : null}
           {!p.birth_year || !p.sex ? <Notice tone="info">Doğum yılı ya da cinsiyet eksik: norm karşılaştırması yapılamaz.</Notice> : null}
 
@@ -187,6 +200,8 @@ export default function SporcuDetay() {
             {groupMsg ? <Sub>{groupMsg}</Sub> : null}
           </Card>
 
+          <InjuryPanel athleteId={p.id} coach />
+          {p.team_group === 'Sedanter' && <HealthPanel athleteId={p.id} mode="coach" />}
           <ResetPassword id={p.id} name={p.full_name} />
           <ParentInvite athleteId={p.id} coach />
         </>
@@ -204,11 +219,15 @@ export default function SporcuDetay() {
               </Row>
             ))}
           </Card>
+          <AnalysisCard athleteId={p.id} tests={testRows.slice(0, 6).map(({ c, last }) => `${c.name} ${String(last!.value).replace('.', ',')} ${c.unit}`).join(' · ')} />
+          <ThreePCard athleteId={p.id} />
+          <SkillGate athleteId={p.id} />
         </>
       )}
 
       {tab === 'gunluk' && (
         <>
+          <AcwrTrend raw={raw} id={p.id} />
           <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
             <Row style={{ justifyContent: 'space-between', padding: 16 }}><H2>Günlük durum</H2><Sub>Son {Math.min(ws.length, 14)} giriş · 5 en iyi</Sub></Row>
             {ws.length === 0 ? <Sub style={{ paddingHorizontal: 16, paddingBottom: 16, fontSize: 14 }}>Henüz durum girişi yok.</Sub> : (
@@ -230,7 +249,7 @@ export default function SporcuDetay() {
                           </View>
                         ))}
                         <View style={{ width: 64 }}><Pill text={String(sc)} tone={wTone(sc)} /></View>
-                        <Text style={{ width: 64, fontFamily: F.r, fontSize: 13 }}>{w.sleep_hours != null ? dec(w.sleep_hours, 1) : '—'}</Text>
+                        <Text style={{ width: 64, fontFamily: F.r, fontSize: 13 }}>{w.sleep_hours != null ? num2(Number(w.sleep_hours)) : '—'}</Text>
                         <Text style={{ width: 84, fontFamily: F.r, fontSize: 13 }}>{w.prev_rpe ?? '—'}</Text>
                       </View>
                     );
@@ -255,48 +274,6 @@ export default function SporcuDetay() {
               </View>
             ))}
           </Card>
-        </>
-      )}
-
-      {tab === 'test' && (
-        <>
-          <Card>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <H2>Testler · son değer</H2>
-              <Btn title="Test gir" kind="ghost" onPress={() => router.push({ pathname: '/test-girisi', params: { a: p.id } })} style={{ minHeight: 44, paddingHorizontal: 14 }} />
-            </Row>
-            {testRows.length === 0 ? <Sub style={{ fontSize: 14 }}>Test sonucu yok.</Sub> : testRows.map(({ c, last, prev }) => {
-              const diff = prev ? last!.value - prev.value : null;
-              const better = diff == null || diff === 0 ? null : c.lowBetter ? diff < 0 : diff > 0;
-              return (
-                <Row key={c.key} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingTop: 8 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: F.s, fontSize: 14 }}>{c.name}</Text>
-                    <Sub>{c.cat} · {trDate(last!.tested_on)}</Sub>
-                  </View>
-                  <Text style={{ fontFamily: F.b, fontSize: 15 }}>{dec(last!.value, c.dp)} {c.unit}</Text>
-                  {(() => { const g = gradeOf(norms, c.key, Number(last!.value), p.sex, p.birth_year ? Number(last!.tested_on.slice(0, 4)) - p.birth_year : null); return g ? <NormBadge norm={g} /> : null; })()}
-                  {better != null && <Text style={{ fontFamily: F.b, fontSize: 13, color: better ? C.green : C.bad, width: 64, textAlign: 'right' }}>{diff! > 0 ? '+' : ''}{dec(diff!, c.dp)}</Text>}
-                </Row>
-              );
-            })}
-          </Card>
-          <CmjCard id={p.id} />
-        </>
-      )}
-
-      {tab === 'analiz' && (
-        <>
-          <AnalysisCard athleteId={p.id} tests={testRows.slice(0, 6).map(({ c, last }) => `${c.name} ${String(last!.value).replace('.', ',')} ${c.unit}`).join(' · ')} />
-          <ThreePCard athleteId={p.id} />
-          <SkillGate athleteId={p.id} />
-          <DevProfileView athleteId={p.id} coach />
-          <Achievements athleteId={p.id} compact />
-        </>
-      )}
-
-      {tab === 'mac' && (
-        <>
           <AthleteMatches athleteId={p.id} name={p.full_name} />
           <Card>
             <H2>GPS · son seanslar</H2>
@@ -313,17 +290,41 @@ export default function SporcuDetay() {
         </>
       )}
 
-      {tab === 'vucut' && (
+      {tab === 'olcum' && <Segmented items={[{ k: 'test', l: 'Testler' }, { k: 'cmj', l: 'CMJ' }, { k: 'tanita', l: 'Tanita' }]} value={meas} onChange={(k) => { setMeas(k as Meas); router.setParams({ alt: k }); }} />}
+      {tab === 'olcum' && meas === 'cmj' && <CmjCard id={p.id} />}
+      {tab === 'olcum' && meas === 'tanita' && (
         <>
+          <TanitaTrend id={p.id} />
           <BodyCompCard athleteId={p.id} coach />
           <Btn title="Tanita ölçümü ekle / dosya aktar" kind="ghost" onPress={() => router.push({ pathname: '/tanita', params: { a: p.id } })} />
         </>
       )}
-
-      {tab === 'saglik' && (
+      {tab === 'olcum' && meas === 'test' && (
         <>
-          <InjuryPanel athleteId={p.id} coach />
-          {p.team_group === 'Sedanter' && <HealthPanel athleteId={p.id} mode="coach" />}
+          <TestTrend tests={tests} />
+          <Card>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <H2>Testler · son değer</H2>
+              <Btn title="Test gir" kind="ghost" onPress={() => router.push({ pathname: '/test-girisi', params: { a: p.id } })} style={{ minHeight: 44, paddingHorizontal: 14 }} />
+            </Row>
+            {testRows.length === 0 ? <Sub style={{ fontSize: 14 }}>Test sonucu yok.</Sub> : testRows.map(({ c, last, prev }) => {
+              const diff = prev ? diffOf(Number(last!.value), Number(prev.value)) : null;
+              const better = diff == null || diff === 0 ? null : c.lowBetter ? diff < 0 : diff > 0;
+              return (
+                <Row key={c.key} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingTop: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontFamily: F.s, fontSize: 14 }}>{c.name}</Text>
+                    <Sub>{c.cat} · {trDate(last!.tested_on)}</Sub>
+                  </View>
+                  <Text style={{ fontFamily: F.b, fontSize: 15 }}>{num2(Number(last!.value), c.dp)} {c.unit}</Text>
+                  {(() => { const g = gradeOf(norms, c.key, Number(last!.value), p.sex, p.birth_year ? Number(last!.tested_on.slice(0, 4)) - p.birth_year : null); return g ? <NormBadge norm={g} /> : null; })()}
+                  {better != null && <Text style={{ fontFamily: F.b, fontSize: 13, color: better ? C.green : C.bad, width: 64, textAlign: 'right' }}>{diff! > 0 ? '+' : ''}{num2(diff!, c.dp)}</Text>}
+                </Row>
+              );
+            })}
+          </Card>
+          <DevProfileView athleteId={p.id} coach />
+          <Achievements athleteId={p.id} compact />
         </>
       )}
 
@@ -333,11 +334,14 @@ export default function SporcuDetay() {
             <H2>Raporlar</H2>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <QuickAction icon="file" label="Ölçüm raporu (yazdır / PDF)" onPress={() => router.push(`/rapor/${p.id}`)} />
-              <QuickAction icon="calendar" label="Aylık gelişim raporu" onPress={() => router.push(`/aylik/${p.id}`)} />
+              <QuickAction icon="calendar" label="Veli raporu önizleme (aylık)" onPress={() => router.push(`/aylik/${p.id}`)} />
               <QuickAction icon="chart" label="Takip (yük, katılım)" onPress={() => router.push({ pathname: '/takip', params: { a: p.id } })} />
             </View>
           </Card>
           <ProgressShare athleteId={p.id} name={p.full_name} group={p.team_group} />
+          {Platform.OS === 'web' && <ExcelCard people={[p]} label={p.full_name} />}
+          <PackageView athleteId={p.id} />
+          <Btn title="Randevu ve paketleri yönet" kind="ghost" onPress={() => router.push('/danisanlar')} />
         </>
       )}
     </Screen>
@@ -361,6 +365,7 @@ function PlanSummary({ athleteId }: { athleteId: string }) {
       <Sub>{plan.weeks} hafta · {plan.days.length} gün · {items} hareket · güncelleme {trDate(plan.updated_at.slice(0, 10))}</Sub>
       <Sub>{weeks.length ? `Sporcu ${weeks.length} haftaya sonuç girdi (son: ${weeks[weeks.length - 1]}. hafta).` : 'Sporcu henüz sonuç girmedi.'}</Sub>
       {(() => { const n = [...logs.values()].filter((l) => l.plan_id === plan.id && l.done).length; return n ? <Sub>“Tamamlandı” işaretli hareket: {n}</Sub> : null; })()}
+      <PlanProgress plan={plan} logs={logs} />
       {plan.days.map((d, i) => (
         <View key={i} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 2 }}>
           <Text style={{ fontFamily: F.b, fontSize: 14 }}>{d.name || `${i + 1}. gün`}</Text>
@@ -371,12 +376,82 @@ function PlanSummary({ athleteId }: { athleteId: string }) {
   );
 }
 
-function Stat({ l, v, tone }: { l: string; v: string; tone?: 'ok' | 'warn' | 'bad' }) {
+// Bu haftanın ilerlemesi ve geçmiş seansların hacmi (ağırlıklı setler; yuvarlanmaz)
+function PlanProgress({ plan, logs }: { plan: FitPlan; logs: Map<string, FitLog> }) {
+  const w = currentWeek(plan, logs);
+  const total = plan.days.reduce((s, d) => s + d.items.length, 0);
+  const done = plan.days.reduce((s, d, i) => s + d.items.filter((it) => itemDone(logs.get(logKey(w, i, it.id)))).length, 0);
+  const past = loggedWeeks(plan, logs).reverse().flatMap((wk) => plan.days.map((d, i) => ({ wk, i, d, n: d.items.filter((it) => itemDone(logs.get(logKey(wk, i, it.id)))).length, vol: dayVolume(plan, logs, wk, i) })).filter((x) => x.n || x.vol)).slice(0, 8);
+  return (
+    <View style={{ gap: 8, borderTopWidth: 1, borderColor: C.border3, paddingTop: 8 }}>
+      <Text style={{ fontFamily: F.b, fontSize: 14 }}>{w}. hafta: {done}/{total} hareket tamamlandı</Text>
+      <View accessibilityLabel={`${total} hareketin ${done} tanesi tamamlandı`} style={{ height: 8, borderRadius: 4, backgroundColor: C.border2, overflow: 'hidden' }}><View style={{ width: `${total ? (done / total) * 100 : 0}%`, height: '100%', backgroundColor: C.green }} /></View>
+      {past.length ? <Text style={{ fontFamily: F.b, fontSize: 14, marginTop: 4 }}>Geçmiş seanslar</Text> : null}
+      {past.map((x) => (
+        <Row key={`${x.wk}-${x.i}`} style={{ justifyContent: 'space-between' }}>
+          <Sub style={{ flex: 1, fontSize: 14 }}>{x.wk}. hafta · {x.d.name || `${x.i + 1}. gün`} · {x.n}/{x.d.items.length} hareket</Sub>
+          <Text style={{ fontFamily: F.b, fontSize: 14 }}>{num2(x.vol)}</Text>
+        </Row>
+      ))}
+      {past.length ? <Sub>Hacim = kg × tekrar; ağırlıksız harekette tekrar.</Sub> : null}
+    </View>
+  );
+}
+
+const TREND_WEEKS = 8;
+function AcwrTrend({ raw, id }: { raw: Raw | null; id: string }) {
+  if (!raw) return <Card><ActivityIndicator color={C.green} /></Card>;
+  const pts = Array.from({ length: TREND_WEEKS }, (_, i) => addDays(today(), -7 * (TREND_WEEKS - 1 - i))).map((on) => ({ on, v: acwr(raw, id, on)?.ratio })).filter((x): x is Pt => x.v != null);
+  return (
+    <Card>
+      <H2>Akut / kronik yük oranı · {TREND_WEEKS} hafta</H2>
+      {pts.length ? <><LineChart pts={pts} title="Akut kronik yük oranı" band={[0.8, 1.3]} /><Text style={{ fontFamily: F.b, fontSize: 14, color: C.text2 }}>{acwrBand(pts[pts.length - 1].v).text}</Text><Sub>Yeşil bant: 0,80–1,30. Son 7 günün yükü ÷ son 4 haftanın haftalık ortalaması.</Sub></>
+        : <Sub style={{ fontSize: 14 }}>Oran için son 4 haftanın en az 3’ünde yük kaydı gerekir.</Sub>}
+    </Card>
+  );
+}
+
+function TestTrend({ tests }: { tests: T[] }) {
+  const n = (k: string) => new Set(tests.filter((x) => x.test_key === k).map((x) => x.tested_on)).size;
+  const opts = TEST_CATALOG.filter((c) => n(c.key) >= 2);
+  const [k, setK] = useState<string | null>(null);
+  const c = opts.find((x) => x.key === k) ?? opts[0];
+  return (
+    <Card>
+      <H2>Gelişim grafiği</H2>
+      {!c ? <Sub style={{ fontSize: 14 }}>Aynı test en az iki kez girilince grafik oluşur.</Sub> : (
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>{opts.map((x) => <Chip key={x.key} text={x.short ?? x.name} on={x.key === c.key} onPress={() => setK(x.key)} />)}</ScrollView>
+          <LineChart key={c.key} title={c.name} unit={c.unit} pts={tests.filter((x) => x.test_key === c.key).map((x) => ({ on: x.tested_on, v: Number(x.value) }))} />
+          {c.lowBetter ? <Sub>Bu testte düşük değer daha iyidir.</Sub> : null}
+        </>
+      )}
+    </Card>
+  );
+}
+
+function TanitaTrend({ id }: { id: string }) {
+  const { list } = useBodyComp(id);
+  const [k, setK] = useState('muscle_mass');
+  const opts = FIELDS.filter((f) => (list ?? []).filter((x) => x[f.k] != null).length >= 2);
+  const f = opts.find((x) => x.k === k) ?? opts[0];
+  if (!list || !f) return null;
+  return (
+    <Card>
+      <H2>Gelişim grafiği</H2>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>{opts.map((x) => <Chip key={x.k} text={`${x.l}${x.u ? ` (${x.u})` : ''}`} on={x.k === f.k} onPress={() => setK(x.k)} />)}</ScrollView>
+      <LineChart key={f.k} title={f.l} unit={f.u} pts={list.filter((x) => x[f.k] != null).map((x) => ({ on: x.measured_on, v: Number(x[f.k]) }))} />
+    </Card>
+  );
+}
+
+function Stat({ l, v, s, tone }: { l: string; v: string; s?: string; tone?: 'ok' | 'warn' | 'bad' }) {
   const color = tone === 'bad' ? C.bad : tone === 'warn' ? C.warn : tone === 'ok' ? C.greenDark : C.text;
   return (
     <Card style={{ flexGrow: 1, flexBasis: 150, gap: 2, padding: 14 }}>
       <Text style={{ fontFamily: F.h, fontSize: 20, color }}>{v}</Text>
       <Sub>{l}</Sub>
+      {s ? <Text style={{ fontFamily: F.b, fontSize: 12, color }}>{s}</Text> : null}
     </Card>
   );
 }
@@ -436,9 +511,9 @@ function CmjCard({ id }: { id: string }) {
     <Card style={{ gap: 10 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <H2>Yorgunluk (CMJ)</H2>
-        <Btn title="Ölç" kind="ghost" onPress={() => router.push({ pathname: '/cmj', params: { a: id } })} style={{ minHeight: 36, paddingHorizontal: 14 }} />
+        <Btn title="Ölç" kind="ghost" onPress={() => router.push({ pathname: '/cmj', params: { a: id } })} style={{ minHeight: 44, paddingHorizontal: 14 }} />
       </Row>
-      {last ? <><Sub>{trDate(last.day)} · {last.tries} deneme</Sub><CmjStatus d={last} /><CmjTrend days={days} /></> : <Sub style={{ fontSize: 14 }}>Henüz CMJ ölçümü yok.</Sub>}
+      {last ? <><Sub>{trDate(last.day)} · {last.tries} deneme</Sub><CmjStatus d={last} /><CmjTrend days={days} /><LineChart title="CMJ yüksekliği" unit="cm" pts={days.map((x) => ({ on: x.day, v: x.best }))} /></> : <Sub style={{ fontSize: 14 }}>Henüz CMJ ölçümü yok.</Sub>}
     </Card>
   );
 }

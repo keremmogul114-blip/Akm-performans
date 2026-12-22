@@ -153,7 +153,7 @@ export default function Testler() {
               const d = s.vals.length > 1 ? s.vals[s.vals.length - 1] - s.vals[s.vals.length - 2] : 0;
               const up = s.lowBetter ? d < 0 : d > 0;
               return (
-                <Pressable key={s.key} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setK(s.key)}
+                <Pressable key={s.key} accessibilityRole="button" aria-selected={on} onPress={() => setK(s.key)}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: 10, borderTopWidth: 1, borderColor: C.border3, backgroundColor: on ? C.bg : 'transparent' }}>
                   <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: on ? C.green : 'transparent' }} />
                   <Text style={{ fontFamily: on ? F.b : F.r, fontSize: 14, color: C.text, flex: 1 }}>{s.name}</Text>
