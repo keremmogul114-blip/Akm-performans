@@ -10,6 +10,8 @@ import { C, F } from '@/theme';
 
 /** Sporcu ekranında göster: antrenör animasyonların tekniğini onaylayınca true yapılır */
 export const MOVES_FOR_ATHLETES = false;
+/** Videolar yeniden çizilince artır: telefon eski kopyayı göstermesin. */
+const MOVES_VERSION = 2;
 const SITE = 'https://keremmogul114-blip.github.io/Akm-performans';
 
 export function MoveAvatar({ name, size = 340 }: { name: string; size?: number }) {
@@ -34,10 +36,10 @@ export function MoveAvatar({ name, size = 340 }: { name: string; size?: number }
     <View style={{ gap: 8 }}>
       <View style={{ width: '100%', maxWidth: size, aspectRatio: 1, alignSelf: 'center', borderRadius: 14, overflow: 'hidden', backgroundColor: '#EEF2F0' }}>
         {web && !err ? createElement('video', {
-          ref: el, src: `${url}.mp4`, poster: `${url}.jpg`, muted: true, loop: true, playsInline: true, preload: 'auto', role: 'img', 'aria-label': label,
+          ref: el, src: `${url}.mp4?v=${MOVES_VERSION}`, poster: `${url}.jpg?v=${MOVES_VERSION}`, muted: true, loop: true, playsInline: true, preload: 'auto', role: 'img', 'aria-label': label,
           onError: () => setErr(true), onLoadedData: () => { if (el.current) el.current.playbackRate = slow ? 0.5 : 1; },
           style: { width: '100%', height: '100%', display: 'block', objectFit: 'cover' },
-        }) : <Image source={{ uri: `${url}.jpg` }} accessibilityLabel={label} style={{ width: '100%', height: '100%' }} />}
+        }) : <Image source={{ uri: `${url}.jpg?v=${MOVES_VERSION}` }} accessibilityLabel={label} style={{ width: '100%', height: '100%' }} />}
       </View>
       {err ? <Text accessibilityRole="alert" style={{ fontFamily: F.r, fontSize: 14, color: C.text2 }}>Video açılamadı. İnternet bağlantını kontrol edip yeniden aç.</Text> : web ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
