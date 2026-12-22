@@ -94,7 +94,7 @@ export default function Tanita() {
       <Card>
         <H2>1 · Sporcu</H2>
         <TextInput value={q} onChangeText={setQ} placeholder="İsim ya da sporcu no ara" placeholderTextColor={C.text4} accessibilityLabel="Sporcu ara"
-          style={{ minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, fontFamily: F.m, fontSize: 16, color: C.text, backgroundColor: C.white }} />
+          style={{ minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, fontFamily: F.m, fontSize: 16, color: C.text, backgroundColor: C.white }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {list.map((a) => <Chip key={a.id} text={a.full_name} on={sel === a.id} onPress={() => setSel(sel === a.id ? null : a.id)} />)}
         </View>
@@ -126,7 +126,7 @@ export default function Tanita() {
                 </View>
               );
             })}
-            <Btn title={busy ? 'Kaydediliyor…' : `${ready.length} ölçümü kaydet`} kind="emerald" onPress={save} disabled={busy || !ready.length} />
+            <Btn title={busy ? 'Kaydediliyor…' : `${ready.length} ölçümü kaydet`} onPress={save} disabled={busy || !ready.length} />
           </View>
         )}
         {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.s, fontSize: 14, color: msg.ok ? C.greenDark : C.bad }}>{msg.t}</Text> : null}
@@ -178,7 +178,7 @@ function Manual({ athlete, onSaved }: { athlete?: Ath; onSaved: () => void }) {
             })}
           </View>
           {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.s, fontSize: 14, color: msg.ok ? C.greenDark : C.bad }}>{msg.t}</Text> : null}
-          <Btn title="Kaydet" kind="emerald" onPress={save} />
+          <Btn title="Kaydet" onPress={save} />
         </>
       )}
     </Card>

@@ -14,7 +14,7 @@ export function VideoButton({ name, url }: { name: string; url?: string | null }
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${name} videosunu izle`} accessibilityHint="Video yeni pencerede açılır"
       onPress={() => Linking.openURL(link)} hitSlop={4}
-      style={({ pressed }) => ({ minHeight: 44, minWidth: 64, paddingHorizontal: 12, borderRadius: 22, backgroundColor: pressed ? C.greenLine : C.greenLight, borderWidth: 1, borderColor: C.greenLine, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 })}>
+      style={({ pressed }) => ({ minHeight: 44, minWidth: 64, paddingHorizontal: 12, borderRadius: 10, backgroundColor: pressed ? C.greenLine : C.greenLight, borderWidth: 1, borderColor: C.greenLine, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 })}>
       <Text style={{ fontFamily: F.b, fontSize: 14, color: C.greenDark }}>▶ Video</Text>
     </Pressable>
   );

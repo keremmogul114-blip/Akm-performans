@@ -162,7 +162,7 @@ export function ImportAthletes({ onDone }: { onDone: () => void }) {
           ))}
           {rows.length > 60 && <Sub>… ve {rows.length - 60} satır daha</Sub>}
           {bad.length > 0 && <Sub>Sorunlu satırlar eklenmez. Excel'de düzeltip dosyayı yeniden seçebilirsin.</Sub>}
-          <Btn title={busy ? 'Hesaplar açılıyor…' : `${ok.length} sporcuyu ekle`} kind="emerald" disabled={busy || !ok.length} onPress={send} />
+          <Btn title={busy ? 'Hesaplar açılıyor…' : `${ok.length} sporcuyu ekle`} disabled={busy || !ok.length} onPress={send} />
         </View>
       )}
 

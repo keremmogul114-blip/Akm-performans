@@ -30,7 +30,7 @@ function DemoProgram() {
           return (
             <Pressable key={d.md} accessibilityRole="button" aria-selected={on} onPress={() => setDay(i)}
               style={{ width: 54, paddingVertical: 10, borderRadius: 14, alignItems: 'center', gap: 2, borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.green : C.white }}>
-              <Text style={{ fontFamily: F.b, fontSize: 11, color: on ? C.white : C.text3 }}>{d.md}</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 12, color: on ? C.white : C.text3 }}>{d.md}</Text>
               <Text style={{ fontFamily: F.h, fontSize: 18, color: on ? C.white : C.text }}>{d.d}</Text>
               <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: i < TODAY_INDEX ? (on ? C.white : C.green) : 'transparent' }} />
             </Pressable>
@@ -41,7 +41,7 @@ function DemoProgram() {
       {isToday ? (
         <>
           <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.green }}>{PROGRAM.focus.toUpperCase()}</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{PROGRAM.focus}</Text>
             <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{PROGRAM.title}</Text>
             <Sub style={{ fontSize: 13 }}>{PROGRAM.place} · Horizontal + frontal</Sub>
           </View>
@@ -123,7 +123,7 @@ function RealProgram() {
       {w.error ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.bad }}>{w.error}</Text> : null}
       {match && (
         <Card style={{ backgroundColor: C.black }}>
-          <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.emerald }}>MAÇ GÜNÜ</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Maç günü</Text>
           <Text style={{ fontFamily: F.h, fontSize: 20, color: C.white }}>{match.opponent ? `Rakip: ${match.opponent}` : 'Maç'}</Text>
           <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>{[match.athlete_id ? 'Senin girdiğin maç' : 'Takım maçı', match.home == null ? null : match.home ? 'İç saha' : 'Deplasman'].filter(Boolean).join(' · ')}</Text>
         </Card>
@@ -159,7 +159,7 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
   return (
     <>
       <View style={{ gap: 2 }}>
-        {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.green }}>{p.focus.toLocaleUpperCase('tr-TR')}</Text> : null}
+        {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{p.focus}</Text> : null}
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text, flex: 1 }}>{p.title}</Text>
           <Row style={{ gap: 6 }}>

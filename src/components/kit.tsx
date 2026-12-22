@@ -20,7 +20,7 @@ export function Notice({ tone = 'info', title, children, action }: { tone?: Tone
   const t = TONE[tone];
   return (
     <View accessibilityRole={tone === 'bad' || tone === 'warn' ? 'alert' : undefined}
-      style={{ flexDirection: 'row', gap: 10, backgroundColor: t.bg, borderRadius: 12, padding: 12, alignItems: 'flex-start' }}>
+      style={{ flexDirection: 'row', gap: 10, backgroundColor: t.bg, borderRadius: 10, padding: 12, alignItems: 'flex-start' }}>
       <View accessibilityLabel={t.a11y} style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: t.fg, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
         <Text style={{ fontFamily: F.b, fontSize: 12, color: t.fg }}>{t.mark}</Text>
       </View>
@@ -39,11 +39,11 @@ export function StatTile({ label, value, sub, tone, onPress }: { label: string; 
   const body = (
     <>
       <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}>{label}</Text>
-      <Text style={{ fontFamily: F.h, fontSize: 26, color: fg }}>{value}</Text>
+      <Text style={{ fontFamily: F.h, fontSize: 28, lineHeight: 34, color: tone === 'bad' ? fg : C.text }}>{value}</Text>
       {sub ? <Text style={{ fontFamily: F.r, fontSize: 12, color: tone ? fg : C.text3 }}>{sub}</Text> : null}
     </>
   );
-  const style = { flexGrow: 1, flexBasis: 150, minHeight: 92, backgroundColor: C.white, borderRadius: 16, padding: 14, gap: 2, borderWidth: 1, borderColor: tone && tone !== 'info' ? TONE[tone].bg : C.border2 } as const;
+  const style = { flexGrow: 1, flexBasis: 150, minHeight: 92, backgroundColor: C.white, borderRadius: 14, padding: 14, gap: 2, borderWidth: 1, borderColor: C.border2 } as const;
   return onPress
     ? <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}${sub ? `, ${sub}` : ''}`} onPress={onPress} style={({ pressed }) => [style, { opacity: pressed ? 0.7 : 1 }]}>{body}</Pressable>
     : <View accessible accessibilityLabel={`${label}: ${value}${sub ? `, ${sub}` : ''}`} style={style}>{body}</View>;
@@ -55,8 +55,8 @@ export function QuickAction({ icon, label, href, onPress }: { icon: IconName; la
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress ?? (() => href && router.push(href as Href))}
       style={({ pressed }) => ({ flexGrow: 1, flexBasis: 140, minHeight: 72, borderRadius: 14, borderWidth: 1, borderColor: C.border2, backgroundColor: pressed ? C.greenLight : C.white,
         padding: 12, gap: 6, justifyContent: 'center' })}>
-      <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={18} color={C.green} />
+      <View style={{ height: 24, justifyContent: 'center' }}>
+        <Icon name={icon} size={20} color={C.green} />
       </View>
       <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{label}</Text>
     </Pressable>
@@ -71,7 +71,7 @@ export function ListRow({ title, sub, tone, onPress, right }: { title: string; s
       {mark ? <View accessibilityLabel={mark.a11y} style={{ width: 8, alignSelf: 'stretch', borderRadius: 4, backgroundColor: mark.fg }} /> : null}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{title}</Text>
-        {sub ? <Text style={{ fontFamily: F.r, fontSize: 12.5, color: C.text3 }}>{sub}</Text> : null}
+        {sub ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{sub}</Text> : null}
       </View>
       {right ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}>{right}</Text> : null}
       {onPress ? <Icon name="chevron" size={16} color={C.text4} /> : null}
@@ -117,8 +117,8 @@ export function SectionTabs({ items, current }: { items: Section[]; current: str
         return (
           <Pressable key={it.href} accessibilityRole="tab" aria-selected={on} accessibilityLabel={it.label}
             onPress={() => !on && router.replace(it.href as Href)}
-            style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.green : C.white }}>
-            <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.text2 }}>{it.label}</Text>
+            style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.greenLine : 'transparent', backgroundColor: on ? C.greenLight : 'transparent' }}>
+            <Text style={{ fontFamily: F.b, fontSize: 14, color: on ? C.greenDark : C.text3 }}>{it.label}</Text>
           </Pressable>
         );
       })}
@@ -134,7 +134,7 @@ export function Stepper({ steps, current, onPick }: { steps: string[]; current: 
         const on = i === current, done = i < current;
         return (
           <Pressable key={s} accessibilityRole="tab" aria-selected={on} accessibilityLabel={`${i + 1}. adım: ${s}${done ? ', tamamlandı' : ''}`}
-            onPress={() => onPick?.(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10, borderRadius: 20,
+            onPress={() => onPick?.(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10, borderRadius: 10,
               backgroundColor: on ? C.green : done ? C.greenLight : C.white, borderWidth: 1, borderColor: on || done ? C.green : C.border2 }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.green }}>{done ? '✓' : i + 1}</Text>
             <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.white : C.text2 }}>{s}</Text>
@@ -153,8 +153,8 @@ export function TabRow<K extends string>({ items, current, onPick }: { items: re
         const on = it.k === current;
         return (
           <Pressable key={it.k} accessibilityRole="tab" aria-selected={on} accessibilityLabel={it.label} onPress={() => onPick(it.k)}
-            style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border2, backgroundColor: on ? C.green : C.white }}>
-            <Text style={{ fontFamily: F.b, fontSize: 14, color: on ? C.white : C.text2 }}>{it.label}</Text>
+            style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 10, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.greenLine : 'transparent', backgroundColor: on ? C.greenLight : 'transparent' }}>
+            <Text style={{ fontFamily: F.b, fontSize: 14, color: on ? C.greenDark : C.text3 }}>{it.label}</Text>
           </Pressable>
         );
       })}

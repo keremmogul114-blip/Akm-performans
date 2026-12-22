@@ -79,7 +79,7 @@ export default function Danisanlar() {
       </View>
 
       {(warns.length > 0 || lapsed.length > 0) && (
-        <Card style={{ borderWidth: 2, borderColor: C.warnBg, gap: 4 }}>
+        <Card style={{ borderWidth: 1, borderColor: C.border2, gap: 4 }}>
           <H2>Yenilenecek paketler</H2>
           <Sub>Sporcuya ve velisine otomatik bildirim gider (2 seans ya da 7 gün kala, bir de bitince). İstersen "Hatırlat" ile mesaj da atabilirsin.</Sub>
           {[...lapsed, ...warns].map((x) => (
@@ -134,7 +134,7 @@ export default function Danisanlar() {
         <Card style={{ width: wide ? 340 : '100%', gap: 0, paddingVertical: 6 }}>
           <H2 style={{ marginVertical: 8 }}>Danışanlar</H2>
           <TextInput value={q} onChangeText={setQ} placeholder="Herkesten ara (paket eklemek için)" placeholderTextColor={C.text4} accessibilityLabel="Danışan ara"
-            style={{ height: 42, borderRadius: 12, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 12, fontFamily: F.r, fontSize: 14, color: C.text, marginBottom: 6 }} />
+            style={{ height: 42, borderRadius: 10, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 12, fontFamily: F.r, fontSize: 14, color: C.text, marginBottom: 6 }} />
           {list.length === 0 && <Sub style={{ fontSize: 14, paddingVertical: 8 }}>{q ? 'Bulunamadı.' : 'Henüz paketi olan danışan yok. Yukarıdan ara ve paket ekle.'}</Sub>}
           {list.map((p) => {
             const act = states.filter((x) => x.p.athlete_id === p.id && !x.s.done)[0];

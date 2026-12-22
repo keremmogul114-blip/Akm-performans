@@ -56,7 +56,7 @@ export function BodySelfUpload({ athleteId, onSaved }: { athleteId: string; onSa
               {r.problem ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{r.problem}</Text> : null}
             </View>
           ))}
-          <Btn title={busy ? 'Kaydediliyor…' : 'Kaydet'} kind="emerald" onPress={save} disabled={busy || !ok.length} />
+          <Btn title={busy ? 'Kaydediliyor…' : 'Kaydet'} onPress={save} disabled={busy || !ok.length} />
         </View>
       )}
       {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.s, fontSize: 14, color: msg.ok ? C.greenDark : C.bad }}>{msg.t}</Text> : null}

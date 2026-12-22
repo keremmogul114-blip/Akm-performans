@@ -8,7 +8,7 @@ export function ExosRegenCard({ stressor, title = 'Toparlanma önerisi' }: { str
   const r = regenOf(stressor);
   if (!r) return null;
   return (
-    <View accessibilityLabel={`${title}: ${r.tr} stresör`} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12, gap: 6, backgroundColor: C.greenLight }}>
+    <View accessibilityLabel={`${title}: ${r.tr} stresör`} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12, gap: 6, backgroundColor: C.greenLight }}>
       <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{title} · {r.tr} ({r.k})</Text>
       <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text2 }}>Stresör: {r.stressor}</Text>
       <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text2 }}>Hedef (Outcome): {r.outcome}</Text>

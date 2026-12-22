@@ -21,7 +21,7 @@ export function PackageView({ athleteId }: { athleteId: string }) {
         <Card><H2>Aktif paket yok</H2><Sub style={{ fontSize: 14 }}>{pk.length ? `Son paket (${pk[0].p.name}) bitti. ` : ''}Bireysel antrenman paketi için antrenörle görüşebilirsiniz.</Sub></Card>
       ) : (
         <Card style={{ backgroundColor: C.black }}>
-          <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.emerald }}>AKTİF PAKET</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Aktif paket</Text>
           <Text style={{ fontFamily: F.h, fontSize: 20, color: C.white }}>{act.p.name}</Text>
           {act.s.left != null && <Text style={{ fontFamily: F.hBlack, fontSize: 40, color: C.emerald }}>{act.s.left}<Text style={{ fontFamily: F.s, fontSize: 15, color: C.onDark }}> seans kaldı</Text></Text>}
           {act.p.sessions_total != null && (

@@ -54,7 +54,7 @@ function Body({ h, onClose, onReviewed }: { h: Health; onClose: () => void; onRe
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
       <View style={{ flexGrow: 1, flexBasis: 300, gap: 10 }}>
       {h.injuries.map((i) => (
-        <View key={i.id} style={{ backgroundColor: C.urgentBg, borderRadius: 12, padding: 12, gap: 4 }}>
+        <View key={i.id} style={{ backgroundColor: C.urgentBg, borderRadius: 10, padding: 12, gap: 4 }}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text, flexShrink: 1 }}>{injuryTitle(i)}</Text>
             <Pill text={STATUS[i.status].l} tone={STATUS[i.status].tone} />
@@ -64,7 +64,7 @@ function Body({ h, onClose, onReviewed }: { h: Health; onClose: () => void; onRe
         </View>
       ))}
       {h.club.map((c) => (
-        <View key={c.id} style={{ backgroundColor: C.urgentBg, borderRadius: 12, padding: 12, gap: 4 }}>
+        <View key={c.id} style={{ backgroundColor: C.urgentBg, borderRadius: 10, padding: 12, gap: 4 }}>
           <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Kulüp raporunda ağrı · {trDate(c.day)}</Text>
           <Text style={{ fontFamily: F.r, fontSize: 15, color: C.text }}>{c.note || 'Not yazılmamış.'}</Text>
         </View>

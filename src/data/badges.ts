@@ -1,4 +1,5 @@
 // Kişisel rekorlar ve rozetler. Hepsi sporcunun kendi kayıtlarından hesaplanır (ayrı tablo yok).
+import type { IconName } from '@/components/Icon';
 import { useEffect, useState } from 'react';
 
 import { testByKey } from '@/data/tests';
@@ -6,7 +7,7 @@ import { addDays, today } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 
 export type PR = { key: string; name: string; unit: string; dp: number; best: number; on: string; prev: number | null; isNew: boolean; count: number };
-export type Badge = { k: string; icon: string; t: string; d: string; got: boolean; now: number; goal: number };
+export type Badge = { k: string; icon: IconName; t: string; d: string; got: boolean; now: number; goal: number };
 
 type T = { test_key: string; value: number; tested_on: string };
 
@@ -56,21 +57,21 @@ export function useAchievements(athleteId: string | undefined) {
       const prs = personalRecords((t.data ?? []) as T[]);
       const improved = prs.filter((p) => p.prev != null).length;
       const fitWeeks = new Set(((f.data ?? []) as { plan_id: number; week: number }[]).map((x) => `${x.plan_id}:${x.week}`)).size;
-      const B = (k: string, icon: string, tt: string, d: string, now: number, goal: number): Badge => ({ k, icon, t: tt, d, now: Math.min(now, goal), goal, got: now >= goal });
+      const B = (k: string, icon: IconName, tt: string, d: string, now: number, goal: number): Badge => ({ k, icon, t: tt, d, now: Math.min(now, goal), goal, got: now >= goal });
       setSt({
         prs, streak: s,
         badges: [
-          B('ilk', '🌱', 'İlk adım', 'İlk günlük durumunu gir', days.length, 1),
-          B('seri7', '🔥', '7 gün seri', '7 gün üst üste günlük durum', best, 7),
-          B('seri30', '⚡', '30 gün seri', '30 gün üst üste günlük durum', best, 30),
-          B('form20', '📋', 'Düzenli kayıt', '20 kulüp antrenmanı / maç formu', c.count ?? 0, 20),
-          B('prog10', '✅', 'Program bitirici', '10 programı tamamla', pc.count ?? 0, 10),
-          B('rekor1', '🏅', 'İlk rekor', 'Bir testte kendi rekorunu kır', improved, 1),
-          B('rekor5', '🏆', 'Rekortmen', '5 farklı testte rekor kır', improved, 5),
-          B('test', '📈', 'Ölçülen sporcu', '10 farklı testte sonucun olsun', prs.length, 10),
-          B('fit4', '🏋️', 'Salon alışkanlığı', '4 hafta fitness kaydı', fitWeeks, 4),
-          B('fit12', '💪', 'Salon disiplini', '12 hafta fitness kaydı', fitWeeks, 12),
-          B('donus', '🦾', 'Güçlü dönüş', 'Bir sakatlıktan sahaya dön', (inj.data ?? []).length, 1),
+          B('ilk', 'flag', 'İlk adım', 'İlk günlük durumunu gir', days.length, 1),
+          B('seri7', 'flame', '7 gün seri', '7 gün üst üste günlük durum', best, 7),
+          B('seri30', 'bolt', '30 gün seri', '30 gün üst üste günlük durum', best, 30),
+          B('form20', 'file', 'Düzenli kayıt', '20 kulüp antrenmanı / maç formu', c.count ?? 0, 20),
+          B('prog10', 'check', 'Program bitirici', '10 programı tamamla', pc.count ?? 0, 10),
+          B('rekor1', 'medal', 'İlk rekor', 'Bir testte kendi rekorunu kır', improved, 1),
+          B('rekor5', 'trophy', 'Rekortmen', '5 farklı testte rekor kır', improved, 5),
+          B('test', 'chart', 'Ölçülen sporcu', '10 farklı testte sonucun olsun', prs.length, 10),
+          B('fit4', 'dumbbell', 'Salon alışkanlığı', '4 hafta fitness kaydı', fitWeeks, 4),
+          B('fit12', 'repeat', 'Salon disiplini', '12 hafta fitness kaydı', fitWeeks, 12),
+          B('donus', 'pulse', 'Güçlü dönüş', 'Bir sakatlıktan sahaya dön', (inj.data ?? []).length, 1),
         ],
       });
     })();

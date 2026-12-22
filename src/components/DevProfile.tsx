@@ -53,7 +53,7 @@ function useDevProfile(athleteId: string) {
 }
 
 const Tips = ({ title, tips }: { title: string; tips: string[] }) => (
-  <View style={{ backgroundColor: C.greenLight, borderRadius: 12, padding: 12, gap: 4 }}>
+  <View style={{ backgroundColor: C.greenLight, borderRadius: 10, padding: 12, gap: 4 }}>
     <Text style={{ fontFamily: F.b, fontSize: 13, color: C.greenDark }}>{title}</Text>
     {tips.map((t) => <Text key={t} style={{ fontFamily: F.r, fontSize: 13, lineHeight: 18, color: C.greenDark }}>• {t}</Text>)}
   </View>
@@ -83,7 +83,7 @@ export function DevProfileForm({ athleteId }: { athleteId: string }) {
     <>
       {row?.coach_note ? (
         <Card style={{ backgroundColor: C.black }}>
-          <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.5, color: C.emerald }}>ANTRENÖR YORUMU</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Antrenör yorumu</Text>
           <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 22, color: C.white }}>{row.coach_note}</Text>
         </Card>
       ) : null}
@@ -134,7 +134,7 @@ export function DevProfileView({ athleteId, coach }: { athleteId: string; coach?
         if (!items.length) return null;
         return (
           <View key={s.k} style={{ gap: 6, borderTopWidth: 1, borderColor: C.border3, paddingTop: 10 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 13, color: s.k === 'zayif' ? C.warn : C.greenDark }}>{s.title.replace(/^\d\. /, '').toLocaleUpperCase('tr')}</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 13, color: s.k === 'zayif' ? C.warn : C.greenDark }}>{s.title.replace(/^\d\. /, '')}</Text>
             {items.map((f) => (
               <Text key={f.k} style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: C.text }}>
                 <Text style={{ fontFamily: F.b }}>{f.l}: </Text>{d[s.k][f.k]}

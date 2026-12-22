@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-nativ
 
 import { Avatar } from '@/components/Avatar';
 import { Bubbles, Compose } from '@/components/Chat';
+import { Icon } from '@/components/Icon';
 import { Card, Chip, H2, Row, Screen, Sub, useWide } from '@/components/ui';
 import { ANNOUNCE_GROUPS, timeLabel, useMessages } from '@/data/messages';
 import { useStore } from '@/data/store';
@@ -65,15 +66,15 @@ export default function MesajlarAntrenor() {
   const listView = (
     <Card style={{ gap: 0, paddingVertical: 6, flex: wide ? 1 : undefined, maxWidth: wide ? 360 : undefined }}>
       <Pressable accessibilityRole="button" onPress={() => setSel('duyuru')} style={{ paddingVertical: 12, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.black, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 18 }}>📣</Text></View>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.greenLight, alignItems: 'center', justifyContent: 'center' }}><Icon name="horn" size={20} color={C.greenDark} /></View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Duyuru gönder</Text>
           <Sub>Gruba ya da herkese · {announcements.length} duyuru</Sub>
         </View>
       </Pressable>
       <View style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8 }}>
-        <TextInput value={q} onChangeText={setQ} placeholder="Sporcu ara…" placeholderTextColor={C.text4} accessibilityLabel="Sporcu ara"
-          style={{ height: 42, borderRadius: 12, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 12, fontFamily: F.r, fontSize: 14, color: C.text }} />
+        <TextInput value={q} onChangeText={setQ} placeholder="Sporcu ara" placeholderTextColor={C.text4} accessibilityLabel="Sporcu ara"
+          style={{ height: 42, borderRadius: 10, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 12, fontFamily: F.r, fontSize: 14, color: C.text }} />
       </View>
       {rows.map(({ p, last, unread }) => (
         <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`${p.name} ile mesajlar${unread ? `, ${unread} okunmamış` : ''}`} onPress={() => setSel(p.id)}
@@ -84,10 +85,10 @@ export default function MesajlarAntrenor() {
             <Text style={{ fontFamily: unread ? F.b : F.r, fontSize: 13, color: unread ? C.text : C.text3 }} numberOfLines={1}>{last ? last.body : 'Mesaj yok'}</Text>
           </View>
           {unread ? <View style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ fontFamily: F.b, fontSize: 12, color: C.white }}>{unread}</Text></View>
-            : last ? <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>{timeLabel(last.created_at)}</Text> : null}
+            : last ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>{timeLabel(last.created_at)}</Text> : null}
         </Pressable>
       ))}
-      {vel.length ? <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.6, color: C.text3, paddingTop: 14, paddingBottom: 4 }}>VELİLER</Text> : null}
+      {vel.length ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3, paddingTop: 14, paddingBottom: 4 }}>Veliler</Text> : null}
       {vel.map((v) => {
         const msgs = list.filter((x) => x.parent_id === v.parent && x.athlete_id === v.athlete);
         const last = msgs[msgs.length - 1];
@@ -101,7 +102,7 @@ export default function MesajlarAntrenor() {
               <Text style={{ fontFamily: unread ? F.b : F.r, fontSize: 13, color: unread ? C.text : C.text3 }} numberOfLines={1}>{last ? last.body : 'Mesaj yok'}</Text>
             </View>
             {unread ? <View style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ fontFamily: F.b, fontSize: 12, color: C.white }}>{unread}</Text></View>
-              : last ? <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>{timeLabel(last.created_at)}</Text> : null}
+              : last ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>{timeLabel(last.created_at)}</Text> : null}
           </Pressable>
         );
       })}

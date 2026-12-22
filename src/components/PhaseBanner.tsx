@@ -13,7 +13,7 @@ export function PhaseBanner({ list }: { list: Phase[] | null }) {
   const k = p ? KINDS[p.kind] : null;
   return (
     <Pressable accessibilityRole="link" onPress={() => router.push('/sezon')}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: C.border2, backgroundColor: C.white }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: C.border2, backgroundColor: C.white }}>
       <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: k?.c ?? C.border }} />
       <View style={{ flex: 1 }}>
         {p ? (

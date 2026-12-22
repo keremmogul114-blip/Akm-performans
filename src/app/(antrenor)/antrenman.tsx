@@ -112,7 +112,7 @@ export default function Antrenman() {
   return (
     <Screen title="Antrenman" sub="Önce sporcuların durumu, sonra antrenman · gün, hafta, ay, yıl" maxWidth={1000}>
       <GroupPicker value={group} onChange={setGroup} people={people} />
-      <Btn title="+ Antrenman programı oluştur (salon)" kind="emerald" onPress={() => router.push('/program-olustur')} />
+      <Btn title="+ Antrenman programı oluştur (salon)" onPress={() => router.push('/program-olustur')} />
       <Segmented items={[{ k: 'gun', l: 'Gün' }, { k: 'hafta', l: 'Hafta' }, { k: 'ay', l: 'Ay' }, { k: 'yil', l: 'Yıl' }]} value={tab} onChange={(k) => setTab(k as Tab)} />
       {tab !== 'yil' && <PhaseBanner list={phases} />}
       {demo ? <Card><Sub style={{ fontSize: 14 }}>Antrenör hesabınla giriş yap.</Sub></Card>
@@ -201,14 +201,14 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
                 </View>
                 {score != null && <View style={{ minWidth: 44, paddingVertical: 6, borderRadius: 10, backgroundColor: C.bg, alignItems: 'center' }}>
                   <Text style={{ fontFamily: F.h, fontSize: 17, color: wTone(score) }}>{score}</Text>
-                  <Text style={{ fontFamily: F.r, fontSize: 10, color: C.text4 }}>/25</Text>
+                  <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>/25</Text>
                 </View>}
               </Pressable>
             ))}
             {missing.length > 0 && day === today() && me && (
               <Row style={{ flexWrap: 'wrap', borderTopWidth: 1, borderColor: C.border3, paddingTop: 10 }}>
                 <Btn title={`Girmeyenlere hatırlat (${missing.length})`} kind="ghost" disabled={!!remind} style={{ minHeight: 40 }} onPress={async () => {
-                  const e = await sendReminders(me, missing.map((x) => x.a.id), 'Bugünkü günlük durumunu henüz girmedin. 30 saniye sürüyor 💪');
+                  const e = await sendReminders(me, missing.map((x) => x.a.id), 'Bugünkü günlük durumunu henüz girmedin. 30 saniye sürüyor');
                   setRemind(e ? 'Gönderilemedi.' : 'Hatırlatma gönderildi.');
                 }} />
                 {remind ? <Sub>{remind}</Sub> : null}
@@ -248,7 +248,7 @@ function CoachProgram({ p, day, s, onEdit }: { p: Program; day: string; s: NonNu
     <Card>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View style={{ flex: 1, gap: 2 }}>
-          {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.green }}>{p.focus.toLocaleUpperCase('tr-TR')}</Text> : null}
+          {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{p.focus}</Text> : null}
           <H2 style={{ fontSize: 18 }}>{p.title}</H2>
           <Sub>{[!p.day && p.md_label ? `${p.md_label} programı (her hafta)` : null, p.place, `${p.items.length} hareket`, p.target_rpe ? `hedef RPE ${p.target_rpe}` : null].filter(Boolean).join(' · ')}</Sub>
         </View>
@@ -263,7 +263,7 @@ function CoachProgram({ p, day, s, onEdit }: { p: Program; day: string; s: NonNu
         ))}
         {!open && p.items.length > 6 ? <Sub>+{p.items.length - 6} hareket</Sub> : null}
       </View>
-      <Pressable accessibilityRole="button" onPress={() => setOpen(!open)} style={{ backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 6 }}>
+      <Pressable accessibilityRole="button" onPress={() => setOpen(!open)} style={{ backgroundColor: C.bg, borderRadius: 10, padding: 10, gap: 6 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text2 }}>Tamamlayan: {comp.length} / {targets.length}{who.length ? ` · sonuç giren ${new Set(done.filter((d) => d.result).map((d) => d.athlete_id)).size}` : ''}</Text>
           <Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>{open ? 'Gizle' : 'Sonuçlar'}</Text>
@@ -408,15 +408,15 @@ function MonthTab({ group, day, goDay }: { group: string; day: string; goDay: (k
                       style={{ flex: 1, margin: 2, minHeight: 52, borderRadius: 8, borderTopWidth: 4, borderTopColor: p ? KINDS[p.kind].c : 'transparent',
                         backgroundColor: isM ? C.black : k === today() ? C.greenLight : inM ? C.bg : 'transparent', alignItems: 'center', paddingTop: 4, gap: 2, opacity: inM ? 1 : 0.4 }}>
                       <Text style={{ fontFamily: F.b, fontSize: 13, color: isM ? C.white : C.text }}>{dateOf(k).getDate()}</Text>
-                      {isM ? <Text style={{ fontFamily: F.b, fontSize: 9, color: C.emerald }}>MAÇ</Text>
-                        : data.own.some((x) => x.match_date === k) ? <Text style={{ fontFamily: F.b, fontSize: 9, color: C.bad }}>{data.own.filter((x) => x.match_date === k).length} maç</Text>
+                      {isM ? <Text style={{ fontFamily: F.b, fontSize: 11, color: C.emerald }}>Maç</Text>
+                        : data.own.some((x) => x.match_date === k) ? <Text style={{ fontFamily: F.b, fontSize: 11, color: C.bad }}>{data.own.filter((x) => x.match_date === k).length} maç</Text>
                         : hasProg(k) ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.green }} /> : null}
                     </Pressable>
                   );
                 })}
                 <View style={{ width: 64, justifyContent: 'center', alignItems: 'flex-end' }}>
                   <Text style={{ fontFamily: F.b, fontSize: 12, color: tgt && per > tgt * 1.15 ? C.bad : C.text }}>{per ? fmt(per) : '—'}</Text>
-                  {tgt ? <Text style={{ fontFamily: F.r, fontSize: 10, color: C.text4 }}>hedef {fmt(tgt)}</Text> : null}
+                  {tgt ? <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>hedef {fmt(tgt)}</Text> : null}
                 </View>
               </View>
             );

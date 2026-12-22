@@ -53,7 +53,7 @@ export function SlotBooking({ athleteId, upcoming, onChange }: { athleteId: stri
               <Pressable key={s.id} accessibilityRole="button" aria-selected={pick === s.id} onPress={() => setPick(s.id)}
                 style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1.5, borderColor: pick === s.id ? C.green : C.border2, backgroundColor: pick === s.id ? C.greenLight : C.white }}>
                 <Text style={{ fontFamily: F.h, fontSize: 16, color: C.text }}>{apptTime(s.starts_at)}</Text>
-                <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{s.minutes} dk</Text>
+                <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{s.minutes} dk</Text>
               </Pressable>
             ))}
           </View>

@@ -52,8 +52,7 @@ export function Screen({ title, sub, right, back, children, maxWidth = 720, dark
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{
-      backgroundColor: C.white, borderRadius: 18, padding: 16, gap: 12,
-      shadowColor: '#111413', shadowOpacity: 0.06, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1,
+      backgroundColor: C.white, borderRadius: 14, padding: 16, gap: 12, borderWidth: 1, borderColor: C.border2,
     }, style]}>
       {children}
     </View>
@@ -69,7 +68,7 @@ export function Sub({ children, style }: { children: ReactNode; style?: StylePro
 }
 
 export function Label({ children }: { children: ReactNode }) {
-  return <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3, letterSpacing: 0.5 }}>{children}</Text>;
+  return <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>{children}</Text>;
 }
 
 export function Btn({ title, onPress, kind = 'primary', disabled, icon, style, label }: {
@@ -84,7 +83,7 @@ export function Btn({ title, onPress, kind = 'primary', disabled, icon, style, l
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [{
-        minHeight: 50, borderRadius: 14, paddingHorizontal: 18, backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
+        minHeight: 48, borderRadius: 10, paddingHorizontal: 18, backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
         borderWidth: kind === 'ghost' ? 1 : 0, borderColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
       }, style]}>
       {icon}
@@ -136,11 +135,11 @@ export function Choice({ label, sub, on, onPress, tone = 'green', style, a11y }:
       accessibilityLabel={a11y}
       onPress={onPress}
       style={[{
-        minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: on ? active : C.border, backgroundColor: on ? active : C.white,
+        minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: on ? active : C.border, backgroundColor: on ? active : C.white,
         alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 6,
       }, style]}>
       <Text style={{ fontFamily: F.b, fontSize: 15, color: on ? fg : C.text2 }}>{label}</Text>
-      {sub ? <Text style={{ fontFamily: F.m, fontSize: 11, color: on ? fg : C.text3, opacity: 0.9 }}>{sub}</Text> : null}
+      {sub ? <Text style={{ fontFamily: F.m, fontSize: 12, color: on ? fg : C.text3, opacity: 0.9 }}>{sub}</Text> : null}
     </Pressable>
   );
 }
@@ -165,7 +164,7 @@ export function Chip({ text, on, onPress }: { text: string; on: boolean; onPress
       aria-selected={on}
       {...({ 'aria-pressed': !!on } as object)}
       onPress={onPress}
-      style={{ minHeight: 44, maxWidth: '100%', paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white, justifyContent: 'center' }}>
+      style={{ minHeight: 44, maxWidth: '100%', paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.green : C.white, justifyContent: 'center' }}>
       <Text style={{ fontFamily: F.s, fontSize: 14, color: on ? C.white : C.text2 }}>{text}</Text>
     </Pressable>
   );
@@ -180,7 +179,7 @@ export function Field(props: TextInputProps & { label?: string; boxStyle?: Style
         placeholderTextColor={C.text4}
         accessibilityLabel={label}
         {...rest}
-        style={[{ minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14, fontFamily: F.s, fontSize: 16, color: C.text }, style]}
+        style={[{ minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14, fontFamily: F.s, fontSize: 16, color: C.text }, style]}
       />
     </View>
   );
@@ -216,14 +215,14 @@ export function SubTabs({ items }: { items: { label: string; href: string }[] })
 // Seçenekleri tek satırda, eşit genişlikte gösteren seçici (az sayıda seçenek için)
 export function Segmented<T extends string>({ items, value, onChange }: { items: { k: T; l: string; n?: number }[]; value: T; onChange: (k: T) => void }) {
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.border2, borderRadius: 12, padding: 3, gap: 3, alignSelf: 'stretch' }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.border2, borderRadius: 10, padding: 4, gap: 4, alignSelf: 'stretch' }}>
       {items.map((it) => {
         const on = it.k === value;
         return (
           <Pressable key={it.k} accessibilityRole="tab" aria-selected={on} onPress={() => onChange(it.k)}
-            style={{ flex: 1, minHeight: 44, paddingHorizontal: 2, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent',
+            style={{ flex: 1, minHeight: 44, paddingHorizontal: 2, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent',
               shadowColor: '#000', shadowOpacity: on ? 0.08 : 0, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }}>
-            <Text numberOfLines={2} style={{ textAlign: 'center', fontFamily: on ? F.b : F.s, fontSize: 13.5, color: on ? C.text : C.text3 }}>
+            <Text numberOfLines={2} style={{ textAlign: 'center', fontFamily: on ? F.b : F.s, fontSize: 13, color: on ? C.text : C.text3 }}>
               {it.l}{it.n != null ? <Text style={{ fontFamily: F.s, color: on ? C.green : C.text4 }}>{` ${it.n}`}</Text> : null}
             </Text>
           </Pressable>

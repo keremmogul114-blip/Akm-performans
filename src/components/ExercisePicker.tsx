@@ -103,7 +103,7 @@ export function ExercisePicker({ target, dayName, items, max, onAdd, onRemove, o
               <Text style={{ width: 18, fontFamily: F.b, fontSize: 17, color: C.green }}>{added ? '✓' : '+'}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{x.en}</Text>
-                {info ? <Text style={{ fontFamily: F.r, fontSize: 12.5, lineHeight: 17, color: C.text3 }}>{info}</Text> : null}
+                {info ? <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 17, color: C.text3 }}>{info}</Text> : null}
               </View>
             </Pressable>
             {anim ? <Btn title={open ? 'Kapat' : '▶ İzle'} label={`${x.en} animasyonunu ${open ? 'kapat' : 'izle'}`} kind="ghost" onPress={() => setWatch(open ? null : x.id)} style={{ minHeight: 48, paddingHorizontal: 12 }} /> : null}

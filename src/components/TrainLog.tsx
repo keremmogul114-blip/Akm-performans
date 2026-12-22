@@ -44,9 +44,9 @@ export function TrainLog({ athleteId, role, athletes, limit }: { athleteId: stri
         </Pressable>
       ))}
 
-      {upcoming.length > 0 && <Text style={{ fontFamily: F.b, fontSize: 13, letterSpacing: 0.6, color: C.text3 }}>PLANLANAN</Text>}
+      {upcoming.length > 0 && <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>Planlanan</Text>}
       {upcoming.map(card)}
-      <Text style={{ fontFamily: F.b, fontSize: 13, letterSpacing: 0.6, color: C.text3 }}>BUGÜN VE ÖNCESİ</Text>
+      <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>Bugün ve öncesi</Text>
       {shown.length === 0 && <Card><Sub style={{ fontSize: 14 }}>Bu aralıkta seans yok.</Sub></Card>}
       {shown.map(card)}
       {!limit && (
@@ -95,13 +95,13 @@ function NewSession({ role, types, templates, athleteId, onCreated, onClose, onD
 
   const chip = (on: boolean, label: string, press: () => void, key: string) => (
     <Pressable key={key} onPress={press} accessibilityRole="button" aria-selected={on}
-      style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: on ? D.green : D.row, borderWidth: 1, borderColor: on ? D.green : D.line }}>
+      style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: on ? D.green : D.row, borderWidth: 1, borderColor: on ? D.green : D.line }}>
       <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.black : D.text }}>{label}</Text>
     </Pressable>
   );
 
   return (
-    <View style={{ backgroundColor: C.black, borderRadius: 18, padding: 16, gap: 12 }}>
+    <View style={{ backgroundColor: C.black, borderRadius: 14, padding: 16, gap: 12 }}>
       <Text style={{ fontFamily: F.h, fontSize: 18, color: D.text }}>{coach ? 'Yeni seans planla' : 'Kendi seansın'}</Text>
       {coach && templates.length > 0 && (
         <View style={{ gap: 6 }}>
@@ -112,7 +112,7 @@ function NewSession({ role, types, templates, athleteId, onCreated, onClose, onD
           </View>
           {tp && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Text style={{ flex: 1, fontFamily: F.r, fontSize: 12.5, color: D.mute }}>{tp.blocks.map((b) => `${b.name} • ${b.sets.length} sets`).join('  ·  ')}</Text>
+              <Text style={{ flex: 1, fontFamily: F.r, fontSize: 13, color: D.mute }}>{tp.blocks.map((b) => `${b.name} • ${b.sets.length} sets`).join('  ·  ')}</Text>
               <Pressable onPress={() => { onDeleteTemplate(tp.id); setTplId(null); }}><Text style={{ fontFamily: F.b, fontSize: 12, color: D.bad }}>Şablonu sil</Text></Pressable>
             </View>
           )}

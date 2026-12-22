@@ -51,7 +51,7 @@ export function OfflineBar({ top = 0 }: { top?: number }) {
 function Badge({ top, bg, fg, text, action, onPress }: { top: number; bg: string; fg: string; text: string; action?: string; onPress?: () => void }) {
   return (
     <View style={{ paddingTop: 6 + top, paddingHorizontal: 12, alignItems: 'flex-end', backgroundColor: C.bg }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, backgroundColor: bg, paddingHorizontal: 12, minHeight: 32 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, backgroundColor: bg, paddingHorizontal: 12, minHeight: 32 }}>
         <Text accessibilityLiveRegion="polite" style={{ flexShrink: 1, fontFamily: F.b, fontSize: 12, color: fg }}>{text}</Text>
         {action ? <Pressable onPress={onPress} accessibilityRole="button" hitSlop={10}><Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{action}</Text></Pressable> : null}
       </View>

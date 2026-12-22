@@ -29,11 +29,11 @@ export async function drawCard(gains: Gain[], opts: { name?: string; group?: str
   // Logo ya da yazı
   const logo = opts.logo ? await loadImg(opts.logo) : null;
   if (logo) { const h = 110, w = (logo.width / logo.height) * h; g.drawImage(logo, 72, 64, w, h); }
-  else { g.fillStyle = '#FFFFFF'; g.font = '900 44px Montserrat_900Black, sans-serif'; g.fillText('AKM', 72, 130); }
+  else { g.fillStyle = '#FFFFFF'; g.font = '600 44px Montserrat_600SemiBold, sans-serif'; g.fillText('AKM', 72, 130); }
 
-  g.fillStyle = '#00B078'; g.font = '700 30px Inter_700Bold, sans-serif';
+  g.fillStyle = '#00B078'; g.font = '600 30px Inter_600SemiBold, sans-serif';
   g.fillText('GELİŞİM KARTI', 72, 250);
-  g.fillStyle = '#FFFFFF'; g.font = '900 76px Montserrat_900Black, sans-serif';
+  g.fillStyle = '#FFFFFF'; g.font = '600 76px Montserrat_600SemiBold, sans-serif';
   g.fillText(opts.name ? opts.name.toLocaleUpperCase('tr') : 'GELİŞİMİM', 72, 340);
   const from = gains.reduce((m, x) => (x.firstOn < m ? x.firstOn : m), gains[0].firstOn);
   const to = gains.reduce((m, x) => (x.lastOn > m ? x.lastOn : m), gains[0].lastOn);
@@ -46,12 +46,12 @@ export async function drawCard(gains: Gain[], opts: { name?: string; group?: str
     const y = top + i * rowH;
     g.fillStyle = 'rgba(255,255,255,0.06)';
     roundRect(g, 60, y, W - 120, rowH - 22, 28); g.fill();
-    g.fillStyle = '#FFFFFF'; g.font = '700 36px Inter_700Bold, sans-serif';
+    g.fillStyle = '#FFFFFF'; g.font = '600 36px Inter_600SemiBold, sans-serif';
     g.fillText(x.name, 100, y + 62);
     g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = '500 32px Inter_500Medium, sans-serif';
     g.fillText(`${num(x.first, x.dp)} → ${num(x.last, x.dp)} ${x.unit}`, 100, y + 115);
     const up = x.pct >= 0;
-    g.fillStyle = up ? '#00B078' : '#E8A33D'; g.font = '900 64px Montserrat_900Black, sans-serif';
+    g.fillStyle = up ? '#00B078' : '#E8A33D'; g.font = '600 64px Montserrat_600SemiBold, sans-serif';
     g.textAlign = 'right';
     g.fillText(`${up ? '+' : ''}${num(x.pct, Math.abs(x.pct) < 10 ? 1 : 0)}%`, W - 100, y + 100);
     g.textAlign = 'left';

@@ -2,9 +2,10 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'home' | 'calendar' | 'chart' | 'pulse' | 'gps' | 'ball' | 'users' | 'table'
-  | 'upload' | 'back' | 'check' | 'logout' | 'sparkle' | 'file' | 'chevron' | 'bell' | 'user' | 'flag' | 'dumbbell' | 'plus' | 'trophy' | 'chat' | 'wallet' | 'heart';
+  | 'upload' | 'back' | 'check' | 'logout' | 'sparkle' | 'file' | 'chevron' | 'bell' | 'user' | 'flag' | 'dumbbell' | 'plus' | 'trophy' | 'chat' | 'wallet' | 'heart'
+  | 'pencil' | 'horn' | 'flame' | 'bolt' | 'medal' | 'repeat';
 
-export function Icon({ name, size = 22, color = '#111413', stroke = 2 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
+export function Icon({ name, size = 22, color = '#111413', stroke = 1.75 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
   const p = { fill: 'none', stroke: color, strokeWidth: stroke, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -31,6 +32,12 @@ export function Icon({ name, size = 22, color = '#111413', stroke = 2 }: { name:
       {name === 'user' && (<><Circle {...p} cx={12} cy={8} r={4} /><Path {...p} d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></>)}
       {name === 'flag' && <Path {...p} d="M5 21V4M5 4h11l-2 4 2 4H5" />}
       {name === 'heart' && <Path {...p} d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9Z" />}
+      {name === 'pencil' && <Path {...p} d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />}
+      {name === 'horn' && <Path {...p} d="M3 11v3l14 4V6L3 10v1ZM7 15.2V18a2 2 0 0 0 4 0v-1.7M20.5 10v4" />}
+      {name === 'flame' && <Path {...p} d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5.3 1.6 1 2.4 2 3C11 9 10.5 6 12 3Z" />}
+      {name === 'bolt' && <Path {...p} d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z" />}
+      {name === 'medal' && (<><Circle {...p} cx={12} cy={15} r={6} /><Path {...p} d="M8.5 10 5 3h5l2 4 2-4h5l-3.5 7M12 13v4" /></>)}
+      {name === 'repeat' && <Path {...p} d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />}
       {name === 'bell' && <Path {...p} d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />}
     </Svg>
   );

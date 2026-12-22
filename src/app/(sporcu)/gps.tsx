@@ -20,7 +20,7 @@ const ZN = (v: number) => [
 
 function Kpi({ l, v, u }: { l: string; v: string; u?: string }) {
   return (
-    <View style={{ flexBasis: '31%', flexGrow: 1, padding: 10, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', gap: 2 }}>
+    <View style={{ flexBasis: '31%', flexGrow: 1, padding: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', gap: 2 }}>
       <Text style={{ fontFamily: F.s, fontSize: 11, color: C.onDark }}>{l}</Text>
       <Text style={{ fontFamily: F.h, fontSize: 17, color: C.white }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 11, color: C.onDark }}> {u}</Text> : null}</Text>
     </View>
@@ -95,7 +95,7 @@ function DemoGps() {
           const on = k === i;
           return (
             <Pressable key={x.id} accessibilityRole="button" aria-selected={on} onPress={() => setI(k)}
-              style={{ flex: 1, maxWidth: 140, minHeight: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white }}>
+              style={{ flex: 1, maxWidth: 140, minHeight: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white }}>
               <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.text2 }}>{x.day}</Text>
               <Text style={{ fontFamily: F.m, fontSize: 11, color: on ? C.white : C.text3 }}>{x.md}</Text>
             </Pressable>
@@ -108,7 +108,7 @@ function DemoGps() {
           <View style={{ position: 'absolute', right: 18, top: 0, width: 14, height: 48, borderBottomLeftRadius: 7, borderBottomRightRadius: 7, backgroundColor: C.emerald }} />
           <View style={{ position: 'absolute', right: 40, top: 0, width: 14, height: 30, borderBottomLeftRadius: 7, borderBottomRightRadius: 7, backgroundColor: C.emerald }} />
           <View>
-            <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.emerald }}>{s.kind}</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>{s.kind}</Text>
             <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>{s.long}</Text>
           </View>
           <Row style={{ alignItems: 'baseline', gap: 6 }}>
@@ -187,7 +187,7 @@ function DemoGps() {
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 150 }} accessible accessibilityLabel="Haftalık günlük mesafe grafiği">
             {GPS_WEEK.map((w) => (
               <View key={w.d} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4, height: '100%' }}>
-                <Text style={{ fontFamily: F.b, fontSize: 10, color: C.text2 }}>{w.off ? 'İzin' : `${w.plan ? '~' : ''}${dec(w.v / 1000)}k`}</Text>
+                <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text2 }}>{w.off ? 'İzin' : `${w.plan ? '~' : ''}${dec(w.v / 1000)}k`}</Text>
                 <View style={{
                   width: '100%', height: w.off ? 4 : Math.round((w.v / 10840) * 118), borderTopLeftRadius: 6, borderTopRightRadius: 6,
                   backgroundColor: w.off ? C.border2 : w.plan ? 'transparent' : w.match ? C.text : C.green,
@@ -199,14 +199,14 @@ function DemoGps() {
           <Row style={{ gap: 8 }}>
             {GPS_WEEK.map((w) => (
               <View key={w.d} style={{ flex: 1, alignItems: 'center' }}>
-                <Text style={{ fontFamily: F.b, fontSize: 10, color: C.text }}>{w.md}</Text>
-                <Text style={{ fontFamily: F.r, fontSize: 10, color: C.text3 }}>{w.d}</Text>
+                <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text }}>{w.md}</Text>
+                <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{w.d}</Text>
               </View>
             ))}
           </Row>
           <Row style={{ gap: 8 }}>
             {[['Mesafe', '27,4 km'], ['HSR', '1 880 m'], ['Sprint', '526 m']].map(([l, v]) => (
-              <View key={l} style={{ flex: 1, padding: 10, borderRadius: 12, backgroundColor: C.bg }}>
+              <View key={l} style={{ flex: 1, padding: 10, borderRadius: 10, backgroundColor: C.bg }}>
                 <Sub>{l}</Sub>
                 <Text style={{ fontFamily: F.h, fontSize: 15, color: C.text }}>{v}</Text>
               </View>
@@ -235,7 +235,7 @@ function DemoGps() {
             ))}
             <Sub>Siyah çizgi kanat oyuncularının ortalaması.</Sub>
           </Card>
-          <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 18, padding: 14, flexDirection: 'row', gap: 12 }}>
+          <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14, flexDirection: 'row', gap: 12 }}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontFamily: F.h, fontSize: 13, color: C.white }}>KM</Text>
             </View>

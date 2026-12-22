@@ -73,10 +73,10 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
                   onPress={() => go(it.href)}
                   style={({ pressed }) => ({
                     flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12, borderRadius: 10,
-                    backgroundColor: on ? C.emerald : pressed ? 'rgba(255,255,255,0.06)' : 'transparent',
+                    backgroundColor: on ? 'rgba(255,255,255,0.10)' : pressed ? 'rgba(255,255,255,0.06)' : 'transparent',
                   })}>
-                  <Icon name={it.icon} size={19} color={on ? C.black : C.onDark} />
-                  <Text style={{ fontFamily: on ? F.b : F.s, fontSize: 14, color: on ? C.black : C.white }}>{it.label}</Text>
+                  <Icon name={it.icon} size={20} color={on ? C.emerald : C.onDark} />
+                  <Text style={{ fontFamily: on ? F.b : F.s, fontSize: 14, color: on ? C.white : C.onDark }}>{it.label}</Text>
                 </Pressable>
               );
             })}

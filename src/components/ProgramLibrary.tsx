@@ -59,7 +59,7 @@ export function ProgramLibrary({ current, onLoad }: { current: LibContent; onLoa
       {open === 'yukle' && (list.length === 0
         ? <Sub>Henüz şablon yok. Bir programı yazıp "Şablon olarak kaydet"e bas; sonra her hafta tek dokunuşla yüklersin.</Sub>
         : list.map((t) => (
-          <Row key={t.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 10, backgroundColor: '#fff' }}>
+          <Row key={t.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 10, backgroundColor: '#fff' }}>
             <Pressable accessibilityRole="button" onPress={() => use(t)} style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{t.name}</Text>
               <Sub>{[t.focus, t.place, `${t.items?.length ?? 0} hareket`, t.target_rpe ? `RPE ${t.target_rpe}` : null].filter(Boolean).join(' · ')}</Sub>

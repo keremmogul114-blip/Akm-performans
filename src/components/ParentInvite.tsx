@@ -43,7 +43,7 @@ export function ParentInvite({ athleteId, coach }: { athleteId: string; coach?: 
         </Row>
       )) : <Sub>Henüz bağlı veli yok.</Sub>}
       {code ? (
-        <View style={{ backgroundColor: C.greenLight, borderRadius: 12, padding: 14, gap: 6 }}>
+        <View style={{ backgroundColor: C.greenLight, borderRadius: 10, padding: 14, gap: 6 }}>
           <Text style={{ fontFamily: F.hBlack, fontSize: 32, letterSpacing: 6, color: C.greenDark }} selectable>{code}</Text>
           <Sub style={{ fontSize: 13 }}>Veli, giriş ekranında "Veli kaydı oluştur"a dokunup bu kodu girer. 7 gün geçerli.</Sub>
           {Platform.OS === 'web' && <Btn title="Paylaş / kopyala" kind="ghost" onPress={share} />}

@@ -90,7 +90,7 @@ export default function Dongu() {
               lastSec = r.sec;
               return (
                 <View key={r.k}>
-                  {head && <Text style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: C.greenLight, fontFamily: F.b, fontSize: 11, letterSpacing: 0.6, color: C.greenDark }}>{r.sec}</Text>}
+                  {head && <Text style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: C.greenLight, fontFamily: F.b, fontSize: 11, color: C.greenDark }}>{r.sec}</Text>}
                   <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: C.border3, alignItems: 'center' }}>
                     <Text style={{ width: LW, paddingHorizontal: 12, fontFamily: F.s, fontSize: 13, color: C.text2 }}>{r.l}</Text>
                     {CYCLE_DAYS.map((d) => {

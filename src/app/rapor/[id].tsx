@@ -120,13 +120,13 @@ export default function Rapor() {
           <HelpButton />
         </View>
 
-        <View style={{ backgroundColor: C.white, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
+        <View style={{ backgroundColor: C.white, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
           {/* Başlık */}
           <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>ATLETİK PERFORMANS TEST VE ÖLÇÜM RAPORU</Text>
-              <Text style={{ fontFamily: F.b, fontSize: 11, letterSpacing: 1, color: C.emerald }}>BİRİSİ HER ZAMAN EN İYİSİ OLMUŞTUR !</Text>
+              <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>Atletik performans test ve ölçüm raporu</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 11, color: C.emerald }}>Birisi her zaman en iyisi olmuştur</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: 14, gap: 14, alignItems: 'center', borderBottomWidth: 3, borderColor: C.emerald }}>
@@ -199,7 +199,7 @@ export default function Rapor() {
               <View style={{ padding: 12, gap: 8 }}>
                 {ai ? ai.body.split('\n').filter((x) => x.trim()).map((x, i) => {
                   const head = /^[^-•].{0,30}:$/.test(x.trim());
-                  return <Text key={i} style={{ fontFamily: head ? F.b : F.r, fontSize: head ? 12 : 14, lineHeight: 20, letterSpacing: head ? 0.4 : 0, color: head ? C.greenDark : C.text, marginTop: head && i ? 4 : 0 }}>{head ? x.trim().toLocaleUpperCase('tr') : x}</Text>;
+                  return <Text key={i} style={{ fontFamily: head ? F.b : F.r, fontSize: head ? 12 : 14, lineHeight: 20, color: head ? C.greenDark : C.text, marginTop: head && i ? 4 : 0 }}>{head ? x.trim() : x}</Text>;
                 }) : <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text3 }}>Ölçümlerden yapay zekâ destekli yazılı yorum oluştur; sporcu da raporunda görür.</Text>}
                 {role === 'antrenor' && (
                   <View nativeID="noprint" style={{ gap: 6 }}>
@@ -221,7 +221,7 @@ export default function Rapor() {
             </Sec>
           ) : null}
 
-          <Text style={{ padding: 12, fontFamily: F.r, fontSize: 10, color: C.text4, textAlign: 'center' }}>
+          <Text style={{ padding: 12, fontFamily: F.r, fontSize: 11, color: C.text4, textAlign: 'center' }}>
             AKM Atletik Performans · Kerem 4 Performance · Körfez / Kocaeli
           </Text>
         </View>
@@ -233,7 +233,7 @@ export default function Rapor() {
 function Btn2({ t, onPress, ghost }: { t: string; onPress: () => void; ghost?: boolean }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress}
-      style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 12, justifyContent: 'center', backgroundColor: ghost ? C.white : C.green, borderWidth: ghost ? 1 : 0, borderColor: C.border }}>
+      style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 10, justifyContent: 'center', backgroundColor: ghost ? C.white : C.green, borderWidth: ghost ? 1 : 0, borderColor: C.border }}>
       <Text style={{ fontFamily: F.b, fontSize: 14, color: ghost ? C.text : C.white }}>{t}</Text>
     </Pressable>
   );
@@ -241,14 +241,14 @@ function Btn2({ t, onPress, ghost }: { t: string; onPress: () => void; ghost?: b
 
 const Info = ({ l, v, wide }: { l: string; v: string; wide?: boolean }) => (
   <View style={{ minWidth: wide ? 160 : 80 }}>
-    <Text style={{ fontFamily: F.b, fontSize: 10, letterSpacing: 0.6, color: C.text3 }}>{l}</Text>
+    <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text3 }}>{l}</Text>
     <Text style={{ fontFamily: F.h, fontSize: 15, color: C.text }}>{v}</Text>
   </View>
 );
 
 const Sec = ({ title, children }: { title: string; children: ReactNode }) => (
   <View>
-    <Text style={{ backgroundColor: C.green, color: C.white, fontFamily: F.b, fontSize: 12, letterSpacing: 0.6, paddingHorizontal: 12, paddingVertical: 7 }}>{title}</Text>
+    <Text style={{ backgroundColor: C.green, color: C.white, fontFamily: F.b, fontSize: 12, paddingHorizontal: 12, paddingVertical: 7 }}>{title}</Text>
     {children}
   </View>
 );
@@ -285,7 +285,7 @@ const Zones = ({ head, rows }: { head: string[]; rows: string[][] }) => (
 
 const Bullets = ({ t, items, color }: { t: string; items: string[]; color: string }) => (items.length ? (
   <View style={{ gap: 2 }}>
-    <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.4, color }}>{t.toLocaleUpperCase('tr')}</Text>
+    <Text style={{ fontFamily: F.b, fontSize: 12, color }}>{t}</Text>
     {items.map((x) => <Text key={x} style={{ fontFamily: F.r, fontSize: 13, lineHeight: 19, color: C.text }}>• {x}</Text>)}
   </View>
 ) : null);

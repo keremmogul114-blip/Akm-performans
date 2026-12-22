@@ -79,7 +79,7 @@ export default function ProgramOlustur() {
             <View style={{ gap: 6 }}>
               {list.length === 0 ? <Sub style={{ fontSize: 14 }}>Sporcu bulunamadı.</Sub> : list.map((p) => (
                 <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`${p.athlete_no != null ? p.athlete_no + ' numara ' : ''}${p.full_name} seç`} onPress={() => { setSel(p.id); setQ(''); }}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: C.border2, backgroundColor: pressed ? C.greenLight : C.white })}>
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: C.border2, backgroundColor: pressed ? C.greenLight : C.white })}>
                   <Text style={{ minWidth: 34, fontFamily: F.h, fontSize: 16, color: C.green, textAlign: 'center' }}>{p.athlete_no != null ? `#${p.athlete_no}` : '—'}</Text>
                   <Avatar path={p.avatar_path} name={p.full_name} size={34} />
                   <View style={{ flex: 1 }}>
@@ -154,7 +154,7 @@ function SahaPrograms({ ath }: { ath: Profile }) {
         <ProgramEditor key={edit.p?.id ?? 'yeni'} group={ath.team_group ?? 'Sporcu'} day={t} aths={[{ id: ath.id, athlete_no: ath.athlete_no, full_name: ath.full_name }]}
           program={edit.p} lockWho={ath.id} onDone={async (m) => { setEdit(null); setMsg(m); if (m) await load(); }} />
       ) : (
-        <Btn title="+ Yeni saha programı" kind="emerald" onPress={() => { setMsg(''); setEdit({ p: null }); }} />
+        <Btn title="+ Yeni saha programı" onPress={() => { setMsg(''); setEdit({ p: null }); }} />
       )}
       <Card>
         <H2>Yaklaşan saha programları</H2>

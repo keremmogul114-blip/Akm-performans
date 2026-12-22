@@ -43,7 +43,7 @@ export function BodyCompCard({ athleteId, coach, title = 'Vücut analizi (Tanita
           const col = d == null || d === 0 || dir === 0 ? C.text3 : d * dir > 0 ? C.greenDark : C.bad;
           return (
             <View key={f.k} accessible accessibilityLabel={`${f.l} ${showVal(v, f.dp)} ${f.u}${d != null ? `, önceki ölçüme göre ${d > 0 ? 'artı' : 'eksi'} ${showVal(Math.abs(d))}` : ''}`}
-              style={{ flexGrow: 1, flexBasis: 140, backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 2 }}>
+              style={{ flexGrow: 1, flexBasis: 140, backgroundColor: C.bg, borderRadius: 10, padding: 10, gap: 2 }}>
               <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}>{f.l}{f.u ? ` (${f.u})` : ''}</Text>
               <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{showVal(v, f.dp)}</Text>
               {d != null ? <Text style={{ fontFamily: F.b, fontSize: 12, color: col }}>{d > 0 ? '+' : d < 0 ? '−' : '±'}{showVal(Math.abs(d))} önceki ölçüme göre</Text> : null}
@@ -54,7 +54,7 @@ export function BodyCompCard({ athleteId, coach, title = 'Vücut analizi (Tanita
       {last.segments && Object.keys(last.segments).length ? <Segments s={last.segments} /> : null}
       {last.raw && EXTRA_KEYS.some((k) => last.raw?.[k]) ? (
         <View style={{ gap: 4 }}>
-          <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.6, color: C.text3 }}>EK DEĞERLER</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>Ek değerler</Text>
           {EXTRA_KEYS.filter((k) => last.raw?.[k]).map((k) => (
             <Row key={k} style={{ justifyContent: 'space-between' }}>
               <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text2 }}>{k}</Text>
@@ -76,7 +76,7 @@ function Segments({ s }: { s: Record<string, number> }) {
   const hasKg = Object.keys(s).some((k) => k.startsWith('yagkg_'));
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.6, color: C.text3 }}>BÖLGESEL</Text>
+      <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>Bölgesel</Text>
       <Row style={{ gap: 6 }}>
         <Text style={{ flex: 1.3, fontFamily: F.s, fontSize: 12, color: C.text3 }}></Text>
         <Text style={{ flex: 1, fontFamily: F.s, fontSize: 12, color: C.text3, textAlign: 'right' }}>Yağ %</Text>

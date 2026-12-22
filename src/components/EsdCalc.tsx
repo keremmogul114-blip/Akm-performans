@@ -35,7 +35,7 @@ export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
   const modNote = `${m.k} · Direnç: ${m.resL} · Tempo: ${m.paceL}`;
 
   return (
-    <View style={{ gap: 10, borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12 }}>
+    <View style={{ gap: 10, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
       <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>ESD hesaplayıcı</Text>
       <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Modalite</Text>
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>{MODALITIES.map((x) => <Chip key={x.k} text={x.k} on={mod === x.k} onPress={() => setMod(x.k)} />)}</Row>
@@ -79,7 +79,7 @@ export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
       <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>
         {t != null ? `Seans süresi: ${dur(t)} (${t} sn)` : 'Seans süresi: —'} · {d != null ? `Yoğunluk: ${pct(d)}` : 'Yoğunluk: —'}
       </Text>
-      {inv.length ? <Text accessibilityRole="alert" style={{ fontFamily: F.s, fontSize: 13, color: C.warn, backgroundColor: C.warnBg, borderRadius: 8, padding: 8 }}>⚠ {INVERSE_MSG}. {inv.join(' ')}</Text> : null}
+      {inv.length ? <Text accessibilityRole="alert" style={{ fontFamily: F.s, fontSize: 13, color: C.warn, backgroundColor: C.warnBg, borderRadius: 8, padding: 8 }}>{INVERSE_MSG}. {inv.join(' ')}</Text> : null}
       {isAlactic(wn) ? <AtpTimer /> : null}
       <AerobicBadge />
       <Btn title="Hesaplananı programa ekle" kind="ghost" disabled={t == null || d == null} onPress={() => t != null && d != null && onAdd({
@@ -94,7 +94,7 @@ export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
           <Row style={{ flexWrap: 'wrap', gap: 6 }}>
             {ESD_WEEK.map((x) => (
               <View key={x.d} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6, alignItems: 'center' }}>
-                <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{x.d}</Text>
+                <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{x.d}</Text>
                 <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text }}>{x.v}</Text>
               </View>
             ))}

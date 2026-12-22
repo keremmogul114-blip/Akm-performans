@@ -164,12 +164,12 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
   const chg = (a: number | null, b: number | null, dp = 0, unit = '') => (a == null || b == null ? null : `${a - b >= 0 ? '+' : '−'}${dec(Math.abs(a - b), dp)}${unit}`);
 
   return (
-    <View style={{ backgroundColor: C.white, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
+    <View style={{ backgroundColor: C.white, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
       <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>AYLIK GELİŞİM RAPORU</Text>
-          <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 1, color: C.emerald }}>{cur.label.toLocaleUpperCase('tr')}{partial ? ' · AY SÜRÜYOR' : ''}</Text>
+          <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>Aylık gelişim raporu</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>{cur.label}{partial ? ' · ay sürüyor' : ''}</Text>
         </View>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: 14, gap: 14, alignItems: 'center', borderBottomWidth: 3, borderColor: C.emerald }}>
@@ -262,13 +262,13 @@ const B = ({ t, onPress, ghost }: { t: string; onPress: () => void; ghost?: bool
 );
 const Info = ({ l, v, wide }: { l: string; v: string; wide?: boolean }) => (
   <View style={{ minWidth: wide ? 160 : 70 }}>
-    <Text style={{ fontFamily: F.b, fontSize: 10, letterSpacing: 0.6, color: C.text3 }}>{l}</Text>
+    <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text3 }}>{l}</Text>
     <Text style={{ fontFamily: F.h, fontSize: 15, color: C.text }}>{v}</Text>
   </View>
 );
 const Sec = ({ title, children }: { title: string; children: ReactNode }) => (
   <View>
-    <Text style={{ backgroundColor: C.green, color: C.white, fontFamily: F.b, fontSize: 12, letterSpacing: 0.6, paddingHorizontal: 12, paddingVertical: 7 }}>{title}</Text>
+    <Text style={{ backgroundColor: C.green, color: C.white, fontFamily: F.b, fontSize: 12, paddingHorizontal: 12, paddingVertical: 7 }}>{title}</Text>
     {children}
   </View>
 );
@@ -283,7 +283,7 @@ const Kpi = ({ l, v, u, s }: { l: string; v: string; u?: string; s?: string }) =
 const Empty = ({ t }: { t: string }) => <Text style={{ padding: 12, fontFamily: F.r, fontSize: 13, color: C.text3 }}>{t}</Text>;
 const Bul = ({ t, items, color }: { t: string; items: string[]; color: string }) => (items.length ? (
   <View style={{ gap: 2 }}>
-    <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.4, color }}>{t.toLocaleUpperCase('tr')}</Text>
+    <Text style={{ fontFamily: F.b, fontSize: 12, color }}>{t}</Text>
     {items.map((x) => <Text key={x} style={{ fontFamily: F.r, fontSize: 13, lineHeight: 19, color: C.text }}>• {x}</Text>)}
   </View>
 ) : null);

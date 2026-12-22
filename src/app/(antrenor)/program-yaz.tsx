@@ -81,13 +81,13 @@ export default function ProgramYaz() {
         <Card>
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View style={{ flex: 1, gap: 2 }}>
-              {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.green }}>{p.focus.toLocaleUpperCase('tr-TR')}</Text> : null}
+              {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{p.focus}</Text> : null}
               <H2 style={{ fontSize: 18 }}>{p.title}</H2>
               <Sub>{[!p.day && p.md_label ? `${p.md_label} programı` : null, p.place, `${p.items.length} hareket`, p.target_rpe ? `hedef RPE ${p.target_rpe}` : null].filter(Boolean).join(' · ')}</Sub>
             </View>
             <Pill text={p.athlete_id ? nameOf(p.athlete_id) : allOf(p.team_group)} tone={p.athlete_id ? 'run' : 'mute'} />
           </Row>
-          <View style={{ backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 4 }}>
+          <View style={{ backgroundColor: C.bg, borderRadius: 10, padding: 10, gap: 4 }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text2 }}>{week ? 'Bu hafta tamamlama' : 'Tamamlayan'}: {doneBy.length}{week ? '' : ` / ${targets.length}`}</Text>
             {doneBy.length > 0 && <Sub>{doneBy.map((c) => `${nameOf(c.athlete_id)}${week ? ` ${trDate(c.day).slice(0, 5)}` : ''}${c.rpe ? ` (${c.rpe})` : ''}`).join(' · ')}</Sub>}
           </View>

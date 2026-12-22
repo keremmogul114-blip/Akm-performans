@@ -175,7 +175,7 @@ export default function Sporcular() {
       )}
       {!demo && inbox.unread.length > 0 && (
         <Pressable accessibilityRole="link" onPress={() => router.push('/gelen-kutusu')}>
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderColor: C.greenLine }}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: C.border2 }}>
             <Icon name="chat" size={22} color={C.green} />
             <Text style={{ flex: 1, fontFamily: F.b, fontSize: 15, color: C.text }}>{inbox.unread.length} okunmamış mesaj</Text>
             <Icon name="chevron" size={18} color={C.text4} />
@@ -184,7 +184,7 @@ export default function Sporcular() {
       )}
       {!demo && <DeletionRequests />}
       {!demo && (pending.length > 0 || pMsg) && (
-        <Card style={{ borderWidth: 2, borderColor: C.greenLine }}>
+        <Card style={{ borderWidth: 1, borderColor: C.border2 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={{ fontFamily: F.h, fontSize: 17 }}>Onay bekleyen kayıtlar</Text>
             {pending.length > 0 && <Pill text={String(pending.length)} tone="solid" />}
@@ -221,7 +221,7 @@ export default function Sporcular() {
               <Sub style={{ fontSize: 13 }}>Bugün durum girmeyen ({missing.length}): {missing.slice(0, 8).map((x) => x.name).join(', ')}{missing.length > 8 ? '…' : ''}</Sub>
               <Row style={{ flexWrap: 'wrap' }}>
                 <Btn title={`Hepsine hatırlat (${missing.length})`} kind="ghost" disabled={!!remind} style={{ minHeight: 40 }} onPress={async () => {
-                  const e = await sendReminders(profile!.id, missing.map((x) => x.id), 'Bugünkü günlük durumunu henüz girmedin. 30 saniye sürüyor 💪');
+                  const e = await sendReminders(profile!.id, missing.map((x) => x.id), 'Bugünkü günlük durumunu henüz girmedin. 30 saniye sürüyor');
                   setRemind(e ? 'Gönderilemedi. 0009 dosyasının çalıştırıldığından emin ol.' : `${missing.length} sporcuya hatırlatma gönderildi.`);
                 }} />
                 {remind ? <Text style={{ fontFamily: F.s, fontSize: 13, color: remind.startsWith('Gönderilemedi') ? C.bad : C.greenDark }}>{remind}</Text> : null}

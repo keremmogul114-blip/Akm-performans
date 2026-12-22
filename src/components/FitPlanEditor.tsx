@@ -399,7 +399,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Bu günde hareket yok.</Sub>}
             <Btn title="+ Hareket ekle" kind="ghost" onPress={() => setPick({ title: 'Hareket ekle', groups: [] })} />
             {d.items.map((it, i) => (
-              <View key={it.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12, gap: 8 }}>
+              <View key={it.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12, gap: 8 }}>
                 <Row>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{it.group ? `${it.group} · ` : `${i + 1}. `}{it.exercise}</Text>

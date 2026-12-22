@@ -21,7 +21,7 @@ export function ExerciseBadge({ it, onPress }: { it: FitItem; onPress: () => voi
   if (!video && !anim && !ex?.cues && !it.note && !it.tempo && !it.load) return null;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${it.exercise}: ${video ? 'video ve notlar' : anim ? 'animasyon ve notlar' : 'notlar'}`} onPress={onPress}
-      style={{ minWidth: 44, minHeight: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ minWidth: 44, minHeight: 44, paddingHorizontal: 12, borderRadius: 10, backgroundColor: C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontFamily: F.b, fontSize: 14, color: C.greenDark }}>{video || anim ? '▶' : 'Not'}</Text>
     </Pressable>
   );
@@ -54,7 +54,7 @@ export function ExerciseSheet({ it, onClose }: { it: FitItem | null; onClose: ()
       ))}
       {!rows.length ? <Sub style={{ fontSize: 14 }}>Antrenörün bu hareket için not yazmadı.</Sub> : null}
       {ex?.cues ? (
-        <View style={{ backgroundColor: C.bg, borderRadius: 12, padding: 12, gap: 4 }}>
+        <View style={{ backgroundColor: C.bg, borderRadius: 10, padding: 12, gap: 4 }}>
           <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text2 }}>Nasıl yapılır?</Text>
           <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 22, color: C.text }}>{ex.cues}</Text>
         </View>

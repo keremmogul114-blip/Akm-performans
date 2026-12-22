@@ -97,12 +97,12 @@ export function ProgramEditor({ group, day, md, aths, program, onDone, lockWho }
 
       {parsed.items.length > 0 && (
         <View style={{ backgroundColor: C.bg, borderRadius: 14, padding: 12, gap: 6 }}>
-          <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.text3 }}>SPORCUNUN GÖRECEĞİ · {parsed.items.length} HAREKET</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>Sporcunun göreceği · {parsed.items.length} hareket</Text>
           {parsed.items.map((e, i) => {
             const hit = findEx(lib, e.name);
             return (
               <View key={i}>
-                {e.target && e.target !== parsed.items[i - 1]?.target ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green, marginTop: i ? 6 : 0 }}>{e.target.toLocaleUpperCase('tr-TR')}</Text> : null}
+                {e.target && e.target !== parsed.items[i - 1]?.target ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green, marginTop: i ? 6 : 0 }}>{e.target}</Text> : null}
                 <Row style={{ gap: 8, alignItems: 'flex-start' }}>
                   <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14, color: C.text }}>{e.name}{e.video || hit?.video_url ? <Text style={{ color: C.green }}>  ▶ video</Text> : null}</Text>
                   {e.dose ? <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text2, maxWidth: '50%', textAlign: 'right' }}>{e.dose}</Text> : null}
@@ -133,7 +133,7 @@ export function ProgramEditor({ group, day, md, aths, program, onDone, lockWho }
 
       {msg ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{msg}</Text> : null}
       <Row style={{ flexWrap: 'wrap' }}>
-        <Btn title={busy ? 'Gönderiliyor…' : d.id ? 'Kaydet' : 'Gönder'} kind="emerald" onPress={() => save()} disabled={busy || !parsed.items.length} style={{ flexGrow: 2 }} />
+        <Btn title={busy ? 'Gönderiliyor…' : d.id ? 'Kaydet' : 'Gönder'} onPress={() => save()} disabled={busy || !parsed.items.length} style={{ flexGrow: 2 }} />
         {d.id && !d.md ? <Btn title="Kopya olarak kaydet" kind="ghost" onPress={() => save(true)} disabled={busy} style={{ flexGrow: 1 }} /> : null}
         <Btn title="Vazgeç" kind="ghost" onPress={() => onDone('')} style={{ flexGrow: 1 }} />
       </Row>

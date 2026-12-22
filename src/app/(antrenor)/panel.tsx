@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { EmptyState, ListRow, Notice, QuickAction, StatTile } from '@/components/kit';
 import { Health, InterventionSheet } from '@/components/InterventionSheet';
 import { Sheet } from '@/components/Sheet';
+import { Icon } from '@/components/Icon';
 import { Btn, Card, H2, Row, Screen, Sub } from '@/components/ui';
 import { Injury, injuryTitle } from '@/data/injury';
 import { sendReminders, useMessages } from '@/data/messages';
@@ -137,7 +138,7 @@ export default function Panel() {
   const remindAll = async () => {
     if (!profile || !noWell.length) return;
     setSending(true);
-    const e = await sendReminders(profile.id, noWell.map((a) => a.id), 'Bugünkü günlük durumunu henüz girmedin. 30 saniye sürüyor 💪');
+    const e = await sendReminders(profile.id, noWell.map((a) => a.id), 'Bugünkü günlük durumunu henüz girmedin. 30 saniye sürüyor');
     setSending(false);
     setRemind(e ? { ok: false, t: 'Gönderilemedi. İnterneti kontrol edip tekrar dene.' } : { ok: true, t: `${noWell.length} sporcuya hatırlatma gönderildi.` });
   };
@@ -145,7 +146,7 @@ export default function Panel() {
   return (
     <Screen title="Ana Sayfa" sub={date} maxWidth={1000} right={
       <Pressable onPress={reload} disabled={busy} accessibilityRole="button" accessibilityLabel="Özeti yenile" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
-        <Text style={{ color: C.green, fontWeight: '700' }}>{busy ? 'Yenileniyor…' : 'Yenile'}</Text>
+        <Text style={{ color: C.green, fontFamily: F.b, fontSize: 14 }}>{busy ? 'Yenileniyor…' : 'Yenile'}</Text>
       </Pressable>}>
       {!d ? <ActivityIndicator color={C.green} /> : (
         <>
@@ -224,7 +225,7 @@ function PendItem({ p, onDecide }: { p: P; onDecide: (yes: boolean) => Promise<v
   const [busy, setBusy] = useState(false);
   const run = async (yes: boolean) => { setBusy(true); await onDecide(yes); setBusy(false); setAsk(false); };
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderLeftWidth: 5, borderLeftColor: C.amberLine, backgroundColor: C.warnBg }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.border2 }}>
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 130, gap: 2 }}>
         <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{p.full_name}</Text>
         <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 18, color: C.text2 }}>{ask ? 'Kayıt ve hesap kalıcı olarak silinecek.' : ['onay bekliyor', p.team_group, p.birth_year ? `${p.birth_year} doğumlu` : null].filter(Boolean).join(' · ')}</Text>
@@ -235,16 +236,16 @@ function PendItem({ p, onDecide }: { p: P; onDecide: (yes: boolean) => Promise<v
   );
 }
 
-// Öncelik satırı: sol şerit ve zemin rengi önceliği, başlık metni anlamını verir
+// Öncelik satırı: yalnız acil olan renkli zemin alır; önceliği grup başlığı da yazar
 function Item({ title, sub, tier, act, onPress }: { title: string; sub: string; tier?: 'bad' | 'warn'; act?: string; onPress: () => void }) {
-  const [fg, bg] = tier === 'bad' ? [C.urgent, C.urgentBg] : tier === 'warn' ? [C.amberLine, C.warnBg] : [C.border, C.bg];
+  const urgent = tier === 'bad';
   const text = (
     <View style={{ flex: 1, gap: 2 }}>
       <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{title}</Text>
       {sub ? <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 18, color: C.text2 }}>{sub}</Text> : null}
     </View>
   );
-  const st = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, minHeight: 56, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderLeftWidth: 5, borderLeftColor: fg, backgroundColor: bg };
+  const st = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, minHeight: 56, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: urgent ? C.badBg : C.border2, backgroundColor: urgent ? C.urgentBg : C.white };
   if (act) return <View style={st}>{text}<Btn title={act} kind="ghost" onPress={onPress} style={{ minHeight: 44, paddingHorizontal: 14, backgroundColor: C.white }} /></View>;
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} onPress={onPress} style={({ pressed }) => [st, { opacity: pressed ? 0.7 : 1 }]}>{text}<Text style={{ fontFamily: F.b, fontSize: 18, color: C.text3 }}>›</Text></Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} onPress={onPress} style={({ pressed }) => [st, { opacity: pressed ? 0.7 : 1 }]}>{text}<Icon name="chevron" size={16} color={C.text4} /></Pressable>;
 }

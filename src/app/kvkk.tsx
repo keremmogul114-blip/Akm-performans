@@ -15,7 +15,7 @@ export default function Kvkk() {
   const back = () => (router.canGoBack() ? router.back() : router.replace(role === 'antrenor' ? '/hesap' : role === 'veli' ? '/veli-hesap' : role === 'sporcu' ? '/hesabim' : '/'));
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, alignItems: 'center' }}>
-      <View style={{ width: '100%', maxWidth: 760, gap: 8, backgroundColor: C.white, borderRadius: 16, padding: 22, borderWidth: 1, borderColor: C.border2 }}>
+      <View style={{ width: '100%', maxWidth: 760, gap: 8, backgroundColor: C.white, borderRadius: 14, padding: 22, borderWidth: 1, borderColor: C.border2 }}>
         <Pressable accessibilityRole="button" onPress={back}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>← Geri</Text></Pressable>
         <Text style={{ fontFamily: F.hBlack, fontSize: 22, color: C.text }}>Kişisel Verilerin Korunması Aydınlatma Metni</Text>
         <P>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca, AKM Atletik Performans uygulamasını kullanan sporcu, üye ve velilerin kişisel verilerinin nasıl işlendiğini aşağıda açıklıyoruz.</P>

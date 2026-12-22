@@ -73,7 +73,7 @@ export default function GpsYukle() {
       {mode === 'elle' ? <GpsManual onSaved={loadDocs} /> : (
       <Card>
         <Field label="Takım" value={team} onChangeText={(t) => setTeam(t.slice(0, 60))} placeholder="ör. Körfezspor U19" boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }} />
-        <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>SEANS TÜRÜ</Text>
+        <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>Seans türü</Text>
         <Row>
           {(['Antrenman', 'Maç'] as const).map((k) => <Chip key={k} text={k} on={kind === k} onPress={() => setKind(k)} />)}
         </Row>
@@ -83,7 +83,7 @@ export default function GpsYukle() {
         </Row>
 
         <Pressable accessibilityRole="button" onPress={pick}
-          style={({ pressed }) => ({ borderWidth: 2, borderStyle: 'dashed', borderColor: C.greenLine, backgroundColor: pressed ? C.greenLight : '#F7FCFA', borderRadius: 16, paddingVertical: 28, paddingHorizontal: 16, alignItems: 'center', gap: 10 })}>
+          style={({ pressed }) => ({ borderWidth: 2, borderStyle: 'dashed', borderColor: C.greenLine, backgroundColor: pressed ? C.greenLight : '#F7FCFA', borderRadius: 14, paddingVertical: 28, paddingHorizontal: 16, alignItems: 'center', gap: 10 })}>
           <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="upload" color={C.white} />
           </View>
@@ -96,7 +96,7 @@ export default function GpsYukle() {
         {err ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.bad }}>{err}</Text> : null}
 
         {files.map((f, i) => (
-          <Row key={i} style={{ padding: 12, borderRadius: 12, borderWidth: 1, borderColor: f.dup ? '#F2C9A0' : C.border2, backgroundColor: f.dup ? '#FFF8F0' : C.white }}>
+          <Row key={i} style={{ padding: 12, borderRadius: 10, borderWidth: 1, borderColor: f.dup ? '#F2C9A0' : C.border2, backgroundColor: f.dup ? '#FFF8F0' : C.white }}>
             <Icon name="file" size={20} color={C.text3} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }} numberOfLines={1}>{f.name}</Text>
@@ -111,7 +111,7 @@ export default function GpsYukle() {
           </Row>
         ))}
 
-        <View style={{ backgroundColor: C.bg, borderRadius: 12, padding: 12 }}>
+        <View style={{ backgroundColor: C.bg, borderRadius: 10, padding: 12 }}>
           <Sub>Yapay zekâ okuma, sunucu (Supabase) bağlandığında açılacak. Okunan veriler sen onaylamadan hiçbir sporcunun profiline yazılmaz.</Sub>
         </View>
         <Btn title={files.length ? `Yapay zekâ ile oku (${ok} belge)` : 'Yapay zekâ ile oku'} disabled icon={<Icon name="sparkle" size={18} color={C.white} />} />

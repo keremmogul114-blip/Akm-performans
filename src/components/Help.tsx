@@ -33,7 +33,7 @@ export function HelpButton({ dark }: { dark?: boolean }) {
                 <Text style={{ fontFamily: F.hBlack, fontSize: 15, color: C.white }}>i</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 1, color: C.green }}>{cs && !more ? 'BU EKRANDAKİ KAVRAMLAR' : 'NASIL KULLANILIR'}</Text>
+                <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{cs && !more ? 'Bu ekrandaki kavramlar' : 'Nasıl kullanılır'}</Text>
                 <Text style={{ fontFamily: F.h, fontSize: 19, color: C.text }}>{h.title}</Text>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={() => setOpen(false)} hitSlop={10}

@@ -47,9 +47,9 @@ export function FitTracker({ plan, logs }: { plan: FitPlan; logs: Map<string, Fi
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 120 }} accessible accessibilityLabel="Haftalık toplam hacim grafiği">
         {weeks.map((w, i) => (
           <View key={w} style={{ flex: 1, maxWidth: 46, alignItems: 'center', gap: 4 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 9, color: C.text3 }} numberOfLines={1}>{vols[i] >= 1000 ? `${dec(vols[i] / 1000, 1)}t` : fmt(vols[i])}</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text3 }} numberOfLines={1}>{vols[i] >= 1000 ? `${dec(vols[i] / 1000, 1)}t` : fmt(vols[i])}</Text>
             <View style={{ width: '100%', height: Math.max(4, (vols[i] / maxV) * 80), borderRadius: 4, backgroundColor: i === weeks.length - 1 ? C.green : C.emerald, opacity: i === weeks.length - 1 ? 1 : 0.55 }} />
-            <Text style={{ fontFamily: F.r, fontSize: 10, color: C.text3 }}>H{w}</Text>
+            <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>H{w}</Text>
           </View>
         ))}
       </View>
@@ -81,7 +81,7 @@ export function FitTracker({ plan, logs }: { plan: FitPlan; logs: Map<string, Fi
                 return (
                   <View key={w} style={{ width: 84, alignItems: 'flex-end' }}>
                     <Text style={{ fontFamily: F.b, fontSize: 13, color: v == null ? C.border : C.text }}>{v == null ? '—' : show(mode, v)}</Text>
-                    {ch && <Text style={{ fontFamily: F.b, fontSize: 11, color: ch.zero ? C.text3 : ch.up ? C.green : C.bad }}>{ch.t}</Text>}
+                    {ch && <Text style={{ fontFamily: F.b, fontSize: 12, color: ch.zero ? C.text3 : ch.up ? C.green : C.bad }}>{ch.t}</Text>}
                   </View>
                 );
               })}
@@ -101,9 +101,9 @@ export function FitTracker({ plan, logs }: { plan: FitPlan; logs: Map<string, Fi
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 110 }} accessible accessibilityLabel={`${sel.exercise} haftalık ${MODE_L[mode]}`}>
               {series.map((x, i) => (
                 <View key={x.w} style={{ flex: 1, maxWidth: 46, alignItems: 'center', gap: 4 }}>
-                  <Text style={{ fontFamily: F.b, fontSize: 10, color: C.text2 }} numberOfLines={1}>{show(mode, x.v)}</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text2 }} numberOfLines={1}>{show(mode, x.v)}</Text>
                   <View style={{ width: '100%', height: 8 + ((x.v - sMin * 0.9) / (sMax - sMin * 0.9 || 1)) * 64, borderRadius: 4, backgroundColor: i === series.length - 1 ? C.green : C.emerald, opacity: i === series.length - 1 ? 1 : 0.55 }} />
-                  <Text style={{ fontFamily: F.r, fontSize: 10, color: C.text3 }}>H{x.w}</Text>
+                  <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>H{x.w}</Text>
                 </View>
               ))}
             </View>

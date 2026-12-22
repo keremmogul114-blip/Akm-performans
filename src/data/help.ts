@@ -397,7 +397,7 @@ export const HELP: Record<string, Help> = {
       'Dinlenme sayacı set tamamlanınca kendiliğinden başlar; süre dolunca ekranda uyarı çıkar, destekleyen telefonlar titrer.',
       'En altta antrenörünün analiz notları ve beceri onayların var; yaşam ve takvim notunu (okul, sınav, yolculuk) kendin yazabilirsin.',
       'Günü seç; hareketler set, tekrar ve dinlenmeyle listelenir.',
-      'Bitirdiğin sete dokun; yeşil olur ve dinlenme sayacı altta açılır. Tekrar ya da ağırlık farklıysa ✎ ile yalnız o seti düzenle.',
+      'Bitirdiğin sete dokun; yeşil olur ve dinlenme sayacı altta açılır. Tekrar ya da ağırlık farklıysa kalem düğmesiyle yalnız o seti düzenle.',
       'Tüm setler bitince hareket kendiliğinden kaydedilir. Yarım kalan setler için "Günü kaydet"e bas.',
       'Hareketin yanındaki ▶ videoyu ve antrenörünün notlarını sayfadan çıkmadan açar.',
       'Haftalar ilerledikçe tahmini 1RM ve hacim grafiğin oluşur.',
@@ -510,7 +510,7 @@ export const CONCEPTS: Record<string, Concept[]> = {
     { t: 'Toplam puan', d: '5 sorunun toplamı, en çok 25. 18 ve üstü “hazır” sayılır.' },
   ],
   '/fitness': [
-    { t: 'Set kutucukları', d: 'Dokununca set tamamlanır. ✎ ya da uzun basma yalnız o setin tekrarını ve ağırlığını değiştirir.' },
+    { t: 'Set kutucukları', d: 'Dokununca set tamamlanır. Kalem düğmesi ya da uzun basma yalnız o setin tekrarını ve ağırlığını değiştirir.' },
     { t: 'Hacim', d: 'Tamamlanan her setin ağırlığı × tekrarı, hepsinin toplamı. 4 set × 5 tekrar × 60 kg = 1 200 kg.' },
     { t: 'Tempo', d: 'Hareketin saniyeleri: iniş - altta bekleme - kalkış - üstte bekleme. Örnek: 3-1-1-0.' },
   ],

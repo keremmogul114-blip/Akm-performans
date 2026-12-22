@@ -34,7 +34,7 @@ export function RestBar({ rest, onChange }: { rest: Rest | null; onChange: (r: R
   }, [over]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!rest) return null;
   const fg = over ? C.black : C.white;
-  const b = { minWidth: 44, minHeight: 44, borderRadius: 12, paddingHorizontal: 12, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: over ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)' };
+  const b = { minWidth: 44, minHeight: 44, borderRadius: 10, paddingHorizontal: 12, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: over ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)' };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: over ? C.emerald : C.text }}>
       <View style={{ flex: 1, minWidth: 0 }}>

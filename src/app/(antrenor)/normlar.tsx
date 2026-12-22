@@ -96,7 +96,7 @@ export default function Normlar() {
           {rows.map((r, i) => {
             const vals = fit(r);
             return (
-              <View key={i} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12, gap: 10 }}>
+              <View key={i} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12, gap: 10 }}>
                 <Row style={{ flexWrap: 'wrap' }}>
                   {(['H', 'E', 'K'] as const).map((s) => <Chip key={s} text={s === 'H' ? 'Herkes' : s === 'E' ? 'Erkek' : 'Kadın'} on={r.sex === s} onPress={() => set(i, { sex: s })} />)}
                   <Small label="Yaş" v={r.age_min} on={(v) => set(i, { age_min: v })} a11y={`${i + 1}. satır en küçük yaş`} />
@@ -109,11 +109,11 @@ export default function Normlar() {
                 <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
                   {[0, 1, 2, 3].map((j) => (
                     <View key={j} style={{ gap: 4 }}>
-                      <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text3 }}>{LEVELS[j]} {test.lowBetter ? '≤' : '≥'}</Text>
+                      <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>{LEVELS[j]} {test.lowBetter ? '≤' : '≥'}</Text>
                       <Small v={r.t[j]} on={(v) => set(i, { t: r.t.map((x, k) => (k === j ? v : x)) })} a11y={`${i + 1}. satır ${LEVELS[j]} eşiği`} w={86} />
                     </View>
                   ))}
-                  <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text3, paddingBottom: 12 }}>altı: Zayıf</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3, paddingBottom: 12 }}>altı: Zayıf</Text>
                 </Row>
                 <Row style={{ flexWrap: 'wrap' }}>
                   <Btn title={`Takım verisinden öner (${vals.length} kişi)`} kind="ghost" disabled={vals.length < 5}

@@ -19,7 +19,7 @@ export function WeekStrip({ start, sel, onSel, label, mark }: {
           <Pressable key={k} accessibilityRole="button" aria-selected={on} accessibilityLabel={longDate(k)} onPress={() => onSel(k)}
             style={{ flex: 1, minWidth: 0, paddingVertical: 10, borderRadius: 14, alignItems: 'center', gap: 2, borderWidth: k === t && !on ? 2 : 1,
               borderColor: on ? C.green : k === t ? C.green : C.border, backgroundColor: on ? C.green : m === 'match' ? C.black : C.white }}>
-            <Text numberOfLines={1} style={{ fontFamily: F.b, fontSize: 10, color: on || m === 'match' ? C.white : C.text3 }}>{label(k)}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: F.b, fontSize: 11, color: on || m === 'match' ? C.white : C.text3 }}>{label(k)}</Text>
             <Text style={{ fontFamily: F.h, fontSize: 18, color: on || m === 'match' ? C.white : C.text }}>{dayNum(k)}</Text>
             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: m === 'done' ? (on ? C.white : C.green) : m === 'has' ? (on ? C.white : C.text4) : 'transparent' }} />
           </Pressable>

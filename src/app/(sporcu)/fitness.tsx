@@ -9,6 +9,7 @@ import { AnalysisCard, RecoveryReminders, SkillGate } from '@/components/ExosDec
 import { ExerciseBadge, ExerciseSheet } from '@/components/ExerciseSheet';
 import { ExosRegenCard } from '@/components/ExosRegenCard';
 import { Rest, RestBar, restSec } from '@/components/RestBar';
+import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
 import { currentWeek, FitItem, FitLog, FitSet, itemDone, logKey, num, setPlan, todayFit, useFitPlan, volumeOf, WD } from '@/data/fitness';
 import { muscleLabel } from '@/data/exercises';
@@ -198,7 +199,7 @@ export default function Fitness() {
                   const what = x.r || (p.reps == null ? p.label : '') || '—', own = x.w && x.w !== v.w ? `${x.w} kg` : '';
                   const fg = x.d ? C.white : C.text;
                   return (
-                    <View key={k} style={{ flexDirection: 'row', flexGrow: 1, flexBasis: 140, maxWidth: 260, borderRadius: 24, borderWidth: ed === k ? 2 : 1, borderColor: x.d ? C.green : ed === k ? C.text : C.border, backgroundColor: x.d ? C.green : C.white, overflow: 'hidden' }}>
+                    <View key={k} style={{ flexDirection: 'row', flexGrow: 1, flexBasis: 140, maxWidth: 260, borderRadius: 10, borderWidth: ed === k ? 2 : 1, borderColor: x.d ? C.green : ed === k ? C.text : C.border, backgroundColor: x.d ? C.green : C.white, overflow: 'hidden' }}>
                       <Pressable accessibilityRole="checkbox" aria-checked={x.d} accessibilityLabel={`${it.exercise} set ${k + 1}, ${what}${x.r ? ' tekrar' : ''}${x.w ? `, ${x.w} kilogram` : ''}`}
                         accessibilityHint="Uzun basınca bu set düzenlenir" onPress={() => toggleSet(it, k, i)} onLongPress={() => setEdit({ id: it.id, i: k })} delayLongPress={400}
                         style={{ flex: 1, minHeight: 48, paddingLeft: 14, justifyContent: 'center', ...(Platform.OS === 'web' ? ({ userSelect: 'none', WebkitTouchCallout: 'none' } as object) : null) }}>
@@ -207,14 +208,14 @@ export default function Fitness() {
                       </Pressable>
                       <Pressable accessibilityRole="button" accessibilityLabel={`${it.exercise} set ${k + 1} düzenle`} onPress={() => setEdit(ed === k ? null : { id: it.id, i: k })}
                         style={{ width: 44, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontFamily: F.b, fontSize: 16, color: x.d ? C.white : C.text3 }}>✎</Text>
+                        <Icon name="pencil" size={18} color={x.d ? C.white : C.text3} />
                       </Pressable>
                     </View>
                   );
                 })}
               </View>
               {ed != null ? (
-                <View style={{ backgroundColor: C.bg, borderRadius: 12, padding: 12, gap: 8 }}>
+                <View style={{ backgroundColor: C.bg, borderRadius: 10, padding: 12, gap: 8 }}>
                   <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>Yalnız set {ed + 1}</Text>
                   <Row style={{ alignItems: 'flex-end', flexWrap: 'wrap' }}>
                     <Box label="Tekrar" value={v.sets[ed].r} onChange={(t) => setOne(it.id, ed, { r: t.replace(/[^0-9]/g, '').slice(0, 4) })} a11y={`${it.exercise} set ${ed + 1} tekrar`} />
@@ -267,7 +268,7 @@ function Box({ label, value, onChange, a11y, ph }: { label: string; value: strin
 function Small({ text, on, checked, a11y, onPress }: { text: string; on?: boolean; checked?: boolean; a11y: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole={checked === undefined ? 'button' : 'checkbox'} aria-checked={checked} accessibilityLabel={a11y} onPress={onPress}
-      style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.greenLight : C.white, justifyContent: 'center' }}>
+      style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.greenLight : C.white, justifyContent: 'center' }}>
       <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.greenDark : C.text2 }}>{text}</Text>
     </Pressable>
   );

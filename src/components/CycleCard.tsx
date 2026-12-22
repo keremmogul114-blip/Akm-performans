@@ -19,8 +19,8 @@ export function CycleCard({ md, f, used = [] }: { md: string; f: Record<string, 
     ['Not', f.not],
   ].filter(([, v]) => v && v !== '-' && v !== '−');
   return (
-    <Card style={{ gap: 8, borderLeftWidth: 4, borderLeftColor: C.emerald }}>
-      <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.green }}>{md} · HAFTALIK DÖNGÜ</Text>
+    <Card style={{ gap: 8 }}>
+      <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{md} · Haftalık döngü</Text>
       <Text style={{ fontFamily: F.h, fontSize: 18, color: C.text }}>{[f.tur, f.odak].filter(Boolean).join(' · ')}</Text>
       {facts ? <Sub style={{ fontSize: 13 }}>{facts}</Sub> : null}
       {used.length ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.greenDark }}>Sana özel: {used.map(segLabel).join(' · ')}</Text> : null}

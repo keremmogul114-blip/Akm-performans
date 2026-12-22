@@ -10,7 +10,7 @@ import { useStore } from '@/data/store';
 import { C, F } from '@/theme';
 
 const DRIPS = [
-  { left: '8%', h: 200 }, { left: '22%', h: 120 }, { left: '38%', h: 250 }, { left: '58%', h: 150 }, { left: '80%', h: 210 },
+  { left: '8%', h: 136 }, { left: '22%', h: 72 }, { left: '38%', h: 168 }, { left: '58%', h: 96 }, { left: '80%', h: 144 },
 ] as const;
 
 export default function Login() {
@@ -40,7 +40,7 @@ export default function Login() {
   };
 
   const input = {
-    minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)',
+    minHeight: 52, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)',
     paddingHorizontal: 16, fontFamily: F.m, fontSize: 16, color: C.white,
   } as const;
 
@@ -54,16 +54,14 @@ export default function Login() {
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingTop: 200 + insets.top, paddingBottom: 24 + insets.bottom }}>
         <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: 28, gap: 28 }}>
           <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 230, height: 82 }} contentFit="contain" accessibilityLabel="AKM Atletik Performans" />
-          <Text style={{ fontFamily: F.h, fontSize: wide ? 24 : 22, lineHeight: wide ? 32 : 29, color: C.white }}>
-            DOĞRU <Text style={{ color: C.emerald }}>ANALİZ,</Text>{'\n'}
-            <Text style={{ color: C.emerald }}>ETKİLİ</Text> ANTRENMAN,{'\n'}
-            MAKSİMUM <Text style={{ color: C.emerald }}>PERFORMANS</Text>
+          <Text style={{ fontFamily: F.h, fontSize: wide ? 28 : 26, lineHeight: wide ? 36 : 33, color: C.white }}>
+            Doğru analiz,{'\n'}etkili antrenman,{'\n'}maksimum performans
           </Text>
           <View style={{ gap: 10 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 1, color: C.white }}>E-POSTA</Text>
+            <Text style={{ fontFamily: F.s, fontSize: 14, color: C.white }}>E-posta</Text>
             <TextInput value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" placeholderTextColor="#7E8984"
               autoCapitalize="none" keyboardType="email-address" autoComplete="email" style={input} />
-            <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 1, color: C.white, marginTop: 6 }}>ŞİFRE</Text>
+            <Text style={{ fontFamily: F.s, fontSize: 14, color: C.white, marginTop: 6 }}>Şifre</Text>
             <TextInput value={pass} onChangeText={setPass} placeholder="••••••••" placeholderTextColor="#7E8984" secureTextEntry autoComplete="password" style={input} />
             <Pressable accessibilityRole="button" onPress={() => setForgot(!forgot)} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
               <Text style={{ fontFamily: F.s, fontSize: 13, color: C.onDark }}>Şifremi unuttum</Text>
@@ -82,7 +80,7 @@ export default function Login() {
               </View>
             ) : null}
             {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: '#FFB4B4' }}>{err}</Text> : null}
-            <Btn title={busy ? 'GİRİŞ YAPILIYOR…' : 'GİRİŞ YAP'} kind="emerald" onPress={login} disabled={busy}
+            <Btn title={busy ? 'Giriş yapılıyor…' : 'Giriş yap'} kind="emerald" onPress={login} disabled={busy}
               icon={busy ? <ActivityIndicator color={C.black} /> : undefined} style={{ minHeight: 56 }} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={{ fontFamily: F.m, fontSize: 14, color: C.onDark }}>Hesabın yok mu?</Text>

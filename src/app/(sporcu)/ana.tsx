@@ -21,7 +21,7 @@ import { C, F, num2 } from '@/theme';
 function Stat({ v, l }: { v: string; l: string }) {
   return (
     <View style={{ flex: 1, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.05)', paddingVertical: 12, paddingHorizontal: 10, gap: 2 }}>
-      <Text style={{ fontFamily: F.h, fontSize: v.length > 6 ? 14 : 20, lineHeight: 24, color: C.emerald }}>{v}</Text>
+      <Text style={{ fontFamily: F.h, fontSize: v.length > 6 ? 14 : 20, lineHeight: 24, color: C.white }}>{v}</Text>
       <Text style={{ fontFamily: F.m, fontSize: 12, color: C.onDark }}>{l}</Text>
     </View>
   );
@@ -32,11 +32,11 @@ function Quick({ icon, title, sub, href, accent }: { icon: IconName; title: stri
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${sub}`} onPress={() => router.push(href as Href)}
       style={({ pressed }) => ({
-        flexGrow: 1, flexBasis: wide ? '30%' : '100%', minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, opacity: pressed ? 0.85 : 1,
+        flexGrow: 1, flexBasis: wide ? '30%' : '100%', minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, opacity: pressed ? 0.85 : 1,
         backgroundColor: accent ? C.greenLight : C.white, borderWidth: 1, borderColor: accent ? C.greenLine : C.border2,
       })}>
-      <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: accent ? C.green : C.black, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={19} color={accent ? C.white : C.emerald} />
+      <View style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: accent ? C.green : C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={19} color={accent ? C.white : C.green} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text }}>{title}</Text>
@@ -51,9 +51,9 @@ function Quick({ icon, title, sub, href, accent }: { icon: IconName; title: stri
 function Big({ icon, title, sub, href, accent }: { icon: IconName; title: string; sub: string; href: string; accent?: boolean }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${sub}`} onPress={() => router.push(href as Href)}
-      style={({ pressed }) => ({ flexGrow: 1, flexBasis: '40%', minHeight: 112, padding: 14, gap: 8, borderRadius: 18, opacity: pressed ? 0.85 : 1,
+      style={({ pressed }) => ({ flexGrow: 1, flexBasis: '40%', minHeight: 112, padding: 14, gap: 8, borderRadius: 14, opacity: pressed ? 0.85 : 1,
         backgroundColor: accent ? C.green : C.white, borderWidth: 1, borderColor: accent ? C.green : C.border2 })}>
-      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: accent ? 'rgba(255,255,255,0.18)' : C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: accent ? 'rgba(255,255,255,0.18)' : C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={22} color={accent ? C.white : C.green} />
       </View>
       <Text style={{ fontFamily: F.h, fontSize: 17, lineHeight: 21, color: accent ? C.white : C.text }}>{title}</Text>
@@ -107,7 +107,7 @@ export default function Ana() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 32 }}>
-      <View style={{ backgroundColor: C.black, borderBottomLeftRadius: wide ? 0 : 28, borderBottomRightRadius: wide ? 0 : 28, paddingTop: (wide ? 28 : 16) + insets.top, paddingBottom: 22, paddingHorizontal: wide ? 32 : 20 }}>
+      <View style={{ backgroundColor: C.black, paddingTop: (wide ? 28 : 16) + insets.top, paddingBottom: 22, paddingHorizontal: wide ? 32 : 20 }}>
         <View style={{ maxWidth: 720, width: '100%', gap: 16 }}>
           {!wide && (
             <Row style={{ justifyContent: 'space-between' }}>
@@ -132,7 +132,7 @@ export default function Ana() {
             <Row>
               <Stat v={md ?? '—'} l={toMatch === 0 ? 'Maç günü' : toMatch != null ? `Maça ${toMatch} gün` : 'Maç girilmedi'} />
               <Stat v={loading ? '…' : workout ? `${workout.done}/${workout.total}` : restLabel} l={workout || loading ? 'hareket' : 'Bugün'} />
-              <Stat v={ach ? `${ach.streak} 🔥` : filled ? '✓' : '—'} l={ach ? 'Gün seri' : 'Bugün durum'} />
+              <Stat v={ach ? String(ach.streak) : filled ? '✓' : '—'} l={ach ? 'Gün üst üste' : 'Bugün durum'} />
             </Row>
           )}
         </View>
@@ -161,13 +161,13 @@ export default function Ana() {
               )
             ) : (
               <Card>
-                <H2 style={{ fontSize: 17 }}>{toMatch === 0 ? 'Bugün maç günü. Başarılar!'
+                <H2 style={{ fontSize: 17 }}>{toMatch === 0 ? 'Bugün maç günü'
                   : toMatch != null && toMatch <= 7 ? `Maça ${toMatch} gün kaldı${md ? ` (${md})` : ''}` : hasPlan ? 'Bugün aktif dinlenme günü' : 'Bugün serbest günün'}</H2>
                 <Sub style={{ fontSize: 14 }}>{toMatch === 0 ? 'Maçtan sonra süreni ve zorluğunu kaydetmeyi unutma.' : hasPlan || toMatch != null ? 'Toparlanma ve uyku odağı.' : 'Programın yazılınca bugünkü antrenmanın burada görünür.'}</Sub>
               </Card>
             )}
         {todo.length > 0 && (
-          <Card style={{ gap: 0, paddingVertical: 4, borderWidth: 2, borderColor: C.greenLine }}>
+          <Card style={{ gap: 0, paddingVertical: 4, borderWidth: 1, borderColor: C.border2 }}>
             {todo.map((x, i) => (
               <Pressable key={x.t} accessibilityRole="link" onPress={() => router.push(x.href as Href)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
@@ -184,7 +184,7 @@ export default function Ana() {
         {fresh.length > 0 && (
           <Pressable accessibilityRole="link" onPress={() => router.push('/rozetler')}>
             <Card style={{ backgroundColor: C.black }}>
-              <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.8, color: C.emerald }}>🎉 YENİ REKOR</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Yeni rekor</Text>
               <Text style={{ fontFamily: F.h, fontSize: 18, color: C.white }}>{fresh[0].name}: {num2(fresh[0].best, fresh[0].dp)} {fresh[0].unit}</Text>
               <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>Önceki en iyin {num2(fresh[0].prev!, fresh[0].dp)} · rozetlerini gör →</Text>
             </Card>
@@ -232,8 +232,8 @@ export default function Ana() {
               </Pressable>
             </Row>
             {lastCoach ? (
-              <View style={{ backgroundColor: C.bg, borderRadius: 12, padding: 12, gap: 2 }}>
-                <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>HOCANDAN · {timeLabel(lastCoach.created_at)}</Text>
+              <View style={{ backgroundColor: C.bg, borderRadius: 10, padding: 12, gap: 2 }}>
+                <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>Hocandan · {timeLabel(lastCoach.created_at)}</Text>
                 <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 21, color: C.text }} numberOfLines={4}>{lastCoach.body}</Text>
               </View>
             ) : null}

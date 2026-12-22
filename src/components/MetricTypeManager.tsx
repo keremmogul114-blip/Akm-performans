@@ -48,11 +48,11 @@ export function MetricTypeManager({ types, onSaved }: { types: MetricType[] | nu
         <View key={t.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8 }}>
           <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{t.name}{t.branch ? <Text style={{ fontFamily: F.r, color: C.text3 }}> · {t.branch}</Text> : null}</Text>
           <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>
-            {t.metrics.map((m) => `${m.label}${m.unit ? ` (${m.unit})` : ''}${m.role === 'result' ? ' ✎' : ''}`).join(' · ')}
+            {t.metrics.map((m) => `${m.label}${m.unit ? ` (${m.unit})` : ''}${m.role === 'result' ? ' · sonuç' : ''}`).join(' · ')}
           </Text>
         </View>
       ))}
-      <Sub>✎ = sporcunun girdiği sonuç sütunu</Sub>
+      <Sub>“sonuç” yazan sütunu sporcu doldurur</Sub>
       {open && (
         <View style={{ gap: 10, borderTopWidth: 1, borderColor: C.border2, paddingTop: 12 }}>
           <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
@@ -60,7 +60,7 @@ export function MetricTypeManager({ types, onSaved }: { types: MetricType[] | nu
             <View style={{ flex: 1, minWidth: 150 }}><Field label="Branş (isteğe bağlı)" value={branch} onChangeText={setBranch} placeholder="ör. Engelli" maxLength={40} /></View>
           </Row>
           {cols.map((c, i) => (
-            <View key={i} style={{ gap: 6, padding: 10, borderRadius: 12, backgroundColor: C.bg }}>
+            <View key={i} style={{ gap: 6, padding: 10, borderRadius: 10, backgroundColor: C.bg }}>
               <Row style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <View style={{ flex: 1, minWidth: 160 }}><Field label={`${i + 1}. sütun adı`} value={c.label} onChangeText={(t) => set(i, { label: t })} placeholder="ör. Number of Hurdles" maxLength={30} /></View>
                 <Pressable onPress={() => setCols(cols.filter((_, k) => k !== i))} accessibilityLabel={`${i + 1}. sütunu sil`} style={{ padding: 10 }}>
@@ -68,10 +68,10 @@ export function MetricTypeManager({ types, onSaved }: { types: MetricType[] | nu
                 </Pressable>
               </Row>
               <Row style={{ flexWrap: 'wrap', gap: 6 }}>
-                <Text style={{ fontFamily: F.s, fontSize: 12.5, color: C.text3 }}>Birim</Text>
+                <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text3 }}>Birim</Text>
                 {UNITS.map((u) => <Pill2 key={u} t={u} on={c.unit === u} press={() => set(i, { unit: u })} />)}
                 <Pill2 t="yok" on={c.unit === ''} press={() => set(i, { unit: '' })} />
-                <Text style={{ fontFamily: F.s, fontSize: 12.5, color: C.text3, marginLeft: 8 }}>Giren</Text>
+                <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text3, marginLeft: 8 }}>Giren</Text>
                 <Pill2 t="Plan (antrenör)" on={c.role === 'plan'} press={() => set(i, { role: 'plan' })} />
                 <Pill2 t="Result (sporcu)" on={c.role === 'result'} press={() => set(i, { role: 'result' })} />
               </Row>
@@ -91,8 +91,8 @@ export function MetricTypeManager({ types, onSaved }: { types: MetricType[] | nu
 function Pill2({ t, on, press }: { t: string; on: boolean; press: () => void }) {
   return (
     <Pressable onPress={press} accessibilityRole="button" aria-selected={on}
-      style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white }}>
-      <Text style={{ fontFamily: F.s, fontSize: 12.5, color: on ? C.white : C.text2 }}>{t}</Text>
+      style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.green : C.white }}>
+      <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.white : C.text2 }}>{t}</Text>
     </Pressable>
   );
 }

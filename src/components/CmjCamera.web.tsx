@@ -91,7 +91,7 @@ export function CmjCamera({ onResult, busy }: { onResult: (r: CmjResult) => Prom
 
       {src && (
         <>
-          <View style={{ backgroundColor: '#000', borderRadius: 12, overflow: 'hidden', alignItems: 'center' }}>
+          <View style={{ backgroundColor: '#000', borderRadius: 10, overflow: 'hidden', alignItems: 'center' }}>
             <video ref={vid} src={src} playsInline muted preload="auto" onLoadedMetadata={onMeta}
               onPause={() => { setPlaying(false); if (vid.current) setK(Math.floor(vid.current.currentTime * fps)); }}
               style={{ width: '100%', maxHeight: '55vh', objectFit: 'contain', display: 'block' }} />
@@ -101,7 +101,7 @@ export function CmjCamera({ onResult, busy }: { onResult: (r: CmjResult) => Prom
           <Row style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
             <Chip text="−10" on={false} onPress={() => seek(k - 10)} />
             <Chip text="◀ 1 kare" on={false} onPress={() => seek(k - 1)} />
-            <Chip text={playing ? '❚❚ Durdur' : '▶ Yavaş oynat'} on={playing} onPress={togglePlay} />
+            <Chip text={playing ? 'Durdur' : 'Yavaş oynat'} on={playing} onPress={togglePlay} />
             <Chip text="1 kare ▶" on={false} onPress={() => seek(k + 1)} />
             <Chip text="+10" on={false} onPress={() => seek(k + 10)} />
           </Row>
@@ -119,7 +119,7 @@ export function CmjCamera({ onResult, busy }: { onResult: (r: CmjResult) => Prom
           <Sub>Kalkış: iki ayağın da yerden kesildiği ilk kare. İniş: ayağın yere ilk değdiği kare.</Sub>
 
           {flight != null && (
-            <View style={{ backgroundColor: ok ? C.greenLight : '#FDECEC', borderRadius: 12, padding: 12, gap: 4 }}>
+            <View style={{ backgroundColor: ok ? C.greenLight : '#FDECEC', borderRadius: 10, padding: 12, gap: 4 }}>
               {ok ? (
                 <>
                   <Text style={{ fontFamily: F.hBlack, fontSize: 28, color: C.greenDark }}>{dec(h!, 1)} cm</Text>

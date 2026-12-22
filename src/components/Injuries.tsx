@@ -85,7 +85,7 @@ function Item({ i, coach, onChange }: { i: Injury; coach?: boolean; onChange: ()
       {i.coach_note && !edit ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.greenDark }}>Antrenör: {i.coach_note}</Text> : null}
       {coach && !edit && <Pressable accessibilityRole="button" onPress={() => setEdit(true)}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>Durumu güncelle</Text></Pressable>}
       {coach && edit && (
-        <View style={{ gap: 8, backgroundColor: C.bg, borderRadius: 12, padding: 10 }}>
+        <View style={{ gap: 8, backgroundColor: C.bg, borderRadius: 10, padding: 10 }}>
           <Row style={{ flexWrap: 'wrap' }}>
             {(Object.keys(STATUS) as Injury['status'][]).map((k) => <Chip key={k} text={STATUS[k].l} on={st === k} onPress={() => setSt(k)} />)}
           </Row>

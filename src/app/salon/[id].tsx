@@ -88,11 +88,11 @@ export default function SalonPdf() {
           {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>{msg}</Text> : null}
         </View>
 
-        <View style={{ backgroundColor: C.white, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
+        <View style={{ backgroundColor: C.white, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
           <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>SALON PROGRAMI</Text>
+              <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>Salon programı</Text>
               <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>{name}</Text>
             </View>
           </View>
@@ -135,7 +135,7 @@ export default function SalonPdf() {
               </View>
             );
           })}
-          <Text style={{ fontFamily: F.r, fontSize: 10, color: C.text3, padding: 16 }}>Süperset: aynı harfli hareketler (A1, A2) art arda yapılır, dinlenme grubun sonunda verilir.</Text>
+          <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3, padding: 16 }}>Süperset: aynı harfli hareketler (A1, A2) art arda yapılır, dinlenme grubun sonunda verilir.</Text>
         </View>
       </View>
     </ScrollView>
@@ -147,7 +147,7 @@ const COLS = [0.5, 3.2, 1.3, 1, 1.8, 0.8];
 function B({ t, onPress, ghost }: { t: string; onPress: () => void; ghost?: boolean }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress}
-      style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: ghost ? C.border2 : C.green, backgroundColor: ghost ? C.white : C.green }}>
+      style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: ghost ? C.border2 : C.green, backgroundColor: ghost ? C.white : C.green }}>
       <Text style={{ fontFamily: F.b, fontSize: 14, color: ghost ? C.text : C.white }}>{t}</Text>
     </Pressable>
   );

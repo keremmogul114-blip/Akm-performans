@@ -34,7 +34,7 @@ const Tag = ({ t, tone = 'mute' }: { t: string; tone?: 'mute' | 'warn' | 'ok' })
 export function PrepGuide({ day, onChange }: { day: FitDay; onChange: (d: FitDay) => void }) {
   const tg = pillarTargets(day.prep);
   return (
-    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12 }}>
+    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
       <Head t="Seans tipine göre hazırlık (Pillar / Movement Prep)" info="prep" />
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>
         {PREP_TYPES.map((x) => <Chip key={x.k} text={x.l} on={day.prep === x.k} onPress={() => onChange({ ...day, prep: day.prep === x.k ? undefined : x.k })} />)}
@@ -213,7 +213,7 @@ export function AtpTimer() {
   const start = () => { reached.current = 0; setEl(0); const t0 = Date.now(); t.current = setInterval(() => setEl(Math.floor((Date.now() - t0) / 1000)), 250); };
   const stop = () => { if (t.current) clearInterval(t.current); t.current = null; setEl(null); };
   return (
-    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12 }}>
+    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
       <Head t="ATP / PCr dinlenme sayacı" info="atp" />
       <Row style={{ alignItems: 'center', gap: 12 }}>
         <Btn title={el == null ? 'Dinlenmeyi başlat' : 'Durdur'} kind={el == null ? 'primary' : 'ghost'} onPress={el == null ? start : stop} />
@@ -232,7 +232,7 @@ export function AerobicBadge() {
   const n = d.trim() ? Number(d.replace(',', '.')) : null;
   const a = aerobicOf(n);
   return (
-    <View style={{ gap: 6, borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12 }}>
+    <View style={{ gap: 6, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
       <Head t="Mesafeye göre aerobik katkı" info="aerobic" />
       <Row style={{ flexWrap: 'wrap', gap: 6, alignItems: 'flex-end' }}>
         {['100', '200', '400'].map((x) => <Chip key={x} text={`${x} m`} on={d === x} onPress={() => setD(d === x ? '' : x)} />)}

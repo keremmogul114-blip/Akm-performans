@@ -61,7 +61,7 @@ export function SeasonPlanner({ group }: { group: string }) {
         {ps.length === 0 ? <Sub style={{ fontSize: 14 }}>Henüz dönem yok. Aşağıdan ilk dönemi ekle.</Sub> : (
           <View style={{ gap: 6 }}>
             <View style={{ height: 18 }}>
-              {months.map((m) => m >= start && <Text key={m} style={{ position: 'absolute', left: pos(m), fontFamily: F.r, fontSize: 10, color: C.text3 }}>{MONTHS[Number(m.slice(5, 7)) - 1]}</Text>)}
+              {months.map((m) => m >= start && <Text key={m} style={{ position: 'absolute', left: pos(m), fontFamily: F.r, fontSize: 11, color: C.text3 }}>{MONTHS[Number(m.slice(5, 7)) - 1]}</Text>)}
             </View>
             <View style={{ height: 40, borderRadius: 8, backgroundColor: C.border3, overflow: 'hidden' }}>
               {ps.map((p) => (

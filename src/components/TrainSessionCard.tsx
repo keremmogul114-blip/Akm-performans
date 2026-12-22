@@ -55,12 +55,12 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
   };
 
   return (
-    <View style={{ backgroundColor: D.card, borderRadius: 18, padding: 16, gap: 12 }}>
+    <View style={{ backgroundColor: D.card, borderRadius: 14, padding: 16, gap: 12 }}>
       {/* Başlık satırı */}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, zIndex: 5 }}>
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={{ fontFamily: F.h, fontSize: 20, color: D.text }}>{s.title}</Text>
-          <Text style={{ fontFamily: F.r, fontSize: 12.5, color: D.mute }}>
+          <Text style={{ fontFamily: F.r, fontSize: 13, color: D.mute }}>
             {[trDate(s.day), selfMade ? 'Kendi seansı' : 'Antrenör planı', prog.total ? `${prog.done}/${prog.total} set` : null,
               s.done_at ? `Tamamlandı${s.rpe ? ` · RPE ${s.rpe}` : ''}${s.minutes ? ` · ${s.minutes} dk` : ''}` : null].filter(Boolean).join('  ·  ')}
           </Text>
@@ -72,7 +72,7 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
               <Text style={{ fontFamily: F.b, fontSize: 18, color: D.text2, marginTop: -6 }}>⋯</Text>
             </Pressable>
             {menu && (
-              <View style={{ position: 'absolute', right: 0, top: 36, minWidth: 210, backgroundColor: D.surface, borderRadius: 12, borderWidth: 1, borderColor: D.line, paddingVertical: 6, zIndex: 10 }}>
+              <View style={{ position: 'absolute', right: 0, top: 36, minWidth: 210, backgroundColor: D.surface, borderRadius: 10, borderWidth: 1, borderColor: D.line, paddingVertical: 6, zIndex: 10 }}>
                 {canStructure && <MenuItem t="Düzenle (ad, tarih)" on={() => { setPanel('edit'); setMenu(false); }} />}
                 {(own || coach) && <MenuItem t={s.done_at ? 'Tamamlamayı düzenle' : 'Seansı tamamla'} on={() => { setPanel('finish'); setMenu(false); }} />}
                 {(own || coach) && <MenuItem t="Bugüne kopyala" on={async () => {
@@ -93,18 +93,18 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
       {own ? (
         <AutoText value={note} onChangeText={setNote} onBlur={saveNote} maxLength={2000} min={32} label="Seans notu"
           placeholder="Isınma hissi, yoğunluk uyumu, teknik odak (adım ritmi, kol pozisyonu…)"
-          style={{ fontFamily: F.r, fontSize: 14.5, lineHeight: 20, color: D.text, paddingVertical: 6, borderBottomWidth: 1, borderColor: D.line }} />
+          style={{ fontFamily: F.r, fontSize: 15, lineHeight: 20, color: D.text, paddingVertical: 6, borderBottomWidth: 1, borderColor: D.line }} />
       ) : s.note ? (
         <View style={{ gap: 2 }}>
-          <Text style={{ fontFamily: F.b, fontSize: 11, letterSpacing: 0.6, color: D.mute }}>SPORCU NOTU</Text>
-          <Text style={{ fontFamily: F.r, fontSize: 14.5, lineHeight: 20, color: D.text }}>{s.note}</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 11, color: D.mute }}>Sporcu notu</Text>
+          <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 20, color: D.text }}>{s.note}</Text>
         </View>
       ) : null}
       {coach ? (
         <AutoText value={coachNote} onChangeText={setCoachNote} onBlur={saveCoachNote} maxLength={1000} min={26} label="Antrenör notu"
           placeholder="Antrenör notu (sporcu görür)"
-          style={{ fontFamily: F.r, fontSize: 13.5, lineHeight: 19, color: D.green, paddingVertical: 3 }} />
-      ) : s.coach_note ? <Text style={{ fontFamily: F.s, fontSize: 13.5, lineHeight: 19, color: D.green }}>Antrenör: {s.coach_note}</Text> : null}
+          style={{ fontFamily: F.r, fontSize: 14, lineHeight: 19, color: D.green, paddingVertical: 3 }} />
+      ) : s.coach_note ? <Text style={{ fontFamily: F.s, fontSize: 14, lineHeight: 19, color: D.green }}>Antrenör: {s.coach_note}</Text> : null}
 
       {panel === 'edit' && <EditPanel s={s} onClose={() => setPanel(null)} onSave={async (title, day) => {
         if (!fail((await updateSession(s.id, { title, day })).error)) { onChange({ ...s, title, day }); setPanel(null); }
@@ -126,7 +126,7 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
       {/* Bloklar */}
       {s.blocks.length > 1 && (
         <Pressable onPress={() => setClosed(Object.fromEntries(s.blocks.map((b) => [b.id, !allClosed])))} accessibilityRole="button" style={{ alignSelf: 'flex-end' }}>
-          <Text style={{ fontFamily: F.b, fontSize: 12.5, color: D.text2 }}>{allClosed ? 'Expand all' : 'Collapse all'}</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 13, color: D.text2 }}>{allClosed ? 'Expand all' : 'Collapse all'}</Text>
         </Pressable>
       )}
       {s.blocks.map((b) => (
@@ -147,7 +147,7 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
         </Pressable>
       ))}
       {own && !s.done_at && prog.total > 0 && panel !== 'finish' && (
-        <Pressable onPress={() => setPanel('finish')} accessibilityRole="button" style={{ paddingVertical: 12, borderRadius: 12, backgroundColor: D.green, alignItems: 'center' }}>
+        <Pressable onPress={() => setPanel('finish')} accessibilityRole="button" style={{ paddingVertical: 12, borderRadius: 10, backgroundColor: D.green, alignItems: 'center' }}>
           <Text style={{ fontFamily: F.b, fontSize: 15, color: C.black }}>Seansı tamamla</Text>
         </Pressable>
       )}
@@ -232,14 +232,14 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {/* Set numaraları: tablo yatay kaysa da solda sabit kalır */}
             <View style={{ width: COL.no, gap: 6 }}>
-              <Text style={{ height: HEAD, fontFamily: F.b, fontSize: 11, color: D.mute, textAlign: 'center' }}>SET</Text>
+              <Text style={{ height: HEAD, fontFamily: F.b, fontSize: 11, color: D.mute, textAlign: 'center' }}>Set</Text>
               {b.sets.map((x, i) => {
                 const hot = setEntered(x, b.metrics) || active === x.id;
                 return (
                   <View key={x.id} style={{ height: rowH, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
                     backgroundColor: hot ? D.greenBg : D.row, borderWidth: 1.5, borderColor: hot ? D.green : D.line }}>
                     <Text style={{ fontFamily: F.h, fontSize: 15, color: hot ? D.green : D.text2 }}>{i + 1}</Text>
-                    {x.added_by === 'sporcu' && !selfMade && <Text style={{ fontFamily: F.b, fontSize: 9, color: D.mute }}>EK</Text>}
+                    {x.added_by === 'sporcu' && !selfMade && <Text style={{ fontFamily: F.b, fontSize: 11, color: D.mute }}>Ek</Text>}
                   </View>
                 );
               })}
@@ -249,8 +249,8 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
                 {/* Sütun başlıkları */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', height: HEAD, paddingHorizontal: 8 }}>
                   {b.metrics.map((m) => (
-                    <Text key={m.key} style={{ width: COL.cell, marginRight: 6, fontFamily: F.b, fontSize: 11, letterSpacing: 0.3, color: m.role === 'result' ? D.green : D.mute }} numberOfLines={1}>
-                      {m.label.toUpperCase()}
+                    <Text key={m.key} style={{ width: COL.cell, marginRight: 6, fontFamily: F.b, fontSize: 11, color: m.role === 'result' ? D.green : D.mute }} numberOfLines={1}>
+                      {m.label}
                     </Text>
                   ))}
                   {canDone && <Text style={{ width: COL.done, fontFamily: F.b, fontSize: 11, color: D.mute, textAlign: 'center' }}>✓</Text>}
@@ -329,7 +329,7 @@ function Cell({ x, m, field, coach, onFocus, onBlur, onCommit }: {
         )}
         <Text style={{ fontFamily: F.r, fontSize: 12, color: D.unit }}>{m.unit}</Text>
       </View>
-      {goal != null && !coach && <Text style={{ fontFamily: F.r, fontSize: 10.5, color: D.mute, marginTop: 2 }}>hedef {show(goal, m.dec)} {m.unit}</Text>}
+      {goal != null && !coach && <Text style={{ fontFamily: F.r, fontSize: 11, color: D.mute, marginTop: 2 }}>hedef {show(goal, m.dec)} {m.unit}</Text>}
     </View>
   );
 }
@@ -360,7 +360,7 @@ function DarkBtn({ t, on, bad, primary, disabled }: { t: string; on: () => void;
   return (
     <Pressable onPress={on} disabled={disabled} accessibilityRole="button"
       style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, opacity: disabled ? 0.5 : 1, backgroundColor: primary ? D.green : bad ? 'rgba(240,138,138,0.15)' : D.row, borderWidth: 1, borderColor: primary ? D.green : D.line }}>
-      <Text style={{ fontFamily: F.b, fontSize: 13.5, color: primary ? C.black : bad ? D.bad : D.text }}>{t}</Text>
+      <Text style={{ fontFamily: F.b, fontSize: 14, color: primary ? C.black : bad ? D.bad : D.text }}>{t}</Text>
     </Pressable>
   );
 }
@@ -375,7 +375,7 @@ function DarkInput(p: { label: string; value: string; onChange: (t: string) => v
   );
 }
 const Panel = ({ children }: { children: ReactNode }) => (
-  <View style={{ backgroundColor: D.surface, borderRadius: 12, padding: 12, gap: 10, borderWidth: 1, borderColor: D.line }}>{children}</View>
+  <View style={{ backgroundColor: D.surface, borderRadius: 10, padding: 12, gap: 10, borderWidth: 1, borderColor: D.line }}>{children}</View>
 );
 
 function EditPanel({ s, onSave, onClose }: { s: TSession; onSave: (title: string, day: string) => void; onClose: () => void }) {
@@ -431,12 +431,12 @@ function BlockPicker({ types, onPick, onClose }: { types: MetricType[]; onPick: 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {types.map((t) => (
           <Pressable key={t.id} onPress={() => setSel(t)} accessibilityRole="button" aria-selected={sel?.id === t.id}
-            style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: sel?.id === t.id ? D.green : D.row, borderWidth: 1, borderColor: sel?.id === t.id ? D.green : D.line }}>
+            style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: sel?.id === t.id ? D.green : D.row, borderWidth: 1, borderColor: sel?.id === t.id ? D.green : D.line }}>
             <Text style={{ fontFamily: F.s, fontSize: 13, color: sel?.id === t.id ? C.black : D.text }}>{t.name}</Text>
           </Pressable>
         ))}
       </View>
-      {sel && <Text style={{ fontFamily: F.r, fontSize: 12.5, color: D.mute }}>Sütunlar: {sel.metrics.map((m) => `${m.label}${m.unit ? ` (${m.unit})` : ''}`).join(' · ')}</Text>}
+      {sel && <Text style={{ fontFamily: F.r, fontSize: 13, color: D.mute }}>Sütunlar: {sel.metrics.map((m) => `${m.label}${m.unit ? ` (${m.unit})` : ''}`).join(' · ')}</Text>}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={{ fontFamily: F.s, fontSize: 13, color: D.text2 }}>Set sayısı</Text>
         {[1, 2, 3, 4, 5, 6, 8].map((k) => (
@@ -476,7 +476,7 @@ function AssignPanel({ s, athletes, onClose }: { s: TSession; athletes: { id: st
           const on = sel.includes(a.id);
           return (
             <Pressable key={a.id} onPress={() => setSel(on ? sel.filter((x) => x !== a.id) : [...sel, a.id])} accessibilityRole="checkbox" aria-checked={on}
-              style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? D.green : D.row, borderWidth: 1, borderColor: on ? D.green : D.line }}>
+              style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: on ? D.green : D.row, borderWidth: 1, borderColor: on ? D.green : D.line }}>
               <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.black : D.text }}>{a.name}</Text>
             </Pressable>
           );

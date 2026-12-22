@@ -62,7 +62,7 @@ export default function Kulup() {
             const on = content.includes(c);
             return (
               <Pressable key={c} accessibilityRole="checkbox" aria-checked={on} onPress={() => setContent(on ? content.filter((x) => x !== c) : [...content, c])}
-                style={{ minHeight: 40, paddingHorizontal: 12, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.greenLight : C.white }}>
+                style={{ minHeight: 40, paddingHorizontal: 12, borderRadius: 10, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.greenLight : C.white }}>
                 <Text style={{ fontFamily: F.s, fontSize: 14, color: on ? C.greenDark : C.text2 }}>{c}</Text>
               </Pressable>
             );
@@ -98,7 +98,7 @@ export default function Kulup() {
         <Field multiline value={note} onChangeText={setNote} placeholder="Örn. son 20 dk bacaklarım ağırdı, presli oyunda çok koştum." style={{ minHeight: 84, paddingTop: 12, textAlignVertical: 'top', fontFamily: F.r, fontSize: 15 }} />
       </Card>
 
-      <View style={{ backgroundColor: C.black, borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ backgroundColor: C.black, borderRadius: 14, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View>
           <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Antrenman yükü (süre × RPE)</Text>
           <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Son kayıtlar toplamı: {fmt(weekTotal)} AU</Text>

@@ -46,7 +46,7 @@ export function Consent() {
       <View style={{ width: '100%', maxWidth: 420, flex: 1, gap: 18 }}>
         <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 150, height: 54 }} contentFit="contain" accessibilityLabel="AKM Atletik Performans" />
         <View style={{ marginTop: 30, gap: 10 }}>
-          <Text style={{ fontFamily: F.b, fontSize: 13, letterSpacing: 1.5, color: C.emerald }}>HOŞ GELDİN</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 13, color: C.emerald }}>Aydınlatma ve onay</Text>
           <Text style={{ fontFamily: F.h, fontSize: 28, color: C.white }}>Başlamadan önce bir onay</Text>
           <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 22, color: C.onDark }}>
             Merhaba {profile?.full_name?.split(' ')[0] ?? ''}. Hesabını antrenörün açtı. Verilerinin nasıl kullanıldığını okuyup onay vermen gerekiyor.

@@ -29,7 +29,7 @@ const blockGroups = (b: string, ses: string) => {
 
 function Place({ no, title, sub, items, onAdd, onRemove }: { no: number; title: string; sub?: string; items: FitItem[]; onAdd: () => void; onRemove: (id: string) => void }) {
   return (
-    <View style={{ borderWidth: 1, borderColor: items.length ? C.green : C.border2, borderRadius: 12, padding: 10, gap: 6, backgroundColor: C.white }}>
+    <View style={{ borderWidth: 1, borderColor: items.length ? C.green : C.border2, borderRadius: 10, padding: 10, gap: 6, backgroundColor: C.white }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         <Text style={{ width: 22, fontFamily: F.b, fontSize: 14, color: items.length ? C.green : C.text3 }}>{items.length ? '✓' : `${no}.`}</Text>
         <Text style={{ flexGrow: 1, flexShrink: 1, flexBasis: 140, fontFamily: F.s, fontSize: 14, color: C.text }}>{title}</Text>
@@ -61,7 +61,7 @@ export function ExosDayGuide({ day, onChange, onPick }: { day: FitDay; onChange:
   };
 
   return (
-    <View style={{ gap: 10, borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12 }}>
+    <View style={{ gap: 10, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
       <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Kuvvet örneği (haftalık bölünme)</Text>
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>
         <Chip text="Yok" on={!split} onPress={() => onChange(withSplit(day))} />

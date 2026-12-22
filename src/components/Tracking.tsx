@@ -8,7 +8,7 @@ import { acwr, AcwrBand, acwrBand, aggregate, Bucket, loadRaw, perAthlete, Perio
 import { addDays, today, trDate } from '@/lib/dates';
 import { C, F, fmt, num2 } from '@/theme';
 
-const COL = { club: C.green, match: C.text, prog: C.emerald };
+const COL = { club: C.green, match: C.text, prog: '#8FC9B1' };
 const pct = (x: number | null) => (x == null ? '—' : `%${num2(x * 100)}`);
 const ch = (a: number, b: number) => (b > 0 ? (a - b) / b : null);
 
@@ -59,13 +59,13 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
         <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
           {tgt != null && (
             <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: `${(tgt / max) * 88}%`, borderTopWidth: 2, borderStyle: 'dashed', borderColor: C.warn, zIndex: 1 }}>
-              <Text style={{ position: 'absolute', right: 0, top: -16, fontFamily: F.b, fontSize: 10, color: C.warn }}>hedef {fmt(tgt)}</Text>
+              <Text style={{ position: 'absolute', right: 0, top: -16, fontFamily: F.b, fontSize: 11, color: C.warn }}>hedef {fmt(tgt)}</Text>
             </View>
           )}
           {bs.map((b, j) => (
             <Pressable key={b.key} onPress={() => setSel(j)} accessibilityRole="button" accessibilityLabel={`${b.label} ${num2(b.load)} AU`}
               style={{ flex: 1, height: '100%', justifyContent: 'flex-end', opacity: j === i ? 1 : 0.7 }}>
-              {j === i && b.load > 0 && <Text style={{ fontFamily: F.b, fontSize: 10, textAlign: 'center', color: C.text }}>{num2(b.load)}</Text>}
+              {j === i && b.load > 0 && <Text style={{ fontFamily: F.b, fontSize: 11, textAlign: 'center', color: C.text }}>{num2(b.load)}</Text>}
               <View style={{ height: `${(b.load / max) * 88}%`, minHeight: b.load ? 3 : 1, borderRadius: 4, overflow: 'hidden', backgroundColor: C.border2 }}>
                 {(['prog', 'match', 'club'] as const).map((k) => b[k] > 0 ? <View key={k} style={{ flex: b[k], backgroundColor: COL[k] }} /> : null)}
               </View>
@@ -73,7 +73,7 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
           ))}
         </View>
         <Row style={{ justifyContent: 'space-between' }}>
-          {bs.map((b, j) => <Text key={b.key} style={{ flex: 1, textAlign: 'center', fontFamily: j === i ? F.b : F.r, fontSize: 9, color: j === i ? C.text : C.text4 }}>{period === 'gun' && j % 2 && j !== i ? '' : b.label}</Text>)}
+          {bs.map((b, j) => <Text key={b.key} style={{ flex: 1, textAlign: 'center', fontFamily: j === i ? F.b : F.r, fontSize: 11, color: j === i ? C.text : C.text4 }}>{period === 'gun' && j % 2 && j !== i ? '' : b.label}</Text>)}
         </Row>
         <Row style={{ flexWrap: 'wrap', gap: 12 }}>
           {[['Kulüp antrenmanı', COL.club], ['Maç', COL.match], ['AKM programı', COL.prog]].map(([t, c]) => (
@@ -82,7 +82,7 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
         </Row>
       </Card>
 
-      <Text style={{ fontFamily: F.b, fontSize: 13, letterSpacing: 0.4, color: C.text3 }}>
+      <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>
         {period === 'gun' ? trDate(cur.from) : `${trDate(cur.from)} – ${trDate(cur.to)}`}{i === bs.length - 1 ? ` · bu ${unit}` : ''}{prev && !ongoing ? ` · ${period === 'gun' ? 'önceki güne' : period === 'hafta' ? 'önceki haftaya' : 'önceki aya'} göre` : ''}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -150,7 +150,7 @@ const BAND: Record<AcwrBand['k'], { fg: string; bg: string }> = {
 
 function Kpi({ l, v, u, s, d, warn, badge, badgeText }: { badge?: { fg: string; bg: string }; badgeText?: string; l: string; v: string; u?: string; s?: string; d?: number | null; warn?: boolean }) {
   return (
-    <View style={{ flexGrow: 1, flexBasis: 140, borderWidth: 1, borderColor: warn ? C.warn : C.border2, borderRadius: 12, padding: 12, gap: 2, backgroundColor: C.white }}>
+    <View style={{ flexGrow: 1, flexBasis: 140, borderWidth: 1, borderColor: warn ? C.warn : C.border2, borderRadius: 10, padding: 12, gap: 2, backgroundColor: C.white }}>
       <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{l}</Text>
       <Text style={{ fontFamily: F.hBlack, fontSize: 22, color: C.text }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}> {u}</Text> : null}</Text>
       {d != null && <Text style={{ fontFamily: F.b, fontSize: 12, color: d > 0.3 ? C.warn : d < 0 ? C.text3 : C.greenDark }}>{d >= 0 ? '▲' : '▼'} %{num2(Math.abs(d) * 100)}</Text>}

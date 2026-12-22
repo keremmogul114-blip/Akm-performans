@@ -115,7 +115,7 @@ export default function Testler() {
         <Card>
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View>
-              <Text style={{ fontFamily: F.b, fontSize: 12, letterSpacing: 0.5, color: C.text3 }}>{catLabel(t.cat).toLocaleUpperCase('tr')}</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>{catLabel(t.cat)}</Text>
               <H2 style={{ fontSize: 18 }}>{t.name}</H2>
             </View>
             {t.norm && <NormBadge norm={t.norm} />}

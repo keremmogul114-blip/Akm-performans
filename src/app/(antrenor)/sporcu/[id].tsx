@@ -183,7 +183,7 @@ export default function SporcuDetay() {
             <Row style={{ gap: 14 }}>
               <Avatar path={p.avatar_path} name={p.full_name} size={64} />
               <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <Pressable accessibilityRole="button" onPress={pickPhoto} disabled={photoBusy} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, justifyContent: 'center' }}>
+                <Pressable accessibilityRole="button" onPress={pickPhoto} disabled={photoBusy} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: C.border, justifyContent: 'center' }}>
                   <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{photoBusy ? 'Yükleniyor…' : p.avatar_path ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}</Text>
                 </Pressable>
                 {p.avatar_path ? (
@@ -469,7 +469,7 @@ function CoachNote({ athleteId }: { athleteId: string }) {
     <View style={{ gap: 6 }}>
       <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Notlar (yalnız sen görürsün)</Text>
       <TextInput value={v ?? ''} editable={v != null} onChangeText={(t) => { setV(t.slice(0, 2000)); setMsg(''); }} onBlur={save} multiline accessibilityLabel="Antrenör notu" placeholder="Sporcu hakkında notun" placeholderTextColor={C.text4}
-        style={{ minHeight: 88, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 12, fontFamily: F.r, fontSize: 15, color: C.text, backgroundColor: C.white, textAlignVertical: 'top' }} />
+        style={{ minHeight: 88, borderRadius: 10, borderWidth: 1, borderColor: C.border, padding: 12, fontFamily: F.r, fontSize: 15, color: C.text, backgroundColor: C.white, textAlignVertical: 'top' }} />
       {msg ? <Sub>{msg}</Sub> : null}
     </View>
   );

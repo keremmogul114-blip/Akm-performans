@@ -51,7 +51,7 @@ const Title = ({ t, k }: { t: string; k: keyof typeof INFO }) => (
   </Row>
 );
 const Warn = ({ t }: { t: string }) => (
-  <Text accessibilityRole="alert" style={{ fontFamily: F.s, fontSize: 13, lineHeight: 19, color: C.warn, backgroundColor: C.warnBg, borderRadius: 8, padding: 8 }}>⚠ {t}</Text>
+  <Text accessibilityRole="alert" style={{ fontFamily: F.s, fontSize: 13, lineHeight: 19, color: C.warn, backgroundColor: C.warnBg, borderRadius: 8, padding: 8 }}>{t}</Text>
 );
 
 /* ───────── Modül 1: faz paneli (Program oluştur, gün kartı) ───────── */
@@ -67,7 +67,7 @@ export function PhasePanel({ day, onChange }: { day: FitDay; onChange: (d: FitDa
     }) });
   };
   return (
-    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12 }}>
+    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
       <Title t="Kuvvet fazı ve yükleme matrisi" k="phase" />
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>
         {PHASES_RX.map((x) => <Chip key={x.k} text={x.l} on={day.phase === x.k} onPress={() => onChange({ ...day, phase: day.phase === x.k ? undefined : x.k })} />)}
@@ -309,7 +309,7 @@ export function AnalysisCard({ athleteId, coach = true, tests }: { athleteId: st
 export function PillarFlow({ regions }: { regions: string[] }) {
   const steps = pillarFor(regions);
   return (
-    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 12, padding: 12 }}>
+    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
       <Title t="Pillar Prep sırası (antrenman öncesi)" k="pillar" />
       {steps.map((s) => (
         <View key={s.k} style={{ gap: 2 }}>

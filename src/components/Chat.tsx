@@ -18,15 +18,15 @@ export function Bubbles({ msgs, me, name }: { msgs: Msg[]; me: string; name?: (m
         return (
           <View key={m.id} style={{ alignSelf: special ? 'stretch' : mine ? 'flex-end' : 'flex-start', maxWidth: special ? undefined : '85%' }}>
             <View style={{
-              borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, gap: 2,
+              borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, gap: 2,
               backgroundColor: special ? (m.kind === 'duyuru' ? C.black : C.warnBg) : mine ? C.green : C.white,
               borderWidth: mine || special ? 0 : 1, borderColor: C.border2,
             }}>
-              {special && <Text style={{ fontFamily: F.b, fontSize: 11, letterSpacing: 0.8, color: m.kind === 'duyuru' ? C.emerald : C.warn }}>{KIND[m.kind]}{m.team_group ? ` · ${m.team_group}` : ''}</Text>}
+              {special && <Text style={{ fontFamily: F.b, fontSize: 12, color: m.kind === 'duyuru' ? C.emerald : C.warn }}>{KIND[m.kind]}{m.team_group ? ` · ${m.team_group}` : ''}</Text>}
               {!mine && !special && name ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.greenDark }}>{name(m)}</Text> : null}
               <Text selectable style={{ fontFamily: F.r, fontSize: 15, lineHeight: 21, color: m.kind === 'duyuru' || (mine && !special) ? C.white : C.text }}>{m.body}</Text>
             </View>
-            <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4, marginTop: 2, alignSelf: mine && !special ? 'flex-end' : 'flex-start' }}>{timeLabel(m.created_at)}</Text>
+            <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4, marginTop: 2, alignSelf: mine && !special ? 'flex-end' : 'flex-start' }}>{timeLabel(m.created_at)}</Text>
           </View>
         );
       })}

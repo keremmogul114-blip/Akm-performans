@@ -27,14 +27,15 @@ export const C = {
   onDark: '#B8C2BD',
 };
 
+// Ağırlık en çok 600: sıralamayı kalınlık değil boyut ve renk kurar
 export const F = {
-  h: 'Montserrat_800ExtraBold',
-  hBlack: 'Montserrat_900Black',
-  hBold: 'Montserrat_700Bold',
+  h: 'Montserrat_600SemiBold',
+  hBlack: 'Montserrat_600SemiBold',
+  hBold: 'Montserrat_600SemiBold',
   r: 'Inter_400Regular',
   m: 'Inter_500Medium',
-  s: 'Inter_600SemiBold',
-  b: 'Inter_700Bold',
+  s: 'Inter_500Medium',
+  b: 'Inter_600SemiBold',
 };
 
 // Geniş ekran (tablet / web) eşiği
