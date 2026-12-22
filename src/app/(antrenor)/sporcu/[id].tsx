@@ -1,7 +1,7 @@
 // Antrenör: tek sporcunun tüm kayıtları (durum, kulüp antrenmanı, yük, test, GPS, program).
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { EmptyState, Notice, QuickAction, TabRow } from '@/components/kit';
@@ -31,6 +31,7 @@ import { TEST_CATALOG } from '@/data/tests';
 import { GROUPS } from '@/data/program';
 import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatar';
 import { addDays, dateOf, today, trDate } from '@/lib/dates';
+import { write } from '@/lib/offline';
 import { Profile, supabase } from '@/lib/supabase';
 import { C, dec, F, fmt, num2 } from '@/theme';
 
@@ -86,7 +87,7 @@ export default function SporcuDetay() {
       if (a.error || !a.data) { setErr('Sporcu bulunamadı.'); setLoading(false); return; }
       setP(a.data as Profile); setWs((b.data as W[]) ?? []); setLogs((c.data as L[]) ?? []); setTests((d.data as T[]) ?? []);
       setGps((e.data as unknown as G[]) ?? []); setPcs((f.data as unknown as PC[]) ?? []); setLoading(false);
-      setRaw(await loadRaw([id], addDays(today(), -7 * (TREND_WEEKS - 1) - 27), today()).catch(() => null));
+      setRaw(await loadRaw([id], addDays(today(), -(TREND_DAYS - 1) - 27), today()).catch(() => null));
     })();
   }, [id]);
 
@@ -192,10 +193,11 @@ export default function SporcuDetay() {
                 ) : null}
               </View>
             </Row>
-            <H2>Grup</H2>
+            <H2>Grup ve notlar</H2>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {GROUPS.map((g) => <Chip key={g} text={g} on={p.team_group === g} onPress={() => setGroup(g)} />)}
             </View>
+            <CoachNote athleteId={p.id} />
             <TeamField value={p.team_name ?? ''} onSave={saveTeam} />
             {groupMsg ? <Sub>{groupMsg}</Sub> : null}
           </Card>
@@ -398,13 +400,13 @@ function PlanProgress({ plan, logs }: { plan: FitPlan; logs: Map<string, FitLog>
   );
 }
 
-const TREND_WEEKS = 8;
+const TREND_DAYS = 28;
 function AcwrTrend({ raw, id }: { raw: Raw | null; id: string }) {
   if (!raw) return <Card><ActivityIndicator color={C.green} /></Card>;
-  const pts = Array.from({ length: TREND_WEEKS }, (_, i) => addDays(today(), -7 * (TREND_WEEKS - 1 - i))).map((on) => ({ on, v: acwr(raw, id, on)?.ratio })).filter((x): x is Pt => x.v != null);
+  const pts = Array.from({ length: TREND_DAYS }, (_, i) => addDays(today(), i - TREND_DAYS + 1)).map((on) => ({ on, v: acwr(raw, id, on)?.ratio })).filter((x): x is Pt => x.v != null);
   return (
     <Card>
-      <H2>Akut / kronik yük oranı · {TREND_WEEKS} hafta</H2>
+      <H2>Akut / kronik yük oranı · son {TREND_DAYS} gün</H2>
       {pts.length ? <><LineChart pts={pts} title="Akut kronik yük oranı" band={[0.8, 1.3]} /><Text style={{ fontFamily: F.b, fontSize: 14, color: C.text2 }}>{acwrBand(pts[pts.length - 1].v).text}</Text><Sub>Yeşil bant: 0,80–1,30. Son 7 günün yükü ÷ son 4 haftanın haftalık ortalaması.</Sub></>
         : <Sub style={{ fontSize: 14 }}>Oran için son 4 haftanın en az 3’ünde yük kaydı gerekir.</Sub>}
     </Card>
@@ -413,20 +415,63 @@ function AcwrTrend({ raw, id }: { raw: Raw | null; id: string }) {
 
 function TestTrend({ tests }: { tests: T[] }) {
   const n = (k: string) => new Set(tests.filter((x) => x.test_key === k).map((x) => x.tested_on)).size;
-  const opts = TEST_CATALOG.filter((c) => n(c.key) >= 2);
+  const opts = TEST_CATALOG.filter((c) => n(c.key)).sort((a, b) => Number(n(b.key) > 1) - Number(n(a.key) > 1)); // grafiği olanlar önde
   const [k, setK] = useState<string | null>(null);
   const c = opts.find((x) => x.key === k) ?? opts[0];
   return (
     <Card>
       <H2>Gelişim grafiği</H2>
-      {!c ? <Sub style={{ fontSize: 14 }}>Aynı test en az iki kez girilince grafik oluşur.</Sub> : (
+      {!c ? <Sub style={{ fontSize: 14 }}>Test sonucu girilince grafik ve ölçüm geçmişi burada görünür.</Sub> : (
         <>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>{opts.map((x) => <Chip key={x.key} text={x.short ?? x.name} on={x.key === c.key} onPress={() => setK(x.key)} />)}</ScrollView>
           <LineChart key={c.key} title={c.name} unit={c.unit} pts={tests.filter((x) => x.test_key === c.key).map((x) => ({ on: x.tested_on, v: Number(x.value) }))} />
+          <RawList rows={tests.filter((x) => x.test_key === c.key).map((x) => ({ on: x.tested_on, t: `${num2(Number(x.value), c.dp)} ${c.unit}` }))} />
           {c.lowBetter ? <Sub>Bu testte düşük değer daha iyidir.</Sub> : null}
         </>
       )}
     </Card>
+  );
+}
+
+// Ham ölçüm geçmişi, en yeni üstte
+function RawList({ rows }: { rows: { on: string; t: string }[] }) {
+  const [all, setAll] = useState(false);
+  const s = [...rows].sort((a, b) => b.on.localeCompare(a.on));
+  return (
+    <View>
+      <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text, paddingVertical: 6 }}>Ölçüm geçmişi · {s.length}</Text>
+      {(all ? s : s.slice(0, 6)).map((x, i) => (
+        <Row key={i} style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8 }}><Sub style={{ fontSize: 14 }}>{trDate(x.on)}</Sub><Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{x.t}</Text></Row>
+      ))}
+      {s.length > 6 ? <Pressable accessibilityRole="button" onPress={() => setAll(!all)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>{all ? 'Daha az göster' : `Tümünü göster (${s.length})`}</Text></Pressable> : null}
+    </View>
+  );
+}
+
+// Antrenörün özel notu: sporcu ve veli görmez. Kutudan çıkınca kaydedilir; internet yoksa kuyrukta bekler.
+function CoachNote({ athleteId }: { athleteId: string }) {
+  const [v, setV] = useState<string | null>(null);
+  const [saved, setSaved] = useState('');
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    supabase.from('coach_notes').select('note').eq('athlete_id', athleteId).maybeSingle().then(({ data, error }) => {
+      if (error) return setMsg('Not yüklenemedi; üzerine yazmamak için kapalı.');
+      const n = (data as { note: string } | null)?.note ?? ''; setV(n); setSaved(n);
+    });
+  }, [athleteId]);
+  const save = async () => {
+    if (v == null || v === saved) return;
+    const { error, queued } = await write('coach_notes', 'upsert', [{ athlete_id: athleteId, note: v, updated_at: new Date().toISOString() }], { onConflict: 'athlete_id', label: 'Antrenör notu' });
+    if (error) return setMsg('Not kaydedilemedi. Tekrar dene.');
+    setSaved(v); setMsg(queued ? 'Not cihazda bekliyor; internet gelince gönderilecek.' : 'Not kaydedildi.');
+  };
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Notlar (yalnız sen görürsün)</Text>
+      <TextInput value={v ?? ''} editable={v != null} onChangeText={(t) => { setV(t.slice(0, 2000)); setMsg(''); }} onBlur={save} multiline accessibilityLabel="Antrenör notu" placeholder="Sporcu hakkında notun" placeholderTextColor={C.text4}
+        style={{ minHeight: 88, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 12, fontFamily: F.r, fontSize: 15, color: C.text, backgroundColor: C.white, textAlignVertical: 'top' }} />
+      {msg ? <Sub>{msg}</Sub> : null}
+    </View>
   );
 }
 
@@ -505,7 +550,7 @@ function ResetPassword({ id, name }: { id: string; name: string }) {
 
 // CMJ yorgunluk özeti
 function CmjCard({ id }: { id: string }) {
-  const { days } = useCmj(id);
+  const { rows, days } = useCmj(id);
   const last = days.at(-1);
   return (
     <Card style={{ gap: 10 }}>
@@ -513,7 +558,7 @@ function CmjCard({ id }: { id: string }) {
         <H2>Yorgunluk (CMJ)</H2>
         <Btn title="Ölç" kind="ghost" onPress={() => router.push({ pathname: '/cmj', params: { a: id } })} style={{ minHeight: 44, paddingHorizontal: 14 }} />
       </Row>
-      {last ? <><Sub>{trDate(last.day)} · {last.tries} deneme</Sub><CmjStatus d={last} /><CmjTrend days={days} /><LineChart title="CMJ yüksekliği" unit="cm" pts={days.map((x) => ({ on: x.day, v: x.best }))} /></> : <Sub style={{ fontSize: 14 }}>Henüz CMJ ölçümü yok.</Sub>}
+      {last ? <><Sub>{trDate(last.day)} · {last.tries} deneme</Sub><CmjStatus d={last} /><CmjTrend days={days} /><LineChart title="CMJ yüksekliği" unit="cm" pts={days.map((x) => ({ on: x.day, v: x.best }))} /><RawList rows={(rows ?? []).map((x) => ({ on: x.day, t: `${num2(Number(x.height_cm))} cm · ${x.method === 'kamera' ? 'kamera' : 'elle'}` }))} /></> : <Sub style={{ fontSize: 14 }}>Henüz CMJ ölçümü yok.</Sub>}
     </Card>
   );
 }

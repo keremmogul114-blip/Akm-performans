@@ -1,14 +1,14 @@
-// Program yazmadan önce sağlık ve yorgunluk uyarısı: aktif sakatlık, son 7 günde ağrı bildirimi, kişisel ortalamanın %10+ altında CMJ.
+// Program yazmadan önce sağlık ve yorgunluk uyarısı: aktif sakatlık, son 7 günde ağrı bildirimi, kişisel ortalamanın %5 (Dikkat) ya da %10 (Yorgun) altında CMJ.
 import { useEffect, useState } from 'react';
 
 import { Notice } from '@/components/kit';
-import { DROP_BAD, teamCmj } from '@/data/fatigue';
+import { DROP_WARN, teamCmj } from '@/data/fatigue';
 import { injuryTitle, STATUS, Injury } from '@/data/injury';
 import { addDays, today, trDate } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import { num2 } from '@/theme';
 
-export function AthleteAlerts({ people }: { people: { id: string; name: string }[] }) {
+export function AthleteAlerts({ people, advice }: { people: { id: string; name: string }[]; advice?: boolean }) {
   const [rows, setRows] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
   const key = people.map((p) => p.id).join(',');
@@ -31,8 +31,8 @@ export function AthleteAlerts({ people }: { people: { id: string; name: string }
         const c = pains.find((x) => x.athlete_id === p.id);
         if (c) parts.push(`kulüp raporunda ağrı (${trDate(c.day)})${c.note ? `: ${c.note}` : ''}`);
         const j = cmj.get(p.id);
-        if (j?.pct != null && j.pct <= DROP_BAD) parts.push(`CMJ −%${num2(Math.abs(j.pct) * 100)} Yorgun (${trDate(j.day)})`);
-        return parts.length ? [`${p.name}: ${parts.join(' · ')}`] : [];
+        if (j?.pct != null && j.pct <= DROP_WARN) parts.push(`CMJ −%${num2(Math.abs(j.pct) * 100)} (${j.level === 'yorgun' ? 'Yorgun' : 'Dikkat'}, ${trDate(j.day)})`);
+        return parts.length ? [`${p.name}: ${parts.join(' · ')}${advice ? ' — Hacim veya egzersiz uyarlaması önerilir.' : ''}`] : [];
       }));
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };

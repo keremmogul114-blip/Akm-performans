@@ -18,6 +18,7 @@ import { FILTERS, SPLIT_TITLE, SPLITS } from '@/data/exosRules';
 import { exCountMsg, inverseCheck, openSkillWarning, PHASES_RX, useApprovals } from '@/data/exosDecision';
 import { FitDay, FitItem, lastE1rm, useFitPlan, WD } from '@/data/fitness';
 import { newItemId } from '@/data/program';
+import { pendingCount, write } from '@/lib/offline';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
@@ -35,7 +36,10 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
   const { logs, reload } = own;
   const plan = bulk ? null : own.plan;
   const [ask, setAsk] = useState(false);
+  const usedInit = useRef(false);
   const [tplMsg, setTplMsg] = useState('');
+  const [asTpl, setAsTpl] = useState(false);
+  const [waiting, setWaiting] = useState(false); // kayıt kuyrukta: ikinci kez yazılmasın
   const wide = useWide();
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -58,8 +62,11 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     if (plan === undefined) return;
     const src = plan ?? initial;
     const b = { title: src?.title ?? 'Salon programı', weeks: src?.weeks ?? 16, days: src?.days?.length ? src.days : [emptyDay(0)] };
-    setTitle(b.title); setWeeks(b.weeks); setDays(b.days);
-    setDay((x) => (x < b.days.length ? x : 0));
+    // Şablon yalnız ilk açılışta forma yüklenir; kaydettikten sonra kaydedilen program görünür
+    const f = usedInit.current ? b : initial ?? b;
+    usedInit.current = true;
+    setTitle(f.title); setWeeks(f.weeks); setDays(f.days.length ? f.days : [emptyDay(0)]);
+    setDay((x) => (x < f.days.length ? x : 0));
     base.current = JSON.stringify(b);
     // Kaydedilmemiş taslak: programdan sonra değiştiyse sun
     AsyncStorage.getItem(draftKey(who)).then((v) => {
@@ -121,6 +128,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     if (!who) return;
     if (!days.some((x) => x.items.length)) return setMsg({ ok: false, t: 'En az bir egzersiz ekle.' });
     setBusy(true);
+    const before = pendingCount();
     const body = { athlete_id: who, title: title.trim() || 'Salon programı', weeks, days, active: true, updated_at: new Date().toISOString() };
     let error;
     if (plan && !asNew) ({ error } = await supabase.from('fit_plans').update(body).eq('id', plan.id));
@@ -131,6 +139,11 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     setBusy(false);
     if (error) return setMsg({ ok: false, t: error.message.includes('fit_plans') ? 'Kaydedilemedi: önce 0008 dosyasını Supabase SQL Editor’da çalıştır.' : trError(error.message) });
     AsyncStorage.removeItem(draftKey(who)).catch(() => {});
+    await saveTemplate();
+    if (pendingCount() > before) {
+      setWaiting(true); base.current = JSON.stringify({ title, weeks, days });
+      return setMsg({ ok: true, t: 'Program cihazda bekliyor; internet gelince gönderilecek.' });
+    }
     await reload();
     setMsg({ ok: true, t: asNew && plan ? 'Yeni program başlatıldı; eski programın kayıtları saklandı.' : 'Program kaydedildi. Sporcu “Salon programım” ekranında görür.' });
   };
@@ -140,6 +153,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     if (!bulk) return;
     if (!days.some((x) => x.items.length)) return setMsg({ ok: false, t: 'En az bir egzersiz ekle.' });
     setBusy(true); setMsg(null);
+    const before = pendingCount();
     const ids = bulk.map((b) => b.id), at = new Date().toISOString();
     const { data: old, error: e0 } = await supabase.from('fit_plans').select('id').in('athlete_id', ids).eq('active', true);
     const { error } = e0 ? { error: e0 } : await supabase.from('fit_plans').insert(ids.map((id) => ({ athlete_id: id, title: title.trim() || 'Salon programı', weeks, days, active: true, updated_at: at })));
@@ -149,14 +163,17 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     setBusy(false); setAsk(false);
     AsyncStorage.removeItem(draftKey(who)).catch(() => {});
     base.current = JSON.stringify({ title, weeks, days });
+    const queued = pendingCount() > before;
+    await saveTemplate();
+    if (queued) { setWaiting(true); return setMsg({ ok: true, t: `${ids.length} sporcunun programı cihazda bekliyor; internet gelince gönderilecek.` }); }
     setMsg({ ok: true, t: `${ids.length} sporcuya atandı. Her sporcunun programını “Tek sporcu” sekmesinden ayrıca düzenleyebilirsin.${arch.error ? ' Eski programlar arşivlenemedi; sporcular yeni programı görür.' : ''}` });
     onAssigned?.();
   };
   const saveTemplate = async () => {
-    if (!days.some((x) => x.items.length)) return setTplMsg('En az bir egzersiz ekle.');
-    setTplMsg('Kaydediliyor…');
-    const { error } = await supabase.from('fit_templates').insert({ name: title.trim() || 'Salon programı', weeks, days });
-    setTplMsg(error ? 'Şablon kaydedilemedi. İnterneti kontrol edip tekrar dene.' : 'Şablon kaydedildi; “Kayıtlı şablonlar” sekmesinde.');
+    if (!asTpl) return;
+    const { error, queued } = await write('fit_templates', 'insert', [{ name: title.trim() || 'Salon programı', weeks, days }], { label: 'Salon şablonu' });
+    setTplMsg(error ? 'Program kaydedildi ama şablon kaydedilemedi. Tekrar dene.' : queued ? 'Şablon cihazda bekliyor; internet gelince gönderilecek.' : 'Şablon kaydedildi; “Kayıtlı şablonlar” sekmesinde.');
+    if (!error) setAsTpl(false);
   };
   // Haftanın günü tek bir program gününe ait olabilir
   const toggleWd = (k: number) => {
@@ -429,11 +446,16 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             })}
             {noDose.length ? <Notice tone="info" title="Dozu boş hareketler">{noDose.join(' · ')}</Notice> : null}
           </Card>
+          <Pressable accessibilityRole="checkbox" aria-checked={asTpl} onPress={() => { setAsTpl(!asTpl); setTplMsg(''); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+            <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: asTpl ? 0 : 1.5, borderColor: C.text4, backgroundColor: asTpl ? C.green : C.white, alignItems: 'center', justifyContent: 'center' }}>
+              {asTpl ? <Text style={{ fontFamily: F.b, fontSize: 14, color: C.white }}>✓</Text> : null}
+            </View>
+            <Text style={{ fontFamily: F.s, fontSize: 15, color: C.text }}>Şablon olarak da kaydet</Text>
+          </Pressable>
           <Row style={{ flexWrap: 'wrap' }}>
-            {bulk ? <Btn title={busy ? 'Atanıyor…' : `${bulk.length} sporcuya ata`} onPress={() => (bulk.some((b) => b.hasPlan) ? setAsk(true) : assign())} disabled={busy || ask} style={{ minWidth: 220 }} />
-              : <Btn title={busy ? 'Kaydediliyor…' : plan ? 'Programı güncelle' : 'Programı kaydet'} onPress={() => save(false)} disabled={busy} style={{ minWidth: 220 }} />}
-            <Btn title="Şablon olarak kaydet" kind="ghost" onPress={saveTemplate} />
-            {plan && <Btn title="Yeni program olarak başlat" kind="ghost" onPress={() => save(true)} disabled={busy} />}
+            {bulk ? <Btn title={busy ? 'Atanıyor…' : `${bulk.length} sporcuya ata`} onPress={() => (bulk.some((b) => b.hasPlan) ? setAsk(true) : assign())} disabled={busy || ask || waiting} style={{ minWidth: 220 }} />
+              : <Btn title={busy ? 'Kaydediliyor…' : plan ? 'Programı güncelle' : 'Programı kaydet'} onPress={() => save(false)} disabled={busy || waiting} style={{ minWidth: 220 }} />}
+            {plan && <Btn title="Yeni program olarak başlat" kind="ghost" onPress={() => save(true)} disabled={busy || waiting} />}
             {plan && <Btn title="PDF / paylaş" kind="ghost" onPress={() => router.push(`/salon/${who}`)} />}
           </Row>
           {ask && bulk ? (

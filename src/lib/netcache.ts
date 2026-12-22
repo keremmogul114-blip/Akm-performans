@@ -1,7 +1,7 @@
 // Supabase istekleri için ara katman (createClient'a fetch olarak verilir).
 // Okuma (GET/HEAD): başarılı cevap kullanıcıya özel olarak saklanır; internet yoksa son kayıtlı cevap döner.
 // Yazma: internet yoksa istek kuyruğa alınır (src/lib/offline.ts) ve başarılı sayılır; sonucu beklenen
-// yazmalar (dönen satırı kullananlar) ve sunucu işlemleri (rpc) kuyruğa alınmaz, hata döner.
+// yazmalar (dönen satırı kullananlar) ve sunucu işlemleri (rpc; sporcu onayı hariç) kuyruğa alınmaz, hata döner.
 // Kayıtlar yalnız web'de tutulur (Cache API). Çıkış yapınca silinir.
 import { Platform } from 'react-native';
 
@@ -71,7 +71,8 @@ export const netFetch: typeof fetch = async (input, init) => {
 
   // Yazma
   const prefer = h.get('prefer');
-  const queueable = rest && !url.includes('/rest/v1/rpc/') && !(prefer ?? '').includes('return=representation') && uid !== 'anon';
+  // Sporcu onayı tekrar çalışsa da aynı sonucu verir; kuyruğa alınabilen tek sunucu işlemi odur
+  const queueable = rest && (!url.includes('/rest/v1/rpc/') || url.endsWith('/rpc/approve_athlete')) && !(prefer ?? '').includes('return=representation') && uid !== 'anon';
   const queue = async () => {
     const body = typeof init?.body === 'string' ? init.body : init?.body == null ? null : String(init.body);
     await hooks!.enqueue({ uid, method, url, body, prefer });

@@ -13,6 +13,7 @@ export default function VeliKayit() {
   const { signUp } = useStore();
   const [ad, setAd] = useState('');
   const [soyad, setSoyad] = useState('');
+  const [year, setYear] = useState('');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [code, setCode] = useState('');
@@ -24,12 +25,13 @@ export default function VeliKayit() {
   const submit = async () => {
     if (ad.trim().length < 2) return setErr('Adınızı yazın.');
     if (soyad.trim().length < 2) return setErr('Soyadınızı yazın.');
+    if (!/^\d{4}$/.test(year) || Number(year) < 1920 || Number(year) >= new Date().getFullYear()) return setErr('Doğum yılınızı 4 haneli yazın (örn. 1980).');
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setErr('Geçerli bir e-posta yazın.');
     if (pw.length < 6) return setErr('Şifre en az 6 karakter olmalı.');
     if (code.trim().length !== 6) return setErr('Sporcudan ya da antrenörden aldığınız 6 haneli davet kodunu yazın.');
     if (!ok) return setErr('Devam etmek için açık rıza onayını vermeniz gerekiyor.');
     setBusy(true); setErr('');
-    const e = await signUp({ email, password: pw, full_name: `${ad.trim()} ${soyad.trim()}`.replace(/\s+/g, ' '), team_group: '', position: '', birth_year: '', sex: 'E', kvkk_consent: true, parent_consent: true, role: 'veli' });
+    const e = await signUp({ email, password: pw, full_name: `${ad.trim()} ${soyad.trim()}`.replace(/\s+/g, ' '), team_group: '', position: '', birth_year: year, sex: 'E', kvkk_consent: true, parent_consent: true, role: 'veli' });
     if (e) { setBusy(false); return setErr(e === 'ONAY' ? 'E-postanıza gelen bağlantıyla hesabı onaylayın, sonra giriş yapıp kodu Hesap sayfasından girin.' : e); }
     const r = await redeemCode(code, rel);
     setBusy(false);
@@ -47,10 +49,17 @@ export default function VeliKayit() {
   return (
     <Screen title="Veli kaydı" sub="Çocuğunuzun gelişimini takip edin" back={back} maxWidth={560}>
       <Card>
+        <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Rol</Text>
+        <Row style={{ flexWrap: 'wrap' }}>
+          <Chip text="Sporcu" on={false} onPress={() => router.replace('/kayit')} />
+          <Chip text="Veli" on onPress={() => {}} />
+          <Chip text="Sedanter (sağlıklı yaşam)" on={false} onPress={() => router.replace('/kayit?rol=Sedanter')} />
+        </Row>
         <Row style={{ alignItems: 'flex-start' }}>
           <Field label="Ad" value={ad} onChangeText={setAd} placeholder="Ayşe" autoComplete="given-name" />
           <Field label="Soyad" value={soyad} onChangeText={setSoyad} placeholder="Yılmaz" autoComplete="family-name" />
         </Row>
+        <Field label="Doğum yılı" value={year} onChangeText={(t) => setYear(t.replace(/[^0-9]/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="1980" />
         <Field label="E-posta" value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
         <Field label="Şifre (en az 6 karakter)" value={pw} onChangeText={setPw} secureTextEntry autoComplete="new-password" />
       </Card>

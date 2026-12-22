@@ -27,6 +27,7 @@ const LABELS: Record<string, string> = {
   health_logs: 'Sağlık ölçümü', club_logs: 'Kulüp antrenmanı', program_done: 'Program', program_complete: 'Program', messages: 'Mesaj',
   appointments: 'Randevu', payments: 'Ödeme', packages: 'Paket', programs: 'Program', cmj_checks: 'Sıçrama testi', injuries: 'Sakatlık',
   matches: 'Maç', cycle_days: 'Haftalık döngü', fit_plans: 'Salon programı', season_phases: 'Sezon planı', exercises: 'Hareket',
+  'rpc/approve_athlete': 'Sporcu onayı', coach_reviews: 'Değerlendirildi işareti', coach_notes: 'Antrenör notu', fit_templates: 'Salon şablonu',
   exos_assessments: '3P değerlendirme', exos_skill_approvals: 'Beceri onayı', exos_analysis: 'Analiz', breathwork_logs: 'Nefes çalışması', circadian_checkins: 'Sirkadiyen kontrol',
 };
 const tableOf = (url: string) => url.split('/rest/v1/')[1]?.split('?')[0] ?? '';
@@ -80,10 +81,10 @@ async function send(op: Op, token: string) {
 let flushing = false;
 export async function flush() {
   if (flushing) return;
-  await load();
-  if (!state.ops.length) return;
-  flushing = true;
+  flushing = true; // ilk beklemeden önce: aynı anda iki tetikleme kaydı iki kez göndermesin
   try {
+    await load();
+    if (!state.ops.length) return;
     const { data } = await supabase.auth.getSession();
     const uid = data.session?.user.id, token = data.session?.access_token;
     if (!uid || !token) return;

@@ -16,6 +16,7 @@ export type FitTemplate = { id: number; name: string; weeks: number; days: FitDa
 export function BulkAssign({ people, tpl, onClearTpl, preNoPlan }: { people: Profile[]; tpl: FitTemplate | null; onClearTpl: () => void; preNoPlan?: boolean }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [plans, setPlans] = useState<Set<string> | null>(null);
+  const [grp, setGrp] = useState<string | null>(null);
   const [go, setGo] = useState(false);
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -32,11 +33,13 @@ export function BulkAssign({ people, tpl, onClearTpl, preNoPlan }: { people: Pro
   }, [people]);
   if (!ready) return <ActivityIndicator color={C.green} />;
   const chosen = people.filter((p) => sel.has(p.id));
+  const shown = people.filter((p) => !grp || groups.find(([g]) => g === grp)?.[1].includes(p.id));
+  const shownIds = shown.map((p) => p.id), allOn = shownIds.length > 0 && shownIds.every((i) => sel.has(i));
   const flip = (ids: string[]) => { const s = new Set(sel); const all = ids.every((i) => s.has(i)); ids.forEach((i) => (all ? s.delete(i) : s.add(i))); setSel(s); };
 
   return (
     <>
-      <AthleteAlerts people={chosen.map((p) => ({ id: p.id, name: p.full_name }))} />
+      <AthleteAlerts people={chosen.map((p) => ({ id: p.id, name: p.full_name }))} advice />
       {tpl ? <Notice tone="info" title={`Şablon: ${tpl.name}`} action={go ? undefined : <Btn title="Şablonsuz devam et" kind="ghost" onPress={onClearTpl} />}>{tpl.weeks} hafta · {tpl.days.length} gün · {tpl.days.reduce((s, d) => s + d.items.length, 0)} hareket</Notice> : null}
       <Card>
         <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -46,9 +49,11 @@ export function BulkAssign({ people, tpl, onClearTpl, preNoPlan }: { people: Pro
         {go ? <Sub style={{ fontSize: 14 }}>{chosen.map((p) => p.full_name).join(', ')}</Sub> : (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {groups.map(([g, ids]) => <Chip key={g} text={`${g} (${ids.length})`} on={ids.every((i) => sel.has(i))} onPress={() => flip(ids)} />)}
+              <Chip text={`Tümü (${people.length})`} on={!grp} onPress={() => setGrp(null)} />
+              {groups.map(([g, ids]) => <Chip key={g} text={`${g} (${ids.length})`} on={grp === g} onPress={() => setGrp(g)} />)}
             </View>
-            {people.map((p) => {
+            <Btn title={allOn ? 'Seçimi kaldır' : `Tümünü seç (${shown.length})`} kind="ghost" onPress={() => flip(shownIds)} style={{ alignSelf: 'flex-start', minHeight: 44 }} />
+            {shown.map((p) => {
               const on = sel.has(p.id);
               return (
                 <Pressable key={p.id} accessibilityRole="checkbox" aria-checked={on} accessibilityLabel={p.full_name} onPress={() => flip([p.id])}
@@ -75,7 +80,7 @@ export function BulkAssign({ people, tpl, onClearTpl, preNoPlan }: { people: Pro
   );
 }
 
-export function TemplateList({ onUse }: { onUse: (t: FitTemplate) => void }) {
+export function TemplateList({ onUse }: { onUse: (t: FitTemplate, mode: 'tek' | 'grup') => void }) {
   const [list, setList] = useState<FitTemplate[] | null>(null);
   const [err, setErr] = useState('');
   const [del, setDel] = useState<number | null>(null);
@@ -85,7 +90,7 @@ export function TemplateList({ onUse }: { onUse: (t: FitTemplate) => void }) {
   return (
     <Card>
       <H2>Kayıtlı şablonlar</H2>
-      {err ? <Notice tone="bad">{err}</Notice> : !list.length ? <EmptyState text="Henüz şablon yok. Bir program yazarken son adımda “Şablon olarak kaydet”e bas." /> : null}
+      {err ? <Notice tone="bad">{err}</Notice> : !list.length ? <EmptyState text="Henüz şablon yok. Bir program yazarken son adımda “Şablon olarak da kaydet”i işaretle." /> : null}
       {list.map((x) => (
         <View key={x.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 10, gap: 8 }}>
           <View>
@@ -100,7 +105,8 @@ export function TemplateList({ onUse }: { onUse: (t: FitTemplate) => void }) {
               </>
             ) : (
               <>
-                <Btn title="Sporculara ata" onPress={() => onUse(x)} />
+                <Btn title="Gruba yükle" onPress={() => onUse(x, 'grup')} />
+                <Btn title="Tek sporcuya yükle" kind="ghost" onPress={() => onUse(x, 'tek')} />
                 <Btn title="Sil" kind="ghost" onPress={() => setDel(x.id)} />
               </>
             )}

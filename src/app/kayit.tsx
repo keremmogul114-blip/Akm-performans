@@ -1,5 +1,5 @@
 // Sporcu kaydı. Sporcu numarası otomatik verilir; T.C. kimlik numarası istenmez.
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -13,8 +13,9 @@ const ROLES = [{ k: 'Sporcu', l: 'Sporcu' }, { k: 'veli', l: 'Veli' }, { k: 'Sed
 
 export default function Kayit() {
   const { signUp } = useStore();
+  const { rol } = useLocalSearchParams<{ rol?: string }>();
   const [v, setV] = useState<SignUpInput>({
-    email: '', password: '', full_name: '', team_group: 'Sporcu', team_name: '', position: '', birth_year: '', sex: 'E', kvkk_consent: false, parent_consent: false,
+    email: '', password: '', full_name: '', team_group: rol === 'Sedanter' ? 'Sedanter' : 'Sporcu', team_name: '', position: '', birth_year: '', sex: 'E', kvkk_consent: false, parent_consent: false,
   });
   const [ad, setAd] = useState('');
   const [soyad, setSoyad] = useState('');

@@ -104,7 +104,7 @@ export const HELP: Record<string, Help> = {
     title: 'Antrenman programı oluştur',
     intro: 'Tek sporcuya ya da birden çok sporcuya salon programı yazdığın yer.',
     steps: [
-      '"Grup / takım" sekmesinde sporcuları seçip aynı programı hepsine birlikte atarsın; sonra tek tek düzenleyebilirsin. "Kayıtlı şablonlar"da sakladığın programlar durur.',
+      '"Grup / Çoklu seçim" sekmesinde sporcuları seçip aynı programı hepsine birlikte atarsın; sonra tek tek düzenleyebilirsin. "Kayıtlı şablonlar"da sakladığın programlar durur.',
       'Seans tipi seç (Üst gövde kuvvet, Ağırlık, Doğrusal / Çok yönlü sürat, ESD, Kardiyo): Pillar Prep eklem hedefleri ve Movement Prep adım etiketleri (opsiyonel, hafif beceri provası, notlar) gelir.',
       'ESD\'de iş süresi 20 sn altındaysa ATP / PCr dinlenme sayacı çıkar; 100 / 200 / 400 m için aerobik katkı rozeti görünür.',
       'Faz seç (Temel, Hipertrofi, Kuvvet, Güç): reçete görünür; "Reçeteyi boş alanlara uygula" boş set/tekrar/%1RM/TUT/dinlenmeyi doldurur. Bölünme teması: Total, Mixed, Upper/Lower.',
@@ -525,7 +525,7 @@ export const CONCEPTS: Record<string, Concept[]> = {
     { t: 'Öne çıkan gelişim', d: 'Son 30 günde kırılan test rekorları ve Tanita kas / yağ değişimi. Yalnız kayıtlı ölçümlerden hesaplanır.' },
   ],
   '/panel': [
-    { t: 'Acil sağlık (kırmızı)', d: 'Yeni ağrı ya da sakatlık bildirimi ve kulüp raporundaki ağrı. Dokununca bildirim ve aktif program birlikte açılır.' },
+    { t: 'Acil sağlık (kırmızı)', d: 'Yeni ağrı ya da sakatlık bildirimi ve kulüp raporundaki ağrı. Dokununca bildirim, son CMJ ve aktif program birlikte açılır. “Değerlendirildi” satırı listeden düşürür, sakatlık kaydını değiştirmez.' },
     { t: 'Onay ve iletişim (sarı)', d: 'Onay bekleyen kayıtlar ve okunmamış mesajlar.' },
     { t: 'Planlama (gri)', d: 'Biten paketler, programı ya da profil bilgisi eksik sporcular. “Hatırlat” hazır mesaj açar, kendiliğinden göndermez.' },
   ],

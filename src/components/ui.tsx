@@ -222,7 +222,7 @@ export function Segmented<T extends string>({ items, value, onChange }: { items:
           <Pressable key={it.k} accessibilityRole="tab" aria-selected={on} onPress={() => onChange(it.k)}
             style={{ flex: 1, minHeight: 44, paddingHorizontal: 2, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.white : 'transparent',
               shadowColor: '#000', shadowOpacity: on ? 0.08 : 0, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }}>
-            <Text numberOfLines={1} style={{ fontFamily: on ? F.b : F.s, fontSize: 13.5, color: on ? C.text : C.text3 }}>
+            <Text numberOfLines={2} style={{ textAlign: 'center', fontFamily: on ? F.b : F.s, fontSize: 13.5, color: on ? C.text : C.text3 }}>
               {it.l}{it.n != null ? <Text style={{ fontFamily: F.s, color: on ? C.green : C.text4 }}>{` ${it.n}`}</Text> : null}
             </Text>
           </Pressable>

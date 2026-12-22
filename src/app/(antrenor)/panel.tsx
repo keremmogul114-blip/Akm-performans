@@ -17,7 +17,7 @@ import { C, F } from '@/theme';
 type P = { id: string; full_name: string | null; athlete_no: number | null; approved_at: string | null; birth_year: number | null; sex: string | null; team_name: string | null; team_group: string | null };
 // Öncelik: health (acil sağlık) → comm (onay ve iletişim) → admin (planlama, satır içi düğmeli)
 type Task = { key: string; title: string; sub: string; href: string; act?: string };
-type Tasks = { health: Health[]; comm: Task[]; admin: Task[] };
+type Tasks = { health: Health[]; admin: Task[] };
 type Act = { at: string; title: string; sub: string; href?: string };
 type Data = {
   athletes: P[]; pending: P[]; wellToday: Set<string>; apptsToday: number; tasks: Tasks; recent: Act[];
@@ -33,19 +33,20 @@ const when = (iso: string) => {
 
 async function load(me: string): Promise<Data> {
   const t = today();
-  const [pr, we, inj, ap, pk, fp, cl, tr, bc, ms, ea, gu] = await Promise.all([
+  const [pr, we, inj, ap, pk, fp, cl, tr, bc, ms, ea, gu, rv] = await Promise.all([
     supabase.from('profiles').select('id, full_name, athlete_no, approved_at, birth_year, sex, team_name, team_group').eq('role', 'sporcu').order('full_name'),
     supabase.from('wellness').select('athlete_id').eq('day', t),
     supabase.from('injuries').select('*').eq('status', 'bildirildi'),
     supabase.from('appointments').select('id, athlete_id, starts_at, status').gte('starts_at', `${t}T00:00:00`).lt('starts_at', `${addDays(t, 1)}T00:00:00`),
     supabase.from('packages').select('athlete_id, name, ends_on, created_at').order('created_at', { ascending: false }),
     supabase.from('fit_plans').select('athlete_id, title, updated_at, active').eq('active', true),
-    supabase.from('club_logs').select('athlete_id, day, pain, note').gte('day', addDays(t, -2)).eq('pain', true),
+    supabase.from('club_logs').select('id, athlete_id, day, pain, note').gte('day', addDays(t, -2)).eq('pain', true),
     supabase.from('test_results').select('athlete_id, test_key, created_at').eq('entered_by', me).order('created_at', { ascending: false }).limit(20),
     supabase.from('body_comp').select('athlete_id, measured_on, created_at').eq('entered_by', me).order('created_at', { ascending: false }).limit(5),
     supabase.from('messages').select('athlete_id, body, created_at').eq('sender_id', me).order('created_at', { ascending: false }).limit(5),
     supabase.from('exos_assessments').select('athlete_id, assessed_on, created_at').eq('coach_id', me).order('created_at', { ascending: false }).limit(5),
     supabase.from('guardians').select('parent_id, athlete_id'),
+    supabase.from('coach_reviews').select('kind, ref_id'),
   ]);
   const all = (pr.data ?? []) as P[];
   const athletes = all.filter((p) => p.approved_at);
@@ -53,16 +54,16 @@ async function load(me: string): Promise<Data> {
   const pending = waiting.filter((p) => p.full_name?.trim()); // adı olmayan kayıt onay sırasına girmez
   const ids = new Set(athletes.map((a) => a.id));
   const wellToday = new Set(((we.data ?? []) as { athlete_id: string }[]).map((w) => w.athlete_id));
-  const tasks: Tasks = { health: [], comm: [], admin: [] };
+  const tasks: Tasks = { health: [], admin: [] };
 
   // 1) Acil sağlık: yeni bildirimler ve son 3 günün kulüp raporlarındaki ağrı, sporcu başına tek satır
-  const injs = ((inj.data ?? []) as Injury[]).filter((i) => ids.has(i.athlete_id));
-  const club = ((cl.data ?? []) as { athlete_id: string; day: string; note: string | null }[]).filter((c) => ids.has(c.athlete_id));
+  const seen = new Set(((rv.data ?? []) as { kind: string; ref_id: number }[]).map((x) => `${x.kind}:${x.ref_id}`));
+  const injs = ((inj.data ?? []) as Injury[]).filter((i) => ids.has(i.athlete_id) && !seen.has(`injury:${i.id}`));
+  const club = ((cl.data ?? []) as { id: number; athlete_id: string; day: string; note: string | null }[]).filter((c) => ids.has(c.athlete_id) && !seen.has(`club:${c.id}`));
   for (const id of new Set([...injs.map((i) => i.athlete_id), ...club.map((c) => c.athlete_id)])) {
-    tasks.health.push({ athlete: id, name: nameOf(athletes, id), injuries: injs.filter((i) => i.athlete_id === id), club: club.filter((c) => c.athlete_id === id).sort((x, y) => y.day.localeCompare(x.day))[0] ?? null });
+    tasks.health.push({ athlete: id, name: nameOf(athletes, id), injuries: injs.filter((i) => i.athlete_id === id), club: club.filter((c) => c.athlete_id === id).sort((x, y) => y.day.localeCompare(x.day)) });
   }
-  // 2) Onay
-  pending.forEach((p) => tasks.comm.push({ key: `onay-${p.id}`, title: `${p.full_name} onay bekliyor`, sub: 'Kaydı onayla ya da reddet', href: '/sporcular' }));
+  // 2) Onay satırları doğrudan pending listesinden çizilir
   // 3) Planlama. Her sporcunun en son paketi: 7 gün içinde bitiyor ya da bitmiş
   const parentOf = new Map(((gu.data ?? []) as { parent_id: string; athlete_id: string }[]).map((g) => [g.athlete_id, g.parent_id]));
   const lastPkg = new Map<string, { name: string; ends_on: string | null }>();
@@ -102,6 +103,7 @@ export default function Panel() {
   const [busy, setBusy] = useState(false);
   const [health, setHealth] = useState<Health | null>(null);
   const [list, setList] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; t: string } | null>(null);
   const [remind, setRemind] = useState<{ ok: boolean; t: string } | null>(null);
   const [sending, setSending] = useState(false);
   const inbox = useMessages(demo ? undefined : profile?.id, { coach: true });
@@ -117,12 +119,21 @@ export default function Panel() {
   if (demo) return <Screen title="Ana Sayfa" sub={date}><Notice>Örnek modda günlük özet yok; giriş yapınca gerçek verilerle dolar.</Notice></Screen>;
 
   const noWell = d ? d.athletes.filter((a) => !d.wellToday.has(a.id)) : [];
-  const tk = d?.tasks ?? { health: [], comm: [], admin: [] };
-  const comm: Task[] = [
-    ...(inbox.unread.length ? [{ key: 'msg', title: `${inbox.unread.length} okunmamış mesaj`, sub: 'Gelen kutusunu aç', href: '/gelen-kutusu' }] : []),
-    ...tk.comm,
-  ];
-  const urgent = tk.health.length + comm.length;
+  const tk = d?.tasks ?? { health: [], admin: [] };
+  // Okunmamış mesajlar konuşma başına bir satır; dokununca o konuşma açılır
+  const chats = new Map<string, { a: string; v?: string | null; n: number; last: string }>();
+  inbox.unread.filter((m) => m.athlete_id).forEach((m) => { const k = `${m.athlete_id}:${m.parent_id ?? ''}`; chats.set(k, { a: m.athlete_id!, v: m.parent_id, n: (chats.get(k)?.n ?? 0) + 1, last: m.body }); });
+  const comm: Task[] = d ? [...chats].map(([k, c]) => ({ key: `msg-${k}`, title: `${nameOf(d.athletes, c.a)}${c.v ? ' · velisi' : ''}: ${c.n} okunmamış mesaj`, sub: c.last.slice(0, 80), href: `/gelen-kutusu?a=${c.a}${c.v ? `&v=${c.v}` : ''}` })) : [];
+  const pend = d?.pending ?? [];
+  const urgent = tk.health.length + comm.length + pend.length;
+  const decide = async (p: P, yes: boolean) => {
+    setNote(null);
+    const { data, error } = yes ? await supabase.rpc('approve_athlete', { target: p.id }) : await supabase.rpc('reject_athlete', { target: p.id });
+    if (error) return setNote({ ok: false, t: yes ? 'Onaylanamadı. Tekrar dene.' : 'Reddedilemedi. Bu işlem internet ister; bağlantıyı kontrol edip tekrar dene.' });
+    setD((x) => x && { ...x, pending: x.pending.filter((q) => q.id !== p.id) });
+    setNote({ ok: true, t: !yes ? `${p.full_name} kaydı silindi.` : data ? `${p.full_name} onaylandı · Sporcu No ${data}` : `${p.full_name} onayı cihazda bekliyor; internet gelince gönderilecek.` });
+    if (yes && data) reload();
+  };
   const remindAll = async () => {
     if (!profile || !noWell.length) return;
     setSending(true);
@@ -147,13 +158,15 @@ export default function Panel() {
 
           <Card>
             <H2>İşlem merkezi</H2>
+            {note ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 14, color: note.ok ? C.greenDark : C.bad }}>{note.t}</Text> : null}
             {!urgent && !tk.admin.length ? <EmptyState text="Bekleyen iş yok." /> : null}
             {tk.health.length ? <Tier title="Acil sağlık" n={tk.health.length} color={C.bad} /> : null}
             {tk.health.map((h) => (
               <Item key={h.athlete} tier="bad" title={h.name} onPress={() => setHealth(h)}
-                sub={[...h.injuries.map((i) => `${injuryTitle(i)}${i.pain != null ? ` · ağrı ${i.pain}/10` : ''}`), h.club ? `kulüp raporunda ağrı (${trDate(h.club.day)})${h.club.note ? `: ${h.club.note}` : ''}` : null].filter(Boolean).join(' · ')} />
+                sub={[...h.injuries.map((i) => `${injuryTitle(i)}${i.pain != null ? ` · ağrı ${i.pain}/10` : ''}`), h.club[0] ? `kulüp raporunda ağrı (${trDate(h.club[0].day)})${h.club[0].note ? `: ${h.club[0].note}` : ''}` : null].filter(Boolean).join(' · ')} />
             ))}
-            {comm.length ? <Tier title="Onay ve iletişim" n={comm.length} color={C.warn} /> : null}
+            {comm.length + pend.length ? <Tier title="Onay ve iletişim" n={comm.length + pend.length} color={C.warn} /> : null}
+            {pend.map((p) => <PendItem key={p.id} p={p} onDecide={(yes) => decide(p, yes)} />)}
             {comm.map((x) => <Item key={x.key} tier="warn" title={x.title} sub={x.sub} onPress={() => go(x.href)} />)}
             {tk.admin.length ? <Tier title="Planlama" n={tk.admin.length} color={C.text2} /> : null}
             {tk.admin.map((x) => <Item key={x.key} title={x.title} sub={x.sub} act={x.act} onPress={() => go(x.href)} />)}
@@ -177,7 +190,11 @@ export default function Panel() {
               : <EmptyState text="Henüz işlem yok." />}
             <Sub style={{ marginTop: 8 }}>Program, test, Tanita, mesaj ve 3P kayıtlarından.</Sub>
           </Card>
-          <InterventionSheet h={health} onClose={() => setHealth(null)} />
+          <InterventionSheet h={health} onClose={() => setHealth(null)} onReviewed={(id, queued) => {
+            setHealth(null);
+            setD((x) => x && { ...x, tasks: { ...x.tasks, health: x.tasks.health.filter((h) => h.athlete !== id) } });
+            setNote({ ok: true, t: queued ? 'İşaret cihazda bekliyor; internet gelince gönderilecek.' : 'Değerlendirildi olarak işaretlendi.' });
+          }} />
           <Sheet open={list} onClose={() => { setList(false); setRemind(null); }} kicker={`${d.athletes.length - noWell.length} / ${d.athletes.length} bildirdi`} title={noWell.length ? `Bugün bildirmeyenler (${noWell.length})` : 'Herkes bildirdi'}
             footer={noWell.length ? <>
               {remind ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 14, color: remind.ok ? C.greenDark : C.bad }}>{remind.t}</Text> : null}
@@ -201,9 +218,26 @@ function Tier({ title, n, color }: { title: string; n: number; color: string }) 
   return <Text accessibilityRole="header" style={{ fontFamily: F.b, fontSize: 13, color, marginTop: 4 }}>{title} · {n}</Text>;
 }
 
+// Onay satırı: onay tek dokunuş; ret hesabı kalıcı sildiği için bir kez daha sorulur
+function PendItem({ p, onDecide }: { p: P; onDecide: (yes: boolean) => Promise<void> }) {
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const run = async (yes: boolean) => { setBusy(true); await onDecide(yes); setBusy(false); setAsk(false); };
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderLeftWidth: 5, borderLeftColor: C.amberLine, backgroundColor: C.warnBg }}>
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 130, gap: 2 }}>
+        <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{p.full_name}</Text>
+        <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 18, color: C.text2 }}>{ask ? 'Kayıt ve hesap kalıcı olarak silinecek.' : ['onay bekliyor', p.team_group, p.birth_year ? `${p.birth_year} doğumlu` : null].filter(Boolean).join(' · ')}</Text>
+      </View>
+      {ask ? <Row><Btn title={busy ? 'Siliniyor…' : 'Evet, sil'} kind="dark" onPress={() => run(false)} disabled={busy} style={{ minHeight: 44, paddingHorizontal: 12 }} /><Btn title="Vazgeç" kind="ghost" onPress={() => setAsk(false)} style={{ minHeight: 44, paddingHorizontal: 12, backgroundColor: C.white }} /></Row>
+        : <Row><Btn title={busy ? '…' : 'Onayla'} onPress={() => run(true)} disabled={busy} style={{ minHeight: 44, paddingHorizontal: 12 }} /><Btn title="Reddet" kind="ghost" onPress={() => setAsk(true)} disabled={busy} style={{ minHeight: 44, paddingHorizontal: 12, backgroundColor: C.white }} /></Row>}
+    </View>
+  );
+}
+
 // Öncelik satırı: sol şerit ve zemin rengi önceliği, başlık metni anlamını verir
 function Item({ title, sub, tier, act, onPress }: { title: string; sub: string; tier?: 'bad' | 'warn'; act?: string; onPress: () => void }) {
-  const [fg, bg] = tier === 'bad' ? [C.bad, C.badBg] : tier === 'warn' ? [C.amber, C.warnBg] : [C.border, C.bg];
+  const [fg, bg] = tier === 'bad' ? [C.urgent, C.urgentBg] : tier === 'warn' ? [C.amberLine, C.warnBg] : [C.border, C.bg];
   const text = (
     <View style={{ flex: 1, gap: 2 }}>
       <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{title}</Text>

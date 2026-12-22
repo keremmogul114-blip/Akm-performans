@@ -14,6 +14,9 @@ export const C = {
   warn: '#8A4A00',
   badBg: '#FBE1E1',
   bad: '#9B1C1C',
+  urgent: '#DC2626', // acil şerit
+  urgentBg: '#FEF2F2',
+  amberLine: '#D97706',
   coral: '#C8402F', // seçili 1–2 (beyaz yazı)
   amber: '#F2B544', // seçili 3 (koyu yazı)
   border: '#D5DCD8',

@@ -2,7 +2,7 @@
 
 Bir performans antrenörünün (futbol odaklı, bireysel sporcular) sporcularını, velilerini ve antrenmanlarını yönettiği uygulama. Telefon, tablet ve web'de çalışır; masaüstüne/telefona uygulama olarak kurulabilir (PWA) ve internetsiz de kullanılabilir.
 
-**Teknik altyapı:** Expo (React Native + web), Expo Router, TypeScript. Veritabanı ve giriş: Supabase (PostgreSQL, satır bazlı yetki/RLS, 29 migration). Yayın: GitHub Actions → GitHub Pages.
+**Teknik altyapı:** Expo (React Native + web), Expo Router, TypeScript. Veritabanı ve giriş: Supabase (PostgreSQL, satır bazlı yetki/RLS, 30 migration). Yayın: GitHub Actions → GitHub Pages.
 
 **Öncelik:** Erişilebilirlik ve kullanım kolaylığı (büyük dokunma alanları, ekran okuyucu etiketleri, her sayfada "i" yardım düğmesi). Şu an odak Bireysel sporcular; Takım tarafı sonra.
 
@@ -109,3 +109,4 @@ EXOS eğitim kitapçıklarından alınmış hareketler. Yalnız kaynakta yazan b
 - **Koç:** üç öncelikli işlem merkezi, hızlı müdahale çekmecesi, bildirmeyenlere hatırlatma, hazır paket mesajı, toplu program atama, salon şablonları (`fit_templates`), program öncesi sağlık ve CMJ uyarısı.
 - **Veli:** öne çıkan gelişim kartı, akut/kronik oran ve monotoni yorumları, devam eden haftada yanıltıcı yüzde yok.
 - **Ortak:** küçük çevrimdışı rozeti, ekrana özel 3 maddelik kavram kartı, web'de seçili/işaretli durum ekran okuyucuya iletilir.
+- **Koç akışı 2 (0030):** acil satırda CMJ + program yan yana, "Değerlendirildi" işareti (`coach_reviews`), ana sayfada satır içi onay/ret, antrenöre özel sporcu notu (`coach_notes`), grup süzgeci + tümünü seç, şablonu tek sporcuya yükleme, CMJ %5 "Dikkat" uyarısı, veli kaydında doğum yılı. Çevrimdışı kuyruğun aynı kaydı iki kez gönderebilmesi düzeltildi.

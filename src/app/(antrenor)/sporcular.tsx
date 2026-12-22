@@ -125,7 +125,7 @@ export default function Sporcular() {
     setPMsg('');
     const { data, error } = await supabase.rpc('approve_athlete', { target: x.id });
     if (error) return setPMsg('Onaylanamadı. 0006 dosyasının çalıştırıldığından emin ol.');
-    setPMsg(`${x.name} onaylandı · Sporcu No ${data}`); setReload((n) => n + 1);
+    setPMsg(`${x.name} onaylandı${data ? ` · Sporcu No ${data}` : '; internet gelince gönderilecek'}`); setReload((n) => n + 1);
   };
   const reject = async (x: Pending) => {
     setPMsg('');

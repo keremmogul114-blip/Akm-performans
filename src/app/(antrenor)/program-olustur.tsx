@@ -9,7 +9,7 @@ import { ClubLogList } from '@/components/ClubLogList';
 import { AthleteAlerts } from '@/components/AthleteAlerts';
 import { BulkAssign, FitTemplate, TemplateList } from '@/components/BulkAssign';
 import { FitPlanEditor, STEPS } from '@/components/FitPlanEditor';
-import { Stepper } from '@/components/kit';
+import { Notice, Stepper } from '@/components/kit';
 import { ProgramEditor } from '@/components/ProgramEditor';
 import { Btn, Card, Field, H2, Pill, Row, Screen, Segmented, Sub, useWide } from '@/components/ui';
 import { Program, PROGRAM_COLS } from '@/data/program';
@@ -53,11 +53,12 @@ export default function ProgramOlustur() {
 
   return (
     <Screen title="Antrenman programı oluştur" sub={SAHA_ENABLED ? "Sporcuyu seç, saha ya da salon programını yaz" : "Sporcuyu numarası ya da adıyla bul, salon programını yaz"} maxWidth={1100}>
-      {mode === 'tek' && cur ? <AthleteAlerts people={[{ id: cur.id, name: cur.full_name }]} /> : null}
-      <Segmented items={[{ k: 'tek', l: 'Tek sporcu' }, { k: 'grup', l: 'Grup / takım' }, { k: 'sablon', l: 'Kayıtlı şablonlar' }]} value={mode} onChange={(k) => setMode(k as Mode)} />
+      {mode === 'tek' && cur ? <AthleteAlerts people={[{ id: cur.id, name: cur.full_name }]} advice /> : null}
+      <Segmented items={[{ k: 'tek', l: 'Tek sporcu' }, { k: 'grup', l: 'Grup / Çoklu seçim' }, { k: 'sablon', l: 'Kayıtlı şablonlar' }]} value={mode} onChange={(k) => setMode(k as Mode)} />
       {mode === 'grup' ? <BulkAssign key={tpl?.id ?? 'bos'} people={people} tpl={tpl} onClearTpl={() => setTpl(null)} preNoPlan={prm.m === 'grup'} /> : null}
-      {mode === 'sablon' ? <TemplateList onUse={(x) => { setTpl(x); setMode('grup'); }} /> : null}
+      {mode === 'sablon' ? <TemplateList onUse={(x, m) => { setTpl(x); setMode(m); }} /> : null}
       {mode === 'tek' ? <>
+      {tpl ? <Notice tone="info" title={`Şablon: ${tpl.name}`} action={<Btn title="Şablonsuz devam et" kind="ghost" onPress={() => setTpl(null)} />}>{cur ? 'Şablon forma yüklendi; kaydedene kadar sporcunun programı değişmez.' : 'Şimdi sporcuyu seç.'}</Notice> : null}
       {!cur ? <Stepper steps={STEPS} current={0} /> : null}
       <Card>
         <H2>Sporcu</H2>
@@ -100,7 +101,7 @@ export default function ProgramOlustur() {
             <View style={{ flex: wide ? 3 : undefined, width: wide ? undefined : '100%', gap: 12 }}>
               {kind === 'saha'
                 ? <SahaPrograms key={cur.id} ath={cur} />
-                : <FitPlanEditor key={cur.id} who={cur.id} name={cur.full_name} onChangeAthlete={() => setSel(null)} />}
+                : <FitPlanEditor key={`${cur.id}-${tpl?.id ?? ''}`} initial={tpl ? { title: tpl.name, weeks: tpl.weeks, days: tpl.days } : undefined} who={cur.id} name={cur.full_name} onChangeAthlete={() => setSel(null)} />}
             </View>
             <View style={{ flex: wide ? 2 : undefined, width: wide ? undefined : '100%' }}>
               <ClubLogList athleteId={cur.id} />
