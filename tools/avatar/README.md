@@ -3,5 +3,5 @@ Vücut modeli MakeHuman (CC0). Uygulamaya yalnız hazır videolar girer (`public
 - `build.py`: modeli kurar → `body.json` (MakeHuman deposunun `mh/` altında olması gerekir)
 - `moves.js`: hareket pozları ve süreleri · `spec.js`: kavrama, ekipman, kamera, çalışan kas
 - `pose.js` iskelet, `props.js` ekipman · `mk.sh`: hepsini `page2.html` yapar
-- `npm i three@0.188.0`, sonra `bash mk.sh && bash rv.sh 0 50 8301` → `out/<sıra>.mp4` ve `.jpg`
+- `npm i three@0.188.0`, sonra `bash mk.sh && bash rv.sh 0 80 8301` → `out/<sıra>.mp4` ve `.jpg`
 Yeni hareket: `moves.js` + `spec.js` + `src/data/moves.ts`.

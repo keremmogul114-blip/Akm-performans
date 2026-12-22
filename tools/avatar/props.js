@@ -26,17 +26,19 @@ const upd=(S)=>{for(const [g,[k,mode,w]] of st.o){const s=mode==='R'?'R':'L';
   else{const p=J['g'+s];g.position.copy(p).addScaledVector(J['n'+s],-.12);const x=J['x'+s].clone();if(s==='R')x.negate();
    const down=w==='hang'?V(0,-1,0):w==='rack'?J['f'+s].clone().multiplyScalar(-1).addScaledVector(J['n'+s],-1.1):J['f'+s].clone();g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(...(()=>{const y=down.normalize().negate();const xx=x.addScaledVector(y,-x.dot(y)).normalize();return [xx,y,xx.clone().cross(y)]})()))}}
  if(st.band){dyn.remove(st.band);st.band.geometry.dispose()}
- if(S.band){const c=['L','R'].map(s=>J['h'+s].clone().lerp(J['k'+s],.8)),mid=c[0].clone().add(c[1]).multiplyScalar(.5),half=c[0].distanceTo(c[1])/2,ax=J.kL.clone().add(J.kR).sub(J.hL).sub(J.hR).normalize(),u=c[0].clone().sub(c[1]).normalize(),v=ax.clone().cross(u).normalize(),r=.86,rows=9,P=[],I=[],n=72;
+ if(S.band){const lo=S.band==='bilek',c=['L','R'].map(s=>lo?J['k'+s].clone().lerp(J['a'+s],.74):J['h'+s].clone().lerp(J['k'+s],.8)),mid=c[0].clone().add(c[1]).multiplyScalar(.5),half=c[0].distanceTo(c[1])/2,ax=(lo?J.aL.clone().add(J.aR).sub(J.kL).sub(J.kR):J.kL.clone().add(J.kR).sub(J.hL).sub(J.hR)).normalize(),u=c[0].clone().sub(c[1]).normalize(),v=ax.clone().cross(u).normalize(),r=lo?.58:.86,rows=9,P=[],I=[],n=72;
   for(let i=0;i<=n;i++){const a=(i+.5)/n*2*Math.PI,cx=Math.cos(a),sy=Math.sin(a);for(const w of [-.28,.28])P.push(...mid.clone().addScaledVector(u,(cx>=0?1:-1)*half+cx*r).addScaledVector(v,sy*r*1.03).addScaledVector(ax,w).toArray());if(i<n)I.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();st.band=M(g,new T.MeshStandardMaterial({color:'#f0b23c',roughness:.7,side:T.DoubleSide}))}
 };
+const rope=f=>{if(st.rope){dyn.remove(st.rope);st.rope.geometry.dispose()}const a=J.gL,b=J.gR,mid=a.clone().add(b).multiplyScalar(.5),h=mid.y-FL-.12,p=[];for(let i=0;i<=40;i++){const s=i/40,w=Math.pow(Math.sin(Math.PI*s),.55),c=a.clone().lerp(b,s);c.x*=1+.15*w;p.push(c.add(V(0,-Math.cos(f)*w*(Math.cos(f)>0?h:h*1.12),-Math.sin(f)*w*h)))}st.rope=tube(p,.055,gold,false)};
 const mixv=(a,b,k)=>a==null||b==null?b:typeof a==='number'?a+(b-a)*k:a.map((v,i)=>v+(b[i]-v)*k);
 window.names=Object.keys(MOVES);window.len=n=>moveLen(MOVES[n]);
 let cur=null;
 window.show=(n,time,frac=0)=>{const m=MOVES[n],S=SPEC[n]??{};if(cur!==n){cur=n;setup(m,S)}
  const P=poseAt(m,time);let t=time%moveLen(m),N=m.frames.length,i=0,k=1;for(;i<N;i++){const f=m.frames[i];if(t<f.d){k=(1-Math.cos(t/f.d*Math.PI))/2;break}t-=f.d;k=1;if(t<(f.w??0))break;t-=f.w??0}if(i>=N)i=0;
  const at=a=>mixv(a[(i-1+N)%N],a[i],k);for(const q of ['tw','hx','ab','fin','px','fx','lat'])if(S.f?.[q])P[q]=at(S.f[q]);
- pose(P,S.o);const ef=S.e?at(S.e):.7;const w=Array(9).fill(0);const W=S.m??{};['quad','glut','ham','calf','chest','back','bic','delt','tri'].forEach((q,j)=>w[j]=(W[q]??0)*(S.sw?1:ef));heat(w);upd(S);
+ for(const q of ['px','fx','yaw','lean','toe','kn','lat','ry','hx','tw','ab']){const a=m.frames.map(f=>f[q]??m.base[q]);if(a[i]!=null)P[q]=at(a)}
+ pose(P,S.o);const ef=S.e?at(S.e):.7;const w=Array(9).fill(0);const W=S.m??{};['quad','glut','ham','calf','chest','back','bic','delt','tri'].forEach((q,j)=>w[j]=(W[q]??0)*(S.sw?1:ef));heat(w);upd(S);if(S.rope)rope(time/moveLen(m)*S.rope*2*Math.PI);
  const [l,r,top]=m.box??[-80,80,185],az=((S.az??50)+(S.still?0:5*Math.sin(frac*2*Math.PI)))*R,el=(S.el??7)*R,cz=(l+r)/2*K,hh=top*K+1.6,ww=(r-l)*K*Math.sin(az)+(S.wx??6)*Math.cos(az)+.6,d=Math.max(hh,ww)/2/Math.tan(12*R)*1.07+2.5,ty=FL+top*K/2-.45;
  cam.position.set(Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d,cz+Math.cos(az)*Math.cos(el)*d);cam.lookAt(0,ty,cz);
  disc.position.z=cz;disc.scale.setScalar(Math.max(.95,(r-l)*K/16));key.position.set(9,14,cz+11);key.target.position.set(0,0,cz);key.target.updateMatrixWorld();r3()};
