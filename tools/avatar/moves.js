@@ -49,6 +49,40 @@ export const MOVES = {
     'Tall Pogos - bilateral': { base: { ...STAND, h: [3, 91], n: [13, 0, 18], f: [13, 0, 18], an: [-12, 70], af: [-12, 70] }, box: [-75, 75, 200], frames: [{ d: 0.2 }, { d: 0.2, h: [5, 112], n: [15, 17, 28], f: [15, 17, 28], an: [8, 80], af: [8, 80] }] },
     'Acceleration Wall Drills: Single Leg Exchange': { base: WALL, props: [{ k: 'duvar', x: 71 }], box: [-85, 95, 185], frames: [{ d: 0.24, w: 0.9 }, { d: 0.24, w: 0.9, n: WALL.f, f: WALL.n }] },
 };
+// ---- 2. grup ----
+const RACK=[22,142],DRV=[48,70],DOWN=[2,8];
+const TOPS={h:[0,80],t:4,n:[49,0,0],f:[-45,0,50]},BOTS={h:[0,48],t:8,n:[49,0,0],f:[-45,0,55]};
+const S58={...STAND,...at(-58,{h:[0,89.8],n:FLAT,f:FLAT})},MIDF={h:[-32,85],t:4,n:[-6,14,8],f:[-45,0,25]};
+const LATM={n:[13,12,0],h:[-3,86],t:6},LATB={h:[-20,50],t:38,hd:14};
+const HAM1={h:[-8,84],t:80,hd:68,n:FLAT,f:[-97,70,92],an:[98,2],af:[98,2]};
+const BND={h:[-14,64],t:36,hd:14},UPK={h:[2,101],t:0,n:[53,57,0],f:[14,10,32],an:[-38,80],af:[40,85]};
+Object.assign(MOVES,{
+'Split Squat - 1 Arm KB Racked Contralateral':{base:{...STAND,...TOPS,an:DOWN,af:RACK},frames:[{d:1.1,w:.3},{d:1.3,w:.3,...BOTS}]},
+'Split Squat - 1 Arm KB Racked Ipsilateral w/ Free Arm Driver':{base:{...STAND,...TOPS,an:RACK,af:[-20,20]},frames:[{d:1.1,w:.3},{d:1.3,w:.3,...BOTS,af:DRV}]},
+'Split Squat - 1 Arm KB Suitcase Carry Ipsilateral w/ Free Arm Driver':{base:{...STAND,...TOPS,an:[2,2],af:[-20,20]},frames:[{d:1.1,w:.3},{d:1.3,w:.3,...BOTS,af:DRV}]},
+'Forward Lunge - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver':{base:{...S58,an:RACK,af:DOWN},box:[-95,85,185],frames:[{d:.5,w:.5},{d:.45,...MIDF},{d:.6,w:.3,...BOTS,af:DRV},{d:.6,...MIDF}]},
+'Front Squat - 1 Arm KB Racked':{base:{...STAND,an:RACK,af:DOWN},frames:[{d:1.1,w:.3},{d:1.5,w:.3,...SQUAT,t:26,hd:10,an:[34,135],af:[70,10]}]},
+'Step Up - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver':{base:{...STAND,h:[-9,89],n:[40,40,0],f:[0,0,0],an:RACK,af:[20,20]},props:[{k:'kutu',x:14,w:52,h:40}],box:[-60,90,240],frames:[{d:.6,w:.5},{d:.7,h:[18,100],t:20,hd:8,f:[-4,14,45],af:[0,30]},{d:.55,w:.5,h:[27,129.8],f:[78,86,0],af:[40,85]},{d:.7,h:[18,100],t:20,hd:8,f:[-4,14,45],af:[0,30]}]},
+'Lateral Squat - 1 Arm KB Racked Ipsilateral w/ Free Arm Driver':{base:{...STAND,h:[-2,79],an:RACK,af:DOWN},frames:[{d:1.1,w:.3},{d:1.3,w:.3,...LATB,af:[60,20]}]},
+'Lateral Lunge - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver':{base:{...STAND,an:RACK,af:DOWN},frames:[{d:.5,w:.4},{d:.4,...LATM},{d:.6,w:.3,...LATB,af:[60,20]},{d:.55,...LATM}]},
+'Lateral Lunge - Alternating':{base:{...STAND},frames:[{d:.45,w:.2},{d:.4,...LATM},{d:.6,w:.3,...LATB,an:[70,10],af:[70,10]},{d:.5,...LATM},{d:.45,w:.2},{d:.4,...LATM,n:FLAT,f:[13,12,0]},{d:.6,w:.3,...LATB,an:[70,10],af:[70,10]},{d:.5,...LATM,n:FLAT,f:[13,12,0]}]},
+'Deadlift - Staggered Stance Hex Bar':{base:{...STAND,h:[2,89],n:[19,0,0],f:[-6,0,28],an:[2,0],af:[2,0]},frames:[{d:1.1,w:.5},{d:1.5,w:.4,h:[-21,55],t:49,hd:32,an:[-8,0],af:[-8,0]}]},
+'RDL - Staggered Stance 1 Arm KB Contralateral w/ Free Arm Driver (**emphasize rotation)':{base:{...STAND,h:[4,89],n:[18,0,0],f:[-14,0,35],an:[0,6],af:[4,0]},frames:[{d:1.1,w:.3},{d:1.6,w:.3,h:[-20,81],t:72,hd:60,an:[-55,30],af:[0,0]}]},
+'NCM Vertical Jump':{base:{...STAND,...DIP},box:[-80,80,235],frames:[{d:.7,w:1.1},{d:.2,...TOE},{d:.28,...FLY},{d:.28,...TOE,an:[90,20],af:[90,20]},{d:.18,w:.5,...LAND},{d:.5,w:.3,h:[0,89.8],t:0,n:FLAT,f:FLAT,an:[2,8],af:[2,8]}]},
+'Tall Pogos - unilateral':{base:{...STAND,h:[3,91],n:[13,0,18],f:[-6,32,50],an:[-12,70],af:[-12,70]},box:[-75,75,200],frames:[{d:.2},{d:.2,h:[5,109],n:[15,14,28],f:[-4,50,50],an:[8,80],af:[8,80]}]},
+'Drop Squat - 2 to 1 Leg':{base:{...STAND,h:[9,96],n:[13,0,45],f:[13,0,45],...REACH},box:[-75,75,205],frames:[{d:.8,w:.5},{d:.26,w:1,...BND,n:FLAT,f:[-24,24,55],an:[-40,12],af:[-40,12]}]},
+'Split Squat Jump - Non-Countermovement':{base:{...STAND,...SPLIT,an:[-30,20],af:[-30,20]},box:[-85,85,235],frames:[{d:.4,w:1},{d:.2,h:[2,86],n:[49,0,35],f:[-38,0,65],an:[90,20],af:[90,20]},{d:.26,h:[4,112],t:3,n:[40,26,35],f:[-34,24,60],...REACH},{d:.26,h:[2,82],n:[49,0,20],f:[-40,0,60],an:[80,20],af:[80,20]},{d:.18,w:.4,...SPLIT,an:[20,20],af:[20,20]}]},
+'CM Vertical Hurdle Jump':{base:{...STAND,...at(-52,{h:[0,89.8],n:FLAT,f:FLAT})},props:[{k:'engel',x:0,h:32}],box:[-100,95,230],frames:[{d:0,w:.6},{d:.45,...at(-52,{...DIP})},{d:.2,...at(-48,TOE),t:12},{d:.27,h:[-2,128],t:20,n:[14,58,15],f:[14,58,15],an:[120,10],af:[120,10]},{d:.3,...at(48,{...TOE,n:[13,0,12],f:[13,0,12]}),h:[42,84],t:14,an:[70,20],af:[70,20]},{d:.15,w:.6,...at(42,LAND)},{d:.6,w:.5,...at(42,{h:[0,89.8],n:FLAT,f:FLAT})}]},
+'Linear Hop - Countermovement to Box':{base:{...STAND,...at(-52,{h:[0,89.8],n:FLAT}),f:[-52,24,45]},props:[{k:'kutu',x:12,w:62,h:28}],box:[-100,100,215],frames:[{d:0,w:.6},{d:.45,...at(-52,{h:[-14,68],t:34,n:FLAT,f:[-26,26,55]}),an:[-45,10],af:[-45,10]},{d:.2,...at(-50,{h:[9,95],n:[13,0,42],f:[34,32,10]}),t:12,an:[120,10],af:[120,10]},{d:.28,h:[4,112],t:18,n:[24,46,12],f:[4,52,45],an:[110,10],af:[110,10]},{d:.2,w:.7,h:[22,92],t:34,n:[48,28,0],f:[10,50,50],an:[30,30],af:[30,30]},{d:.6,w:.5,h:[35,117.8],n:[48,28,0],f:[48,28,0]}]},
+'Lateral Bound - Stabilize':{base:{...STAND,...BND,n:[-14,24,55],f:FLAT,an:[40,60],af:[-30,40]},box:[-60,60,200],frames:[{d:.25,w:.8},{d:.22,h:[4,88],t:14,n:[14,20,10],f:[13,0,35],an:[20,60],af:[20,60]},{d:.24,h:[2,102],t:8,n:[14,20,8],f:[2,26,30],an:[30,60],af:[30,60]},{d:.24,w:.9,n:FLAT,f:[-14,24,55],an:[-30,40],af:[40,60]},{d:.22,h:[4,88],t:14,f:[14,20,10],n:[13,0,35],an:[20,60],af:[20,60]},{d:.24,h:[2,102],t:8,f:[14,20,8],n:[2,26,30],an:[30,60],af:[30,60]}]},
+'Acceleration Wall Drills: 1 Leg Iso Hold':{base:WALL,props:[{k:'duvar',x:71}],box:[-85,95,185],frames:[{d:0,w:3}]},
+'Acceleration Wall Drills: 1 Leg Load & Lift':{base:WALL,props:[{k:'duvar',x:71}],box:[-85,95,185],frames:[{d:.3,w:.7},{d:.7,w:.2,f:[-36,1,40]}]},
+'Acceleration Wall Drills: Double Leg Exchange':{base:WALL,props:[{k:'duvar',x:71}],box:[-85,95,185],frames:[{d:.24,w:1},{d:.24,w:.03,n:WALL.f,f:WALL.n}]},
+'Skipping (in place)':{base:{...STAND,an:[0,70],af:[0,70]},box:[-80,80,195],frames:[{d:.2,h:[2,87],n:[13,0,8],f:[13,0,8]},{d:.22,w:.04,...UPK},{d:.2,h:[2,87],n:[13,0,8],f:[13,0,8]},{d:.22,w:.04,...swap(UPK),h:[2,101],t:0}]},
+'Jumping Jacks':{base:{...STAND,h:[-1,88]},box:[-60,60,225],frames:[{d:.16},{d:.17,h:[1,99],n:[13,10,25],f:[13,10,25]},{d:.16,w:.02,h:[-2,82],n:[13,0,5],f:[13,0,5]},{d:.17,h:[1,99],n:[13,10,25],f:[13,10,25]}]},
+'Inverted Hamstring w/ Arm Reach':{base:{...STAND},box:[-112,95,190],frames:[{d:.8,w:.3},{d:1.2,w:.6,...HAM1},{d:.9,w:.3},{d:1.2,w:.6,...swap(HAM1),h:HAM1.h,t:HAM1.t,hd:HAM1.hd}]},
+'Forward Lunge with Reach':{base:S58,box:[-95,85,205],frames:[{d:.5,w:.4},{d:.45,...MIDF,an:[60,15],af:[60,15]},{d:.6,w:.6,...BOTS,t:0,...REACH},{d:.6,...MIDF,an:[60,15],af:[60,15]}]},
+});
 /** Animasyonu olan hareket mi */
 export const moveOf = (name) => (name ? MOVES[name] ?? null : null);
 export const moveLen = (m) => m.frames.reduce((s, f) => s + f.d + (f.w ?? 0), 0);

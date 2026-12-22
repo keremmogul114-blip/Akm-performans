@@ -4,9 +4,9 @@ const dirv=a=>V(0,-Math.cos(a*R),Math.sin(a*R));
 window.J={};
 window.pose=(P,o={})=>{
  const st=o.stance??1.12,to=o.toe??14; for(const b of list)b.quaternion.identity();
- const pel=B[data.bones[0].n],rp=rest[data.bones[0].n].h,pt=P.t+(o.pel??0),qp=rx(pt),hc=V(0,FL+K*P.h[1],K*P.h[0]);
+ const pel=B[data.bones[0].n],rp=rest[data.bones[0].n].h,pt=P.t+(o.pel??0),qp=rx(pt),hc=V(P.px??0,FL+K*P.h[1],K*P.h[0]);
  const place=()=>{pel.position.copy(hc).add(rp.clone().sub(hipC).applyQuaternion(qp));pel.quaternion.copy(qp);root.updateMatrixWorld(true)};
- const feet={};for(const [s,sg,f] of [['L',1,P.n],['R',-1,P.f]]){const bz=rest['foot.'+s].h.z+13*K,ball=V(sg*rest['foot.L'].h.x*st,FL+K*f[1],K*f[0]),off=rest['foot.'+s].h.clone().sub(V(sg*rest['foot.L'].h.x,FL,bz)),q=ry(sg*to).multiply(rx(f[2]));feet[s]={q,an:ball.add(off.applyQuaternion(q))}}
+ const feet={};for(const [s,sg,f] of [['L',1,P.n],['R',-1,P.f]]){const bz=rest['foot.'+s].h.z+13*K,ball=V(P.fx?P.fx[s==='L'?0:1]:sg*rest['foot.L'].h.x*st,FL+K*f[1],K*f[0]),off=rest['foot.'+s].h.clone().sub(V(sg*rest['foot.L'].h.x,FL,bz)),q=ry(sg*to).multiply(rx(f[2]));feet[s]={q,an:ball.add(off.applyQuaternion(q))}}
  place(); if(!o.nofit)for(let i=0;i<12;i++){let ex=0;for(const s of 'LR'){const d=wp('upperleg01.'+s).distanceTo(feet[s].an)-(LT+LS)*.9985;ex=Math.max(ex,d)}if(ex<=0)break;hc.y-=ex*1.02;place()}
  const hd=P.hd??P.t,ar=o.arch??0; setW('spine03',rx(P.t+ar));setW('spine01',rx(P.t+ar*1.6));
  const g=k=>rx(P.t+(hd-P.t)*k);setW('neck01',g(.35));setW('neck02',g(.6));setW('neck03',g(.8));setW('head',g(1));
@@ -25,11 +25,11 @@ window.pose=(P,o={})=>{
     const fv=o.flat?V(...o.flat[0]):(o.fv?fd.clone().lerp(V(sg*o.fv[0],o.fv[1],o.fv[2]).normalize(),o.fv[3]??.6):fd), pl=V(...(o.flat?o.flat[1]:o.palm??[-1,0,0])); if(!o.flat)pl.x*=sg; hq=hand(fv,pl); wr=tgt.clone().sub(H.g.clone().applyQuaternion(hq))}
    el=ik(S,wr,LU,LF,pole);ud=el.clone().sub(S);fd=wr.clone().sub(el);b1=b2=pole.clone().multiplyScalar(-1)}
   else{const [u,b]=ang,ab=pick(P.ab??o.abd??10),v=u+b,fi=pick(P.fin??o.fin??-.02);ud=dirv(u).add(V(sg*Math.tan(ab*R),0,0)).normalize();fd=dirv(v).add(V(sg*fi,0,0)).normalize();b1=dirv(u+90);b2=dirv(v+90);
-   const pl=V(-sg*Math.cos(tw*R),0,0).addScaledVector(b2,Math.sin(tw*R));hq=hand(fd,pl)}
+   const pl=V(-sg*Math.cos(tw*R),0,0).addScaledVector(b2,Math.sin(tw*R));hq=hand(fd,pl);if(P.lat!=null){const l=P.lat*R;ud=V(sg*Math.sin(l),-Math.cos(l),.12).normalize();fd=V(sg*Math.sin(l*.97),-Math.cos(l*.97),.2).normalize();b1=b2=V(0,0,1);hq=hand(fd,V(-sg*Math.cos(l),-Math.sin(l),Math.sin(l)*1.5))}}
   align('upperarm01.'+s,r1,rpv,ud,b1);align('lowerarm01.'+s,r2,rpv,fd,b2);
   if(B['lowerarm02.'+s]){const q0=B['lowerarm01.'+s].getWorldQuaternion(Q()),fw=fd.clone().normalize(),rel=hq.clone().multiply(q0.clone().invert()),tq=new T.Quaternion(fw.x*rel.dot(new T.Quaternion(fw.x,fw.y,fw.z,0)),fw.y*rel.dot(new T.Quaternion(fw.x,fw.y,fw.z,0)),fw.z*rel.dot(new T.Quaternion(fw.x,fw.y,fw.z,0)),rel.w);tq.normalize();if(tq.w<0)tq.set(-tq.x,-tq.y,-tq.z,-tq.w);setW('lowerarm02.'+s,Q().slerp(tq,.55).multiply(q0))}
   setW('wrist.'+s,hq);
-  const gr=pick(o.grip??0),ax=H.a.clone().multiplyScalar(-sg);for(let m=2;m<=5;m++)[12,16,10].forEach((r0,j)=>{const n=`finger${m}-${j+1}.${s}`;B[n]?.quaternion.setFromAxisAngle(ax,((o.flat?2:r0)*(1-gr)+[72,88,55][j]*gr)*R)});
+  const gr=pick(o.grip??0),ax=H.a.clone().multiplyScalar(-sg);for(let m=2;m<=5;m++)[3,7,5].forEach((r0,j)=>{const n=`finger${m}-${j+1}.${s}`;B[n]?.quaternion.setFromAxisAngle(ax,((o.flat?2:r0)*(1-gr)+[72,88,55][j]*gr)*R)});
   const ta=H.f.clone().multiplyScalar(-sg);if(gr){B['finger1-1.'+s].quaternion.setFromAxisAngle(ta,-38*gr*R);B['finger1-2.'+s].quaternion.setFromAxisAngle(ta,-20*gr*R);B['finger1-3.'+s].quaternion.setFromAxisAngle(ta,-25*gr*R)}
   B['wrist.'+s].updateMatrixWorld(true);
   J['w'+s]=wp('wrist.'+s);J['g'+s]=J['w'+s].clone().add(H.g.clone().applyQuaternion(hq));J['f'+s]=fd.clone().normalize();J['x'+s]=H.a.clone().applyQuaternion(hq);J['n'+s]=H.n.clone().applyQuaternion(hq)}
