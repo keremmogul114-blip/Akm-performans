@@ -1,0 +1,62 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#eef2f0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const V=(...a)=>new T.Vector3(...a),Q=()=>new T.Quaternion(),R=Math.PI/180;
+const data=await (await fetch('body.json')).json(); const Wd=+(new URLSearchParams(location.search).get('w')||720),H=Wd;
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(Wd,H); r.setPixelRatio(1); document.body.append(r.domElement);
+r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap; r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.0;
+const sc=new T.Scene(); const BG=new T.Color('#eef2f0'); sc.background=BG;
+const pm=new T.PMREMGenerator(r); sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture; sc.environmentIntensity=.42;
+const FL=-8.38, root=new T.Group(); sc.add(root);
+const key=new T.DirectionalLight('#fff3e4',2.5); key.position.set(9,14,11); key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50}); key.shadow.radius=7; key.shadow.bias=-.0006; key.shadow.normalBias=.03; sc.add(key,key.target);
+const rim=new T.DirectionalLight('#bfe9d6',1.0); rim.position.set(-10,9,-9); sc.add(rim);
+sc.add(new T.HemisphereLight('#ffffff','#b8c7bf',.55));
+const floor=new T.Mesh(new T.CircleGeometry(60,64),new T.ShadowMaterial({opacity:.24})); floor.rotation.x=-Math.PI/2; floor.position.y=FL; floor.receiveShadow=true; sc.add(floor);
+const disc=new T.Mesh(new T.CircleGeometry(7.6,96),new T.MeshBasicMaterial({color:'#dfe8e3',toneMapped:false})); disc.rotation.x=-Math.PI/2; disc.position.y=FL-.02; sc.add(disc);
+// iskelet: dinlenme duruşunda tüm kemikler dünya eksenlerinde
+const B={},rest={},list=data.bones.map(b=>{const o=new T.Bone();o.name=b.n;B[b.n]=o;rest[b.n]={h:V(...b.h),t:V(...b.t),p:b.p};return o});
+data.bones.forEach((b,i)=>{const p=b.p<0?root:list[b.p]; list[i].position.copy(rest[b.n].h).sub(b.p<0?V():V(...data.bones[b.p].h)); p.add(list[i])}); root.updateMatrixWorld(true);
+const sk=new T.Skeleton(list);
+const mat={
+ skin:new T.MeshPhysicalMaterial({color:'#bd7d5c',roughness:.52,sheen:.35,sheenRoughness:.5,sheenColor:new T.Color('#ff9a70'),vertexColors:true}),
+ shirt:new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.78,sheen:.5,sheenColor:new T.Color('#5fd3a8'),sheenRoughness:.6,side:T.DoubleSide,vertexColors:true}),
+ shorts:new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.7,sheen:.4,sheenColor:new T.Color('#7d8f88'),side:T.DoubleSide,vertexColors:true}),
+ hair:new T.MeshStandardMaterial({color:'#1d1410',roughness:.9}), sock:new T.MeshStandardMaterial({color:'#f3f5f4',roughness:.95}),
+};
+const baseCol={skin:new T.Color('#ffffff'),shirt:new T.Color('#00784f'),shorts:new T.Color('#1a201d')}, HOT=new T.Color('#ff3b1f'); const meshes={};
+for(const n of ['skin','shirt','shorts','hair','sock']){const m=data.mesh[n],g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(m.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3)); g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.si,4)); g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.sw,4)); g.setIndex(m.i);
+ if(baseCol[n])g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(m.p.length),3));
+ if(n==='shirt'){const uv=[];for(let i=0;i<m.p.length;i+=3)uv.push(m.p[i]/3.4+.5,(m.p[i+1]-4.9)/3.4+.5+(m.n[i+2]<.1?5:0));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));}
+ const s=new T.SkinnedMesh(g,mat[n]); s.castShadow=s.receiveShadow=true; s.frustumCulled=false; root.add(s); s.bind(sk,new T.Matrix4()); meshes[n]=s;}
+{const im=new Image();im.src='logo.png';await im.decode();const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1024,1024);const w=560,h=w*im.height/im.width;x.drawImage(im,512-w/2,440-h/2,w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;
+ mat.shirt.onBeforeCompile=s=>{s.uniforms.logo={value:t};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL;uniform sampler2D logo;').replace('#include <color_fragment>','#include <color_fragment>\nif(vL.x>0.&&vL.x<1.&&vL.y>0.&&vL.y<1.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93),texture2D(logo,vL).r);')};}
+const rigid=(m,b)=>{m.position.sub(rest[b].h);m.castShadow=m.receiveShadow=true;B[b].add(m)};
+for(const s of 'lr'){const p=data.mesh['eye'+s].p,c=V();let n=p.length/3;for(let i=0;i<p.length;i+=3)c.add(V(p[i],p[i+1],p[i+2]));c.divideScalar(n);let rr=0;for(let i=0;i<p.length;i+=3)rr=Math.max(rr,V(p[i],p[i+1],p[i+2]).distanceTo(c));
+ const cap=(rad,th,col,ro)=>{const g=new T.SphereGeometry(rad,32,24,0,Math.PI*2,0,th);g.rotateX(Math.PI/2);const m=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:ro}));m.position.copy(c);rigid(m,'head')};
+ cap(rr*.97,Math.PI,'#f1ece6',.25);cap(rr*.985,.5,'#4a2c17',.2);cap(rr*.995,.24,'#0a0706',.1);
+ // kaş
+ const ray=new T.Raycaster(),sg=s==='l'?1:-1,tmp=new T.Mesh(new T.BufferGeometry().setAttribute('position',meshes.skin.geometry.attributes.position).setIndex(meshes.skin.geometry.index),new T.MeshBasicMaterial({side:T.DoubleSide})),pts=[];
+ for(const [dx,dy] of [[-.2,.2],[-.08,.235],[.06,.25],[.18,.235],[.28,.18]]){ray.set(V(c.x+sg*dx,c.y+dy,6),V(0,0,-1));const h=ray.intersectObject(tmp)[0];if(h)pts.push(h.point.add(V(0,0,-.012)))}
+ const br=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.03,8),new T.MeshStandardMaterial({color:'#3a261a',roughness:1}));rigid(br,'head');}
+// ayakkabı: topuktan buruna kesit kesit
+for(const [s,sg] of [['L',1],['R',-1]]){const f=data.foot,a=f.min,b=f.max,z0=a[2]-.12,z1=b[2]+.14,cx=z=>T.MathUtils.lerp(1.93,2.02,(z-z0)/(z1-z0)),n=36,m=28;
+ const wid=u=>{const e=Math.pow(Math.max(0,1-Math.pow(Math.abs(u*2-1),u<.5?4.5:3.2)),.5);return e*(T.MathUtils.lerp(.46,.63,T.MathUtils.smoothstep(u,.25,.68))+.02)};
+ const top=u=>u<.36?1.02-.1*Math.sin(u/.36*Math.PI):T.MathUtils.lerp(1.02,.5,T.MathUtils.smoothstep(u,.36,.86))-(u>.86?(u-.86)*1.6:0);
+ const make=(lo,hi,wk,pw,col,ro)=>{const P=[],I=[];for(let i=0;i<=n;i++){const u=.5-.5*Math.cos(i/n*Math.PI),z=z0+(z1-z0)*u,w=wid(u)*wk;for(let j=0;j<=m;j++){const t=j/m*Math.PI*2,c=Math.cos(t),q=Math.sin(t),h=hi(u);P.push(sg*(cx(z))+w*Math.sign(c)*Math.pow(Math.abs(c),pw),FL+(lo+h)/2+(h-lo)/2*Math.sign(q)*Math.pow(Math.abs(q),pw),z)}}
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*(m+1)+j;I.push(k,k+m+1,k+1,k+1,k+m+1,k+m+2)} const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const o=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:ro,side:T.DoubleSide}));rigid(o,'foot.'+s)};
+ make(.12,top,1,.72,'#f0b23c',.62);make(0,()=>.27,1.07,.45,'#fbfbf9',.7);make(-.03,()=>.05,1.085,.4,'#20262a',.9);}
+// ---- poz ----
+const rl=(a,b)=>rest[a].h.distanceTo(rest[b].h), LT=rl('upperleg01.L','lowerleg01.L'),LS=rl('lowerleg01.L','foot.L'),LU=rl('upperarm01.L','lowerarm01.L'),LF=rl('lowerarm01.L','wrist.L'),K=(LT+LS)/83;
+const hipC=rest['upperleg01.L'].h.clone().setX(0);
+const basis=(d,p)=>{const y=d.clone().normalize(),x=y.clone().cross(p).normalize(),z=x.clone().cross(y);return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))};
+const setW=(n,q)=>{const p=B[n].parent.getWorldQuaternion(Q());B[n].quaternion.copy(p.invert().multiply(q));B[n].updateMatrixWorld(true)};
+const align=(n,rd,rp,d,p)=>setW(n,basis(d,p).multiply(basis(rd,rp).invert()));
+const rx=a=>Q().setFromAxisAngle(V(1,0,0),a*R),ry=a=>Q().setFromAxisAngle(V(0,1,0),a*R);
+const wp=n=>B[n].getWorldPosition(V());
+const ik=(a,b,l1,l2,pole)=>{const d=b.clone().sub(a);let L=d.length();L=Math.min(L,l1+l2-.004);d.normalize();const m=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-m*m)),p=pole.clone().addScaledVector(d,-pole.dot(d)).normalize();return a.clone().addScaledVector(d,m).addScaledVector(p,h)};
+/*POZ*/
+const cam=new T.PerspectiveCamera(24,1,.1,200);
+window.draw=()=>{r.render(sc,cam)}; 
+
+//EK
+</script>

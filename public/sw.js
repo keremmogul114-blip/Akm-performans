@@ -25,6 +25,7 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET') return;
   const url = new URL(r.url);
   if (url.origin !== self.location.origin) return; // Supabase vb. burada saklanmaz
+  if (url.pathname.endsWith('.mp4')) return; // video parça parça istenir; tarayıcı kendisi yönetsin (iPhone için şart)
   if (r.mode === 'navigate') {
     // Sayfa: önce ağ (güncel sürüm), internet yoksa kayıtlı giriş sayfası
     e.respondWith(fetch(r).then((res) => {

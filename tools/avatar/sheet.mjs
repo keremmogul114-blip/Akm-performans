@@ -1,0 +1,9 @@
+import {createRequire} from 'module';import http from 'http';import fs from 'fs';import path from 'path';const {chromium}=createRequire('/')('playwright');
+const [port,W,a,z,mode,only]=process.argv.slice(2);const srv=http.createServer((q,s)=>{const p='.'+q.url.split('?')[0];if(!fs.existsSync(p)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.json':'application/json','.png':'image/png'}[path.extname(p)]||'text/plain'});fs.createReadStream(p).pipe(s)}).listen(+port);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),pg=await b.newPage({viewport:{width:1000,height:1000}});pg.on('pageerror',e=>console.log('ERR',e.message));pg.on('console',m=>m.type()==='error'&&!/404/.test(m.text())&&console.log(m.text()));
+await pg.goto(`http://localhost:${port}/page2.html?w=${W}`);await pg.waitForFunction('window.ready',{timeout:12000});
+const names=await pg.evaluate('names');const snap=async(n,t,f,out,q)=>{const u=await pg.evaluate(([n,t,f,q])=>{show(n,t,f);return document.querySelector('canvas').toDataURL('image/'+q,.95)},[n,t,f,q]);fs.writeFileSync(out,Buffer.from(u.split(',')[1],'base64'))};
+for(let i=+a;i<+z&&i<names.length;i++){if(only&&!only.split(',').includes(''+i))continue;const n=names[i],fr=await pg.evaluate(n=>MOVES_(n),n);
+ if(mode==='s'){const L=fr.reduce((s,f)=>s+f.d+(f.w??0),0);let t=0,ts=[];for(const f of fr){t+=f.d;ts.push(t-.001+Math.min(f.w??0,.01));t+=f.w??0}ts=ts.length>3?ts.slice(0,9).filter((_,j)=>ts.length<5||j>0).slice(0,5):ts;for(let j=0;j<ts.length;j++)await snap(n,ts[j],0,`sh/${String(i).padStart(2,'0')}_${j}.jpg`,'jpeg')}
+ else{const L=await pg.evaluate(n=>len(n),n),N=Math.round(L*30),d=`v/${i}`;fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d,{recursive:true});for(let k=0;k<N;k++)await snap(n,k/N*L,k/N,`${d}/${String(k).padStart(3,'0')}.png`,'png')}}
+await b.close();srv.close();

@@ -52,6 +52,7 @@ for name in ('index.html', '404.html'):
 import hashlib
 files = sorted(str(f.relative_to(dist)).replace('\\', '/') for f in dist.rglob('*')
                if f.is_file() and f.name not in ('sw.js', 'precache.json', '404.html', '.nojekyll', 'metadata.json')
+               and f.suffix != '.mp4'  # hareket videoları yalnız açılınca iner
                and not str(f.relative_to(dist)).startswith('pdfjs'))  # PDF okuyucu yalnız gerekince indirilir
 (dist / 'precache.json').write_text(json.dumps(files), encoding='utf-8')
 h = hashlib.sha1()
