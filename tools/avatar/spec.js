@@ -87,3 +87,33 @@ Object.assign(SPEC,{
 "World's Greatest Stretch":{o:{...NAR,stance:.8,pole:[1,.2,-.4],grip:.1,...FL_,flatH:[0,1]},m:{ham:.7,glut:.5},e:[.4,.4,.4,1],az:50,el:12},
 'Lateral Lunge to Drop Lunge':{o:{toe:7,abd:8,grip:.5,fin:-.3},m:QG,e:[.1,.2,1,.3,.1,.3,1,.3],az:18,wx:19},
 });
+const J1={quad:1,glut:.8,calf:.8},OL={...NAR,abd:12,grip:.25,tw:-10},OT={toe:6,abd:12,grip:.2},LT_={az:16,wx:17};
+const eff=n=>MOVES[n].frames.map(f=>f.h&&f.h[1]>95?.2:f.h&&f.h[1]>86&&!(f.n?.[2]===42)&&!(f.f?.[2]===42)?.15:1);
+const J4=(n,x={})=>SPEC[n]={o:OL,m:J1,e:eff(n),az:58,...x};
+['CM Horizontal Broad-Hop / CM Horizontal Broad Hop','CM Vertical Hurdle Hop','Continuous Vertical Hurdle Hop','Linear Hop - Double Contact Over Hurdle','CM 45° Forward Bound','Continuous 45° Bound','45 Degree Bound - Quick/Stabilize','Linear Hop - Non-Countermovement to Box','Continuous Linear Bound, Vertical Emphasis'].forEach(n=>J4(n));
+['CM 45° Forward Bound','Continuous 45° Bound','45 Degree Bound - Quick/Stabilize'].forEach(n=>J4(n,{az:38,wx:13,el:12}));
+['Double Contact Vertical Hurdle Jump','Continuous Vertical Hurdle Jump'].forEach(n=>J4(n,{o:OT}));
+['CM Vertical Lateral Jump','CM Horizontal Lateral Jump','CM Horizontal Lateral Jump Quick & Stick'].forEach(n=>J4(n,{o:OT,...LT_}));
+['CM Vertical Lateral Bound','CM Horizontal Lateral Bound Quick & Stick','CM Lateral Bound to Hop','Low Hurdle Hop Series: Lateral-Medial and Medial-Lateral (NCM, CM, DC)','Lateral Hop - Continuous Over Hurdle','Lateral Hop - Countermovement to Box','Medial Hop - Countermovement to Box'].forEach(n=>J4(n,{...LT_,o:{...OL,stance:.75}}));
+J4('CM Lateral Bound to Hop',{az:14,wx:20});
+['Rotational Jump - 90 Degree Countermovement to Stabilize','Rotational Jump - 180 Degree Countermovement to Stabilize'].forEach(n=>J4(n,{o:OT,az:20,wx:13,el:12}));
+J4('Rotational Bound - 90 Degree Countermovement to Stabilize',{az:20,wx:14,el:12});
+const SK={o:{...NAR,stance:.6,abd:8,grip:.35,tw:-10},m:{calf:.9,glut:.6,quad:.4},az:58};
+['Linear Skipping','Easy Skip - Forward','Power Skip – Vertical','Straight Leg Skip'].forEach(n=>SPEC[n]=SK);
+SPEC['Straight Leg Skip']={...SK,m:{ham:1,glut:.7,calf:.6}};
+Object.assign(SPEC,{
+'Lateral Skipping':{...SK,o:{...SK.o,toe:3},az:16,wx:17},
+'Base Pogo in Place':{o:{abd:12,grip:.4,toe:8},m:{calf:1,quad:.6},e:[1,.4],az:42},
+'Base Pogo - Side to Side':{o:{abd:12,grip:.4,toe:8},m:{calf:1,quad:.6},az:18,wx:13},
+'Goblet Squat - Staggered Stance (**emphasize rotation)':{...SPEC['Goblet Squat'],o:{...SPEC['Goblet Squat'].o,stance:.8,toe:7},az:44},
+'Front Squat - Staggered Stance 1 Arm KB Racked Ipsilateral (**emphasize rotation)':{...SPEC['Front Squat - 1 Arm KB Racked'],o:{...RK,stance:.8,toe:7},az:44},
+'Deadlift - Staggered Stance 1 Arm KB Ipsilateral':{o:{abd:[9,8],tw:[0,-20],grip:[1,0],stance:.8,toe:6},prop:[['kb','L','hang']],m:{glut:.9,ham:.9,quad:.6},e:[.15,1],az:50},
+'Deadlift - Staggered stance 1 Arm KB Contralateral (**emphasize rotation)':{o:{abd:[10,7],tw:[-20,0],grip:[0,1],stance:.8,toe:6},prop:[['kb','R','hang']],m:{glut:.9,ham:.9,quad:.6},e:[.15,1],az:34},
+'Swing - Staggered 1 Arm KB Contralateral':{o:{tw:-85,grip:[0,1],stance:1.3,toe:12},f:{ab:[[12,-17],[14,-24]],fin:[[.1,-.3],[.2,-.42]]},prop:[['kb','R']],m:{glut:1,ham:.9},e:[.6,1],az:44},
+'Swing - Staggered 1 Arm KB Suitcase Swing Ipsilateral':{o:{abd:[13,12],fin:[.12,.1],tw:0,grip:[1,0],stance:.8,toe:6},prop:[['kb','L']],m:{glut:1,ham:.9},e:[.6,1],az:52},
+'Lateral Squat - 1 Arm KB Contralateral w/ Free Arm Driver':{o:{toe:8,abd:[12,3],tw:[-20,-60],grip:[0,1]},prop:[['kb','R','hang']],m:QG,e:[.1,1],az:22,wx:14},
+'Lateral Lunge - 1 Arm KB Contralateral w/ Free Arm Driver':{o:{toe:7,abd:[12,3],tw:[-20,-60],grip:[0,1]},prop:[['kb','R','hang']],m:QG,e:[.1,.2,1,.3],az:22,wx:15},
+'Hip Hinge - 1 Leg (Slide)':{slide:1,o:{...NAR,abd:9,grip:.2},m:{ham:1,glut:.8},e:[.1,1],az:62},
+});
+['Linear Hop - Non-Countermovement to Box','Lateral Hop - Countermovement to Box','Medial Hop - Countermovement to Box'].forEach(n=>SPEC[n].e=[.15,1,1,.2,1,.15]);
+J4('CM Horizontal Lateral Bound',{...LT_,o:{...OL,stance:.75}});
