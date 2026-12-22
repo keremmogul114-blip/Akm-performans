@@ -2,10 +2,12 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { MoveAvatar } from '@/components/MoveAvatar';
 import { Sheet } from '@/components/Sheet';
 import { Btn, Chip, Field, Sub } from '@/components/ui';
 import { doseOf, EXOS, EXOS_CATS, EXOS_GROUPS, roleOf } from '@/data/exos';
 import { FitItem } from '@/data/fitness';
+import { moveOf } from '@/data/moves';
 import { C, F } from '@/theme';
 
 /** Antrenörün kendi yazdığı hareketin grup adı (sporcuda da bu ad görünür) */
@@ -24,6 +26,7 @@ export function ExercisePicker({ target, dayName, items, max, onAdd, onRemove, o
   const [cat, setCat] = useState(sug[0]?.cat ?? EXOS_CATS[0]);
   const [grp, setGrp] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [watch, setWatch] = useState<string | null>(null);
 
   const here = items.filter((it) => target.slot == null || it.slot === target.slot);
   const full = items.length >= max;
@@ -90,16 +93,23 @@ export function ExercisePicker({ target, dayName, items, max, onAdd, onRemove, o
         {list.slice(0, LIMIT).map((x) => {
           const added = here.find((it) => it.exercise === x.en && it.muscle === x.grp);
           const info = [x.tr !== x.en ? x.tr : null, roleOf(x) || null, doseOf(x) || null].filter(Boolean).join(' · ');
+          const anim = !!moveOf(x.en), open = watch === x.id;
           return (
-            <Pressable key={x.id} accessibilityRole="checkbox" aria-checked={!!added} aria-disabled={!added && full} accessibilityLabel={`${x.en}${info ? `, ${info}` : ''}`}
+            <View key={x.id} style={{ gap: 6 }}>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+            <Pressable accessibilityRole="checkbox" aria-checked={!!added} aria-disabled={!added && full} accessibilityLabel={`${x.en}${info ? `, ${info}` : ''}`}
               onPress={() => (added ? onRemove(added.id) : full ? undefined : onAdd(x.en, x.grp))}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: added ? C.green : C.border2, backgroundColor: added ? C.greenLight : C.white, opacity: !added && full ? 0.5 : 1 }}>
+              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: added ? C.green : C.border2, backgroundColor: added ? C.greenLight : C.white, opacity: !added && full ? 0.5 : 1 }}>
               <Text style={{ width: 18, fontFamily: F.b, fontSize: 17, color: C.green }}>{added ? '✓' : '+'}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{x.en}</Text>
                 {info ? <Text style={{ fontFamily: F.r, fontSize: 12.5, lineHeight: 17, color: C.text3 }}>{info}</Text> : null}
               </View>
             </Pressable>
+            {anim ? <Btn title={open ? 'Kapat' : '▶ İzle'} label={`${x.en} animasyonunu ${open ? 'kapat' : 'izle'}`} kind="ghost" onPress={() => setWatch(open ? null : x.id)} style={{ minHeight: 48, paddingHorizontal: 12 }} /> : null}
+            </View>
+            {open ? <MoveAvatar name={x.en} /> : null}
+            </View>
           );
         })}
       </View>

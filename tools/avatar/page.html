@@ -1,0 +1,84 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#eef2f0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const V=(...a)=>new T.Vector3(...a),Q=()=>new T.Quaternion(),R=Math.PI/180;
+const data=await (await fetch('body.json')).json(); const Wd=+(new URLSearchParams(location.search).get('w')||720),H=Wd;
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(Wd,H); r.setPixelRatio(1); document.body.append(r.domElement);
+r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap; r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.0;
+const sc=new T.Scene(); const BG=new T.Color('#eef2f0'); sc.background=BG;
+const pm=new T.PMREMGenerator(r); sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture; sc.environmentIntensity=.42;
+const FL=-8.38, root=new T.Group(); sc.add(root);
+const key=new T.DirectionalLight('#fff3e4',2.5); key.position.set(9,14,11); key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50}); key.shadow.radius=7; key.shadow.bias=-.0006; key.shadow.normalBias=.03; sc.add(key,key.target);
+const rim=new T.DirectionalLight('#bfe9d6',1.0); rim.position.set(-10,9,-9); sc.add(rim);
+sc.add(new T.HemisphereLight('#ffffff','#b8c7bf',.55));
+const floor=new T.Mesh(new T.CircleGeometry(60,64),new T.ShadowMaterial({opacity:.24})); floor.rotation.x=-Math.PI/2; floor.position.y=FL; floor.receiveShadow=true; sc.add(floor);
+const disc=new T.Mesh(new T.CircleGeometry(7.6,96),new T.MeshBasicMaterial({color:'#dfe8e3',toneMapped:false})); disc.rotation.x=-Math.PI/2; disc.position.y=FL-.02; sc.add(disc);
+// iskelet: dinlenme duruşunda tüm kemikler dünya eksenlerinde
+const B={},rest={},list=data.bones.map(b=>{const o=new T.Bone();o.name=b.n;B[b.n]=o;rest[b.n]={h:V(...b.h),t:V(...b.t),p:b.p};return o});
+data.bones.forEach((b,i)=>{const p=b.p<0?root:list[b.p]; list[i].position.copy(rest[b.n].h).sub(b.p<0?V():V(...data.bones[b.p].h)); p.add(list[i])}); root.updateMatrixWorld(true);
+const sk=new T.Skeleton(list);
+const mat={
+ skin:new T.MeshPhysicalMaterial({color:'#bd7d5c',roughness:.52,sheen:.35,sheenRoughness:.5,sheenColor:new T.Color('#ff9a70'),vertexColors:true}),
+ shirt:new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.78,sheen:.5,sheenColor:new T.Color('#5fd3a8'),sheenRoughness:.6,side:T.DoubleSide,vertexColors:true}),
+ shorts:new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.7,sheen:.4,sheenColor:new T.Color('#7d8f88'),side:T.DoubleSide,vertexColors:true}),
+ hair:new T.MeshStandardMaterial({color:'#1d1410',roughness:.9}), sock:new T.MeshStandardMaterial({color:'#f3f5f4',roughness:.95}),
+};
+const baseCol={skin:new T.Color('#ffffff'),shirt:new T.Color('#00784f'),shorts:new T.Color('#1a201d')}, HOT=new T.Color('#ff3b1f'); const meshes={};
+for(const n of ['skin','shirt','shorts','hair','sock']){const m=data.mesh[n],g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(m.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3)); g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.si,4)); g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.sw,4)); g.setIndex(m.i);
+ if(baseCol[n])g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(m.p.length),3));
+ if(n==='shirt'){const uv=[];for(let i=0;i<m.p.length;i+=3)uv.push(m.p[i]/3.4+.5,(m.p[i+1]-4.9)/3.4+.5+(m.n[i+2]<.1?5:0));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));}
+ const s=new T.SkinnedMesh(g,mat[n]); s.castShadow=s.receiveShadow=true; s.frustumCulled=false; root.add(s); s.bind(sk,new T.Matrix4()); meshes[n]=s;}
+{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1024,1024);x.fillStyle='#fff';x.font='italic 900 200px "DejaVu Sans",sans-serif';x.textAlign='center';x.fillText('AKM',512,470);x.font='700 46px "DejaVu Sans",sans-serif';x.fillText('ATLETİK PERFORMANS',512,540);const t=new T.CanvasTexture(c);t.anisotropy=8;
+ mat.shirt.onBeforeCompile=s=>{s.uniforms.logo={value:t};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL;uniform sampler2D logo;').replace('#include <color_fragment>','#include <color_fragment>\nif(vL.x>0.&&vL.x<1.&&vL.y>0.&&vL.y<1.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93),texture2D(logo,vL).r);')};}
+const rigid=(m,b)=>{m.position.sub(rest[b].h);m.castShadow=m.receiveShadow=true;B[b].add(m)};
+for(const s of 'lr'){const p=data.mesh['eye'+s].p,c=V();let n=p.length/3;for(let i=0;i<p.length;i+=3)c.add(V(p[i],p[i+1],p[i+2]));c.divideScalar(n);let rr=0;for(let i=0;i<p.length;i+=3)rr=Math.max(rr,V(p[i],p[i+1],p[i+2]).distanceTo(c));
+ const cap=(rad,th,col,ro)=>{const g=new T.SphereGeometry(rad,32,24,0,Math.PI*2,0,th);g.rotateX(Math.PI/2);const m=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:ro}));m.position.copy(c);rigid(m,'head')};
+ cap(rr*.97,Math.PI,'#f1ece6',.25);cap(rr*.985,.5,'#4a2c17',.2);cap(rr*.995,.24,'#0a0706',.1);
+ // kaş
+ const ray=new T.Raycaster(),sg=s==='l'?1:-1,tmp=new T.Mesh(new T.BufferGeometry().setAttribute('position',meshes.skin.geometry.attributes.position).setIndex(meshes.skin.geometry.index),new T.MeshBasicMaterial({side:T.DoubleSide})),pts=[];
+ for(const [dx,dy] of [[-.2,.2],[-.08,.235],[.06,.25],[.18,.235],[.28,.18]]){ray.set(V(c.x+sg*dx,c.y+dy,6),V(0,0,-1));const h=ray.intersectObject(tmp)[0];if(h)pts.push(h.point.add(V(0,0,-.012)))}
+ const br=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.03,8),new T.MeshStandardMaterial({color:'#3a261a',roughness:1}));rigid(br,'head');}
+// ayakkabı: topuktan buruna kesit kesit
+for(const [s,sg] of [['L',1],['R',-1]]){const f=data.foot,a=f.min,b=f.max,z0=a[2]-.12,z1=b[2]+.14,cx=z=>T.MathUtils.lerp(1.93,2.02,(z-z0)/(z1-z0)),n=36,m=28;
+ const wid=u=>{const e=Math.pow(Math.max(0,1-Math.pow(Math.abs(u*2-1),u<.5?4.5:3.2)),.5);return e*(T.MathUtils.lerp(.46,.63,T.MathUtils.smoothstep(u,.25,.68))+.02)};
+ const top=u=>u<.36?1.02-.1*Math.sin(u/.36*Math.PI):T.MathUtils.lerp(1.02,.5,T.MathUtils.smoothstep(u,.36,.86))-(u>.86?(u-.86)*1.6:0);
+ const make=(lo,hi,wk,pw,col,ro)=>{const P=[],I=[];for(let i=0;i<=n;i++){const u=.5-.5*Math.cos(i/n*Math.PI),z=z0+(z1-z0)*u,w=wid(u)*wk;for(let j=0;j<=m;j++){const t=j/m*Math.PI*2,c=Math.cos(t),q=Math.sin(t),h=hi(u);P.push(sg*(cx(z))+w*Math.sign(c)*Math.pow(Math.abs(c),pw),FL+(lo+h)/2+(h-lo)/2*Math.sign(q)*Math.pow(Math.abs(q),pw),z)}}
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*(m+1)+j;I.push(k,k+m+1,k+1,k+1,k+m+1,k+m+2)} const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const o=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:ro,side:T.DoubleSide}));rigid(o,'foot.'+s)};
+ make(.12,top,1,.72,'#f0b23c',.62);make(0,()=>.27,1.07,.45,'#fbfbf9',.7);make(-.0,()=>.05,1.075,.4,'#20262a',.9);}
+// ---- poz ----
+const rl=(a,b)=>rest[a].h.distanceTo(rest[b].h), LT=rl('upperleg01.L','lowerleg01.L'),LS=rl('lowerleg01.L','foot.L'),LU=rl('upperarm01.L','lowerarm01.L'),LF=rl('lowerarm01.L','wrist.L'),K=(LT+LS)/83;
+const hipC=rest['upperleg01.L'].h.clone().setX(0);
+const basis=(d,p)=>{const y=d.clone().normalize(),x=y.clone().cross(p).normalize(),z=x.clone().cross(y);return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))};
+const setW=(n,q)=>{const p=B[n].parent.getWorldQuaternion(Q());B[n].quaternion.copy(p.invert().multiply(q));B[n].updateMatrixWorld(true)};
+const align=(n,rd,rp,d,p)=>setW(n,basis(d,p).multiply(basis(rd,rp).invert()));
+const rx=a=>Q().setFromAxisAngle(V(1,0,0),a*R),ry=a=>Q().setFromAxisAngle(V(0,1,0),a*R);
+const wp=n=>B[n].getWorldPosition(V());
+const ik=(a,b,l1,l2,pole)=>{const d=b.clone().sub(a);let L=d.length();L=Math.min(L,l1+l2-.004);d.normalize();const m=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-m*m)),p=pole.clone().addScaledVector(d,-pole.dot(d)).normalize();return a.clone().addScaledVector(d,m).addScaledVector(p,h)};
+window.pose=(P,o={})=>{ // P: 2B poz (yandan), o: durus genişliği, ayak açısı, kol açıklığı
+ const st=o.stance??1.12,to=o.toe??14,ab=o.abd??10;
+ for(const b of list)b.quaternion.identity();
+ const pel=B[data.bones[0].n],rp=rest[data.bones[0].n].h; const qp=rx(P.t*(o.pel??1));
+ const hc=V(0,FL+K*P.h[1]-.12*0,K*P.h[0]);
+ const place=()=>{pel.position.copy(hc).add(rp.clone().sub(hipC).applyQuaternion(qp));pel.quaternion.copy(qp);root.updateMatrixWorld(true)};
+ const feet={};for(const [s,sg,f] of [['L',1,P.n],['R',-1,P.f]]){const bz=rest['foot.'+s].h.z+13*K,ball=V(sg*rest['foot.L'].h.x*st,FL+K*f[1],K*f[0]),off=rest['foot.'+s].h.clone().sub(V(sg*rest['foot.L'].h.x,FL,bz)),q=ry(sg*to).multiply(rx(f[2]));feet[s]={q,an:ball.add(off.applyQuaternion(q)),pole:V(Math.sin(sg*(to+(o.knee??4))*R),.0,Math.cos(to*R))}}
+ place();for(let i=0;i<12;i++){let ex=0;for(const s of 'LR'){const d=wp('upperleg01.'+s).distanceTo(feet[s].an)-(LT+LS)*.9985;ex=Math.max(ex,d)}if(ex<=0)break;hc.y-=ex*1.02;place()}
+ // omurga: hafif doğal eğri; boyun başı hedef açıya getirir
+ const hd=P.hd??P.t; for(const n of ['neck01','neck02','neck03','head']){}
+ setW('spine03',rx(P.t+(o.arch??0)));setW('spine01',rx(P.t+(o.arch??0)*1.6));
+ const g=k=>rx(P.t+(hd-P.t)*k);setW('neck01',g(.35));setW('neck02',g(.6));setW('neck03',g(.8));setW('head',g(1));
+ for(const s of 'LR'){const f=feet[s],h=wp('upperleg01.'+s),kn=ik(h,f.an,LT,LS,f.pole),a=rest['upperleg01.'+s].h,b=rest['lowerleg01.'+s].h,c=rest['foot.'+s].h,F=V(0,0,1);
+  const X=V(1,0,0).applyQuaternion(ry((s==='L'?1:-1)*to)),td=kn.clone().sub(h);align('upperleg01.'+s,b.clone().sub(a),F,td,td.clone().cross(X));
+  const sd=f.an.clone().sub(kn);const pol=sd.clone().cross(X);align('lowerleg01.'+s,c.clone().sub(b),F,sd,pol);setW('foot.'+s,f.q)}
+ for(const [s,sg,a] of [['L',1,P.an],['R',-1,P.af]]){const [u,b]=a,ud=V(sg*Math.tan(ab*R),-Math.cos(u*R),Math.sin(u*R)).normalize(),v=(u+b)*R,fd=V(sg*(o.fin??-.02),-Math.cos(v),Math.sin(v)).normalize();
+  const A=rest['upperarm01.'+s].h,E=rest['lowerarm01.'+s].h,W=rest['wrist.'+s].h,r1=E.clone().sub(A),r2=W.clone().sub(E);let rpv=r2.clone().normalize().sub(r1.clone().normalize());
+  const pv=V(0,-Math.cos((u+90)*R),Math.sin((u+90)*R));
+  // köprücük kolla birlikte biraz kalkar
+  const up=Math.max(0,u-60)/120;setW('clavicle.'+s,rx(P.t).multiply(Q().setFromAxisAngle(V(0,0,1),sg*up*22*R)));
+  align('upperarm01.'+s,r1,rpv,ud,pv);align('lowerarm01.'+s,r2,rpv,fd,V(0,-Math.cos((u+b+90)*R),Math.sin((u+b+90)*R)));
+  for(let i=1;i<=5;i++)for(let j=1;j<=3;j++){const n=`finger${i}-${j}.${s}`;if(B[n]&&i>1)B[n].quaternion.setFromAxisAngle(V(0,0,1),-sg*(o.grip??14)*R)}}
+ root.updateMatrixWorld(true)};
+window.heat=(q,g)=>{for(const n of ['skin','shirt','shorts']){const x=data.mesh[n].x,c=meshes[n].geometry.attributes.color,b=baseCol[n],k=x.length/(c.count);for(let i=0;i<c.count;i++){const h=Math.min(1,x[i*k]*q+x[i*k+1]*g)*.62;c.setXYZ(i,b.r+(HOT.r-b.r)*h,b.g+(HOT.g*(n==='skin'?.55:1)-b.g)*h,b.b+(HOT.b-b.b)*h);if(n==='skin'){const d=x[i*k+2];if(d>0)c.setXYZ(i,b.r+(.045-b.r)*d,b.g+(.035-b.g)*d,b.b+(.035-b.b)*d)}}c.needsUpdate=true}};
+const cam=new T.PerspectiveCamera(24,1,.1,200);
+window.view=(az,el,dist,ty)=>{const a=az*R,e=el*R;cam.position.set(Math.sin(a)*Math.cos(e)*dist,ty+Math.sin(e)*dist,Math.cos(a)*Math.cos(e)*dist);cam.lookAt(0,ty,0)};
+window.draw=()=>{r.render(sc,cam)}; window.ready=true;
+</script>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { MoveGallery } from '@/components/MoveGallery';
 import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
 import { EX_CATS, Exercise, useLibrary } from '@/data/library';
 import { supabase } from '@/lib/supabase';
@@ -46,6 +47,7 @@ export default function Hareketler() {
   return (
     <Screen title="Hareket kütüphanesi" sub="Video ve ipuçları; programda aynı adla yazdığın harekette sporcuya görünür" maxWidth={900}
       right={!d ? <Btn title="+ Hareket" onPress={() => { setMsg(null); setD({ ...empty, category: cat }); }} style={{ minHeight: 44, paddingHorizontal: 16 }} /> : undefined}>
+      {!d ? <MoveGallery /> : null}
       {d && (
         <Card>
           <H2>{d.id ? 'Hareketi düzenle' : 'Yeni hareket'}</H2>
