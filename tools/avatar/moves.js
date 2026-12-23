@@ -331,7 +331,7 @@ const skipV=(cfg,len)=>{ // her adım için ayrı ayar
 const MAR={hop:0,up:.38},NOR={};
 const hurd2=t=>{const P=[-56,0,56],F=[{d:0,w:.5,...(t?UP2(0,P[0]):one('L',0,P[0]))},{d:.4,...(t?DIP2(0,P[0]):LD('L',0,P[0]))}];for(let i=0;i<2;i++){F.push({d:i?.13:.2,...(t?PSH2(0,P[i]):PUSH('L',0,P[i],0,20))},{d:.26,...(t?AIR2(0,P[i]+28,122,44):AIR1('L',0,P[i]+28,116,36))});if(!i)F.push({d:.25,...(t?HIT2(0,0):HIT1('L',0,0))})}F.push({d:.28,w:.8,...(t?LND2(0,P[2]):LN('L',0,P[2]))},{d:.5,w:.3,...(t?UP2(0,P[2]):one('L',0,P[2]))});return F};
 const startF=(pre)=>lin(fade(pre,accel(2.3),7),100,[-88,82,190]);
-const P2={...ATH,h:[2,66],t:44,hd:22,n:[24,0,10],f:[-26,0,48],an:[-35,70],af:[45,80],fx:[1,-1]};
+const P2={...ATH,h:[2,66],t:44,hd:22,n:[24,0,10],f:[-26,0,48],an:[-68,12],af:[42,84],fx:[1,-1]};
 const TWR=z=>T1(z,96);
 Object.assign(MOVES,{
 'Light Jog / Jog (slow pace)':lin(cycle({jog:1},1.35,{lean:5,arm:.6}),171/2,undefined,1),
@@ -365,7 +365,7 @@ Object.assign(MOVES,{
 'Belt Resisted March':lin(cycle({acc:1},.62,{lean:38,arm:.9,bob:1}),100,[-85,80,180],1),
 'Belt Resisted Bound':lin(cycle({acc:.4,bnd:.6},.95,{lean:26,bob:6}),109,[-85,85,192],1),
 'Belt Resisted Sprint':lin(cycle({acc:1},1.45,{lean:38,bob:2}),100,[-85,80,182],1),
-'2 Point Starts':startF(hold(P2,1)),
+'2 Point Starts':lin(fade(hold(P2,1),accel(2.3),9),100,[-88,82,190]),
 'Falling Starts':startF((()=>{const a={...ATH,...STAND,h:[0,89.8],fx:[1.1,-1.1],an:[2,8],af:[2,8],t:0,hd:0},b={...a,h:[30,83],t:30,hd:16,n:[13,0,22],f:[13,0,22],an:[-6,30],af:[14,40]},F=hold(a,.6);for(let i=1;i<=20;i++){const k=(i/20)**2,o={...b};for(const q in b)if(q!=='d'&&b[q]!=null)o[q]=lerpA(a[q]??b[q],b[q],k);o.d=DT;F.push(o)}return F})()),
 'Rapid Response Starts':startF(twoIn(1.4)),
 'Partner Walk to Spring Starts':lin((()=>{const w=runTo(1.8,()=>({w:{ank:1},r:.8,lean:2,arm:.4,bob:1}));return fade(w,accel(2.2),8)})(),100,[-88,82,190]),
