@@ -1,6 +1,8 @@
 // EXOS metodoloji kuralları (antrenörün verdiği "EXOS Metodoloji Kurallari ve Karar Destek Semasi" v2, 17 kitapçık).
 // Metinler ve sayılar belgede yazdığı gibi; yuvarlanmadı. Belgedeki kaynak notları `note` alanında.
 
+import { EXOS_GROUPS } from '@/data/exos';
+
 // ---- 1. Program tasarımı ----
 export const PROG_STEPS = [
   { n: 1, en: 'Analysis', tr: 'Analiz', inputs: 'Training Age, Performance Qualities, Evaluations, Life and Schedule' },
@@ -33,11 +35,19 @@ const S = (l: string): Slot => ({
         : l.startsWith('Lower Body Pull') ? ['MBD_LowPull']
           : l.startsWith('Rotational') ? ['MBD_RotStab', 'MBD_RotProp'] : [],
 });
-export const SPLIT_TITLE = '3-Days per Week | with consecutive days';
 export const SPLITS: { k: string; day: string; name: string; slots: Slot[] }[] = [
   { k: 'MIX_A', day: 'TRAINING DAY 1', name: 'MIXED SPLIT OPTION-A', slots: ['Total Body Push/Pull', 'Upper Body Push + Complementary', 'Lower Body Pull + Complementary', 'Rotational Stability/Propulsive', 'Upper Body Push + Complementary', 'Lower Body Pull + Complementary'].map(S) },
   { k: 'MIX_B', day: 'TRAINING DAY 2', name: 'MIXED SPLIT OPTION-B', slots: ['Total Body Push/Pull', 'Lower Body Push + Complementary', 'Upper Body Pull + Complementary', 'Rotational Stability/Propulsive', 'Lower Body Push + Complementary', 'Upper Body Pull + Complementary'].map(S) },
+  { k: 'MIX_C', day: 'TRAINING DAY 3', name: 'MIXED SPLIT OPTION-C', slots: ['Total Body Push/Pull', 'Lower Body Pull + Complementary', 'Upper Body Push + Complementary', 'Rotational Stability/Propulsive', 'Lower Body Pull + Complementary', 'Upper Body Push + Complementary'].map(S) },
+  { k: 'MIX_D', day: 'TRAINING DAY 4', name: 'MIXED SPLIT OPTION-D', slots: ['Total Body Push/Pull', 'Upper Body Pull + Complementary', 'Lower Body Push + Complementary', 'Rotational Stability/Propulsive', 'Upper Body Pull + Complementary', 'Lower Body Push + Complementary'].map(S) },
   { k: 'TB_A', day: 'TRAINING DAY 3', name: 'TOTAL BODY OPTION-A', slots: ['Total Body Push/Pull', 'Upper Body Push + Complementary', 'Lower Body Pull + Complementary', 'Lower Body Push + Complementary', 'Upper Body Pull + Complementary', 'Lower Body Pull', 'Upper Body Push', 'Upper Body Pull', 'Lower Body Push'].map(S) },
+];
+
+/** Haftalık bölünme şablonları: gün sırasıyla SPLITS.k. 3 günlük iki seçenekte günler aynıdır, yalnız haftaya yerleşim değişir */
+export const WEEK_SPLITS: { k: string; l: string; src: string; days: string[] }[] = [
+  { k: '3C', l: '3 gün · art arda', src: '3-Days per Week | with consecutive days', days: ['MIX_A', 'MIX_B', 'TB_A'] },
+  { k: '3N', l: '3 gün · aralıklı', src: '3-Days per Week | non-consecutive days', days: ['MIX_A', 'MIX_B', 'TB_A'] },
+  { k: '4C', l: '4 gün · art arda', src: '4-Days per Week | with consecutive days', days: ['MIX_A', 'MIX_B', 'MIX_C', 'MIX_D'] },
 ];
 
 // ---- 2. Seans akışı ----
@@ -50,6 +60,10 @@ export const PHASES: { l: string; cats: string[] }[] = [
   { l: 'ESD', cats: ['ESD'] },
   { l: 'Regeneration', cats: ['Regeneration'] },
 ];
+
+/** Programdaki grubun EXOS dalı (ESD hesaplayıcı grupları ESD sayılır) ve seans fazı */
+export const catOfGroup = (g: string) => (g === 'ESD_Yellow' || g === 'ESD_Custom' ? 'ESD' : EXOS_GROUPS.find((x) => x.k === g)?.cat);
+export const phaseOf = (g: string) => { const c = catOfGroup(g); return c ? PHASES.findIndex((p) => p.cats.includes(c)) : -1; };
 
 export const MP_ORDER_TITLE = '10min (Weight Training)';
 export const MP_ORDER = [

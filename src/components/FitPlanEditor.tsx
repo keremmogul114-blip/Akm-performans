@@ -15,7 +15,7 @@ import { Notice, Stepper } from '@/components/kit';
 import { Btn, Card, Chip, Field, H2, Row, Sub, useWide } from '@/components/ui';
 import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
 import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf } from '@/data/exos';
-import { FILTERS, SPLIT_TITLE, SPLITS } from '@/data/exosRules';
+import { FILTERS, SPLITS, WEEK_SPLITS } from '@/data/exosRules';
 import { exCountMsg, inverseCheck, openSkillWarning, PHASES_RX, useApprovals } from '@/data/exosDecision';
 import { FitDay, FitItem, lastE1rm, useFitPlan, WD } from '@/data/fitness';
 import { newItemId } from '@/data/program';
@@ -123,10 +123,10 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     if (d.items.length >= MAX_ITEMS) return setMsg({ ok: false, t: `Bir güne en çok ${MAX_ITEMS} egzersiz eklenir.` });
     upDay({ ...d, items: [...d.items, { id: newItemId(), weight: '', sets: '', rest: '', ...a }] });
   };
-  // EXOS 3 günlük bölünme: ilk üç güne şablonu bağlar (eksik günleri açar), mevcut egzersizlere dokunmaz
-  const applySplit = () => {
+  // EXOS haftalık bölünmesi: ilk 3 ya da 4 güne yuvaları bağlar (eksik günleri açar), mevcut egzersizlere dokunmaz
+  const applySplit = (keys: string[]) => {
     const nd = [...days];
-    SPLITS.forEach((sp, i) => {
+    keys.map((k) => SPLITS.find((s) => s.k === k)!).forEach((sp, i) => {
       const cur = nd[i] ?? emptyDay(i);
       nd[i] = { ...withSplit(cur, sp.k), name: cur.items.length || (cur.name && cur.name !== `${i + 1}. gün`) ? cur.name : `${sp.day} · ${sp.name}` };
     });
@@ -248,10 +248,11 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             <Row style={{ flexWrap: 'wrap' }}>
               {WEEK_OPTS.map((w) => <Chip key={w} text={`${w} hafta`} on={weeks === w} onPress={() => setWeeks(w)} />)}
             </Row>
+            <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>EXOS haftalık bölünmesini kur</Text>
             <Row style={{ flexWrap: 'wrap' }}>
-              <Btn title="EXOS 3 günlük bölünmeyi kur" kind="ghost" onPress={applySplit} />
-              <Sub>{SPLIT_TITLE}: ilk üç güne Mixed A, Mixed B, Total Body A yuvaları bağlanır ve hareket seçme adımı açılır; eklediğin egzersizler silinmez.</Sub>
+              {WEEK_SPLITS.map((w) => <Btn key={w.k} title={w.l} kind="ghost" label={`EXOS bölünmesi kur: ${w.l}`} onPress={() => applySplit(w.days)} />)}
             </Row>
+            <Sub>3 gün: Mixed A, Mixed B, Total Body A (iki seçenekte günler aynı, haftaya yerleşimi farklı). 4 gün: Mixed A, B, C, D. Hareket seçme adımı açılır; eklediğin egzersizler silinmez.</Sub>
             <ExosRulesInfo />
             {bulk ? null : <ExosAthleteSummary athleteId={who} />}
           </Card>
@@ -303,7 +304,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
               </Row>
             ))}
             <Btn title="+ Hareket ekle" onPress={() => setPick({ title: 'Hareket ekle', groups: [] })} />
-            <ExosDayGuide day={d} onChange={upDay} onPick={setPick} />
+            <ExosDayGuide day={d} onChange={upDay} onPick={setPick} onReady={(g) => setSkillWarn([...new Set(g.map((x) => openSkillWarning(approvals, x)).filter((x): x is string => !!x))].join('\n'))} />
             {skillWarn ? <Notice tone="warn">{skillWarn}</Notice> : null}
           </Card>
           <Card>
@@ -454,7 +455,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                     <Btn title="Düzenle" kind="ghost" onPress={() => { setDay(i); setStep(3); }} style={{ minHeight: 44, paddingHorizontal: 12 }} />
                   </Row>
                   {x.items.length === 0 ? <Sub>Hareket yok.</Sub> : x.items.map((it, j) => (
-                    <Sub key={it.id}>{it.group ? `${it.group} · ` : `${j + 1}. `}{it.exercise} — {[it.sets && `${it.sets} set`, it.reps && `${it.reps} tekrar`, it.rest && `${it.rest} sn dinlenme`, it.load].filter(Boolean).join(' · ') || 'doz yok'}</Sub>
+                    <Sub key={it.id}>{it.group ? `${it.group} · ` : `${j + 1}. `}{it.exercise} — {[it.sets && `${it.sets} set`, it.reps && (/^[\d\s-]+$/.test(it.reps) ? `${it.reps} tekrar` : it.reps), it.rest && `${it.rest} sn dinlenme`, it.load].filter(Boolean).join(' · ') || 'doz yok'}</Sub>
                   ))}
                   {cnt ? <Notice tone="warn">{cnt}</Notice> : null}
                   {inv.map((w) => <Notice key={w} tone="warn">{w}</Notice>)}

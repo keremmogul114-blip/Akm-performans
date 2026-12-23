@@ -1,18 +1,18 @@
 // Gün için EXOS rehberi: seans akışı (6 faz), haftalık bölünme yuvaları, seans şablonu, toparlanma stresörü.
 // Yuvaya, sürat bloğuna ya da faza dokununca hareket seçme penceresi o yerin grubuyla açılır.
+import { useState } from 'react';
 import { Text, View, Pressable } from 'react-native';
 
 import { PickTarget } from '@/components/ExercisePicker';
 import { ExosRegenCard } from '@/components/ExosRegenCard';
+import { Notice } from '@/components/kit';
 import { Btn, Chip, Row, Sub } from '@/components/ui';
 import { EXOS_GROUPS } from '@/data/exos';
-import { PHASES, REGEN, SESSIONS, SPLITS } from '@/data/exosRules';
+import { PHASES, phaseOf, REGEN, SESSIONS, SPLITS } from '@/data/exosRules';
+import { addTemplate, LEVEL_PARTS, LEVELS, missingOf, ODD_DOSE, doseTr, sessionItems, TplItem, tplItems } from '@/data/exosTemplates';
+import { MAX_ITEMS } from '@/data/exercises';
 import { FitDay, FitItem } from '@/data/fitness';
 import { C, F } from '@/theme';
-
-/** Programdaki grubun EXOS dalı (ESD hesaplayıcı grupları ESD sayılır) */
-export const catOfGroup = (g: string) => (g === 'ESD_Yellow' || g === 'ESD_Custom' ? 'ESD' : EXOS_GROUPS.find((x) => x.k === g)?.cat);
-export const phaseOf = (g: string) => { const c = catOfGroup(g); return c ? PHASES.findIndex((p) => p.cats.includes(c)) : -1; };
 
 /** Bölünme değişince eski yuva bağları kalkar, hareketler kalır */
 export const withSplit = (day: FitDay, k?: string): FitDay => (day.split === k ? day : { ...day, split: k, items: day.items.map(({ slot: _, ...it }) => it) });
@@ -48,7 +48,32 @@ function Place({ no, title, sub, items, onAdd, onRemove }: { no: number; title: 
   );
 }
 
-export function ExosDayGuide({ day, onChange, onPick }: { day: FitDay; onChange: (d: FitDay) => void; onPick: (t: PickTarget) => void }) {
+// Hazır reçete: hareketler ve dozlar görünür, tek dokunuşla güne eklenir. Günde olanlar ikinci kez eklenmez.
+function Ready({ title, list, day, onAdd }: { title: string; list: TplItem[]; day: FitDay; onAdd: (l: TplItem[]) => void }) {
+  const left = missingOf(day, list), room = MAX_ITEMS - day.items.length;
+  return (
+    <View style={{ gap: 6, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
+      <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{title}</Text>
+      {list.map((x) => (
+        <View key={x.name} style={{ flexDirection: 'row', gap: 10 }}>
+          <Text style={{ flex: 1, fontFamily: F.r, fontSize: 14, lineHeight: 19, color: C.text2 }}>{x.name}</Text>
+          <Text style={{ maxWidth: '42%', textAlign: 'right', fontFamily: F.s, fontSize: 14, lineHeight: 19, color: C.text }}>{x.dose}</Text>
+        </View>
+      ))}
+      {list.some((x) => x.dose === doseTr(ODD_DOSE)) ? <Notice tone="warn">{`“${doseTr(ODD_DOSE)}” kaynakta böyle basılı ve hatalı görünüyor. Dozaj adımında kontrol et.`}</Notice> : null}
+      {left.length && left.length > room ? <Notice tone="warn">{`Güne en çok ${MAX_ITEMS} hareket sığar; ${room} yer var, ${left.length} hareket eklenecek. Önce yer aç ya da boş bir gün seç.`}</Notice> : null}
+      <Btn title={!left.length ? 'Hepsi bu günde' : left.length === list.length ? `${left.length} hareketi dozuyla ekle` : `Eksik ${left.length} hareketi ekle`} label={`${title}: ${left.length} hareketi ekle`}
+        disabled={!left.length || left.length > room} onPress={() => onAdd(list)} />
+    </View>
+  );
+}
+
+/** onReady: hazır reçete eklenince eklenen grupları bildirir (reaktif beceri uyarısı için) */
+export function ExosDayGuide({ day, onChange, onPick, onReady }: { day: FitDay; onChange: (d: FitDay) => void; onPick: (t: PickTarget) => void; onReady?: (groups: string[]) => void }) {
+  const [lvl, setLvl] = useState<string | null>(null);
+  const [show, setShow] = useState(false);
+  const level = LEVELS.find((x) => x.k === lvl);
+  const addReady = (l: TplItem[]) => { onChange(addTemplate(day, l)); onReady?.(l.map((x) => x.grp)); };
   const split = SPLITS.find((s) => s.k === day.split);
   const ses = SESSIONS.find((s) => s.k === day.session);
   // Yuvadaki hareketler: yuvadan eklenenler + eski programlarda grubu uyup yuvası yazılmamış olanlar (ilk boş yuvaya)
@@ -84,12 +109,22 @@ export function ExosDayGuide({ day, onChange, onPick }: { day: FitDay; onChange:
       </Row>
       {ses ? (
         <View style={{ gap: 8 }}>
+          <Btn title={show ? 'Hazır seansı gizle' : 'Hazır seansı göster'} kind="ghost" onPress={() => setShow(!show)} />
+          {show ? <Ready title={`${ses.l} · ${ses.min}`} list={sessionItems(ses.k)} day={day} onAdd={addReady} /> : null}
+          <Sub>Hareketleri kendin de seçebilirsin:</Sub>
           {ses.blocks.map((b, i) => {
             const at = b.lastIndexOf(': ', b.startsWith('Pillar Prep') ? 12 : b.length), g = blockGroups(b, ses.k), title = b.slice(0, at);
             return <Place key={b} no={i + 1} title={title} sub={b.slice(at + 2)} items={day.items.filter((it) => g.includes(it.muscle))} onRemove={remove} onAdd={() => onPick({ title, groups: g })} />;
           })}
         </View>
       ) : null}
+
+      <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Pliometri ve sağlık topu reçetesi</Text>
+      <Row style={{ flexWrap: 'wrap', gap: 6 }}>
+        <Chip text="Yok" on={!level} onPress={() => setLvl(null)} />
+        {LEVELS.map((x) => <Chip key={x.k} text={x.l} on={lvl === x.k} onPress={() => setLvl(x.k)} />)}
+      </Row>
+      {level ? LEVEL_PARTS.map((p) => <Ready key={p.k} title={p.l} list={tplItems(level[p.k], p.cat)} day={day} onAdd={addReady} />) : null}
 
       <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>EXOS seans akışı</Text>
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>
