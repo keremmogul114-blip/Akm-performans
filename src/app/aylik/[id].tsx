@@ -10,13 +10,12 @@ import { byDay, Cmj } from '@/data/fatigue';
 import { Injury, injuryTitle, RTP, STATUS } from '@/data/injury';
 import { useStore } from '@/data/store';
 import { groupLabel } from '@/data/groups';
-import { growthPts, grpLabel, useLtadOf } from '@/data/ltad';
 import { testByKey } from '@/data/tests';
 import { loadRaw, Raw } from '@/data/tracking';
 import { diffDays, keyOf, today, trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
 import { HelpButton } from '@/components/Help';
-import { C, dec, F, fmt, num2 } from '@/theme';
+import { C, dec, F, fmt } from '@/theme';
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const monthOf = (ym: string) => {
@@ -89,9 +88,6 @@ type M = { from: string; to: string; label: string };
 
 function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: boolean }) {
   const { p, raw } = d;
-  const { role } = useStore();
-  const li = useLtadOf(p);
-  const growth = growthPts(d.tests).pop();
   const end = partial ? today() : cur.to;
   const inM = (x: string, m: M) => x >= m.from && x <= m.to;
 
@@ -181,8 +177,6 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         <Info l="Sporcu" v={p.full_name || '—'} wide />
         <Info l="No" v={p.athlete_no != null ? String(p.athlete_no) : '—'} />
         <Info l="Grup" v={groupLabel(p.team_group)} />
-        {li?.grp && (role === 'antrenor' || li.shared) ? <Info l="LTAD evresi" v={grpLabel(li.grp)} /> : null}
-        {growth ? <Info l="Büyüme hızı" v={`${num2(growth.v)} cm/yıl (${trDate(growth.on)})`} /> : null}
         <Info l="Mevki" v={p.position || '—'} />
         <Info l="Dönem" v={`${trDate(cur.from)} – ${trDate(partial ? today() : cur.to)}`} />
       </View>

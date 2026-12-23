@@ -9,8 +9,6 @@ import { PhaseBanner } from '@/components/PhaseBanner';
 import { phaseOn, usePhases } from '@/data/season';
 import { isTeam } from '@/data/groups';
 import { Tracking } from '@/components/Tracking';
-import { MatchShareCard } from '@/components/Ltad';
-import { useLtad } from '@/data/ltad';
 import { Card, Chip, Row, Screen, Sub } from '@/components/ui';
 import { GROUPS } from '@/data/program';
 import { useStore } from '@/data/store';
@@ -21,7 +19,6 @@ export default function Takip() {
   const { demo } = useStore();
   const [people, setPeople] = useState<Profile[]>([]);
   const [group, setGroup] = useState('Tümü');
-  const ltad = useLtad(!demo);
   const [one, setOne] = useState<string | null>(a ?? null);
   const { list: phases } = usePhases(isTeam(group) ? group : '—'); // yalnız takım gruplarında sezon planı
 
@@ -50,7 +47,6 @@ export default function Takip() {
         {inGroup.map((p) => <Chip key={p.id} text={p.full_name} on={one === p.id} onPress={() => setOne(p.id)} />)}
       </Row>
       {people.length > 0 && <Tracking key={ids.join(',')} ids={ids} names={names} target={isTeam(group) ? phaseOn(phases)?.load_target ?? null : null} />}
-      {one && people.some((p) => p.id === one) ? <MatchShareCard key={one} id={one} grp={ltad.of(people.find((p) => p.id === one)!).grp} /> : null}
       {people.length > 0 && Platform.OS === 'web' && <ExcelCard people={people.filter((p) => ids.includes(p.id))} label={one ? names[one] : group === 'Tümü' ? 'Tüm sporcular' : group} />}
     </Screen>
   );

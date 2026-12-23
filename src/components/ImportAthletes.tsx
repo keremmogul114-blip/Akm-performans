@@ -6,7 +6,6 @@ import { Text, View } from 'react-native';
 
 import { Btn, Card, Row, Sub } from '@/components/ui';
 import { normGroup } from '@/data/groups';
-import { grpLabel, infoOf } from '@/data/ltad';
 import { supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
@@ -156,7 +155,7 @@ export function ImportAthletes({ onDone }: { onDone: () => void }) {
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{x.full_name || '—'} <Text style={{ fontFamily: F.r, color: C.text3 }}>· {x.email || '—'}</Text></Text>
                 <Text style={{ fontFamily: F.r, fontSize: 13, color: x.problem ? C.bad : C.text3 }}>
-                  {x.problem ?? [x.team_group, x.team_name, x.position, x.birth_year, x.sex === 'E' ? 'Erkek' : x.sex === 'K' ? 'Kadın' : '', grpLabel(infoOf({ id: '', ...x }).grp)].filter(Boolean).join(' · ')}
+                  {x.problem ?? [x.team_group, x.team_name, x.position, x.birth_year, x.sex === 'E' ? 'Erkek' : x.sex === 'K' ? 'Kadın' : ''].filter(Boolean).join(' · ')}
                 </Text>
               </View>
             </View>

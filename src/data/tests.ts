@@ -39,8 +39,6 @@ const rl = (cat: string, key: string, name: string, unit: string, dp = 0, extra:
 export const TEST_CATALOG: TestDef[] = [
   // Antropometri
   t('ANTROPOMETRİ', 'boy', 'Boy uzunluğu', 'cm', 1),
-  t('ANTROPOMETRİ', 'oturma', 'Oturma boyu', 'cm', 1),
-  t('ANTROPOMETRİ', 'kulac', 'Kol açıklığı', 'cm', 1),
   t('ANTROPOMETRİ', 'kilo', 'Vücut ağırlığı', 'kg', 1),
   t('ANTROPOMETRİ', 'yag', 'Yağ oranı', '%', 1, { lowBetter: true }),
   // Çevre

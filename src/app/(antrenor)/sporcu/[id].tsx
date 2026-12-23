@@ -11,8 +11,6 @@ import { Achievements } from '@/components/Achievements';
 import { AthleteAlerts } from '@/components/AthleteAlerts';
 import { ExcelCard } from '@/components/ExcelCard';
 import { LineChart, Pt } from '@/components/LineChart';
-import { GrowthCard, LtadCard, MatchShareCard } from '@/components/Ltad';
-import { hideNorms, hideTanita, LTAD_ENABLED, useLtad } from '@/data/ltad';
 import { PackageView } from '@/components/PackageView';
 import { AthleteMatches } from '@/components/AthleteMatches';
 import { BodyCompCard } from '@/components/BodyCompCard';
@@ -73,7 +71,6 @@ export default function SporcuDetay() {
   const [err, setErr] = useState('');
   const [groupMsg, setGroupMsg] = useState('');
   const norms = useNorms();
-  const ltad = useLtad();
 
   useEffect(() => {
     if (!id) return;
@@ -153,7 +150,6 @@ export default function SporcuDetay() {
   }).filter((r) => r.last);
 
   const sub = [`No ${p.athlete_no ?? '—'}`, p.team_group, p.team_name, p.position, age ? `${age} yaş` : null, p.sex === 'K' ? 'Kadın' : p.sex === 'E' ? 'Erkek' : null].filter(Boolean).join(' · ');
-  const li = ltad.of(p);
   const pick = (k: TabKey) => { setTab(k); router.setParams({ tab: k }); };
 
   return (
@@ -178,12 +174,10 @@ export default function SporcuDetay() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <QuickAction icon="plus" label="Salon programı oluştur" onPress={() => router.push({ pathname: '/program-olustur', params: { a: p.id } })} />
               <QuickAction icon="table" label="Test sonucu gir" onPress={() => router.push({ pathname: '/test-girisi', params: { a: p.id } })} />
-              {hideTanita(li) ? null : <QuickAction icon="heart" label="Tanita ölçümü ekle" onPress={() => router.push({ pathname: '/tanita', params: { a: p.id } })} />}
+              <QuickAction icon="heart" label="Tanita ölçümü ekle" onPress={() => router.push({ pathname: '/tanita', params: { a: p.id } })} />
               <QuickAction icon="chat" label="Mesaj yaz" onPress={() => router.push({ pathname: '/gelen-kutusu', params: { a: p.id } })} />
             </View>
           </Card>
-
-          {LTAD_ENABLED && p.team_group !== 'Sedanter' && ltad.rows ? <LtadCard key={p.id} info={li} ok={ltad.ok} tests={tests} onSave={(x) => ltad.save(p.id, x)} onMeasure={() => router.push({ pathname: '/test-girisi', params: { a: p.id, sec: 'vucut' } })} /> : null}
 
           <Card>
             <Row style={{ gap: 14 }}>
@@ -236,7 +230,6 @@ export default function SporcuDetay() {
       {tab === 'gunluk' && (
         <>
           <AcwrTrend raw={raw} id={p.id} />
-          <MatchShareCard id={p.id} grp={li.grp} raw={raw} />
           <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
             <Row style={{ justifyContent: 'space-between', padding: 16 }}><H2>Günlük durum</H2><Sub>Son {Math.min(ws.length, 14)} giriş · 5 en iyi</Sub></Row>
             {ws.length === 0 ? <Sub style={{ paddingHorizontal: 16, paddingBottom: 16, fontSize: 14 }}>Henüz durum girişi yok.</Sub> : (
@@ -310,7 +303,6 @@ export default function SporcuDetay() {
       )}
       {tab === 'olcum' && meas === 'test' && (
         <>
-          <GrowthCard tests={tests} />
           <TestTrend tests={tests} />
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
@@ -327,7 +319,7 @@ export default function SporcuDetay() {
                     <Sub>{c.cat} · {trDate(last!.tested_on)}</Sub>
                   </View>
                   <Text style={{ fontFamily: F.b, fontSize: 15 }}>{num2(Number(last!.value), c.dp)} {c.unit}</Text>
-                  {(() => { if (hideNorms(li)) return null; const g = gradeOf(norms, c.key, Number(last!.value), p.sex, p.birth_year ? Number(last!.tested_on.slice(0, 4)) - p.birth_year : null); return g ? <NormBadge norm={g} /> : null; })()}
+                  {(() => { const g = gradeOf(norms, c.key, Number(last!.value), p.sex, p.birth_year ? Number(last!.tested_on.slice(0, 4)) - p.birth_year : null); return g ? <NormBadge norm={g} /> : null; })()}
                   {better != null && <Text style={{ fontFamily: F.b, fontSize: 13, color: better ? C.green : C.bad, width: 64, textAlign: 'right' }}>{diff! > 0 ? '+' : ''}{num2(diff!, c.dp)}</Text>}
                 </Row>
               );

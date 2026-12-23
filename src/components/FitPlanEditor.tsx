@@ -12,11 +12,9 @@ import { MpSteps, PillarTargets, PrepGuide } from '@/components/ExosRecovery';
 import { ExosRulesInfo } from '@/components/ExosRulesInfo';
 import { FitTracker } from '@/components/FitTracker';
 import { Notice, Stepper } from '@/components/kit';
-import { PhaseHint, PlanChecks } from '@/components/Ltad';
-import { catOrder, Info } from '@/data/ltad';
 import { Btn, Card, Chip, Field, H2, Row, Sub, useWide } from '@/components/ui';
 import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
-import { doseOf, roleOf, EXOS, EXOS_GROUPS, exosOf } from '@/data/exos';
+import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf } from '@/data/exos';
 import { FILTERS, SPLITS, WEEK_SPLITS } from '@/data/exosRules';
 import { exCountMsg, inverseCheck, openSkillWarning, PHASES_RX, useApprovals } from '@/data/exosDecision';
 import { FitDay, FitItem, lastE1rm, useFitPlan, WD } from '@/data/fitness';
@@ -32,8 +30,8 @@ type Draft = { title: string; weeks: number; days: FitDay[]; step: number; at: s
 const draftKey = (who: string) => `fitdraft:${who}`;
 
 /** bulk: programı birden çok sporcuya birlikte atar · initial: şablondan gelen başlangıç */
-export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAssigned, ltad = [] }: {
-  who: string; name?: string; onChangeAthlete?: () => void; bulk?: { id: string; name: string; hasPlan: boolean }[]; initial?: { title: string; weeks: number; days: FitDay[] }; onAssigned?: () => void; ltad?: Info[];
+export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAssigned }: {
+  who: string; name?: string; onChangeAthlete?: () => void; bulk?: { id: string; name: string; hasPlan: boolean }[]; initial?: { title: string; weeks: number; days: FitDay[] }; onAssigned?: () => void;
 }) {
   const own = useFitPlan(bulk ? undefined : who);
   const { logs, reload } = own;
@@ -279,7 +277,6 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             </View>
             <Sub>Seçersen sporcunun ana sayfasında yalnız o günler “Bugünkü antrenmanım” çıkar, diğer günler dinlenme görünür. Seçmezsen sıradaki bitmemiş gün gösterilir.</Sub>
             <PhasePanel day={d} onChange={upDay} />
-            <PhaseHint list={ltad} phase={d.phase} />
             <PrepGuide day={d} onChange={upDay} />
           </Card>
           {nav}
@@ -333,7 +330,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             {exosCat ? (
               <>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {catOrder(ltad).map((c) => <Chip key={c} text={c} on={exosCat === c} onPress={() => jump(EXOS_GROUPS.find((g) => g.cat === c)!.k)} />)}
+                  {EXOS_CATS.map((c) => <Chip key={c} text={c} on={exosCat === c} onPress={() => jump(EXOS_GROUPS.find((g) => g.cat === c)!.k)} />)}
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {EXOS_GROUPS.filter((g) => g.cat === exosCat).map((g) => <Chip key={g.k} text={g.l} on={muscle === g.k && !activeF.length} onPress={() => jump(g.k)} />)}
@@ -449,7 +446,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             <Sub>{weeks} hafta · {days.length} gün · {total} hareket</Sub>
             {days.map((x, i) => {
               const ph = PHASES_RX.find((r) => r.k === x.phase);
-              const cnt = ph && !(ltad.length && ltad.every((i) => i.grp === 1)) ? exCountMsg(ph, x.items) : null;
+              const cnt = ph ? exCountMsg(ph, x.items) : null;
               const inv = x.items.flatMap((it) => inverseCheck(it).map((w) => `${it.exercise}: ${w}`));
               return (
                 <View key={i} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 4 }}>
@@ -465,7 +462,6 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                 </View>
               );
             })}
-            <PlanChecks list={ltad} days={days} />
             {noDose.length ? <Notice tone="info" title="Dozu boş hareketler">{noDose.join(' · ')}</Notice> : null}
           </Card>
           <Pressable accessibilityRole="checkbox" aria-checked={asTpl} onPress={() => { setAsTpl(!asTpl); setTplMsg(''); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>

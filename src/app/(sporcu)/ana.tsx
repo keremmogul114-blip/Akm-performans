@@ -10,8 +10,6 @@ import { Btn, Card, H2, Pill, Row, Sub, useWide } from '@/components/ui';
 import { PROGRAM } from '@/data/mock';
 import { useAchievements } from '@/data/badges';
 import { injuryTitle, RTP, useInjuries } from '@/data/injury';
-import { LtadFamilyCard } from '@/components/Ltad';
-import { useGrowthDue, useLtadOf } from '@/data/ltad';
 import { timeLabel, useMessages } from '@/data/messages';
 import { todayFit, useFitPlan } from '@/data/fitness';
 import { Compose } from '@/components/Chat';
@@ -82,8 +80,6 @@ export default function Ana() {
   const ach = useAchievements(me);
   const inj = useInjuries(me);
   const fit = useFitPlan(me);
-  const li = useLtadOf(demo ? null : profile);
-  const growth = useGrowthDue(li);
   const lastCoach = [...(inbox.list ?? [])].reverse().find((x) => x.sender_id !== me && x.kind !== 'hatirlatma');
 
   // Bugünün antrenmanı: üst kutu, yeşil kart ve alttaki durum kartı bu tek kaynaktan beslenir
@@ -102,7 +98,6 @@ export default function Ana() {
   if (!demo) {
     if (!filled && !workout && !loading) todo.push({ icon: 'pulse', t: 'Günlük durumunu gir', s: '30 saniye · antrenörün bugünkü hazır olma durumunu görsün', href: '/durum' });
     if (w.matchDays.includes(y) && !clubLogs.some((l) => l.date === y)) todo.push({ icon: 'ball', t: 'Dünkü maçını kaydet', s: 'Süre ve zorluk · yük hesabı için gerekli', href: '/kulup' });
-    if (growth) todo.push({ icon: 'chart', t: 'Boy ölçümü zamanı yaklaştı', s: 'Bu hafta antrenörünle boy, oturma boyu ve kol açıklığını ölçün', href: '/mesajlar' });
     if (inbox.unread.length) todo.push({ icon: 'chat', t: `${inbox.unread.length} yeni mesaj`, s: inbox.unread[inbox.unread.length - 1].body.slice(0, 60), href: '/mesajlar' });
     for (const i of (inj.list ?? []).filter((x) => x.status === 'aktif' || x.status === 'rehab')) {
       todo.push({ icon: 'plus', t: `${injuryTitle(i)} · dönüş ${i.rtp_stage}/6`, s: RTP[i.rtp_stage] + (i.coach_note ? ` · ${i.coach_note}` : ''), href: '/sakatlik' });
@@ -186,7 +181,6 @@ export default function Ana() {
             ))}
           </Card>
         )}
-        <LtadFamilyCard info={li} />
         {fresh.length > 0 && (
           <Pressable accessibilityRole="link" onPress={() => router.push('/rozetler')}>
             <Card style={{ backgroundColor: C.black }}>

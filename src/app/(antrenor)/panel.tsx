@@ -10,7 +10,6 @@ import { Icon } from '@/components/Icon';
 import { Btn, Card, H2, Row, Screen, Sub } from '@/components/ui';
 import { Injury, injuryTitle } from '@/data/injury';
 import { sendReminders, useMessages } from '@/data/messages';
-import { GROWTH_KEYS, growthEvery, Grp, infoOf, lastGrowth, LTAD_ENABLED, LtadRow, SCREEN_EVERY } from '@/data/ltad';
 import { useStore } from '@/data/store';
 import { addDays, today, trDate } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
@@ -82,27 +81,6 @@ async function load(me: string): Promise<Data> {
   if (noPlan.length) tasks.admin.push({ key: 'noplan', title: `${noPlan.length} sporcunun salon programı yok`, sub: noPlan.slice(0, 4).map((a) => a.full_name).join(', ') + (noPlan.length > 4 ? '…' : ''), act: 'Toplu ata', href: '/program-olustur?m=grup' });
   const missing = athletes.filter((a) => !a.birth_year || !a.sex);
   if (missing.length) tasks.admin.push({ key: 'missing', title: `${missing.length} sporcunun profil bilgisi eksik`, sub: 'Doğum yılı ya da cinsiyet yok (norm karşılaştırması için gerekli)', act: 'Aç', href: `/sporcu/${missing[0].id}` });
-  // LTAD: büyüme ölçümü (2. grup 90 gün, 1. grup 365 gün) ve postür taraması (2. grup 90 gün)
-  if (LTAD_ENABLED) {
-    const [lp, gr, sc] = await Promise.all([
-      supabase.from('ltad_profiles').select('athlete_id, grp, stage, phv_on, shared'),
-      supabase.from('test_results').select('athlete_id, test_key, tested_on').in('test_key', GROWTH_KEYS).gte('tested_on', addDays(t, -365)).order('tested_on', { ascending: false }),
-      supabase.from('ltad_screens').select('athlete_id').gte('day', addDays(t, -SCREEN_EVERY)),
-    ]);
-    const rows = new Map(((lp.data ?? []) as LtadRow[]).map((r) => [r.athlete_id, r]));
-    const inf = athletes.map((a) => ({ a, g: infoOf(a, rows.get(a.id)).grp }));
-    const list = (xs: P[]) => xs.slice(0, 4).map((a) => a.full_name).join(', ') + (xs.length > 4 ? '…' : '');
-    const gt = (gr.data ?? []) as { athlete_id: string; test_key: string; tested_on: string }[];
-    if (!gr.error) for (const g of [2, 1] as Grp[]) {
-      const due = inf.filter((x) => x.g === g).map((x) => x.a).filter((a) => { const l = lastGrowth(gt.filter((x) => x.athlete_id === a.id)); return !l || l <= addDays(t, -growthEvery(g)!); });
-      if (due.length) tasks.admin.push({ key: `grow-${g}`, title: `${due.length} sporcunun ${g === 2 ? '3 aylık' : 'yıllık'} büyüme ölçümü zamanı`, sub: `Boy, oturma boyu, kol açıklığı: ${list(due)}`, act: 'Ölçüm gir', href: due.length === 1 ? `/test-girisi?sec=vucut&a=${due[0].id}` : `/test-girisi?sec=vucut&g=${g}` });
-    }
-    if (!sc.error) {
-      const seenS = new Set(((sc.data ?? []) as { athlete_id: string }[]).map((x) => x.athlete_id));
-      const due = inf.filter((x) => x.g === 2 && !seenS.has(x.a.id)).map((x) => x.a);
-      if (due.length) tasks.admin.push({ key: 'screen', title: `${due.length} sporcunun 3 aylık postür taraması zamanı`, sub: list(due), act: 'Aç', href: `/sporcu/${due[0].id}` });
-    }
-  }
   const noName = waiting.length - pending.length;
   if (noName) tasks.admin.push({ key: 'noname', title: `${noName} kaydın adı yok`, sub: 'Onay sırasına alınmadı; sporcunun adıyla yeniden kayıt olması gerekir', href: '/sporcular' });
 

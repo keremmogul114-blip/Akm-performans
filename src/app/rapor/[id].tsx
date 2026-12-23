@@ -10,7 +10,6 @@ import { insights } from '@/data/insight';
 import { gradeOf, useNorms } from '@/data/norms';
 import { useStore } from '@/data/store';
 import { groupLabel } from '@/data/groups';
-import { growthPts, grpLabel, hideNorms, useLtadOf } from '@/data/ltad';
 import {
   asrZones, bmi, CATS, fatFromSkinfolds, fmsTotal, hrZones, Latest, masZones, TEST_CATALOG, TestDef, waistHip,
   catLabel,
@@ -18,7 +17,7 @@ import {
 import { trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
 import { HelpButton } from '@/components/Help';
-import { C, dec, F, num2 } from '@/theme';
+import { C, dec, F } from '@/theme';
 
 type T = { test_key: string; value: number; tested_on: string };
 type N = { measured_on: string; injury: string | null; notes: string | null };
@@ -32,7 +31,7 @@ export default function Rapor() {
   const [tests, setTests] = useState<T[]>([]);
   const [notes, setNotes] = useState<N[]>([]);
   const [state, setState] = useState<'load' | 'ok' | 'err'>('load');
-  const allNorms = useNorms();
+  const norms = useNorms();
   const [ai, setAi] = useState<{ body: string; created_at: string } | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiErr, setAiErr] = useState<string | null>(null);
@@ -60,10 +59,6 @@ export default function Rapor() {
     document.head.appendChild(el);
     return () => { el.remove(); };
   }, []);
-
-  const li = useLtadOf(p);
-  const norms = !li || hideNorms(li) ? [] : allNorms; // Temel Eğitim: norm etiketi yok, yalnız kendi gelişimi
-  const growth = growthPts(tests).pop();
 
   const back = () => (router.canGoBack() ? router.back() : router.replace(role === 'antrenor' ? `/sporcu/${id}` : role === 'veli' ? '/cocugum' : '/testler'));
 
@@ -142,7 +137,6 @@ export default function Rapor() {
             <Info l="Yaş" v={age != null ? String(age) : '—'} />
             <Info l="Branş" v={['Futbol', p.position].filter(Boolean).join(' · ')} />
             <Info l="Grup" v={groupLabel(p.team_group)} />
-            {li?.grp && (role === 'antrenor' || li.shared) ? <Info l="LTAD evresi" v={grpLabel(li.grp)} /> : null}
             <Info l="Test tarihi" v={lastDate ? trDate(lastDate) : '—'} />
           </View>
 
@@ -171,11 +165,6 @@ export default function Rapor() {
             );
           })}
 
-          {growth ? (
-            <Sec title="Büyüme">
-              <Text style={{ padding: 12, fontFamily: F.r, fontSize: 14, color: C.text }}>Büyüme hızı: <Text style={{ fontFamily: F.b }}>{num2(growth.v)} cm/yıl</Text> · {trDate(growth.on)} ölçümüne göre</Text>
-            </Sec>
-          ) : null}
           {hr && (
             <Sec title="Kalp atım hızı rezervleri (Karvonen)">
               <Zones head={['Yoğunluk', 'Atım/dk']} rows={hr.map((z) => [pct(z.p), String(Math.round(z.bpm))])} />

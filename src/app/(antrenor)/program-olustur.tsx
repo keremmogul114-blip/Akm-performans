@@ -10,7 +10,6 @@ import { AthleteAlerts } from '@/components/AthleteAlerts';
 import { BulkAssign, FitTemplate, TemplateList } from '@/components/BulkAssign';
 import { FitPlanEditor, STEPS } from '@/components/FitPlanEditor';
 import { Notice, Stepper } from '@/components/kit';
-import { grpLabel, useLtad } from '@/data/ltad';
 import { ProgramEditor } from '@/components/ProgramEditor';
 import { Btn, Card, Field, H2, Pill, Row, Screen, Segmented, Sub, useWide } from '@/components/ui';
 import { Program, PROGRAM_COLS } from '@/data/program';
@@ -29,7 +28,6 @@ export default function ProgramOlustur() {
   const { demo } = useStore();
   const wide = useWide();
   const [people, setPeople] = useState<Profile[]>([]);
-  const ltad = useLtad(!demo);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string | null>(prm.a ?? null);
   // m=grup: toplu atama; programı olmayanlar seçili gelir (ana sayfadaki "Toplu ata")
@@ -70,7 +68,7 @@ export default function ProgramOlustur() {
               <Avatar path={cur.avatar_path} name={cur.full_name} size={44} />
               <View style={{ flexShrink: 1 }}>
                 <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text }}>{cur.athlete_no != null ? `#${cur.athlete_no} · ` : ''}{cur.full_name}</Text>
-                <Sub>{[cur.team_group, grpLabel(ltad.of(cur).grp), cur.team_name, cur.position].filter(Boolean).join(' · ')}</Sub>
+                <Sub>{[cur.team_group, cur.team_name, cur.position].filter(Boolean).join(' · ')}</Sub>
               </View>
             </Row>
             <Btn title="Başka sporcu seç" kind="ghost" onPress={() => setSel(null)} style={{ minHeight: 44 }} />
@@ -103,7 +101,7 @@ export default function ProgramOlustur() {
             <View style={{ flex: wide ? 3 : undefined, width: wide ? undefined : '100%', gap: 12 }}>
               {kind === 'saha'
                 ? <SahaPrograms key={cur.id} ath={cur} />
-                : <FitPlanEditor ltad={[{ ...ltad.of(cur), name: cur.full_name }]} key={`${cur.id}-${tpl?.id ?? ''}`} initial={tpl ? { title: tpl.name, weeks: tpl.weeks, days: tpl.days } : undefined} who={cur.id} name={cur.full_name} onChangeAthlete={() => setSel(null)} />}
+                : <FitPlanEditor key={`${cur.id}-${tpl?.id ?? ''}`} initial={tpl ? { title: tpl.name, weeks: tpl.weeks, days: tpl.days } : undefined} who={cur.id} name={cur.full_name} onChangeAthlete={() => setSel(null)} />}
             </View>
             <View style={{ flex: wide ? 2 : undefined, width: wide ? undefined : '100%' }}>
               <ClubLogList athleteId={cur.id} />

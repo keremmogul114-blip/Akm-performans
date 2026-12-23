@@ -7,8 +7,6 @@ import { ALL_GROUPS, groupLabel, inGroup } from '@/data/groups';
 import { ImportAthletes } from '@/components/ImportAthletes';
 import { DeletionRequests } from '@/components/DeletionRequests';
 import { GroupPicker } from '@/components/GroupPicker';
-import { LtadFilter } from '@/components/Ltad';
-import { Grp, grpLabel, Info, infoOf, useLtad } from '@/data/ltad';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
@@ -22,7 +20,7 @@ import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
 
 type Alert = { id: string; name: string; avatar: string | null; group: string; reasons: { t: string; bad?: boolean }[] };
-type Pending = { id: string; name: string; group: string; year: number | null; at: string; sex?: string | null };
+type Pending = { id: string; name: string; group: string; year: number | null; at: string };
 
 function PendingRow({ x, onApprove, onReject }: { x: Pending; onApprove: () => void; onReject: () => void }) {
   const [ask, setAsk] = useState(false);
@@ -33,7 +31,7 @@ function PendingRow({ x, onApprove, onReject }: { x: Pending; onApprove: () => v
         <Avatar name={x.name} size={38} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{x.name}</Text>
-          <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{[x.group, x.year ? `${x.year} doğumlu` : null, `kayıt ${new Date(x.at).toLocaleDateString('tr-TR')}`, grpLabel(infoOf({ id: x.id, birth_year: x.year, sex: x.sex, team_group: x.group }).grp)].filter(Boolean).join(' · ')}</Text>
+          <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{[x.group, x.year ? `${x.year} doğumlu` : null, `kayıt ${new Date(x.at).toLocaleDateString('tr-TR')}`].filter(Boolean).join(' · ')}</Text>
         </View>
       </Row>
       {ask ? (
@@ -57,7 +55,7 @@ const tone = (s: Athlete['status']) => (s === 'Hazır' ? 'ok' : s === 'Yorgun' ?
 export default function Sporcular() {
   const wide = useWide();
   const { demo } = useStore();
-  const [list, setList] = useState<(Athlete & { id?: string; avatar?: string | null; birth_year?: number | null; sex?: string | null })[]>(demo ? ATHLETES : []);
+  const [list, setList] = useState<(Athlete & { id?: string; avatar?: string | null })[]>(demo ? ATHLETES : []);
   const [loading, setLoading] = useState(!demo);
   const [filledToday, setFilledToday] = useState(0);
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -83,7 +81,7 @@ export default function Sporcular() {
       const INJ = (inj ?? []) as { athlete_id: string; region: string; side: string | null; status: string; rtp_stage: number }[];
       // approved_at hiç yoksa (0006 çalıştırılmadı) herkes onaylı sayılır
       const all = ps ?? [];
-      setPending(all.filter((p) => p.approved_at === null && p.full_name?.trim()).map((p) => ({ id: p.id, name: p.full_name || '—', group: p.team_group ?? '—', year: p.birth_year, at: p.created_at, sex: p.sex })));
+      setPending(all.filter((p) => p.approved_at === null && p.full_name?.trim()).map((p) => ({ id: p.id, name: p.full_name || '—', group: p.team_group ?? '—', year: p.birth_year, at: p.created_at })));
       const active = all.filter((p) => p.approved_at !== null);
       const cmj = await teamCmj(active.map((p) => p.id), addDays(t, -1)).catch(() => new Map());
       const L = logs ?? [];
@@ -116,7 +114,7 @@ export default function Sporcular() {
         let note: string | undefined = w ? `${score}/25` : undefined;
         if (pain.length) { status = 'Dikkat'; note = 'Ağrı bildirdi'; }
         if (INJ.some((x) => x.athlete_id === p.id && x.status !== 'rehab')) { status = 'Dikkat'; note = 'Sakatlık'; }
-        return { id: p.id, birth_year: p.birth_year, sex: p.sex, avatar: p.avatar_path ?? null, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '—', team: p.team_name ?? null, position: p.position || '—', status, note: note && status !== 'Hazır' ? note : status === 'Hazır' ? `Hazır · ${note}` : note };
+        return { id: p.id, avatar: p.avatar_path ?? null, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '—', team: p.team_name ?? null, position: p.position || '—', status, note: note && status !== 'Hazır' ? note : status === 'Hazır' ? `Hazır · ${note}` : note };
       }));
       setAlerts(al.sort((x, y) => Number(y.reasons.some((r) => r.bad)) - Number(x.reasons.some((r) => r.bad))));
       setLoading(false);
@@ -138,16 +136,13 @@ export default function Sporcular() {
   const [q, setQ] = useState('');
   const [g, setG] = useState('Tümü');
   const [mode] = useMode();
-  const ltad = useLtad(!demo);
-  const [lg, setLg] = useState<Grp | null>(null);
-  const info = (a: (typeof list)[number]): Info | null => (a.id ? ltad.of({ id: a.id, birth_year: a.birth_year, sex: a.sex, team_group: a.group }) : null);
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState('');
   const [newGroup, setNewGroup] = useState('Sporcu');
   const nextNo = Math.max(0, ...list.map((a) => a.no)) + 1; // sporcu numarası sırayla verilir
 
   const shown = list.filter((a) =>
-    inGroup(g, a.group, mode) && (!lg || info(a)?.grp === lg) &&
+    inGroup(g, a.group, mode) &&
     (q.trim() === '' || a.name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || String(a.no) === q.trim() || (a.team ?? '').toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))));
 
   const add = () => {
@@ -241,7 +236,6 @@ export default function Sporcular() {
         <TextInput value={q} onChangeText={setQ} placeholder="İsim, takım veya sporcu no ara" placeholderTextColor={C.text4} style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: C.text, minHeight: 48 }} />
       </Row>
       <GroupPicker value={g} onChange={setG} people={list.map((a) => a.group)} all />
-      {!demo ? <LtadFilter infos={list.filter((a) => inGroup(g, a.group, mode)).map((a) => info(a)!)} value={lg} onChange={setLg} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {shown.map((a) => (
           <Pressable key={a.id ?? a.no} accessibilityRole="button" disabled={!a.id} onPress={() => a.id && router.push({ pathname: '/sporcu/[id]', params: { id: a.id } })}
@@ -251,7 +245,6 @@ export default function Sporcular() {
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{a.name}</Text>
                 <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{[`No ${a.no}`, groupLabel(a.group), a.team, a.position !== '—' ? a.position : null].filter(Boolean).join(' · ')}</Text>
-                {info(a)?.grp ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.greenDark }}>{grpLabel(info(a)!.grp)}</Text> : null}
               </View>
               <Pill text={a.note ?? a.status} tone={tone(a.status)} />
             </Card>

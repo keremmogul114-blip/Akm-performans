@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Notice } from '@/components/kit';
 import { DROP_WARN, teamCmj } from '@/data/fatigue';
 import { injuryTitle, STATUS, Injury } from '@/data/injury';
-import { recentScreens, screenIssues } from '@/data/ltad';
 import { addDays, today, trDate } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import { num2 } from '@/theme';
@@ -22,8 +21,7 @@ export function AthleteAlerts({ people, advice }: { people: { id: string; name: 
       supabase.from('injuries').select('*').in('athlete_id', ids).neq('status', 'iyilesti').order('created_at', { ascending: false }),
       supabase.from('club_logs').select('athlete_id, day, note').in('athlete_id', ids).eq('pain', true).gte('day', from).order('day', { ascending: false }),
       teamCmj(ids, from),
-      recentScreens(ids).catch(() => new Map()),
-    ]).then(([inj, cl, cmj, scr]) => {
+    ]).then(([inj, cl, cmj]) => {
       if (!live) return;
       if (inj.error || cl.error) setFailed(true);
       const pains = (cl.data ?? []) as { athlete_id: string; day: string; note: string | null }[];
@@ -34,8 +32,6 @@ export function AthleteAlerts({ people, advice }: { people: { id: string; name: 
         if (c) parts.push(`kulüp raporunda ağrı (${trDate(c.day)})${c.note ? `: ${c.note}` : ''}`);
         const j = cmj.get(p.id);
         if (j?.pct != null && j.pct <= DROP_WARN) parts.push(`CMJ −%${num2(Math.abs(j.pct) * 100)} (${j.level === 'yorgun' ? 'Yorgun' : 'Dikkat'}, ${trDate(j.day)})`);
-        const sc = scr.get(p.id), bad = screenIssues(sc);
-        if (bad.length) parts.push(`taramada sorun (${trDate(sc.day)}): ${bad.join(', ').toLocaleLowerCase('tr')}`);
         return parts.length ? [`${p.name}: ${parts.join(' · ')}${advice ? ' — Hacim veya egzersiz uyarlaması önerilir.' : ''}`] : [];
       }));
     }).catch(() => { if (live) setFailed(true); });
