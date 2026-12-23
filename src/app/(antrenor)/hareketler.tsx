@@ -2,8 +2,9 @@
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from 'react-native';
 
+import { AnimLibrary, ANIMS } from '@/components/AnimLibrary';
 import { Icon } from '@/components/Icon';
-import { MoveGallery } from '@/components/MoveGallery';
+import { Segmented } from '@/components/ui';
 import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
 import { EX_CATS, Exercise, useLibrary } from '@/data/library';
 import { supabase } from '@/lib/supabase';
@@ -14,6 +15,7 @@ const empty: Draft = { name: '', category: '', video_url: '', cues: '' };
 
 export default function Hareketler() {
   const { list, reload } = useLibrary();
+  const [tab, setTab] = useState<'anim' | 'video'>('anim');
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const [d, setD] = useState<Draft | null>(null);
@@ -45,14 +47,15 @@ export default function Hareketler() {
   };
 
   return (
-    <Screen title="Hareket kütüphanesi" sub="Video ve ipuçları; programda aynı adla yazdığın harekette sporcuya görünür" maxWidth={900}
-      right={!d ? <Btn title="+ Hareket" onPress={() => { setMsg(null); setD({ ...empty, category: cat }); }} style={{ minHeight: 44, paddingHorizontal: 16 }} /> : undefined}>
-      {!d ? <MoveGallery /> : null}
+    <Screen title="Hareket kütüphanesi" sub={tab === 'anim' ? 'EXOS hareketlerinin animasyonları, bölümlerine ayrılmış' : 'Video ve ipuçları; programda aynı adla yazdığın harekette sporcuya görünür'} maxWidth={900}
+      right={tab === 'video' && !d ? <Btn title="+ Hareket" onPress={() => { setMsg(null); setD({ ...empty, category: cat }); }} style={{ minHeight: 44, paddingHorizontal: 16 }} /> : undefined}>
+      <Segmented value={tab} onChange={(k) => { setTab(k); setMsg(null); }} items={[{ k: 'anim', l: 'Animasyonlar', n: ANIMS.length }, { k: 'video', l: 'Video kütüphanem', n: list?.length }]} />
+      {tab === 'anim' ? <AnimLibrary /> : (<>
       {d && (
         <Card>
           <H2>{d.id ? 'Hareketi düzenle' : 'Yeni hareket'}</H2>
           <Field label="Ad" value={d.name} onChangeText={(t) => setD({ ...d, name: t })} placeholder="Ör. Nordic Hamstring" maxLength={120} />
-          <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>KATEGORİ</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>Kategori</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {EX_CATS.map((c) => <Chip key={c} text={c} on={d.category === c} onPress={() => setD({ ...d, category: d.category === c ? '' : c })} />)}
           </View>
@@ -99,6 +102,7 @@ export default function Hareketler() {
           ))}
         </Card>
       )}
+      </>)}
     </Screen>
   );
 }

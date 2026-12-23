@@ -211,6 +211,7 @@ s6(['DNS Star'],{...STBL,az:18,el:9,wx:21,m:{glut:1,delt:.6},o:{toe:4,nofit:1,po
 s6(['Long Lever 1 Leg Glute Bridge'],{...STBL,m:{glut:.9,ham:1},e:[.1,1],o:{...SUP}});
 s6(['Pillar Bridge with Arm Lift'],{...STBL,m:{},o:{toe:0,knee:0,pole:[.2,-1,-.6],palm:[-.3,-1,0],grip:.3}});
 s6(['Star Pattern w/ Reach'],{...STBL,el:7,az:40,wx:16,m:{glut:.9,quad:.7},o:{toe:6,pole:[.8,-.7,-.5],palm:[-.4,-1,0],grip:.1}});
+for(const [n,ft] of [['Kettlebell Armbar',[null,22]],['Arm Bar - Sidelying w/ Rotation and Press KB',[5,5]],['Hamstring Stretch - Bent Leg',[8,null]],['Side Sit/8-Month Posture',[10,null]]])SPEC[n]={...SPEC[n],o:{...SPEC[n].o,ft}};
 const RO={m:{},az:64,el:12,wx:9,roll:1};
 s6(['Soft Tissue: Latissimus Dorsi'],{...RO,az:68,wx:14,o:{toe:0,nofit:1,pole:[.6,.6,.4],palm:[0,1,0],grip:.1}});
 s6(['Soft Tissue: Pec Minor'],{...RO,roll:'top',el:7,az:104,wx:11,o:{toe:6,pole:[.8,-.7,-.4],palm:[0,0,1],grip:.05}});

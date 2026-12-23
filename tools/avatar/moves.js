@@ -18,7 +18,7 @@ const WALL = { h: [-9.1, 81.2], t: 35, n: [-50, 0, 35], f: [14, 15, 0], pn: [67,
 const FLY = { h: [6, 122], t: 6, n: [14, 24, 45], f: [14, 24, 45], ...REACH };
 const TOE = { h: [9, 96], t: 6, n: [13, 0, 45], f: [13, 0, 45], ...REACH };
 const LAND = { h: [-15, 60], t: 36, n: FLAT, f: FLAT, an: [30, 30], af: [30, 30] };
-const bridgeMarch = { base: { ...SUPINE, ...BRIDGE }, box: [-95, 75, 110], frames: [{ d: 0.5, w: 0.3 }, { d: 0.7, w: 0.3, n: [47, 74, 0] }, { d: 0.7, w: 0.3 }, { d: 0.7, w: 0.3, f: [47, 74, 0] }] };
+const bridgeMarch = { base: { ...SUPINE, ...BRIDGE }, box: [-95, 75, 110], frames: [{ d: 0.5, w: 0.3 }, { d: 0.7, w: 0.3, n: [42.4,94.7,-88] }, { d: 0.7, w: 0.3 }, { d: 0.7, w: 0.3, f: [42.4,94.7,-88] }] };
 const march = { base: { ...STAND, an: [0, 60], af: [0, 60] }, frames: [{ d: 0.4, w: 0.05 }, { d: 0.4, w: 0.25, ...MARCH }, { d: 0.4, w: 0.05 }, { d: 0.4, w: 0.25, ...swap({ ...MARCH, f: FLAT }) }] };
 const dropSquat = { base: { ...STAND, h: [9, 96], n: [13, 0, 45], f: [13, 0, 45], ...REACH }, box: [-75, 75, 205], frames: [{ d: 0.8, w: 0.5 }, { d: 0.26, w: 0.9, ...SQUAT, h: [-17, 54], n: FLAT, f: FLAT, an: [-40, 12], af: [-40, 12] }] };
 /** Anahtar: EXOS listesindeki İngilizce ad (birebir) */
@@ -109,10 +109,10 @@ const WG={base:{...STAND,...ARMT,h:[-2,36],t:68,hd:40,n:[49,0,0],f:[-62,0,62],pn
 const HAMH={...HAM1,...ARMT};
 const LEGUP=[30,66,0];
 Object.assign(MOVES,{
-'Glute Bridge - 1 Leg w/ Leg Lock':{base:{...SUPINE,...ARMT,f:[-6,64,20],pn:[-24,66],pf:[-24,62],hx:[-.35,-1.6]},box:[-95,75,110],frames:[{d:1.1,w:.3},{d:.9,w:.6,h:[-10.6,37],t:-124,hd:-100,f:[-20,86,25],pn:[-38,84],pf:[-38,80]}]},
-'Glute Bridge – 1 Leg w/ Activation':{base:{...SUPINE,f:[44,52,0]},box:[-95,75,110],frames:[{d:1.1,w:.3},{d:.9,w:.7,...BRIDGE,f:[42,80,0]}]},
-'Glute Bridge - 1 Leg w/ Hip Flexion-Extension':{base:{...SUPINE,...BRIDGE},box:[-95,95,120],frames:[{d:.9,w:.35,f:[80,69,-75]},{d:.9,w:.35,f:[16,86,0]}]},
-'Glute Bridge – Supine Straight Leg Marching w/ Hip Flexion':{base:{...SUPINE,...BRIDGE},box:[-95,95,135],frames:[{d:.5,w:.2},{d:.8,w:.3,n:[8,133,-75]},{d:.8,w:.2},{d:.8,w:.3,f:[8,133,-75]}]},
+'Glute Bridge - 1 Leg w/ Leg Lock':{base:{...SUPINE,...ARMT,f:[-25.0,87.9,-160],pn:[-24,66],pf:[-24,62],hx:[-.35,-1.6]},box:[-95,75,110],frames:[{d:1.1,w:.3},{d:.9,w:.6,h:[-10.6,37],t:-124,hd:-100,f:[-36.8,111.5,-155],pn:[-38,84],pf:[-38,80]}]},
+'Glute Bridge – 1 Leg w/ Activation':{base:{...SUPINE,f:[37.1,74.0,-98]},box:[-95,75,110],frames:[{d:1.1,w:.3},{d:.9,w:.7,...BRIDGE,f:[34.6,102.2,-100]}]},
+'Glute Bridge - 1 Leg w/ Hip Flexion-Extension':{base:{...SUPINE,...BRIDGE},box:[-95,95,120],frames:[{d:.9,w:.35,f:[80,69,-75]},{d:.9,w:.35,f:[5.5,109.1,-112]}]},
+'Glute Bridge – Supine Straight Leg Marching w/ Hip Flexion':{base:{...SUPINE,...BRIDGE},box:[-95,95,135],frames:[{d:.5,w:.2},{d:.8,w:.3,n:[-12.6,134.5,-160]},{d:.8,w:.2},{d:.8,w:.3,f:[-12.6,134.5,-160]}]},
 'Mini Band - External Rotation':{base:{...STAND,...QS,kn:[2,2]},frames:[{d:.8,w:.2},{d:.7,w:.5,kn:[30,30]}]},
 'Int./Ext. Rotation - 2 Legs w/ Mini-band':{base:{...STAND,...QS,kn:[4,4]},frames:[{d:.8,w:.25,kn:[-18,-18]},{d:.9,w:.4,kn:[30,30]}]},
 '1 Leg Hip-Abduction: Standing w/o mini-band':{base:{...STAND,n:FLAT,f:FLAT,px:-.7,fx:[1.1,-1.1],toe:[0,3]},frames:[{d:.9,w:.15,n:[13,3,0]},{d:.8,w:.45,n:[11,13,0],fx:[4.6,-1.1],lean:-5}]},
@@ -424,8 +424,8 @@ Object.assign(MOVES,{
 'Hip Hinge - 1 Leg w/ Crossbody Rotation Medicine Ball Ipsilateral (Slide)':{base:{...STAND,...NA,h:[1,89],px:.4,yaw:0,...hp([30,124],1.3,[30,124],-1.3)},box:[-95,85,185],frames:[{d:1.1,w:.3,...hp([26,128],-.6,[24,124],-3.0),yaw:-24},{d:1.6,w:.4,h:[-15,79],t:58,hd:46,f:[-66,1,48],px:.5,yaw:28,...hp([32,64],4.0,[36,64],1.5)}]},
 'Split Squat - w/ Crossbody Rotation Medicine Ball Ipsilateral (Can be plate, 1 DB/KB 2 hands, etc.)':{base:{...STAND,...NA,...TOPS,yaw:0},frames:[{d:1.1,w:.3,...hp([22,124],-.4,[18,122],-2.8),yaw:-26},{d:1.4,w:.4,...BOTS,...hp([14,64],4.4,[24,64],2.0),yaw:36}]},
 'Lateral Squat - w/ Crossbody Rotation Medicine Ball Ipsilateral (Can be plate, 1 DB/KB 2 hands, etc.)':{base:{...STAND,...NA,h:[-2,79],px:0,fx:[4.8,-4.8],yaw:0},box:[-64,64,185],frames:[{d:1.1,w:.3,...hp([26,118],-.6,[24,116],-3.0),yaw:-22},{d:1.4,w:.4,...LATB,px:2.9,...hp([20,58],6.6,[30,58],4.2),yaw:26}]},
-'Glute Bridge - 1 Leg 1 Arm Core Activation Contralateral w/ Free Arm Driver':{base:{...SUPINE,...NA,f:[14,72,10],...hp([-10,64],-.6,[-38,14],-3.4)},box:[-105,75,120],frames:[{d:1.1,w:.3},{d:.9,w:.7,h:[-10.6,41],t:-128,hd:-100,f:[4,100,10],...hp([-18,92],-.6,[-58,78],-2.2)}]},
-'Glute Bridge - 1 Leg w/ Arm Bar - Supine 1 Arm Ipsilateral':{base:{...SUPINE,...NA,f:[44,52,0],...hp([-46,68],1.9,[-12,4],-3.6)},box:[-105,75,120],frames:[{d:1.1,w:.3},{d:.9,w:.7,h:[-10.6,41],t:-128,hd:-100,f:[42,80,0],...hp([-46,70],1.9,[-12,4],-3.6)}]},
+'Glute Bridge - 1 Leg 1 Arm Core Activation Contralateral w/ Free Arm Driver':{base:{...SUPINE,...NA,f:[-3.7,96.0,-146],...hp([-10,64],-.6,[-38,14],-3.4)},box:[-105,75,120],frames:[{d:1.1,w:.3},{d:.9,w:.7,h:[-10.6,41],t:-128,hd:-100,f:[-14.2,123.8,-148],...hp([-18,92],-.6,[-58,78],-2.2)}]},
+'Glute Bridge - 1 Leg w/ Arm Bar - Supine 1 Arm Ipsilateral':{base:{...SUPINE,...NA,f:[37.1,74.0,-98],...hp([-46,68],1.9,[-12,4],-3.6)},box:[-105,75,120],frames:[{d:1.1,w:.3},{d:.9,w:.7,h:[-10.6,41],t:-128,hd:-100,f:[34.6,102.2,-100],...hp([-46,70],1.9,[-12,4],-3.6)}]},
 'Stability Chop - Half Kneeling Cable (Bar) (**anti rotation)':{...three(HKB,[hp([22,142],4.0,[32,130],1.2),hp([33,102],1.3,[31,94],-1.2),hp([34,74],-1.0,[24,62],-3.8)],[-74,74,214]),props:[T1(4,206,10.5)]},
 'Stability Lift - Half Kneeling Cable (Bar)':{...three(HKB,LIFT(0),[-74,74,196]),props:[T1(4,22,-10.5)]},
 'Stability Lift - Half Kneeling Cable (Bar) Inside to Outside (**emphasize rotation across midline)':{...three(HKB,LIFT(36),[-74,74,196]),props:[T1(4,22,-10.5)]},
@@ -539,9 +539,9 @@ Object.assign(MOVES,{
 'Hamstring Stretch - Bent Leg':FM({...SUP6,h:[0,10],hd:-84,f:[84,12,-66],fx:[1.2,-1.2]},[{d:1.1,w:.3,n:[30,58,0],...hp([-2,46],1.9,[0,44],.4)},{d:1.4,w:.9,n:[2,92,-70],...hp([-8,48],1.9,[-6,46],.4)}],[-85,100,120]),
 'T-Hip Mobility (Vasso)':FM({h:[-10,85],t:74,hd:60,ax:0,ay:0,px:.4,fx:[.8,-1.1]},[{d:1.1,w:.35,rz:-22,f:[-90,68,90],WL:[.8,13,0,0],yaw:-8},{d:1.3,w:.5,rz:24,f:[-90,68,90],WL:[.8,13,0,0],yaw:10}].map(k=>({...k,ax:85,ay:85,...hp([38,98],7.4,[38,98],-7.4)})),[-112,80,170]),
 // stabilite
-'Kettlebell Armbar':FM({...SUP6,hd:-90,n:[88,8,-60],fx:[1.0,-1.2],ax:10},[{d:1.1,w:.4,rz:0,ay:10,f:[46,0,0],HR:[-1.9,-48,74],HL:[1.9,-100,8]},{d:1.5,w:1.2,rz:-88,ay:21,f:[40,46,30],fx:[1.0,.6],HR:[.9,-48,100],HL:[.8,-104,9]}],[-115,100,130]),
-'Arm Bar - Sidelying w/ Rotation and Press KB':FM({...SUP6,hd:-90,rz:-88,ax:10,ay:21,n:[41,50,0],f:[41,54,0],fx:[.9,-.6]},[{d:1.1,w:.3,yaw:16,HR:[1.6,-44,62],HL:[1.2,-100,9]},{d:1.2,w:.7,yaw:-24,HR:[-.4,-48,100],HL:[.6,-104,9]}],[-115,75,130]),
-'Side Sit/8-Month Posture':FM({t:4,hd:4,ax:16},[{d:1.1,w:.3,rz:-34,ay:15,h:[0,16],WL:[.4,36,4,30],WR:[-1.6,52,0,0],HL:[5.4,6,3],HR:[-1.6,56,48],yaw:8},{d:1.1,w:.8,rz:-22,ay:20,h:[0,16],WL:[.4,36,4,30],WR:[-1.6,52,0,0],HL:[5.4,6,3],HR:[-2.6,66,86],yaw:-14}],[-60,85,110]),
+'Kettlebell Armbar':FM({...SUP6,hd:-90,n:[88,8,-60],fx:[1.0,-1.2],ax:10},[{d:1.1,w:.4,rz:0,ay:10,f:[46,0,0],HR:[-1.9,-48,74],HL:[1.9,-100,8]},{d:1.5,w:1.2,rz:-88,ay:21,f:[40,46,30],fx:[1.0,1.5],HR:[.5,-46,107],HL:[.8,-104,9]}],[-115,100,130]),
+'Arm Bar - Sidelying w/ Rotation and Press KB':FM({...SUP6,hd:-90,rz:-88,ax:10,ay:21,n:[41,50,0],f:[41,54,0],fx:[.9,-.6]},[{d:1.1,w:.3,yaw:16,HR:[1.6,-44,62],HL:[1.2,-100,9]},{d:1.2,w:.7,yaw:-24,HR:[-.2,-46,106],HL:[.6,-104,9]}],[-115,75,130]),
+'Side Sit/8-Month Posture':FM({t:4,hd:4,ax:16,kw:[1,0]},[{d:1.1,w:.3,rz:-25,ay:22,h:[0,16],WL:[.7,29,3,0],WR:[-1.6,52,0,0],HL:[5.4,6,3],HR:[-1.6,56,48],yaw:8},{d:1.1,w:.8,rz:-17,ay:22,h:[0,16],WL:[.7,29,3,0],WR:[-1.6,52,0,0],HL:[5.4,6,3],HR:[-2.6,66,86],yaw:-14}],[-60,85,110]),
 'Turkish Get Up Bridge':FM({fx:[1.5,-1.7],hd:-20},[{d:1.1,w:.3,h:[0,11],t:-52,n:[84,12,-60],f:[40,0,0],...hp([-62,3],3.4,[-38,102],-2.4)},{d:1.1,w:.8,h:[8,45],t:-66,hd:-34,n:[88,10,-50],f:[42,0,0],...hp([-62,3],3.4,[-38,126],-2.4)}],[-95,105,140]),
 'DNS Star':FM({t:3,hd:3,ax:90},[{d:1.2,w:.3,rz:-46,ay:26,h:[0,90],n:[-46,44,120],fx:[.9,-1.8],WR:[-3.4,34,0,0],HL:[6.6,8,3],HR:[1.0,34,62]},{d:1.3,w:1,rz:-50,ay:44,h:[0,90],n:[-46,50,120],fx:[.9,-1.8],WR:[-8.2,10,0,0],HL:[6.6,8,3],HR:[1.0,2,150]}],[-70,70,165]),
 'Long Lever 1 Leg Glute Bridge':{base:{...SUPINE,n:[68,2,-30],f:[72,50,-60]},box:[-100,90,115],frames:[{d:1.1,w:.3},{d:.9,w:.7,h:[-6,35],t:-120,hd:-100,an:[74,6],af:[74,6],f:[66,72,-60]}]},

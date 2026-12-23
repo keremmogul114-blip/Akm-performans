@@ -152,11 +152,13 @@ export const HELP: Record<string, Help> = {
   '/hareketler': {
     title: 'Hareket kütüphanesi',
     steps: [
-      '"+ Hareket" → ad, kategori, video bağlantısı (YouTube) ve uygulama ipuçlarını yaz, kaydet.',
-      'Bir harekete dokunarak düzenle ya da sil.',
+      '"Animasyonlar": bölümü seç (ör. Pillar Prep), sonra grubu seç (Soft Tissue, Mobility, Stability). Harekete dokununca animasyonu, amacı ve ekipmanı açılır.',
+      'Arama kutusu bütün bölümlerde Türkçe ve İngilizce adla arar.',
+      '"Video kütüphanem": "+ Hareket" → ad, kategori, video bağlantısı (YouTube) ve uygulama ipuçlarını yaz, kaydet.',
+      'Video kütüphanendeki bir harekete dokunarak düzenle ya da sil.',
       'Programda hareketi aynı adla yazdığında sporcu programında videoyu ve ipuçlarını görür.',
     ],
-    tips: ['Video yüklemene gerek yok; bağlantı yeterli.'],
+    tips: ['Video yüklemene gerek yok; bağlantı yeterli.', 'Animasyonları şimdilik yalnız sen görürsün.'],
   },
   '/sezon': {
     title: 'Sezon planı',

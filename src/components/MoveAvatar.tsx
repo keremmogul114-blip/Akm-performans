@@ -11,8 +11,20 @@ import { C, F } from '@/theme';
 /** Sporcu ekranında göster: antrenör animasyonların tekniğini onaylayınca true yapılır */
 export const MOVES_FOR_ATHLETES = false;
 /** Videolar yeniden çizilince artır: telefon eski kopyayı göstermesin. */
-const MOVES_VERSION = 4;
+const MOVES_VERSION = 5;
 const SITE = 'https://keremmogul114-blip.github.io/Akm-performans';
+
+const moveUrl = (slug: string) => `${Platform.OS === 'web' ? webBase() : SITE}/hareket/${slug}`;
+
+/** Hareketin küçük kapak resmi; web'de ekrana gelince iner. Adı yanında yazdığı için ekran okuyucuya okunmaz. */
+export function MoveThumb({ name }: { name: string }) {
+  const slug = moveOf(name);
+  if (!slug) return null;
+  const uri = `${moveUrl(slug)}.jpg?v=${MOVES_VERSION}`;
+  return Platform.OS === 'web'
+    ? createElement('img', { src: uri, alt: '', loading: 'lazy', decoding: 'async', style: { width: '100%', height: '100%', display: 'block', objectFit: 'cover' } })
+    : <Image source={{ uri }} accessible={false} style={{ width: '100%', height: '100%' }} />;
+}
 
 export function MoveAvatar({ name, size = 340 }: { name: string; size?: number }) {
   const slug = moveOf(name);
@@ -30,7 +42,7 @@ export function MoveAvatar({ name, size = 340 }: { name: string; size?: number }
     if (play) v.play().catch((e: Error) => { if (e.name === 'NotAllowedError') setPlay(false); }); else v.pause();
   }, [play, slow, slug]);
   if (!slug) return null;
-  const web = Platform.OS === 'web', url = `${web ? webBase() : SITE}/hareket/${slug}`;
+  const web = Platform.OS === 'web', url = moveUrl(slug);
   const label = `${name}: hareketi gösteren animasyon`;
   return (
     <View style={{ gap: 8 }}>
