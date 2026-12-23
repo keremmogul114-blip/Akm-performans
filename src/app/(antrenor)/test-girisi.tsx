@@ -4,15 +4,17 @@ import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import { GroupPicker } from '@/components/GroupPicker';
 import { EntryFlow, Notice } from '@/components/kit';
+import { LtadFilter } from '@/components/Ltad';
 import { Btn, Card, Chip, Field, H2, Row, Screen, Segmented, Sub } from '@/components/ui';
 import { ATHLETES } from '@/data/mock';
 import { catLabel, SectionKey, SECTIONS, TEST_CATALOG } from '@/data/tests';
+import { Grp, grpLabel, LTAD_ENABLED, testHidden, useLtad } from '@/data/ltad';
 import { todayKey, useStore } from '@/data/store';
 import { write } from '@/lib/offline';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
-type R = { id: string; no: number; name: string; group: string };
+type R = { id: string; no: number; name: string; group: string; birth_year?: number | null; sex?: string | null };
 
 const START: Record<number, Record<string, string>> = {
   11: { sr: '27', cmj: '44', slj: '226', s30: '4,41', ill: '16,1', hex: '11,9', ift: '18,5' },
@@ -31,14 +33,17 @@ const toIso = (t: string) => {
 
 export default function TestGirisi() {
   const { demo } = useStore();
-  const prm = useLocalSearchParams<{ a?: string }>();
+  const prm = useLocalSearchParams<{ a?: string; sec?: string; g?: string }>();
   const [only, setOnly] = useState<string | null>(prm.a ?? null);
   const [group, setGroup] = useState('Sporcu');
   const [people, setPeople] = useState<R[]>([]);
   const [vals, setVals] = useState<Record<number, Record<string, string>>>(demo ? START : {});
   const [date, setDate] = useState(todayKey().split('-').reverse().join('.'));
-  const [cat, setCat] = useState<string>('SÜRAT · ÇEVİKLİK');
-  const [sec, setSec] = useState<SectionKey>('performans');
+  const [cat0, setCat] = useState<string>(prm.sec === 'vucut' ? 'ANTROPOMETRİ' : 'SÜRAT · ÇEVİKLİK');
+  const [sec, setSec] = useState<SectionKey>(prm.sec === 'vucut' ? 'vucut' : 'performans');
+  const ltad = useLtad(!demo);
+  const [lg, setLg] = useState<Grp | null>(prm.g === '1' || prm.g === '2' || prm.g === '3' ? (Number(prm.g) as Grp) : null);
+  const [showAll, setShowAll] = useState(!LTAD_ENABLED);
   const [notes, setNotes] = useState<Record<number, Record<string, string>>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,24 +55,32 @@ export default function TestGirisi() {
       setPeople(ATHLETES.map((a) => ({ id: String(a.no), no: a.no, name: a.name, group: a.group })));
       return;
     }
-    supabase.from('profiles').select('id, athlete_no, full_name, team_group').eq('role', 'sporcu').not('approved_at', 'is', null).order('athlete_no')
-      .then(({ data }) => setPeople((data ?? []).map((p) => ({ id: p.id, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '' }))));
+    supabase.from('profiles').select('id, athlete_no, full_name, team_group, birth_year, sex').eq('role', 'sporcu').not('approved_at', 'is', null).order('athlete_no')
+      .then(({ data }) => setPeople((data ?? []).map((p) => ({ id: p.id, no: p.athlete_no ?? 0, name: p.full_name || '—', group: p.team_group ?? '', birth_year: p.birth_year, sex: p.sex }))));
   }, [demo]);
 
   const onlyP = only ? people.find((a) => a.id === only) : undefined;
-  const rows = onlyP ? [onlyP] : people.filter((a) => a.group === group);
+  const infoOf = (a: R) => (demo ? undefined : ltad.of({ id: a.id, birth_year: a.birth_year, sex: a.sex, team_group: a.group }));
+  const inG = people.filter((a) => a.group === group);
+  const rows = onlyP ? [onlyP] : inG.filter((a) => !lg || infoOf(a)?.grp === lg);
+  // Gelişim grubuna uymayan testler kapalı gelir; değeri girilmiş hücre kapanmaz
+  const off = (a: R, k: string) => !showAll && !vals[a.no]?.[k] && testHidden(infoOf(a), k);
+  const testOn = (k: string) => !rows.length || rows.some((a) => !off(a, k));
+  const hiddenN = rows.length ? TEST_CATALOG.filter((t) => rows.some((a) => testHidden(infoOf(a), t.key))).length : 0;
   const set = (no: number, k: string, v: string) => {
     setMsg(''); setSaved(false);
     setVals({ ...vals, [no]: { ...(vals[no] ?? {}), [k]: v.replace('.', ',').replace(/[^0-9,]/g, '') } });
   };
   const setNote = (no: number, k: string, v: string) => { setMsg(''); setNotes({ ...notes, [no]: { ...(notes[no] ?? {}), [k]: v } }); };
-  const cols = TEST_CATALOG.filter((c) => c.cat === cat);
+
   const noteRows = rows.filter((a) => notes[a.no]?.injury?.trim() || notes[a.no]?.notes?.trim());
   const filled = rows.reduce((s, a) => s + Object.values(vals[a.no] ?? {}).filter(Boolean).length, 0) + noteRows.length;
   const catCount = (c: string) => c === NOTES ? noteRows.length
     : rows.reduce((s, a) => s + TEST_CATALOG.filter((t) => t.cat === c && vals[a.no]?.[t.key]).length, 0);
 
-  const secCats = (k: SectionKey) => [...SECTIONS.find((x) => x.k === k)!.cats, ...(k === 'diger' ? [NOTES] : [])];
+  const secCats = (k: SectionKey) => [...SECTIONS.find((x) => x.k === k)!.cats.filter((c) => TEST_CATALOG.some((t) => t.cat === c && testOn(t.key))), ...(k === 'diger' ? [NOTES] : [])];
+  const cat = secCats(sec).includes(cat0) ? cat0 : secCats(sec)[0] ?? cat0;
+  const cols = TEST_CATALOG.filter((c) => c.cat === cat && testOn(c.key));
   const pickSec = (k: SectionKey) => { setSec(k); setCat(secCats(k)[0]); };
 
   const save = async () => {
@@ -109,6 +122,12 @@ export default function TestGirisi() {
           <Field label="Test tarihi" value={date} onChangeText={setDate} placeholder="GG.AA.YYYY" />
         </View>
       </Row>
+      {!demo && !onlyP ? <LtadFilter infos={inG.map((a) => infoOf(a)!)} value={lg} onChange={setLg} /> : null}
+      {LTAD_ENABLED && !demo && hiddenN ? (
+        <Notice tone="info" action={<Btn title={showAll ? 'Gruba uygun testleri göster' : 'Tüm testleri göster'} kind="ghost" onPress={() => setShowAll(!showAll)} style={{ alignSelf: 'flex-start', minHeight: 44 }} />}>
+          {showAll ? 'Bütün testler açık.' : onlyP || lg ? `${onlyP ? onlyP.name : grpLabel(lg)} için ${hiddenN} test gelişim grubuna uygun olmadığından kapalı.` : 'Gelişim grubuna uygun olmayan testler o sporcunun satırında “kapalı” yazar.'}
+        </Notice>
+      ) : null}
       <Segmented items={SECTIONS.map((x) => ({ k: x.k, l: x.l, n: secCats(x.k).reduce((n, c) => n + catCount(c), 0) || undefined }))} value={sec} onChange={pickSec} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {secCats(sec).map((c) => {
@@ -148,6 +167,7 @@ export default function TestGirisi() {
                 ))}
                 {cat !== NOTES && cols.map((c) => {
                   const val = vals[a.no]?.[c.key] ?? '';
+                  if (off(a, c.key)) return <Text key={c.key} accessibilityLabel={`${a.name} ${c.name}: gelişim grubuna göre kapalı`} style={{ width: 100, fontFamily: F.r, fontSize: 13, color: C.text3 }}>kapalı</Text>;
                   return (
                     <View key={c.key} style={{ width: 100 }}>
                       <TextInput
@@ -168,7 +188,7 @@ export default function TestGirisi() {
         </ScrollView>
       </Card>
       <Sub>{cat === 'HAREKET KALİTESİ (FMS)' ? 'FMS: her hareket 0–3 puan. Toplam (/21) sağ ve sol puanın düşüğüyle raporda otomatik hesaplanır.'
-        : cat === 'ANTROPOMETRİ' ? 'VKİ ve bel-kalça oranı raporda otomatik hesaplanır. Yağ oranı boş bırakılırsa deri kıvrımından (Jackson-Pollock 3) hesaplanır.'
+        : cat === 'ANTROPOMETRİ' ? 'Oturma boyu: sporcu taburede dik otururken, oturma yüzeyinden başın üstüne. Kol açıklığı: kollar yana açık, orta parmak ucundan orta parmak ucuna. VKİ ve bel-kalça oranı raporda otomatik hesaplanır. Yağ oranı boş bırakılırsa deri kıvrımından (Jackson-Pollock 3) hesaplanır.'
         : 'Başlıklar ve kategoriler arasında geçebilirsin; girdiğin her şey kalır, Kaydet hepsini birlikte kaydeder.'}</Sub>
       {preview ? (
         <Card>

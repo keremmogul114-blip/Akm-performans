@@ -13,6 +13,8 @@ import { Btn, Card, H2, Pill, Row, Screen, Sub } from '@/components/ui';
 import { useCmj } from '@/data/fatigue';
 import { useChildren } from '@/data/guardian';
 import { injuryTitle, RTP, STATUS, useInjuries } from '@/data/injury';
+import { LtadFamilyCard } from '@/components/Ltad';
+import { useLtadOf } from '@/data/ltad';
 import { useStore } from '@/data/store';
 import { addDays, today, trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
@@ -43,6 +45,7 @@ type W = { day: string; sleep: number; energy: number; soreness: number; stress:
 function ChildView({ c }: { c: Profile }) {
   const [w, setW] = useState<W[] | null>(null);
   const { days } = useCmj(c.id);
+  const li = useLtadOf(c);
   const { list: inj } = useInjuries(c.id);
   useEffect(() => {
     supabase.from('wellness').select('day, sleep, energy, soreness, stress, mood, sleep_hours').eq('athlete_id', c.id).gte('day', addDays(today(), -6)).order('day')
@@ -58,6 +61,7 @@ function ChildView({ c }: { c: Profile }) {
   return (
     <>
       <Highlights athleteId={c.id} />
+      <LtadFamilyCard info={li} child />
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Avatar path={c.avatar_path} name={c.full_name} size={64} />
         <View style={{ flex: 1, gap: 6 }}>

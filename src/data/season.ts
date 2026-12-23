@@ -5,7 +5,19 @@ import { today } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 
 export type PhaseKind = 'hazirlik' | 'sezon' | 'gecis' | 'tatil';
-export type Phase = { id: number; team_group: string; name: string; kind: PhaseKind; starts_on: string; ends_on: string; load_target: number | null; note: string | null };
+export type Phase = { id: number; team_group: string; name: string; kind: PhaseKind; starts_on: string; ends_on: string; load_target: number | null; note: string | null; ltad?: number | null; block?: Block | null };
+export type Block = 'GPP' | 'SPP' | 'PCP' | 'CP' | 'TP';
+/** Dönem alt türleri: hangi dönem türünde seçilebilir */
+export const BLOCKS: { k: Block; l: string; kind: PhaseKind }[] = [
+  { k: 'GPP', l: 'Genel hazırlık (GPP)', kind: 'hazirlik' }, { k: 'SPP', l: 'Özel hazırlık (SPP)', kind: 'hazirlik' }, { k: 'PCP', l: 'Müsabaka öncesi (PCP)', kind: 'sezon' },
+  { k: 'CP', l: 'Müsabaka (CP)', kind: 'sezon' }, { k: 'TP', l: 'Geçiş (TP)', kind: 'gecis' },
+];
+/** Periyotlama modeli: plandaki ayrı müsabaka dönemlerinin sayısı (art arda gelen müsabaka dönemleri tek sayılır, PCP sayılmaz) */
+export function periodization(ps: Phase[]): string | null {
+  const isC = (p?: Phase) => !!p && p.kind === 'sezon' && p.block !== 'PCP';
+  const n = ps.filter((p, i) => isC(p) && !isC(ps[i - 1])).length;
+  return n === 0 ? null : n === 1 ? 'Tekli periyotlama (1 müsabaka dönemi)' : n === 2 ? 'Çift periyotlama (2 müsabaka dönemi)' : `Çoklu periyotlama (${n} müsabaka dönemi)`;
+}
 export const KINDS: Record<PhaseKind, { l: string; c: string }> = {
   hazirlik: { l: 'Hazırlık', c: '#E8A33D' },
   sezon: { l: 'Müsabaka', c: '#1F7A4D' },
@@ -13,7 +25,8 @@ export const KINDS: Record<PhaseKind, { l: string; c: string }> = {
   tatil: { l: 'Tatil', c: '#B9C4BF' },
 };
 
-export function usePhases(group?: string) {
+/** ltad boşsa genel plan gelir; gelişim grubuna özel planlar yalnız o grup istenince görünür */
+export function usePhases(group?: string, ltad: number | null = null) {
   const [list, setList] = useState<Phase[] | null>(null);
   const [err, setErr] = useState('');
   const load = useCallback(async () => {
@@ -21,8 +34,8 @@ export function usePhases(group?: string) {
     if (group) q = q.eq('team_group', group);
     const { data, error } = await q;
     setErr(error ? 'Sezon planı açılamadı. 0017 dosyası çalıştırılmış olmalı.' : '');
-    setList((data ?? []) as Phase[]);
-  }, [group]);
+    setList(((data ?? []) as Phase[]).filter((p) => (p.ltad ?? null) === ltad));
+  }, [group, ltad]);
   useEffect(() => { load(); }, [load]);
   return { list, err, reload: load };
 }

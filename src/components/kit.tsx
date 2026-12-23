@@ -26,7 +26,7 @@ export function Notice({ tone = 'info', title, children, action }: { tone?: Tone
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         {title ? <Text style={{ fontFamily: F.b, fontSize: 14, color: t.fg }}>{title}</Text> : null}
-        {typeof children === 'string' ? <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: t.fg }}>{children}</Text> : children}
+        {typeof children === 'string' || (Array.isArray(children) && children.every((x) => x == null || typeof x !== 'object')) ? <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: t.fg }}>{children}</Text> : children}
         {action}
       </View>
     </View>

@@ -3,17 +3,20 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Btn, Card, Chip, Field, H2, Row, Sub } from '@/components/ui';
-import { KINDS, Phase, PhaseKind, phaseOn, usePhases } from '@/data/season';
+import { PlanScope } from '@/components/Ltad';
+import { Grp, grpLabel, LTAD_ENABLED } from '@/data/ltad';
+import { Block, BLOCKS, KINDS, periodization, Phase, PhaseKind, phaseOn, usePhases } from '@/data/season';
 import { addDays, dateOf, diffDays, parseTr, today, trDate } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import { C, F, fmt } from '@/theme';
 
-type Form = { id: number | null; name: string; kind: PhaseKind; from: string; to: string; target: string; note: string };
-const empty = (from: string): Form => ({ id: null, name: '', kind: 'hazirlik', from: trDate(from), to: trDate(addDays(from, 41)), target: '', note: '' });
+type Form = { id: number | null; name: string; kind: PhaseKind; from: string; to: string; target: string; note: string; block: Block | null };
+const empty = (from: string): Form => ({ id: null, name: '', kind: 'hazirlik', from: trDate(from), to: trDate(addDays(from, 41)), target: '', note: '', block: null });
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 
 export function SeasonPlanner({ group }: { group: string }) {
-  const { list, err, reload } = usePhases(group);
+  const [lg, setLg] = useState<Grp | null>(null);
+  const { list, err, reload } = usePhases(group, lg);
   const [f, setF] = useState<Form>(empty(today()));
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -27,7 +30,7 @@ export function SeasonPlanner({ group }: { group: string }) {
     const clash = (list ?? []).find((p) => p.id !== f.id && p.starts_on <= b && p.ends_on >= a);
     if (clash) return setMsg({ ok: false, t: `"${clash.name}" ile tarihler çakışıyor.` });
     const t = f.target ? Number(f.target) : null;
-    const row = { team_group: group, name: f.name.trim(), kind: f.kind, starts_on: a, ends_on: b, load_target: t, note: f.note.trim() || null };
+    const row = { team_group: group, name: f.name.trim(), kind: f.kind, starts_on: a, ends_on: b, load_target: t, note: f.note.trim() || null, ...(lg || f.block || list?.some((p) => p.id === f.id && p.block) ? { ltad: lg, block: f.block } : {}) };
     const { error } = f.id ? await supabase.from('season_phases').update(row).eq('id', f.id) : await supabase.from('season_phases').insert(row);
     if (error) return setMsg({ ok: false, t: 'Kaydedilemedi.' });
     setMsg({ ok: true, t: f.id ? 'Dönem güncellendi.' : 'Dönem eklendi.' });
@@ -39,7 +42,7 @@ export function SeasonPlanner({ group }: { group: string }) {
     await supabase.from('season_phases').delete().eq('id', f.id);
     setConfirmDel(false); reload();
   };
-  const edit = (p: Phase) => { setF({ id: p.id, name: p.name, kind: p.kind, from: trDate(p.starts_on), to: trDate(p.ends_on), target: p.load_target ? String(p.load_target) : '', note: p.note ?? '' }); setMsg(null); setConfirmDel(false); };
+  const edit = (p: Phase) => { setF({ id: p.id, name: p.name, kind: p.kind, from: trDate(p.starts_on), to: trDate(p.ends_on), target: p.load_target ? String(p.load_target) : '', note: p.note ?? '', block: p.block ?? null }); setMsg(null); setConfirmDel(false); };
 
   // Zaman çizelgesi: ilk dönemin başından son dönemin sonuna (en az 12 ay)
   const ps = list ?? [];
@@ -56,8 +59,11 @@ export function SeasonPlanner({ group }: { group: string }) {
     <>
       {err ? <Sub style={{ color: C.bad }}>{err}</Sub> : null}
 
+      {group === 'Sporcu' ? <PlanScope value={lg} onChange={setLg} /> : null}
+      {lg === 1 ? <Sub style={{ fontSize: 14 }}>Bu grupta sade ve genel gelişim odaklı bir yıl yeterlidir.</Sub> : null}
       <Card>
-        <H2>{group} zaman çizelgesi</H2>
+        <H2>{lg ? grpLabel(lg) : group} zaman çizelgesi</H2>
+        {LTAD_ENABLED && periodization(ps) ? <Sub style={{ fontSize: 14 }}>{periodization(ps)}</Sub> : null}
         {ps.length === 0 ? <Sub style={{ fontSize: 14 }}>Henüz dönem yok. Aşağıdan ilk dönemi ekle.</Sub> : (
           <View style={{ gap: 6 }}>
             <View style={{ height: 18 }}>
@@ -84,7 +90,7 @@ export function SeasonPlanner({ group }: { group: string }) {
             <View style={{ width: 8, height: 28, borderRadius: 3, backgroundColor: KINDS[p.kind].c }} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{p.name}{cur?.id === p.id ? '  · şu an' : ''}</Text>
-              <Sub>{KINDS[p.kind].l} · {trDate(p.starts_on)} – {trDate(p.ends_on)} · {Math.ceil((diffDays(p.starts_on, p.ends_on) + 1) / 7)} hafta{p.load_target ? ` · hedef ${fmt(p.load_target)} AU/hafta` : ''}</Sub>
+              <Sub>{BLOCKS.find((b) => b.k === p.block)?.l ?? KINDS[p.kind].l} · {trDate(p.starts_on)} – {trDate(p.ends_on)} · {Math.ceil((diffDays(p.starts_on, p.ends_on) + 1) / 7)} hafta{p.load_target ? ` · hedef ${fmt(p.load_target)} AU/hafta` : ''}</Sub>
               {p.note ? <Sub>{p.note}</Sub> : null}
             </View>
           </Pressable>
@@ -93,7 +99,13 @@ export function SeasonPlanner({ group }: { group: string }) {
 
       <Card>
         <H2>{f.id ? 'Dönemi düzenle' : 'Dönem ekle'}</H2>
-        <Row style={{ flexWrap: 'wrap' }}>{(Object.keys(KINDS) as PhaseKind[]).map((k) => <Chip key={k} text={KINDS[k].l} on={f.kind === k} onPress={() => setF({ ...f, kind: k })} />)}</Row>
+        <Row style={{ flexWrap: 'wrap' }}>{(Object.keys(KINDS) as PhaseKind[]).map((k) => <Chip key={k} text={KINDS[k].l} on={f.kind === k} onPress={() => setF({ ...f, kind: k, block: null })} />)}</Row>
+        {LTAD_ENABLED && lg !== 1 && BLOCKS.some((b) => b.kind === f.kind) ? (
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Alt tür (isteğe bağlı)</Text>
+            <Row style={{ flexWrap: 'wrap' }}>{BLOCKS.filter((b) => b.kind === f.kind).map((b) => <Chip key={b.k} text={b.l} on={f.block === b.k} onPress={() => setF({ ...f, block: f.block === b.k ? null : b.k })} />)}</Row>
+          </View>
+        ) : null}
         <Field label="Ad" value={f.name} onChangeText={(t) => setF({ ...f, name: t })} placeholder="ör. Yaz hazırlık kampı, 1. devre" maxLength={60} />
         <Row style={{ flexWrap: 'wrap' }}>
           <View style={{ minWidth: 140, flex: 1 }}><Field label="Başlangıç" value={f.from} onChangeText={(t) => setF({ ...f, from: t })} placeholder="GG.AA.YYYY" /></View>
