@@ -154,6 +154,7 @@ export const HELP: Record<string, Help> = {
     steps: [
       '"Animasyonlar": bölümü seç (ör. Pillar Prep), sonra grubu seç (Soft Tissue, Mobility, Stability). Harekete dokununca animasyonu, amacı ve ekipmanı açılır.',
       'Arama kutusu bütün bölümlerde Türkçe ve İngilizce adla arar.',
+      '"Video kütüphanem": önce kategoriyi seç (ör. Mobilite), sonra grubu (ör. Kalça ve bacak). Bir hareket yanlış yerdeyse üstüne dokun, kategorisini değiştir, kaydet.',
       '"Video kütüphanem": "+ Hareket" → ad, kategori, video bağlantısı (YouTube) ve uygulama ipuçlarını yaz, kaydet.',
       'Video kütüphanendeki bir harekete dokunarak düzenle ya da sil.',
       'Programda hareketi aynı adla yazdığında sporcu programında videoyu ve ipuçlarını görür.',

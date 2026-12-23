@@ -4,7 +4,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 export type Exercise = { id: number; name: string; category: string | null; video_url: string | null; cues: string | null };
-export const EX_CATS = ['Isınma · mobilite', 'Sürat', 'Çeviklik', 'Pliometrik', 'Kuvvet', 'Sakatlık önleme', 'Kondisyon', 'Esneme', 'Fitness'];
+/** "Ana · alt" biçiminde: ana kategori çipinin altında alt gruplar açılır */
+export const EX_CATS = [
+  'Mobilite · kalça ve bacak', 'Mobilite · torakal ve omuz', 'Mobilite · omurga ve tüm vücut', 'Mobilite · ayak bileği ve baldır', 'Mobilite · boyun ve el bileği',
+  'Kalça aktivasyonu', 'Core ve stabilite', 'Nefes', 'Sakatlık önleme',
+  'Kuvvet · alt gövde', 'Kuvvet · üst gövde', 'Kuvvet · tüm vücut', 'Patlayıcı kuvvet',
+  'Pliometrik', 'Sürat', 'Çeviklik', 'Kondisyon', 'Diğer',
+];
+export const mainCat = (c: string) => c.split(' · ')[0];
+export const subCat = (c: string) => { const s = c.split(' · ')[1]; return s ? s[0].toLocaleUpperCase('tr') + s.slice(1) : ''; };
+export const EX_MAINS = [...new Set(EX_CATS.map(mainCat))];
+/** Arama: Türkçe karaktersiz yazılan da bulunsun */
+export const fold = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 
 const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
 
