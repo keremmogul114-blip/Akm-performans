@@ -11,7 +11,7 @@ import { C, F } from '@/theme';
 /** Sporcu ekranında göster: antrenör animasyonların tekniğini onaylayınca true yapılır */
 export const MOVES_FOR_ATHLETES = false;
 /** Videolar yeniden çizilince artır: telefon eski kopyayı göstermesin. */
-const MOVES_VERSION = 2;
+const MOVES_VERSION = 3;
 const SITE = 'https://keremmogul114-blip.github.io/Akm-performans';
 
 export function MoveAvatar({ name, size = 340 }: { name: string; size?: number }) {

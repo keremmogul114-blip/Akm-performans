@@ -216,5 +216,7 @@ s6(['Soft Tissue: Latissimus Dorsi'],{...RO,az:68,wx:14,o:{toe:0,nofit:1,pole:[.
 s6(['Soft Tissue: Pec Minor'],{...RO,roll:'top',el:7,az:104,wx:11,o:{toe:6,pole:[.8,-.7,-.4],palm:[0,0,1],grip:.05}});
 s6(['Soft Tissue: Lateral Quad','_onuyluk'],{...RO,o:{toe:0,knee:0,nofit:1,pole:[.3,-.9,-.7],palm:[-.3,-1,0],grip:.3}});
 s6(['Soft Tissue: Posterior Hip','_baldir'],{...RO,o:{toe:4,nofit:1,pole:[.6,.1,-1],...{flat:[[0,0,-1],[0,-1,0]]}}});
+SPEC['Soft Tissue: Posterior Hip']={...SPEC['Soft Tissue: Posterior Hip'],o:{...SPEC['Soft Tissue: Posterior Hip'].o,ft:[-5,null]}};
+SPEC['Soft Tissue: Lateral Quad']={...SPEC['Soft Tissue: Lateral Quad'],o:{...SPEC['Soft Tissue: Lateral Quad'].o,ft:[null,12]}};
 s6(['_sirt'],{...RO,o:{toe:5,nofit:1,pole:[1,0,.4],palm:[-.2,-.4,-1],grip:.3}});
 s6(['_gogus'],{...RO,o:{toe:0,knee:0,nofit:1,pole:[.5,.2,-.8],palm:[0,-1,0],grip:.1}});

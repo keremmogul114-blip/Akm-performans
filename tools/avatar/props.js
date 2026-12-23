@@ -85,4 +85,4 @@ window.show=(n,time,frac=0)=>{const m=MOVES[n],S=SPEC[n]??{};if(cur!==n){cur=n;s
  disc.position.z=cz;disc.position.x=cx;disc.scale.setScalar(Math.max(.95,(r-l)*K/16));key.position.set(cx+9,14,cz+11);key.target.position.set(cx,0,cz);key.target.updateMatrixWorld();disc.geometry.computeBoundingSphere();extra(m,S,P,cx,cz,disc.geometry.boundingSphere.radius*disc.scale.x);r3()};
 const r3=()=>r.render(sc,cam);
 window.R_=r;window.seam=()=>BK.seam;window.ready=true;
-window.MOVES_=n=>MOVES[n].frames;
+window.SPEC_=SPEC;window.MOVES_=n=>MOVES[n].frames;
