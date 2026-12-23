@@ -11,7 +11,7 @@ import { C, F } from '@/theme';
 /** Sporcu ekranında göster: antrenör animasyonların tekniğini onaylayınca true yapılır */
 export const MOVES_FOR_ATHLETES = false;
 /** Videolar yeniden çizilince artır: telefon eski kopyayı göstermesin. */
-const MOVES_VERSION = 5;
+const MOVES_VERSION = 6;
 const SITE = 'https://keremmogul114-blip.github.io/Akm-performans';
 
 const moveUrl = (slug: string) => `${Platform.OS === 'web' ? webBase() : SITE}/hareket/${slug}`;

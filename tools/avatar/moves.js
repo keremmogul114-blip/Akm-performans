@@ -295,7 +295,7 @@ const quick=(T,fn)=>Array.from({length:Math.round(T*30)},(_,i)=>({...ATH,...fn(i
 const dropTo=(tail)=>{const up={...ATH,h:[9,96],t:0,hd:0,n:[13,0,45],f:[13,0,45],an:[168,6],af:[168,6],fx:[1.5,-1.5]},lo={...ATH,h:[-17,60],t:34,an:[-35,14],af:[-35,14],fx:[2.4,-2.4]};let F=hold(up,.6);for(let i=1;i<=8;i++){const o={};const k=(i/8)**1.6;for(const q in lo)o[q]=typeof lo[q]==='number'||Array.isArray(lo[q])?lerpA(up[q],lo[q],k):lo[q];o.d=DT;F.push(o)}F=[...F,...hold(lo,.4)];F=fade(F,tail,6);return fade(F,hold({...up},.35),14)};
 const tap=(t,r=5,H=8)=>{const s=Math.sin(2*Math.PI*r*t);return [Math.max(0,s)*H,Math.max(0,-s)*H]};
 const twoIn=(T,vz=0,inout=0)=>quick(T,t=>{const [a,b]=tap(t),w=inout?1.2+1.5*sm(.5-.5*Math.cos(2*Math.PI*t/(8/5))):1.7,z=vz*t;return {n:[13,a,a*1.2],f:[13,b,b*1.2],fx:[w,-w],an:[10+18*Math.sin(2*Math.PI*5*t),88],af:[10-18*Math.sin(2*Math.PI*5*t),88],wz:z,cz:z}});
-const pogo=(T,fn,per=.4)=>quick(T,t=>{const k=Math.floor(t/per+1e-6),u=Math.max(0,t/per-k),q=u<.35?0:Math.sin((u-.35)/.65*Math.PI),e=sm((u-.35)/.65);return {h:[-11,71+11*q-(u<.35?3*Math.sin(u/.35*Math.PI):0)],n:[13,9*q,16*q],f:[13,9*q,16*q],...fn(k,e,q)}});
+const pogo=(T,fn,per=.4)=>quick(T,t=>{const k=Math.floor(t/per+1e-6),u=Math.max(0,t/per-k),q=u<.35?0:Math.sin((u-.35)/.65*Math.PI),e=sm((u-.35)/.65);return {h:[-11,71+11*q-(u<.35?3*Math.sin(u/.35*Math.PI):0)],an:[4+30*q,80],af:[4+30*q,80],n:[13,9*q,16*q],f:[13,9*q,16*q],...fn(k,e,q)}});
 const ONEB={...ATH,h:[-11,72],f:[-6,26,55],fx:[0,-1.6]};
 // --- salon pozisyonları ---
 const HK={h:[0,47],t:2,hd:2,n:[52,0,0],f:[-37,0,75]},RFE={h:[0,60],t:4,hd:4,n:[48,0,0],f:[-50,30,58]},STAG={h:[1,85],t:7,hd:4,n:[27,0,0],f:[-18,0,34]};
@@ -558,6 +558,51 @@ Object.assign(MOVES,{
 '_sirt':FM({...SUP6,t:-84,hd:-66,n:[48,0,0],f:[48,0,0],fx:[1.4,-1.4]},[{d:1,w:.05,h:[2,22],...hp([-60,46],.9,[-60,46],-.9),...RUL(-36)},{d:1,w:.05,h:[12,22],...hp([-50,46],.9,[-50,46],-.9),...RUL(-31)}],[-95,80,95]),
 '_gogus':FM({t:86,hd:72,n:[-84,0,66],f:[-82,0,64],fx:[1.2,-1.9]},[{d:1,w:.05,h:[0,20],...hp([84,12],4.6,[58,3],-2.6),...RUL(44)},{d:1,w:.05,h:[-8,20],...hp([78,12],4.8,[58,3],-2.6),...RUL(38)}],[-105,105,80]),
 });
+
+// ---- Sıçrama kuralı: kol salınımı bacakla aynı anda. İtişte (d) kollar bacakla birlikte hızlanır, tepeye uçuşta varır;
+// yere değince (T) iner, kalça ve diz bükülürken kollar da aynı anda aşağı-geri gider (l). ez: d itiş, u yükseliş, f düşüş, l iniş
+const JA={s:[4,14],c:[-45,12],t:[100,22],a:[158,10],T:[62,30],h:[-34,18],l:[-42,14],b:[-20,40]};
+const fallT=dh=>Math.max(.12,Math.min(.27,Math.sqrt(2*Math.max(4,dh)/981)*.97));
+const jfix=(name,ph,{arms=JA,cm=0,keep=0}={})=>{const m=MOVES[name];if(!m)throw Error('jfix '+name);const full=m.frames.map(f=>({...m.base,...f})),out=[],ins=[];
+ if(!ph){ph='';full.forEach((f,i)=>{const a=f.an[0],p=ph[i-1];ph+=a===2||a===4?'s':a===-45?'c':a===30?'l':a===-20?'h':p==='c'?'t':p==='h'?(full[i+1]?.an[0]===-45?'b':'t'):'a'})}
+ if(ph.length!==full.length)throw Error(name+' '+ph+' '+full.length);
+ const arm=(f,p)=>keep?f:{...f,an:arms[p],af:arms[p]},lowOf=f=>Math.min(f.n[1],f.f[1]);
+ const stand=L=>{const g=lowOf(L),two=L.n[1]===L.f[1];return arm({...L,h:[two?Math.min(L.n[0],L.f[0])-13:L.h[0],g+(two?89.5:88)],t:two?0:4,hd:two?0:4,d:.5,w:.12},'s')};
+ full.forEach((f,i)=>{const p=ph[i],pr=ph[(i-1+ph.length)%ph.length],prevF=full[(i-1+ph.length)%ph.length];
+  if(cm&&p==='c'&&pr==='l'&&i){ins.push([out.length,i-1]);out.push(stand(prevF))}
+  if((p==='l'||p==='h')&&pr==='a'){const g=lowOf(f),up=v=>v[1]<=g+1?[v[0],v[1],Math.max(v[2],0)+14]:v;ins.push([out.length,i]);
+   const T=arm({...f,h:[f.h[0]+(Math.abs(f.h[0]-prevF.h[0])>17?-1:p==='l'?7:2),g+85],t:14,hd:6,n:up(f.n),f:up(f.f),w:0,ez:'f'},'T');T.d=fallT(prevF.h[1]-T.h[1]);if(f.ry!=null)T.ry=f.ry;out.push(T);
+   out.push({...arm(f,p),d:p==='l'?.24:.11,ez:'l'});return}
+  const g={...arm(f,p)};
+  if(p==='t'){g.d=pr==='h'?.16:.26;g.ez='d'}
+  if(p==='a'){g.d=fallT(f.h[1]-prevF.h[1]);g.ez='u'}
+  if(p==='b'){g.d=.13;g.ez='u'}
+  if(p==='T'){g.d=fallT(prevF.h[1]-f.h[1]);g.ez='f'}
+  if(p==='l'){g.d=.24;g.ez='l'}
+  if(p==='h'){g.d=.13;g.ez='l'}
+  if(p==='c'&&pr==='b')g.ez='l';
+  if(p==='c'&&cm)g.w=.04;
+  out.push(g)});
+ if(cm&&ph[0]==='c'&&ph.at(-1)==='l'){ins.push([out.length,full.length-1]);out.push(stand(full.at(-1)))}
+ MOVES[name]={...m,frames:out,ins,jf:1}};
+const setF=(n,i,o)=>{MOVES[n].frames=MOVES[n].frames.map((f,j)=>j===i?{...f,...o}:f)};
+const TCH={h:[1,87],t:14,hd:6,n:[13,0,22],f:[13,0,22]};
+setF('CM Vertical Jump',4,TCH);setF('NCM Vertical Jump',3,TCH);setF('Depth Jump',6,TCH);
+setF('CM Horizontal Jump',4,{h:[42,80],t:22,hd:10,n:[73,0,8],f:[73,0,8]});
+jfix('CM Vertical Jump','sctaTl');jfix('NCM Vertical Jump','ctaTls');jfix('CM Horizontal Jump','sctaTls');jfix('Box Jump','sctals');jfix('CM Vertical Hurdle Jump','sctaTls');jfix('Linear Hop - Countermovement to Box','sctals');
+jfix('Split Squat Jump - Non-Countermovement','ctaTl');jfix('Box Blast','sctaTl');
+{const D=MOVES['Depth Jump'].frames;MOVES['Depth Jump'].frames=D.map((f,i)=>i===1?{...f,an:[20,16],af:[20,16]}:i===2?{...f,d:.24,ez:'f',an:[-8,16],af:[-8,16]}:i===3?{...f,d:.15,ez:'l',an:JA.c,af:JA.c}:i===4?{...f,d:.2,ez:'d',an:JA.t,af:JA.t}:i===5?{...f,d:.25,ez:'u',an:JA.a,af:JA.a}:i===6?{...f,d:.27,ez:'f',an:JA.T,af:JA.T}:i===7?{...f,d:.24,ez:'l',an:JA.l,af:JA.l}:f);MOVES['Depth Jump'].jf=1}
+{const m=MOVES['Lateral Bound - Stabilize'],o={...m.base};jfix('Lateral Bound - Stabilize','ltalta',{arms:{...JA,a:[118,24],t:[80,34]}});const F=MOVES['Lateral Bound - Stabilize'].frames,L0=F[0];/* başa sarma: son uçuştan ilk inişe */}
+['CM Horizontal Broad-Hop / CM Horizontal Broad Hop','Double Contact Vertical Hurdle Jump','Continuous Vertical Hurdle Jump','CM Vertical Hurdle Hop','Continuous Vertical Hurdle Hop','Linear Hop - Double Contact Over Hurdle','CM Lateral Bound to Hop','Lateral Hop - Continuous Over Hurdle','Continuous 45° Bound','45 Degree Bound - Quick/Stabilize','Rotational Bound - 90 Degree Countermovement to Stabilize','Linear Hop - Non-Countermovement to Box','Lateral Hop - Countermovement to Box','Medial Hop - Countermovement to Box','Jump, Hurdles (2)','Hop, Hurdles (2)','CM Rotational Bound to Quick Stick'].forEach(n=>jfix(n));
+['CM Vertical Lateral Jump','CM Horizontal Lateral Jump','CM Horizontal Lateral Jump Quick & Stick','CM Vertical Lateral Bound','CM Horizontal Lateral Bound','CM Horizontal Lateral Bound Quick & Stick','Low Hurdle Hop Series: Lateral-Medial and Medial-Lateral (NCM, CM, DC)','CM 45° Forward Bound','Rotational Jump - 90 Degree Countermovement to Stabilize','Rotational Jump - 180 Degree Countermovement to Stabilize'].forEach(n=>jfix(n,null,{cm:1}));
+jfix('Lateral Bound - Stabilize (Medicine Ball)','ctalctal',{keep:1,cm:1});jfix('45 Degree Bound - Stabilize (Medicine Ball)','sctalctals',{keep:1,cm:1});
+// Bound: karşı kol karşı bacakla; itişte savrulur, temasta yanlardan geçer
+{const n='Continuous Linear Bound, Vertical Emphasis',F=MOVES[n].frames.map(f=>({...f}));for(let i=2,k=0;k<3;k++,i+=3){const L=k%2===0,a={[L?'an':'af']:[-34,80],[L?'af':'an']:[62,82]};Object.assign(F[i],{an:L?[-24,80]:[44,84],af:L?[44,84]:[-24,80],ez:'d',d:k?.18:.24});Object.assign(F[i+1],a,{ez:'u',d:.24});if(k<2)Object.assign(F[i+2],{an:[4,72],af:[4,72],ez:'f',d:.25})}
+ const T=F[10];Object.assign(T,{an:JA.l,af:JA.l});MOVES[n]={...MOVES[n],frames:F,jf:1}}
+// Alternatif split sıçrama: iki kol sıçramayla yukarı, inişte karşı kol-bacak düzenine iner
+{const n='Split Squat Jump - Alternating',F=MOVES[n].frames;MOVES[n]={...MOVES[n],jf:1,frames:F.map((f,i)=>i%3===0?{...f,d:.3,ez:'x'}:i%3===1?{...f,an:[34,84],af:[34,84],ez:'d',d:.24}:{...f,an:[62,80],af:[62,80],ez:'u',d:.21})}}
+// Pogo: kollar temasta iner, uçuşta kalkar
+for(const [n,c,a] of [['Tall Pogos - bilateral',[-22,62],[22,72]],['Tall Pogos - unilateral',[-22,62],[22,72]],['Base Pogo in Place',[2,76],[34,84]],['Base Pogo - Side to Side',[2,76],[34,84]]])MOVES[n]={...MOVES[n],frames:MOVES[n].frames.map((f,i)=>({...f,an:i%2?a:c,af:i%2?a:c}))};
 const TEK={'Pull-Down - 1/2 Kneeling w/ Rotation Cable Ipsilateral':'Pull Down - Half Kneeling 1 Arm Cable Ipsi w/ Rotation Over Lead Leg','DNS 8mo Posture':'Side Sit/8-Month Posture'};
 /** Animasyonu olan hareket mi */
 export const moveOf = (name) => (name ? MOVES[name] ?? null : null);
@@ -572,15 +617,18 @@ const joint = (a, b, l1, l2, side) => {
     const ux = dx / d0, uy = dy / d0, m = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - m * m));
     return [[a[0] + ux * m - uy * h * side, a[1] + uy * m + ux * h * side], [a[0] + ux * d, a[1] + uy * d]];
 };
+/** Dikey zamanlama; ezV kolları, gövdeyi ve bacakları birlikte sürer. Uçuşta yatay hız sabit (ezH). */
+export const ezV = (e, u) => e === 'd' || e === 'f' ? u * u : e === 'u' || e === 'l' ? 1 - (1 - u) * (1 - u) : (1 - Math.cos(u * Math.PI)) / 2;
+export const ezH = (e, u) => e === 'u' || e === 'f' ? u : ezV(e, u);
 export function poseAt(m, time) {
     const full = (i) => { const { d: _, w: __, ...p } = m.frames[(i + m.frames.length) % m.frames.length]; return { ...m.base, ...p }; };
     let t = time % moveLen(m);
     for (let i = 0; i < m.frames.length; i++) {
         const f = m.frames[i], to = full(i);
         if (t < f.d) {
-            const k = (1 - Math.cos((t / f.d) * Math.PI)) / 2, fr = full(i - 1);
+            const k = ezV(f.ez, t / f.d), kx = ezH(f.ez, t / f.d), fr = full(i - 1), mx = (a, b) => [mix(a[0], b[0], kx), ...mixA(a.slice(1), b.slice(1), k)];
             const opt = (a, b) => (a && b ? mixA(a, b, k) : b);
-            return { h: mixA(fr.h, to.h, k), t: mix(fr.t, to.t, k), hd: mix(fr.hd ?? fr.t, to.hd ?? to.t, k), n: mixA(fr.n, to.n, k), f: mixA(fr.f, to.f, k), an: opt(fr.an, to.an), af: opt(fr.af, to.af), pn: opt(fr.pn, to.pn), pf: opt(fr.pf, to.pf) };
+            return { h: mx(fr.h, to.h), t: mix(fr.t, to.t, k), hd: mix(fr.hd ?? fr.t, to.hd ?? to.t, k), n: mx(fr.n, to.n), f: mx(fr.f, to.f), an: opt(fr.an, to.an), af: opt(fr.af, to.af), pn: opt(fr.pn, to.pn), pf: opt(fr.pf, to.pf) };
         }
         t -= f.d;
         if (t < (f.w ?? 0))

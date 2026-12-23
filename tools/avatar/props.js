@@ -49,14 +49,14 @@ const mixv=(a,b,k)=>a==null||b==null?b:typeof a==='number'?a+(b-a)*k:a.map((v,i)
 window.names=Object.keys(MOVES);window.len=n=>moveLen(MOVES[n]);
 let cur=null;
 // Kare kare ön hesap: dirsek/diz/el bir karede ters dönüyorsa dönüşü komşu karelere yay
-const param=(n,time)=>{const m=MOVES[n],S=SPEC[n]??{},P=poseAt(m,time);let t=time%moveLen(m),N=m.frames.length,i=0,k=1;for(;i<N;i++){const f=m.frames[i];if(t<f.d){k=(1-Math.cos(t/f.d*Math.PI))/2;break}t-=f.d;k=1;if(t<(f.w??0))break;t-=f.w??0}if(i>=N)i=0;
- const at=a=>mixv(a[(i-1+N)%N],a[i],k);for(const q of ['tw','hx','ab','fin','px','fx','lat'])if(S.f?.[q])P[q]=at(S.f[q]);
- for(const q of ['px','fx','yaw','lean','toe','kn','lat','ry','hx','tw','ab','hy','wx','wz','cx','cz','kw','rz','ax','ay','pL','pR','rl']){const a=m.frames.map(f=>f[q]??m.base[q]);if(a[i]!=null)P[q]=at(a)}
+const param=(n,time)=>{const m=MOVES[n],S=SPEC[n]??{},P=poseAt(m,time);let t=time%moveLen(m),N=m.frames.length,i=0,k=1,kx=1;for(;i<N;i++){const f=m.frames[i];if(t<f.d){k=ezV(f.ez,t/f.d);kx=ezH(f.ez,t/f.d);break}t-=f.d;k=kx=1;if(t<(f.w??0))break;t-=f.w??0}if(i>=N)i=0;
+ const at=(a,z=k)=>mixv(a[(i-1+N)%N],a[i],z),HZ=q=>/^(px|fx|wx|wz|ry|cx|cz)$/.test(q)?kx:k;for(const q of ['tw','hx','ab','fin','px','fx','lat'])if(S.f?.[q])P[q]=at(S.f[q],HZ(q));
+ for(const q of ['px','fx','yaw','lean','toe','kn','lat','ry','hx','tw','ab','hy','wx','wz','cx','cz','kw','rz','ax','ay','pL','pR','rl']){const a=m.frames.map(f=>f[q]??m.base[q]);if(a[i]!=null)P[q]=at(a,HZ(q))}
  if(N<26&&k>0&&k<1){const j=(i-1+N)%N,fxa=S.f?.fx??m.frames.map(f=>f.fx??m.base.fx);for(const [q,s] of [['n',0],['f',1]]){if(S.slide&&q==='f')continue;const g=f=>f[q]??m.base[q],a=g(m.frames[j]),b=g(m.frames[i]);if(!a||!b||a[1]>2||b[1]>2)continue;const dx=fxa[i]&&fxa[j]?((fxa[i][s]+at(m.frames.map(f=>f.px??m.base.px??0))*0)-fxa[j][s])/K:0,D=Math.hypot(b[0]-a[0],dx);if(D<3.5)continue;const u=Math.sin(Math.PI*k),l=Math.min(12,1.5+.3*D)*Math.pow(u,.6);P[q]=[P[q][0],P[q][1]+l,P[q][2]+Math.min(16,D*.5)*u]}}
  return {P,at,S,m}};
 let AUX=1;let BK=null;const sm5=x=>x*x*(3-2*x);
-const bake=n=>{const L=moveLen(MOVES[n]),N=Math.round(L*30),R=[];FIX=null;const A=[];for(let k=0;k<N;k++){const {P,S}=param(n,k/N*L);A.push(P)}
- const X=Array.from({length:N},()=>({}));for(const [a,b] of [['an','pn'],['af','pf']]){const mk=Array(N).fill(0);for(let k=0;k<N-1;k++)if(A[k][a]&&A[k+1][a]&&!A[k][b]&&!A[k+1][b]&&Math.abs(A[k+1][a][0]-A[k][a][0])>17)for(let d=-8;d<=9;d++)if(k+d>=0&&k+d<N)mk[k+d]=Math.max(mk[k+d],Math.min(1,1-(Math.abs(d-.5)-4.5)/5));
+const bake=n=>{const L=moveLen(MOVES[n]),N=Math.round(L*30),R=[],JF=MOVES[n].jf?2.6:1;FIX=null;const A=[];for(let k=0;k<N;k++){const {P,S}=param(n,k/N*L);A.push(P)}
+ const X=Array.from({length:N},()=>({}));for(const [a,b] of [['an','pn'],['af','pf']]){const mk=Array(N).fill(0);for(let k=0;k<N-1;k++)if(A[k][a]&&A[k+1][a]&&!A[k][b]&&!A[k+1][b]&&Math.abs(A[k+1][a][0]-A[k][a][0])>17*JF)for(let d=-8;d<=9;d++)if(k+d>=0&&k+d<N)mk[k+d]=Math.max(mk[k+d],Math.min(1,1-(Math.abs(d-.5)-4.5)/5));
   for(let k=0;k<N;k++){if(!mk[k])continue;const sg=3*mk[k]+.01,w=Math.ceil(sg*2.5);let s=[0,0],z=0;for(let d=-w;d<=w;d++){const v=A[Math.max(0,Math.min(N-1,k+d))];if(!v[a]||v[b])continue;const g=Math.exp(-.5*(d/sg)**2);s=s.map((x,i)=>x+v[a][i]*g);z+=g}if(z)X[k][a]=s.map(x=>x/z)}}
  for(let k=0;k<N;k++){Object.assign(A[k],X[k]);REC={};pose(A[k],SPEC[n]?.o);R.push(REC)}REC=null;
  const deg=(a,b)=>a.angleTo(b)*180/Math.PI,at=k=>((k%N)+N)%N;
@@ -65,12 +65,12 @@ const bake=n=>{const L=moveLen(MOVES[n]),N=Math.round(L*30),R=[];FIX=null;const 
  const seam=Math.max(Math.hypot(e0[0]-e1[0],e0[1]-e1[1]),fd([A[N-1].n[0]+dz,A[N-1].n[1]],A[0].n),fd([A[N-1].f[0]+dz,A[N-1].f[1]],A[0].f),Math.abs((A[N-1].ry??0)-(A[0].ry??0)))>24;
  const SG=3.2,WN=9,idx=k=>seam?(k<0||k>=N?-1:k):at(k);let c=0;
  for(const key of ['kL','kR','aL','aR']){const arm=key[0]==='a',mk=Array(N).fill(0);
-  for(let k=0;k<N;k++){const j=idx(k+1);if(j<0)continue;const a=R[k][key],b=R[j][key];const bad=arm?(deg(a.ud,b.ud)>24||deg(a.fd,b.fd)>30||deg(a.hq,b.hq)>24||a.T!==b.T||(a.l>.12&&b.l>.12&&deg(a.p,b.p)>22)):(Math.min(a.l,b.l)>3&&deg(a.v,b.v)>22);
+  for(let k=0;k<N;k++){const j=idx(k+1);if(j<0)continue;const a=R[k][key],b=R[j][key];const bad=arm?(deg(a.ud,b.ud)>24*JF||deg(a.fd,b.fd)>30*JF||deg(a.hq,b.hq)>24*JF||a.T!==b.T||(a.l>.12&&b.l>.12&&deg(a.p,b.p)>22)):(Math.min(a.l,b.l)>3&&deg(a.v,b.v)>22);
    if(bad){c++;for(let d=-WN;d<=WN+1;d++){const q=idx(k+d);if(q<0)continue;const e=Math.abs(d-.5);mk[q]=Math.max(mk[q],e<=4.5?1:Math.max(0,1-(e-4.5)/5))}}}
   for(let k=0;k<N;k++){if(!mk[k])continue;const sg=SG*mk[k]+.01,w=Math.ceil(sg*2.5);const f=arm?['ud','fd','b1','b2','p']:['v'],o={};for(const q of f)o[q]=V(0,0,0);let hq=null,allT=true;const h0=R[k][key].hq;
    for(let d=-w;d<=w;d++){let q=idx(k+d);if(q<0)q=k+d<0?0:N-1;const g=Math.exp(-.5*(d/sg)**2),r=R[q][key];for(const z of f)o[z].addScaledVector(r[z],g);if(arm){if(!r.T)allT=false;const s=h0.dot(r.hq)<0?-g:g;hq??=new T.Quaternion(0,0,0,0);hq.x+=r.hq.x*s;hq.y+=r.hq.y*s;hq.z+=r.hq.z*s;hq.w+=r.hq.w*s}}
    for(const z of f)o[z].normalize();X[k][key]=arm?{...o,hq:hq.normalize(),T:allT}:o.v}}
- for(const [key,sg] of [['aL',1],['aR',-1]]){const G=[];for(let k=0;k<N;k++){const j=idx(k+1);if(j<0)continue;const a=R[k][key],b=R[j][key],fp=a.T&&b.T&&a.l>.12&&b.l>.12&&deg(a.p,b.p)>40,fh=deg(a.hq,b.hq)>42;if(!fp&&!fh)continue;const g=G.at(-1);if(g&&k-g.b<=9){g.b=k;g.fp||=fp;g.fh||=fh}else G.push({a:k,b:k,fp,fh})}
+ for(const [key,sg] of [['aL',1],['aR',-1]]){const G=[];for(let k=0;k<N;k++){const j=idx(k+1);if(j<0)continue;const a=R[k][key],b=R[j][key],fp=a.T&&b.T&&a.l>.12&&b.l>.12&&deg(a.p,b.p)>40,fh=deg(a.hq,b.hq)>42*JF;if(!fp&&!fh)continue;const g=G.at(-1);if(g&&k-g.b<=9){g.b=k;g.fp||=fp;g.fh||=fh}else G.push({a:k,b:k,fp,fh})}
  for(const {a:ka,b:kb,fp,fh} of G){const H=7,ids=[];for(let q=ka-H;q<=kb+1+H;q++){const z=idx(q);if(z>=0&&ids.length<N)ids.push(z)}const s=R[ids[0]][key],e=R[ids.at(-1)][key];
   const wd=q=>{const r=R[q][key];return r.ud.clone().multiplyScalar(LU).addScaledVector(r.fd,LF).normalize()},n1=ids.length-1;let tp=[],th=0;
   if(fp){let v=s.p.clone(),w0=wd(ids[0]);for(const q of ids){const w=wd(q);v.applyQuaternion(Q().setFromUnitVectors(w0,w)).addScaledVector(w,-v.dot(w)).normalize();tp.push([v.clone(),w]);w0=w}const [pe,we]=tp[n1],pr=e.p.clone().addScaledVector(we,-e.p.dot(we)).normalize();th=Math.atan2(we.dot(pe.clone().cross(pr)),pe.dot(pr));const m=tp[n1>>1],mid=t=>m[0].clone().applyQuaternion(Q().setFromAxisAngle(m[1],t)),out=V(sg,-.6,-.2),t2=th>0?th-2*Math.PI:th+2*Math.PI;if(Math.abs(th)>1.9&&mid(t2/2).dot(out)>mid(th/2).dot(out))th=t2}

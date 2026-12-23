@@ -221,3 +221,7 @@ SPEC['Soft Tissue: Posterior Hip']={...SPEC['Soft Tissue: Posterior Hip'],o:{...
 SPEC['Soft Tissue: Lateral Quad']={...SPEC['Soft Tissue: Lateral Quad'],o:{...SPEC['Soft Tissue: Lateral Quad'].o,ft:[null,12]}};
 s6(['_sirt'],{...RO,o:{toe:5,nofit:1,pole:[1,0,.4],palm:[-.2,-.4,-1],grip:.3}});
 s6(['_gogus'],{...RO,o:{toe:0,knee:0,nofit:1,pole:[.5,.2,-.8],palm:[0,-1,0],grip:.1}});
+
+// Sıçrama kuralının eklediği kareler: elle yazılmış kare dizilerini aynı yere uzat
+for(const [n,m] of Object.entries(MOVES)){const S=SPEC[n];if(!m.ins?.length||!S)continue;const N=m.frames.length,o=N-m.ins.length,ex=a=>{if(!Array.isArray(a)||a.length!==o)return a;const r=[];let j=0;for(let i=0;i<N;i++){const q=m.ins.find(x=>x[0]===i);r.push(q?a[q[1]]:a[j++])}return r};
+ SPEC[n]={...S,...(S.e?{e:ex(S.e)}:{}),...(S.f?{f:Object.fromEntries(Object.entries(S.f).map(([k,v])=>[k,ex(v)]))}:{})}}
