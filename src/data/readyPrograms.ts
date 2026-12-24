@@ -1,6 +1,9 @@
 // EXOS 3 kademeli 9 hazır program (antrenörün verdiği exos_9_hazir_program_veritabani.xlsx): 9 program, 27 gün, 448 satır.
 // Set, tekrar, yük, tempo ve notlar dosyadaki gibidir. Dinlenme alanı saniye tuttuğu için dakika saniyeye çevrildi (2-3 dk = 120-180).
 // Kütüphanede aynısı olan hareketler kütüphanedeki adla yazılır; birleşik satırlar dosyadaki adıyla kalır. Dosyada hafta sayısı yok.
+// 2A 3. gün: dosyada %67 basılı, antrenörün isteğiyle hesaplanan değer %60 yazıldı (3 dk iş / 2 dk dinlenme).
+// Antrenörün isteğiyle dosyadan ayrılan yerler: 1C pliometri ve sağlık topu satırları 1A / 1B'deki basamağa uygun satırlarla,
+// 2C alçak engel serisi EXOS crossover seansındaki CM 45° Forward Bound (2 x 3) ile değişti; 2B 3. gün adından içeriği olmayan “Red Zone Giriş” çıktı.
 import { FitDay } from '@/data/fitness';
 import { newItemId } from '@/data/program';
 
@@ -164,10 +167,10 @@ export const READY_PROGRAMS: ReadyProgram[] = [
       ["MP_Skill", "Lateral Skipping", "2", "10m / yd", "20", "Yavaştan hızlıya", "Vücut Ağırlığı", "Yanal skip mekaniği. Yanal ritim"],
       ["MP_Neural", "Drop Squat - 2 to 1 Leg", "1", "4 tekrar / taraf", "30", "Hızlı Tepki", "Vücut Ağırlığı", "İki bacaktan tek bacağa Drop Squat. Tek bacak iniş aktivasyonu"],
       ["MP_Neural", "Drop Squat to Lateral Pogos", "1", "3 tekrar", "30", "Hızlı Tepki", "Vücut Ağırlığı", "Drop Squat sonrası yanal pogo sıçramaları. Yanal nöral tepki"],
-      ["PLY_MultiF", "CM Lateral Bound", "2", "5 tekrar / taraf", "75", "CM -> Kontrollü", "Vücut Ağırlığı", "Karşı hareketli yanal tek bacak sıçrama. Yanal kuvvet üretimi"],
-      ["PLY_MultiF", "CM Lateral Bound Quick Stick", "2", "4 tekrar / taraf", "75", "CM -> Quick Stick", "Vücut Ağırlığı", "Yanal sıçrama ve hızlı sabitleme (Quick Stick). Hızlı eksantrik frenleme"],
-      ["PLY_MultiF", "CM Rotational Bound", "2", "4 tekrar / taraf", "75", "CM -> Stick", "Vücut Ağırlığı", "Karşı hareketli 90 derece rotasyonel sıçrama. Dönüşlü iniş kontrolü"],
-      ["MB_Rot", "High Split Perpendicular Throw", "2", "6-8 tekrar / taraf", "60", "Patlayıcı", "Hafif-Orta MB", "Yüksek split duruşta dikey/yan duvar atışı. Çok yönlü rotasyonel güç"],
+      ["PLY_Ment", "Linear Hop - Non-Countermovement to Box", "2", "4 tekrar / taraf", "60", "NCM -> Stick (2 sn)", "Vücut Ağırlığı", "Durarak (NCM) tek bacak kutuya sıçrama ve sabitleme. İniş mekaniği kontrolü"],
+      ["PLY_Ment", "Lateral Bound - Stabilize", "2", "4 tekrar / taraf", "60", "NCM -> Stick (2 sn)", "Vücut Ağırlığı", "Yanal tek bacak sıçrama ve konmada sabitleme. Yanal ağırlık merkezi kontrolü"],
+      ["PLY_LinF", "Box Jump", "2", "3 tekrar", "75", "CM -> Stick", "Vücut Ağırlığı", "İki bacak kutuya sıçrama ve kontrollü iniş. Dikey kuvvet üretimi"],
+      ["MB_Rot", "Base Position Parallel Hip Throw", "2", "6-8 tekrar / taraf", "60", "Patlayıcı", "Hafif-Orta MB", "Atletik baz duruşunda paralel kalça rotasyon atışı. Kalçadan güç aktarımı"],
       ["MS_ShNR", "Shuffle/Cutting Iso-Hold + Lateral Push to Base (Single)", "2", "5 sn / 6 tekrar", "60", "Yavaştan hızlıya", "Hafif Direnç", "Duvar izometrik tutuş ve tek itişle baz duruşu. Ağırlık merkezi ve atak açısı"],
       ["REG_Mech", "Soft Tissue: Foam Rolling / Self-Myofascial Release", "1", "3-4 bölge (25-60 sn)", "", "Yavaş", "", "3-4 ana kas grubuna foam rolling. Sinir sistemi toparlanması"],
       ["REG_Mech", "Static Stretching", "2", "30-60 sn / bölge", "", "Statik", "Vücut Ağırlığı", "Seans sonrası statik esnetme. Kas boyu ve gevşeme"],
@@ -233,12 +236,12 @@ export const READY_PROGRAMS: ReadyProgram[] = [
       ["REG_Mech", "Static Stretching", "2", "30-60 sn / bölge", "", "Statik", "Vücut Ağırlığı", "Seans sonrası statik esnetme. Kas boyu ve gevşeme"],
       ["REG_Meta", "Nutrition & Sleep Protocol", "1", "Günlük Rutin", "", "", "", "İnflamasyon yönetimi beslenme + uyku öncesi alkol/kafein kısıtı. Biyolojik toparlanma"],
     ] },
-    { name: "ESD (Green Zone %67)", rows: [
+    { name: "ESD (Green Zone %60)", rows: [
       ["PP_Soft", "Soft Tissue: Lateral Quad", "1", "25-60 sn", "", "Yavaş", "", "Dış ön bacak yumuşak doku gevşetme. Kalça ve diz çevresi doku hazırlığı"],
       ["PP_Mob", "RFE QHF Stretch / Quad-Hip-Flexor Stretch w/ Rear Foot Elevated", "1", "45-90 sn", "", "Yavaş", "Vücut Ağırlığı", "Arka ayak yükseltilmiş Quad-Kalça Fleksör esnetme. Kalça ekstansiyon açıklığı"],
       ["PP_Stab", "Turkish Get Up Bridge", "1", "6-8 tekrar x 2-3 sn tutuş", "", "Yavaş", "Vücut Ağırlığı", "Turkish Get Up Köprü stabilizasyonu. Kalça ve gövde senkronizasyonu"],
       ["MP_Gen", "Koşu Bandı / Saha Kademeli Isınma", "1", "5 dk", "", "Artan Tempo", "Düşük", "Hafif tempo kademeli ısınma. Hazırlık"],
-      ["ESD_Green", "Machine Impact / Field Linear (3 dk / 2 dk)", "3", "3 dk çalışma", "120", "Direnç/Tempo", "Orta-Yüksek", "Koşu bandı (eğimli) veya saha doğrusal koşu. Toplam 15 dk (%67 Density)"],
+      ["ESD_Green", "Machine Impact / Field Linear (3 dk / 2 dk)", "3", "3 dk çalışma", "120", "Direnç/Tempo", "Orta-Yüksek", "Koşu bandı (eğimli) veya saha doğrusal koşu. Toplam 15 dk (%60 Density)"],
       ["REG_Mech", "Foam Rolling + Statik Esnetme", "1", "30-60 sn / bölge", "", "Yavaş", "", "3-4 bölge foam roll + statik esnetme. Toparlanma"],
     ] },
   ] },
@@ -291,7 +294,7 @@ export const READY_PROGRAMS: ReadyProgram[] = [
       ["REG_Mech", "Static Stretching", "2", "30-60 sn / bölge", "", "Statik", "Vücut Ağırlığı", "Seans sonrası statik esnetme. Kas boyu ve gevşeme"],
       ["REG_Meta", "Nutrition & Sleep Protocol", "1", "Günlük Rutin", "", "", "", "İnflamasyon yönetimi beslenme + uyku öncesi alkol/kafein kısıtı. Biyolojik toparlanma"],
     ] },
-    { name: "ESD (Green Zone %75 + Red Zone Giriş)", rows: [
+    { name: "ESD (Green Zone %75)", rows: [
       ["PP_Soft", "Soft Tissue: Latissimus Dorsi", "1", "25-60 sn", "", "Yavaş", "", "Sırt / Latissimus Dorsi yumuşak doku gevşetme. Üst gövde öncesi kan akışı ve uzayabilirlik"],
       ["PP_Mob", "T-Spine Variations", "1", "6-8 tekrar", "", "Yavaş", "Vücut Ağırlığı", "Torasik omurga mobilite varyasyonları. Torasik ekstansiyon ve rotasyon açıklığı"],
       ["PP_Stab", "Kettlebell Armbar", "1", "20-35 sn tutuş/taraf", "", "Yavaş (izometrik)", "Hafif KB", "Kettlebell Armbar omuz/gövde stabilitesi. Omuz eklemi merkezleme ve gövde kontrolü"],
@@ -339,7 +342,7 @@ export const READY_PROGRAMS: ReadyProgram[] = [
       ["MP_Skill", "Crossover Skipping", "2", "15m / yd", "20", "Yavaştan hızlıya", "Vücut Ağırlığı", "Çapraz adımlı (Crossover) skip. Hızlı çapraz geçiş"],
       ["MP_Neural", "Drop Squat - 2 to 1 Leg", "1", "4 tekrar / taraf", "30", "Hızlı Tepki", "Vücut Ağırlığı", "İki bacaktan tek bacağa Drop Squat. Tek bacak stabilizasyon"],
       ["MP_Neural", "Drop Squat to Rot. Pogos", "1", "3 tekrar", "30", "Hızlı Tepki", "Vücut Ağırlığı", "Drop Squat sonrası rotasyonel pogo. Rotasyonel nöral tepki"],
-      ["PLY_LatMed", "Low Hurdle Hop Series: Lateral-Medial and Medial-Lateral (NCM, CM, DC)", "1", "3 tekrar / faz", "75", "NCM -> CM -> DC", "Vücut Ağırlığı", "Alçak engel yanal-medial tek bacak sekme serisi. Çift temas (Double Contact) geçişi"],
+      ["PLY_45", "CM 45° Forward Bound", "2", "3 tekrar / taraf", "75", "", "Vücut Ağırlığı", "Karşı hareketli 45° ileri bound"],
       ["PLY_45", "CM 45° Bound to Cut & Stick", "2", "3 tekrar / taraf", "90", "CM -> Quick Stick", "Vücut Ağırlığı", "45 derece öne bound ve keskin yön değişimi sabitleme. Açısal kuvvet transferi"],
       ["MB_Rot", "Base Position Perpendicular Shoulder Throw Continuous", "2", "6-8 tekrar / taraf", "75", "Sürekli Patlayıcı", "Orta-Ağır MB", "Sürekli (Continuous) yanal omuz atışı. Hızlı elastik dönüş"],
       ["MS_CrNR", "Shuffle to Crossover to Acceleration: 3 Shuffles Back to Crossover to Acceleration", "2", "3 tekrar / yön", "90", "Yavaştan hızlıya", "Vücut Ağırlığı", "3 geri shuffle -> crossover -> ivmelenme. Örüntü birleştirme"],
