@@ -25,6 +25,7 @@ const setup=(m,S)=>{sc.remove(dyn);dyn=new T.Group();sc.add(dyn);st={o:[]};
   if(x.k==='duvar'){const w=M(new T.BoxGeometry(9,17,.7),new T.MeshStandardMaterial({color:'#cfdad4',roughness:.95}),[0,FL+8.5,x.x*K+.35]);w.castShadow=false}
   if(x.k==='barfiks'){const y=FL+x.y*K,z=x.x*K;cylX(.16,10.4,steel,[0,y,z]);for(const s of [1,-1]){M(new T.BoxGeometry(.5,y-FL+.6,.5),iron,[s*5.2,(y+FL+.6)/2,z]);rbox(.9,.2,5,.2,iron,[s*5.2,FL,z])}}
  }
+ if(S.gym)gymStatic(S.gym);
  for(const n of S.prop??[]){const g=MK[n[0]]();dyn.add(g);st.o.push([g,n])}
 };
 const upd=(S)=>{for(const [g,[k,mode,w]] of st.o){const s=mode==='R'?'R':'L';
@@ -44,7 +45,28 @@ const extra=(m,S,P,cx,czz,R0)=>{for(const o of st.tmp??[]){dyn.remove(o);o.geome
   else if(h==='mid'){const c=J.gL.clone().add(J.gR).multiplyScalar(.5),u=t.clone().sub(c).normalize(),e=c.clone().addScaledVector(u,1.5);add(stick(J.gL,e,.13,gold));add(stick(J.gR,e,.13,gold));add(stick(e,t,.05,iron))}
   else{const g=J['g'+h],x=J['x'+h],a=g.clone().addScaledVector(x,.55),b=g.clone().addScaledVector(x,-.55),e=g.clone().addScaledVector(t.clone().sub(g).normalize(),1.1);add(stick(a,b,.16,steel));add(stick(a,e,.06,gold));add(stick(b,e,.06,gold));add(stick(e,t,.05,iron))}}
  if(S.belt){const c=J.hip.clone().add(V(0,.7,0)),far=S.belt==='x'?c.clone().add(V(-14,-.2,0)):c.clone().add(V(0,.4,-15));const g=new T.TorusGeometry(1.86,.17,10,48);g.rotateX(Math.PI/2);g.scale(1,2.2,.86);const o=M(g,gold,c.toArray());o.quaternion.copy(rx(P.t*.35));add(o);for(const s of [1,-1])add(stick(S.belt==='x'?c.clone().add(V(-.3,0,s*1.25)):c.clone().add(V(s*1.5,0,-.3)),far,.09,gold))}
+ if(S.gym){P0=P;gymMove(S.gym,m,czz,add)}
  if(S.lines){const ax=S.lines==='x',sp=ax?m.sp:m.sp*K,c=ax?cx:czz;for(let i=Math.ceil((c-R0)/sp);i*sp<c+R0;i++){const q=i*sp-c,l=2*Math.sqrt(Math.max(0,R0*R0-q*q));if(l<.4)continue;const o=new T.Mesh(new T.BoxGeometry(ax?.16:l,.02,ax?l:.16),lineM);o.receiveShadow=true;o.position.set(ax?i*sp:cx,FL+.012,ax?czz:i*sp);dyn.add(o);add(o)}}};
+// Kardiyo makineleri (cm: z ileri, y yukarı; x sahne birimi)
+const GP=(x,z,y)=>V(x,FL+y*K,z*K),DECK=15;
+const gymStatic=(k)=>{const S=(a,b,r,m)=>stick(a,b,r,m);
+ if(k==='bis'){rbox(4.6,.32,.8,.14,iron,[0,FL,-44*K]);rbox(4.6,.32,.8,.14,iron,[0,FL,72*K]);S(GP(0,-44,4),GP(0,72,4),.24,iron);S(GP(0,10,6),GP(0,12,34),.3,iron);
+  S(GP(0,12,34),GP(0,-21,86),.26,iron);S(GP(0,-14,75),GP(0,-22,89),.17,steel);const s=rbox(2.1,.55,2.7,.45,pad,[0,FL+88*K,-20*K]);
+  S(GP(0,-6,62),GP(0,42,78),.22,iron);S(GP(0,54,6),GP(0,40,92),.26,iron);S(GP(0,41,86),GP(0,39,110),.17,steel);S(GP(0,39,109),GP(0,47,112),.17,steel);cylX(.17,5.2,rub,[0,FL+113*K,47*K]);rbox(1.5,.9,.25,.1,rub,[0,FL+113*K,41*K]);
+  cylX(24*K,.4,iron,[0,FL+31*K,54*K],undefined,72);cylX(20*K,.44,green,[0,FL+31*K,54*K],undefined,72);cylX(17*K,.48,iron,[0,FL+31*K,54*K],undefined,72);S(GP(.34,12,34),GP(.34,54,31),.5,iron)}
+ if(k==='eli'){rbox(5.4,.34,.9,.14,iron,[0,FL,-62*K]);rbox(5.4,.34,.9,.14,iron,[0,FL,74*K]);S(GP(0,-62,4),GP(0,74,4),.3,iron);
+  S(GP(0,64,6),GP(0,52,132),.32,iron);rbox(2.4,1.5,.35,.14,rub,[0,FL+130*K,51*K]);cylX(.16,4.6,steel,[0,FL+72*K,56*K]);
+  cylX(21*K,1.1,iron,[0,FL+27*K,-54*K],undefined,64);cylX(15*K,1.16,green,[0,FL+27*K,-54*K],undefined,64)}
+ if(k==='bant')st.gym=1};
+const gymMove=(k,m,cz,add)=>{
+ if(k==='bis'){add(cylX(8*K,.3,steel,[.62,FL+34*K,12*K],undefined,48));for(const [s,sg] of [['L',1],['R',-1]]){const b=J['b'+s],y=(b.y-FL)/K-2,z=b.z/K;add(stick(GP(sg*.75,12,34),GP(sg*.8,z,y),.13,steel));const p=rbox(1.05,.2,.8,.08,rub,[b.x,FL+y*K-.05,z*K]);add(p);add(stick(GP(sg*.75,z,y),V(b.x,FL+y*K,z*K),.08,steel))}}
+ if(k==='eli')for(const [s,sg] of [['L',1],['R',-1]]){const b=J['b'+s],g=J['g'+s],pv=GP(sg*2.3,56,72),u=pv.clone().sub(g).setX(0),lo=pv.clone().addScaledVector(u,.62).setX(sg*2.3),ft=P0[s==='L'?'n':'f'],a=ft[2]*R,dir=V(0,-Math.sin(a),Math.cos(a)),up=V(0,Math.cos(a),Math.sin(a));
+  add(stick(g.clone().addScaledVector(u.clone().normalize(),-1).setX(g.x),pv,.15,iron));add(stick(g.clone().addScaledVector(u.clone().normalize(),-1.05),g.clone().addScaledVector(u.clone().normalize(),.75),.2,rub));add(stick(pv,lo,.15,iron));
+  const c=b.clone().addScaledVector(dir,-.35).addScaledVector(up,-.3),p=rbox(1.5,.22,3.3,.3,rub,c.toArray());p.rotation.x=a;add(p);const fr=c.clone().addScaledVector(dir,1.6),bk=c.clone().addScaledVector(dir,-1.6);add(stick(fr,lo,.15,steel));
+  const an=Math.atan2(b.y-FL-22*K,b.z-8*K);add(stick(bk,V(sg*.9,FL+27*K+12*K*Math.sin(an),-54*K+12*K*Math.cos(an)),.15,steel))}
+ if(k==='bant'){const z0=cz-1,L=17.6;const o=q=>{add(q);return q};o(rbox(6.6,DECK*K-.05,L,.3,iron,[0,FL-DECK*K,z0]));o(rbox(4.6,.05,L-.5,.1,rub,[0,FL-.045,z0]));for(const s of [1,-1]){o(rbox(.7,.1,L-.6,.1,green,[s*2.75,FL-.05,z0]));o(stick(V(s*3,FL-DECK*K,z0+L/2-1.6),V(s*3,FL+112*K,z0+L/2-.6),.2,iron));o(stick(V(s*3,FL+92*K,z0+L/2-.8),V(s*3,FL+88*K,z0+L/2-4.8),.17,rub))}
+  const c=o(rbox(6.4,1.5,.4,.14,rub,[0,FL+108*K,z0+L/2-.7]));c.rotation.x=-.35;const sp=m.sp*K;for(let i=Math.ceil((z0-L/2+.6)/sp);i*sp<z0+L/2-.6;i++){const q=new T.Mesh(new T.BoxGeometry(4.4,.02,.12),new T.MeshBasicMaterial({color:'#4a5357'}));q.position.set(0,FL+.012,i*sp);dyn.add(q);add(q)}}};
+let P0=null;
 const mixv=(a,b,k)=>a==null||b==null?b:typeof a==='number'?a+(b-a)*k:a.map((v,i)=>v+(b[i]-v)*k);
 window.names=Object.keys(MOVES);window.len=n=>moveLen(MOVES[n]);
 let cur=null;
@@ -80,9 +102,9 @@ window.info=n=>{const b=bake(n);return {seam:b.seam,c:b.c}};
 window.show=(n,time,frac=0)=>{const m=MOVES[n],S=SPEC[n]??{};if(cur!==n){cur=n;setup(m,S);BK=bake(n)}
  const {P,at}=param(n,time);FIX=BK.X[Math.round(time/BK.L*BK.N)%BK.N];if(FIX.an)P.an=FIX.an;if(FIX.af)P.af=FIX.af;
  pose(P,S.o);FIX=null;{const f=m.frames[Math.round(time/BK.L*BK.N)%BK.N];BW=m.frames.length>25&&f?.bw?V(f.bw[0]+(P.wx??0),FL+K*f.bw[2],(f.bw[1]+(P.wz??0))*K):null}const ef=S.e?at(S.e):.7;const w=Array(9).fill(0);const W=S.m??{};['quad','glut','ham','calf','chest','back','bic','delt','tri'].forEach((q,j)=>w[j]=(W[q]??0)*(S.sw?1:ef));heat(w);upd(S);if(S.slide){st.slide??=M(new T.CylinderGeometry(1,1.05,.1,48),green);st.slide.position.set(J.aR.x,FL+.05,K*P.f[0])}if(S.roll&&P.rl){st.roll??=S.roll==='top'?M(new T.SphereGeometry(.36,30,24),gold):(()=>{const g=new T.Group();cylX(.74,6.4,rub,null,g,48);for(const s of [1,-1]){cylX(.75,.12,green,[s*3.1,0,0],g,48);cylX(.42,.02,gold,[s*3.21,0,0],g)}dyn.add(g);return g})();st.roll.position.set(S.roll==='top'?1.5:0,FL+P.rl[1]*K,P.rl[0]*K);st.roll.rotation.x=P.rl[0]/7.5}if(S.pad)st.pad=(()=>{const c=J.aL.clone().add(J.aR).multiplyScalar(.5),k=J.kL.clone().add(J.kR).multiplyScalar(.5),d=c.clone().sub(k).normalize(),f=V(0,-d.z,d.y).multiplyScalar(-1);if(st.pad)for(const o of st.pad){dyn.remove(o);o.geometry.dispose()}const q=c.addScaledVector(d,-.55).addScaledVector(f,.85),h=cylX(.36,4.4,pad,q.toArray()),e=k.clone().add(V(3,0,0)),w=q.clone();w.x=e.x;return [h,stick(e,w,.14,iron),stick(w,q,.12,steel)]})();if(S.rope)rope(time/moveLen(m)*S.rope*2*Math.PI);
- const [l,r,top]=m.box??[-80,80,185],az=((S.az??50)+(S.still||moveLen(m)<2.6?0:5*Math.sin(frac*2*Math.PI)))*R,el=(S.el??7)*R,cx=P.cx??0,cz=(l+r)/2*K+(P.cz??0)*K,hh=top*K+1.6,ww=(r-l)*K*Math.abs(Math.sin(az))+(S.wx??6)*Math.abs(Math.cos(az))+.6,d=Math.max(hh,ww)/2/Math.tan(12*R)*1.07+2.5,ty=FL+top*K/2-.45;
+ const [l,r,top]=m.box??[-80,80,185],az=((S.az??50)+(S.still||moveLen(m)<2.6?0:5*Math.sin(frac*2*Math.PI)))*R,el=(S.el??7)*R,cx=P.cx??0,cz=(l+r)/2*K+(P.cz??0)*K,hh=top*K+1.6,ww=(r-l)*K*Math.abs(Math.sin(az))+(S.wx??6)*Math.abs(Math.cos(az))+.6,d=Math.max(hh,ww)/2/Math.tan(12*R)*1.07+2.5,ty=FL+top*K/2-.45-(S.gym==='bant'?DECK*K*.6:0);
  cam.position.set(cx+Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d,cz+Math.cos(az)*Math.cos(el)*d);cam.lookAt(cx,ty,cz);
- disc.position.z=cz;disc.position.x=cx;disc.scale.setScalar(Math.max(.95,(r-l)*K/16));key.position.set(cx+9,14,cz+11);key.target.position.set(cx,0,cz);key.target.updateMatrixWorld();disc.geometry.computeBoundingSphere();extra(m,S,P,cx,cz,disc.geometry.boundingSphere.radius*disc.scale.x);r3()};
+ window.dy0??=disc.position.y;disc.position.y=dy0-(S.gym==='bant'?DECK*K:0);disc.position.z=cz;disc.position.x=cx;disc.scale.setScalar(Math.max(.95,(r-l)*K/16));key.position.set(cx+9,14,cz+11);key.target.position.set(cx,0,cz);key.target.updateMatrixWorld();disc.geometry.computeBoundingSphere();extra(m,S,P,cx,cz,disc.geometry.boundingSphere.radius*disc.scale.x);r3()};
 const r3=()=>r.render(sc,cam);
 window.R_=r;window.seam=()=>BK.seam;window.ready=true;
 window.SPEC_=SPEC;window.MOVES_=n=>MOVES[n].frames;

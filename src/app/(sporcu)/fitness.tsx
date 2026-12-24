@@ -192,7 +192,7 @@ export default function Fitness() {
                   <Sub style={{ fontSize: 13 }}>{[muscleLabel(it.muscle), it.sets && it.reps ? `${it.sets} × ${it.reps}` : it.reps || null, it.tempo ? `tempo ${it.tempo}` : null, it.load || null, it.rest ? `${it.rest} sn dinlenme` : null].filter(Boolean).join(' · ')}</Sub>
                   {it.group ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>Süperset {it.group[0]}: aynı harfli hareketleri art arda yap, dinlenmeyi grubun sonunda ver.</Text> : null}
                 </View>
-                <ExerciseBadge it={it} onPress={() => setSheet(it)} />
+                <ExerciseBadge it={it} day={d.items} onPress={() => setSheet(it)} />
               </Row>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {v.sets.map((x, k) => {
@@ -250,7 +250,7 @@ export default function Fitness() {
       <FitTracker plan={plan} logs={logs} />
       <AnalysisCard athleteId={plan.athlete_id} coach={false} />
       <SkillGate athleteId={plan.athlete_id} coach={false} />
-      <ExerciseSheet it={sheet} onClose={() => setSheet(null)} />
+      <ExerciseSheet it={sheet} day={d?.items} onClose={() => setSheet(null)} />
     </Screen>
   );
 }

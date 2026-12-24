@@ -13,11 +13,11 @@ import { C, F } from '@/theme';
 export const ytId = (url: string | null | undefined) => url?.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{6,})/)?.[1] ?? null;
 
 /** Başlığın yanındaki rozet: videosu olan harekette ▶, yalnız notu olanda "Not" */
-export function ExerciseBadge({ it, onPress }: { it: FitItem; onPress: () => void }) {
+export function ExerciseBadge({ it, day, onPress }: { it: FitItem; day?: FitItem[]; onPress: () => void }) {
   const { list } = useLibrary();
   const ex = findEx(list, it.exercise);
   const video = !!ex?.video_url;
-  const thumb = MOVES_FOR_ATHLETES ? animsOf(it.exercise).of[0] : undefined, anim = !!thumb;
+  const thumb = MOVES_FOR_ATHLETES ? animsOf(it.exercise, day).of[0] : undefined, anim = !!thumb;
   if (!video && !anim && !ex?.cues && !it.note && !it.tempo && !it.load) return null;
   const label = `${it.exercise}: ${video || anim ? 'nasıl yapılır videosu ve notlar' : 'notlar'}`;
   // Animasyonu olan hareket: kapak resmi, dokununca video açılır
@@ -38,12 +38,12 @@ export function ExerciseBadge({ it, onPress }: { it: FitItem; onPress: () => voi
   );
 }
 
-export function ExerciseSheet({ it, onClose }: { it: FitItem | null; onClose: () => void }) {
+export function ExerciseSheet({ it, day, onClose }: { it: FitItem | null; day?: FitItem[]; onClose: () => void }) {
   const { list } = useLibrary();
   if (!it) return null;
   const ex = findEx(list, it.exercise);
   const id = ytId(ex?.video_url);
-  const { near, of: anims } = MOVES_FOR_ATHLETES ? animsOf(it.exercise) : { near: undefined, of: [] as string[] }, anim = anims.length > 0;
+  const { near, of: anims } = MOVES_FOR_ATHLETES ? animsOf(it.exercise, day) : { near: undefined, of: [] as string[] }, anim = anims.length > 0;
   const rows = ([['Tempo', it.tempo], ['Yük / şiddet (RPE)', it.load], ['Antrenörün notu', it.note]] as [string, string | undefined][]).filter(([, v]) => v?.trim());
   return (
     <Sheet open onClose={onClose} title={it.exercise} kicker="Hareket">

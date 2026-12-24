@@ -313,6 +313,11 @@ export const MOVES: Record<string, string> = {
   'Squat Jump - Countermovement': 'cm-vertical-jump',
   'Squat Jump - Countermovement to Box': 'box-jump',
   'Reverse Lunge - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver': 'reverse-lunge-racked-kb-ipsilateral',
+  // Hazır programların ısınma ve kondisyon satırları için
+  'Sabit bisiklet': 'sabit-bisiklet',
+  'Eliptik': 'eliptik',
+  'Koşu bandı': 'kosu-bandi',
+  'Geri geri koşu': 'geri-geri-kosu',
 };
 /** Animasyonu olan hareketin dosya adı */
 export const moveOf = (name: string | null | undefined): string | null => (name ? MOVES[name] ?? null : null);
@@ -322,6 +327,9 @@ export const moveOf = (name: string | null | undefined): string | null => (name 
 const PUSH_PULL = { near: 'Benzer hareket', of: ['Rotational Push-Pull - Staggered Stance Cable'] };
 const FOAM = { near: 'Örnek', of: ['Soft Tissue: Calves, Quads, Glutes, Thoracic Spine, Lats'] };
 const STRETCH = { near: 'Örnek esnetme', of: ['Quad-Hip-Flexor Stretch', 'Hamstring Stretch - Bent Leg', 'Adductor Stretch'] };
+const JOG = 'Light Jog / Jog (slow pace)', WGS = "World's Greatest Stretch", CROSS = 'Crossover Continuous (5m/yd)';
+const MIRROR = 'Partner Mirror Drill: Shuffle to Crossover to Shuffle (5-10m/yd) - offense / defense mode';
+const REACT = 'Shuffle Focus Reactive Drills: 3 Shuffles to Cut to Acceleration (<5m/yds) direction on command';
 const PARTS: Record<string, { near?: string; of: string[] }> = {
   'Jump Rope (veya Bisiklet/Kürek)': { of: ['Jumping Rope / Jump Rope'] },
   'Lateral Low March with mini-band': { of: ['Lateral March w/ Mini-band'] },
@@ -353,7 +361,38 @@ const PARTS: Record<string, { near?: string; of: string[] }> = {
   'Falling Starts & Rapid Response Starts': { of: ['Falling Starts', 'Rapid Response Starts'] },
   'Dribbles Series: Ankle (10m) -> Shin (20m) -> Knee (30m)': { of: ['Dribbles Series: Ankle Dribbles', 'Dribbles Series: Shin Dribbles', 'Dribbles Series: Knee Dribbles'] },
   'Flying Starts (On Command) & Partner Flying Starts': { of: ['Flying Starts (on command)', "Partner Flying Starts (match partner's speed)"] },
+  'Bisiklet / Eliptik Kademeli Isınma': { of: ['Sabit bisiklet', 'Eliptik'] },
+  'Machine No Impact (Bike / Elliptical) - 2 dk / 2 dk': { of: ['Sabit bisiklet', 'Eliptik'] },
+  'Koşu Bandı / Bisiklet Isınma': { of: ['Koşu bandı', 'Sabit bisiklet'] },
+  'Machine Reduced Impact (Elliptical / Treadmill) - 3 dk / 2 dk': { of: ['Eliptik', 'Koşu bandı'] },
+  'Koşu Bandı / Saha Kademeli Isınma': { of: ['Koşu bandı', JOG] },
+  'Machine Impact / Field Linear (3 dk / 2 dk)': { of: ['Koşu bandı', JOG] },
+  'Field Based Linear Non-Reactive (2 dk / 1 dk)': { near: 'Örnek', of: [JOG] },
+  'Jog Forward + Backpedal + Dynamic Stretch': { of: [JOG, 'Geri geri koşu', WGS] },
+  'Saha Dinamik Isınma': { near: 'Örnek', of: [JOG, 'Carioca', 'Lateral Skipping', WGS] },
+  'Saha Dinamik Isınma + Hızlanmalar': { near: 'Örnek', of: [JOG, 'Carioca', WGS, 'Technical Buildups (runs)'] },
+  'Dinamik Saha Isınması + Kısa Hızlanmalar': { near: 'Örnek', of: [JOG, WGS, 'Technical Buildups (runs)'] },
+  'Çok Yönlü Saha Isınması': { near: 'Örnek', of: ['Lateral Skipping', JOG, 'Geri geri koşu', 'Carioca'] },
+  'Saha Yüksek Hız Hazırlık Isınması': { near: 'Örnek', of: [WGS, 'Technical Buildups (runs)'] },
+  'Field Based Multi Non-Reactive (3 dk / 1 dk)': { near: 'Örnek', of: [CROSS, JOG, 'Geri geri koşu'] },
+  'Field Multi Non-Reactive - 10 sn / 50 sn': { near: 'Örnek', of: ['2 Point Starts', CROSS] },
+  'Field Based Multi Reactive (4 dk / 1 dk)': { near: 'Örnek', of: [MIRROR, REACT] },
+  'Field Multi Reactive - 12 sn çalışma / 48 sn dinlenme': { near: 'Örnek', of: [REACT, 'Partner Mirror Drill: Shuffle to Cut to Acceleration (<5m/yds)'] },
+  'Field / Bike Sprint - 8 sn çalışma / 52 sn dinlenme': { near: 'Örnek', of: ['2 Point Starts', 'Sabit bisiklet'] },
+  'Opsiyonel: Patlayıcı Sprint (<20 sn) + Tam PCr Dinlenme': { near: 'Örnek', of: ['2 Point Starts', 'Flying 10s, 20s, 30s'] },
 };
-/** Programdaki satırın gösterilecek animasyonları (yoksa boş liste) */
-export const animsOf = (name: string | null | undefined): { near?: string; of: string[] } =>
-  !name ? { of: [] } : MOVES[name] ? { of: [name] } : PARTS[name] ?? { of: [] };
+/** "Ana kaldırışın hafif yükle ısınma tekrarları": kendi hareketi yok, o günün ilk alt ve ilk üst vücut kaldırışı gösterilir */
+const LIGHT_LOAD = 'Light Load Repetitions of Primary Movement';
+type DayItem = { exercise: string; muscle?: string | null };
+/** Programdaki satırın gösterilecek animasyonları (yoksa boş liste). day: satırın bulunduğu günün bütün hareketleri */
+export const animsOf = (name: string | null | undefined, day?: DayItem[]): { near?: string; of: string[] } => {
+  if (!name) return { of: [] };
+  if (name === LIGHT_LOAD) {
+    const first = (re: RegExp) => {
+      const m = day?.find((x) => re.test(x.muscle ?? '')), a = animsOf(m?.exercise);
+      return a.near ? undefined : a.of[0];
+    };
+    return { near: 'Bugünün ana hareketi, hafif yükle', of: [first(/^MBD_Low/), first(/^MBD_(Push|Pull)/)].filter((x): x is string => !!x) };
+  }
+  return MOVES[name] ? { of: [name] } : PARTS[name] ?? { of: [] };
+};

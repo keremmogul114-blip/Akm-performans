@@ -637,3 +637,13 @@ export function poseAt(m, time) {
     }
     return full(0);
 }
+
+Object.assign(MOVES,(()=>{const C2=(n,fn)=>Array.from({length:n},(_,i)=>({d:1/30,t:0,hd:0,yaw:0,lean:0,ry:0,hy:0,px:0,...fn(2*Math.PI*2*i/n)}));
+ // bisiklet: pedal önde iken a=0; ileri çevirme (üstten öne)
+ const ped=a=>[12+16*Math.cos(a),34-16*Math.sin(a),12+9*Math.sin(a+.5)];
+ const bis=C2(48,a=>({h:[-17,102],t:32,hd:14,n:ped(a),f:ped(a+Math.PI),pn:[47,115],pf:[47,115],hx:[2,-2],fx:[1.45,-1.45],px:.06*Math.sin(a)}));
+ const el=a=>[8+23*Math.cos(a),22-8*Math.sin(a),12-13*Math.cos(a)];
+ const eli=C2(54,a=>({h:[-5,98.5+.8*Math.cos(2*a)],t:6,hd:2,n:el(a),f:el(a+Math.PI),pn:[37-12*Math.cos(a),128],pf:[37+12*Math.cos(a),128],hx:[2.35,-2.35],fx:[1.35,-1.35],hy:-4*Math.cos(a),yaw:4*Math.cos(a)}));
+ const jog=cycle({jog:1},1.35,{lean:5,arm:.6}),bp=cycle({jog:1},1.35,{lean:14,arm:.6}).reverse();
+ return {'Sabit bisiklet':{base:{...STAND,...ARMT},box:[-62,82,172],frames:bis},'Eliptik':{base:{...STAND,...ARMT},box:[-70,84,186],frames:eli},
+ 'Koşu bandı':lin(jog,171/8,[-92,92,212],1),'Geri geri koşu':lin(bp,171/2,undefined,1)}})());

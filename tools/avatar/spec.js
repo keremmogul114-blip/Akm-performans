@@ -225,3 +225,8 @@ s6(['_gogus'],{...RO,o:{toe:0,knee:0,nofit:1,pole:[.5,.2,-.8],palm:[0,-1,0],grip
 // Sıçrama kuralının eklediği kareler: elle yazılmış kare dizilerini aynı yere uzat
 for(const [n,m] of Object.entries(MOVES)){const S=SPEC[n];if(!m.ins?.length||!S)continue;const N=m.frames.length,o=N-m.ins.length,ex=a=>{if(!Array.isArray(a)||a.length!==o)return a;const r=[];let j=0;for(let i=0;i<N;i++){const q=m.ins.find(x=>x[0]===i);r.push(q?a[q[1]]:a[j++])}return r};
  SPEC[n]={...S,...(S.e?{e:ex(S.e)}:{}),...(S.f?{f:Object.fromEntries(Object.entries(S.f).map(([k,v])=>[k,ex(v)]))}:{})}}
+
+SPEC['Sabit bisiklet']={gym:'bis',o:{...NAR,toe:3,pole:[.7,-.8,-.4],grip:1,palm:[0,-1,.25]},m:{quad:1,glut:.7,ham:.4,calf:.4},sw:1,az:66};
+SPEC['Eliptik']={gym:'eli',o:{...NAR,toe:3,pole:[.6,-1,-.5],grip:1,palm:[-1,0,0]},m:{quad:.9,glut:.8,calf:.4},sw:1,az:58};
+SPEC['Koşu bandı']={...SPEC['Light Jog / Jog (slow pace)'],lines:undefined,gym:'bant',az:58};
+SPEC['Geri geri koşu']={...SPEC['Light Jog / Jog (slow pace)'],m:{quad:1,calf:.7},az:52};
