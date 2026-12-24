@@ -31,8 +31,8 @@ export default function ProgramOlustur() {
   const [people, setPeople] = useState<Profile[]>([]);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string | null>(prm.a ?? null);
-  // m=grup: toplu atama; programı olmayanlar seçili gelir (ana sayfadaki "Toplu ata")
-  const [mode, setMode] = useState<Mode>(prm.m === 'grup' ? 'grup' : 'tek');
+  // m=sablon: hazır programlar · m=grup: toplu atama; programı olmayanlar seçili gelir (ana sayfadaki "Toplu ata")
+  const [mode, setMode] = useState<Mode>(prm.m === 'grup' || prm.m === 'sablon' ? prm.m : 'tek');
   const [tpl, setTpl] = useState<FitTemplate | null>(null);
   const [kind, setKind] = useState<Kind>(SAHA_ENABLED && prm.t === 'saha' ? 'saha' : 'salon');
 
@@ -42,6 +42,7 @@ export default function ProgramOlustur() {
       .then(({ data }) => setPeople(((data as Profile[]) ?? []).filter((p) => p.approved_at)));
   }, [demo]);
   useEffect(() => { if (prm.a) setSel(prm.a); }, [prm.a]);
+  useEffect(() => { if (prm.m === 'grup' || prm.m === 'sablon') setMode(prm.m); }, [prm.m]);
 
   if (demo) return <Screen title="Antrenman programı oluştur"><Card><Sub style={{ fontSize: 14 }}>Program yazmak için antrenör hesabınla giriş yap.</Sub></Card></Screen>;
 
@@ -57,9 +58,10 @@ export default function ProgramOlustur() {
       {mode === 'tek' && cur ? <AthleteAlerts people={[{ id: cur.id, name: cur.full_name }]} advice /> : null}
       <Segmented items={[{ k: 'tek', l: 'Tek sporcu' }, { k: 'grup', l: 'Grup / Çoklu seçim' }, { k: 'sablon', l: 'Hazır programlar' }]} value={mode} onChange={(k) => setMode(k as Mode)} />
       {mode === 'grup' ? <BulkAssign key={tpl?.id ?? 'bos'} people={people} tpl={tpl} onClearTpl={() => setTpl(null)} preNoPlan={prm.m === 'grup'} /> : null}
-      {mode === 'sablon' ? <><ReadyPrograms onUse={(x, m) => { setTpl(x); setMode(m); }} /><TemplateList onUse={(x, m) => { setTpl(x); setMode(m); }} /></> : null}
+      {mode === 'sablon' ? <><ReadyPrograms who={cur?.full_name} onUse={(x, m) => { setTpl(x); setMode(m); }} /><TemplateList onUse={(x, m) => { setTpl(x); setMode(m); }} /></> : null}
       {mode === 'tek' ? <>
       {tpl ? <Notice tone="info" title={`Şablon: ${tpl.name}`} action={<Btn title="Şablonsuz devam et" kind="ghost" onPress={() => setTpl(null)} />}>{cur ? 'Şablon forma yüklendi; kaydedene kadar sporcunun programı değişmez.' : 'Şimdi sporcuyu seç.'}</Notice> : null}
+      {!tpl ? <Btn title="Hazır EXOS programı seç" kind="ghost" onPress={() => setMode('sablon')} /> : null}
       {!cur ? <Stepper steps={STEPS} current={0} /> : null}
       <Card>
         <H2>Sporcu</H2>

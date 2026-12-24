@@ -177,6 +177,7 @@ export default function Panel() {
             <H2>Hızlı işlemler</H2>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <QuickAction icon="plus" label="Program oluştur" href="/program-olustur" />
+              <QuickAction icon="calendar" label="Hazır programlar" href="/program-olustur?m=sablon" />
               <QuickAction icon="users" label="Sporcu ekle" href="/sporcular" />
               <QuickAction icon="table" label="Test sonucu gir" href="/test-girisi" />
               <QuickAction icon="heart" label="Tanita verisi ekle" href="/tanita" />

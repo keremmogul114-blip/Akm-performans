@@ -12,7 +12,7 @@ import { C, F } from '@/theme';
 /** Dosyada program süresi yazmıyor; antrenör Program adımında değiştirir */
 const WEEKS = 4;
 
-export function ReadyPrograms({ onUse }: { onUse: (t: FitTemplate, mode: 'tek' | 'grup') => void }) {
+export function ReadyPrograms({ who, onUse }: { who?: string; onUse: (t: FitTemplate, mode: 'tek' | 'grup') => void }) {
   const [stage, setStage] = useState<StageKey>('1');
   const [open, setOpen] = useState<string | null>(null);
   const [day, setDay] = useState(0);
@@ -36,7 +36,7 @@ export function ReadyPrograms({ onUse }: { onUse: (t: FitTemplate, mode: 'tek' |
               {p.days.map((x, i) => <Sub key={i} style={{ fontSize: 14 }}>{i + 1}. gün: {x.name} · {x.rows.length} satır</Sub>)}
             </View>
             <Row style={{ flexWrap: 'wrap' }}>
-              <Btn title="Tek sporcuya yükle" label={`${p.code} programını tek sporcuya yükle`} onPress={() => use(p, 'tek')} />
+              <Btn title={who ? `${who} için yükle` : 'Tek sporcuya yükle'} label={`${p.code} programını tek sporcuya yükle`} onPress={() => use(p, 'tek')} />
               <Btn title="Gruba yükle" kind="ghost" label={`${p.code} programını gruba yükle`} onPress={() => use(p, 'grup')} />
               <Btn title={on ? 'Kapat' : 'İçine bak'} kind="ghost" label={`${p.code} programı: ${on ? 'kapat' : 'içine bak'}`} onPress={() => { setOpen(on ? null : p.code); setDay(0); }} />
             </Row>

@@ -354,8 +354,9 @@ export default function SporcuDetay() {
 function PlanSummary({ athleteId }: { athleteId: string }) {
   const { plan, logs } = useFitPlan(athleteId);
   const open = () => router.push({ pathname: '/program-olustur', params: { a: athleteId } });
+  const ready = <Btn title="Hazır program yükle" kind="ghost" onPress={() => router.push({ pathname: '/program-olustur', params: { a: athleteId, m: 'sablon' } })} />;
   if (plan === undefined) return <Card><ActivityIndicator color={C.green} /></Card>;
-  if (!plan) return <Card><H2>Salon programı</H2><EmptyState text="Aktif salon programı yok." action={<Btn title="Program oluştur" onPress={open} />} /></Card>;
+  if (!plan) return <Card><H2>Salon programı</H2><EmptyState text="Aktif salon programı yok." action={<View style={{ gap: 8 }}><Btn title="Program oluştur" onPress={open} />{ready}</View>} /></Card>;
   const items = plan.days.reduce((s, d) => s + d.items.length, 0);
   const weeks = loggedWeeks(plan, logs);
   return (
@@ -367,6 +368,7 @@ function PlanSummary({ athleteId }: { athleteId: string }) {
       <Sub>{plan.weeks} hafta · {plan.days.length} gün · {items} hareket · güncelleme {trDate(plan.updated_at.slice(0, 10))}</Sub>
       <Sub>{weeks.length ? `Sporcu ${weeks.length} haftaya sonuç girdi (son: ${weeks[weeks.length - 1]}. hafta).` : 'Sporcu henüz sonuç girmedi.'}</Sub>
       {(() => { const n = [...logs.values()].filter((l) => l.plan_id === plan.id && l.done).length; return n ? <Sub>“Tamamlandı” işaretli hareket: {n}</Sub> : null; })()}
+      {ready}
       <PlanProgress plan={plan} logs={logs} />
       {plan.days.map((d, i) => (
         <View key={i} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 2 }}>

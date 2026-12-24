@@ -113,6 +113,7 @@ export default function Antrenman() {
     <Screen title="Antrenman" sub="Önce sporcuların durumu, sonra antrenman · gün, hafta, ay, yıl" maxWidth={1000}>
       <GroupPicker value={group} onChange={setGroup} people={people} />
       <Btn title="+ Antrenman programı oluştur (salon)" onPress={() => router.push('/program-olustur')} />
+      <Btn title="Hazır EXOS programları (9)" kind="ghost" onPress={() => router.push({ pathname: '/program-olustur', params: { m: 'sablon' } })} />
       <Segmented items={[{ k: 'gun', l: 'Gün' }, { k: 'hafta', l: 'Hafta' }, { k: 'ay', l: 'Ay' }, { k: 'yil', l: 'Yıl' }]} value={tab} onChange={(k) => setTab(k as Tab)} />
       {tab !== 'yil' && <PhaseBanner list={phases} />}
       {demo ? <Card><Sub style={{ fontSize: 14 }}>Antrenör hesabınla giriş yap.</Sub></Card>
