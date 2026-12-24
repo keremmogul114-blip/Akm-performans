@@ -104,7 +104,7 @@ export const HELP: Record<string, Help> = {
     title: 'Antrenman programı oluştur',
     intro: 'Tek sporcuya ya da birden çok sporcuya salon programı yazdığın yer.',
     steps: [
-      '"Grup / Çoklu seçim" sekmesinde sporcuları seçip aynı programı hepsine birlikte atarsın; sonra tek tek düzenleyebilirsin. "Kayıtlı şablonlar"da sakladığın programlar durur.',
+      '"Grup / Çoklu seçim" sekmesinde sporcuları seçip aynı programı hepsine birlikte atarsın; sonra tek tek düzenleyebilirsin. "Hazır programlar"da 9 EXOS programı (3 basamak, her birinde Kolay, Orta, Zor) ve kendi sakladığın şablonlar durur.',
       'Seans tipi seç (Üst gövde kuvvet, Ağırlık, Doğrusal / Çok yönlü sürat, ESD, Kardiyo): Pillar Prep eklem hedefleri ve Movement Prep adım etiketleri (opsiyonel, hafif beceri provası, notlar) gelir.',
       'ESD\'de iş süresi 20 sn altındaysa ATP / PCr dinlenme sayacı çıkar; 100 / 200 / 400 m için aerobik katkı rozeti görünür.',
       'Faz seç (Temel, Hipertrofi, Kuvvet, Güç): reçete görünür; "Reçeteyi boş alanlara uygula" boş set/tekrar/%1RM/TUT/dinlenmeyi doldurur. Bölünme teması: Total, Mixed, Upper/Lower.',

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { ReadyPrograms } from '@/components/ReadyPrograms';
 import { ClubLogList } from '@/components/ClubLogList';
 import { AthleteAlerts } from '@/components/AthleteAlerts';
 import { BulkAssign, FitTemplate, TemplateList } from '@/components/BulkAssign';
@@ -54,9 +55,9 @@ export default function ProgramOlustur() {
   return (
     <Screen title="Antrenman programı oluştur" sub={SAHA_ENABLED ? "Sporcuyu seç, saha ya da salon programını yaz" : "Sporcuyu numarası ya da adıyla bul, salon programını yaz"} maxWidth={1100}>
       {mode === 'tek' && cur ? <AthleteAlerts people={[{ id: cur.id, name: cur.full_name }]} advice /> : null}
-      <Segmented items={[{ k: 'tek', l: 'Tek sporcu' }, { k: 'grup', l: 'Grup / Çoklu seçim' }, { k: 'sablon', l: 'Kayıtlı şablonlar' }]} value={mode} onChange={(k) => setMode(k as Mode)} />
+      <Segmented items={[{ k: 'tek', l: 'Tek sporcu' }, { k: 'grup', l: 'Grup / Çoklu seçim' }, { k: 'sablon', l: 'Hazır programlar' }]} value={mode} onChange={(k) => setMode(k as Mode)} />
       {mode === 'grup' ? <BulkAssign key={tpl?.id ?? 'bos'} people={people} tpl={tpl} onClearTpl={() => setTpl(null)} preNoPlan={prm.m === 'grup'} /> : null}
-      {mode === 'sablon' ? <TemplateList onUse={(x, m) => { setTpl(x); setMode(m); }} /> : null}
+      {mode === 'sablon' ? <><ReadyPrograms onUse={(x, m) => { setTpl(x); setMode(m); }} /><TemplateList onUse={(x, m) => { setTpl(x); setMode(m); }} /></> : null}
       {mode === 'tek' ? <>
       {tpl ? <Notice tone="info" title={`Şablon: ${tpl.name}`} action={<Btn title="Şablonsuz devam et" kind="ghost" onPress={() => setTpl(null)} />}>{cur ? 'Şablon forma yüklendi; kaydedene kadar sporcunun programı değişmez.' : 'Şimdi sporcuyu seç.'}</Notice> : null}
       {!cur ? <Stepper steps={STEPS} current={0} /> : null}
