@@ -318,6 +318,7 @@ export const MOVES: Record<string, string> = {
   'Eliptik': 'eliptik',
   'Koşu bandı': 'kosu-bandi',
   'Geri geri koşu': 'geri-geri-kosu',
+  'Kürek makinesi': 'kurek-makinesi',
 };
 /** Animasyonu olan hareketin dosya adı */
 export const moveOf = (name: string | null | undefined): string | null => (name ? MOVES[name] ?? null : null);
@@ -331,7 +332,7 @@ const JOG = 'Light Jog / Jog (slow pace)', WGS = "World's Greatest Stretch", CRO
 const MIRROR = 'Partner Mirror Drill: Shuffle to Crossover to Shuffle (5-10m/yd) - offense / defense mode';
 const REACT = 'Shuffle Focus Reactive Drills: 3 Shuffles to Cut to Acceleration (<5m/yds) direction on command';
 const PARTS: Record<string, { near?: string; of: string[] }> = {
-  'Jump Rope (veya Bisiklet/Kürek)': { of: ['Jumping Rope / Jump Rope'] },
+  'Jump Rope (veya Bisiklet/Kürek)': { of: ['Jumping Rope / Jump Rope', 'Sabit bisiklet', 'Kürek makinesi'] },
   'Lateral Low March with mini-band': { of: ['Lateral March w/ Mini-band'] },
   'Total Body Push/Pull (Integration)': PUSH_PULL,
   'Total Body Push/Pull (Explosive)': PUSH_PULL,

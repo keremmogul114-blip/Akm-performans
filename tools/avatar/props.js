@@ -57,6 +57,8 @@ const gymStatic=(k)=>{const S=(a,b,r,m)=>stick(a,b,r,m);
  if(k==='eli'){rbox(5.4,.34,.9,.14,iron,[0,FL,-62*K]);rbox(5.4,.34,.9,.14,iron,[0,FL,74*K]);S(GP(0,-62,4),GP(0,74,4),.3,iron);
   S(GP(0,64,6),GP(0,52,132),.32,iron);rbox(2.4,1.5,.35,.14,rub,[0,FL+130*K,51*K]);cylX(.16,4.6,steel,[0,FL+72*K,56*K]);
   cylX(21*K,1.1,iron,[0,FL+27*K,-54*K],undefined,64);cylX(15*K,1.16,green,[0,FL+27*K,-54*K],undefined,64)}
+ if(k==='kurek'){rbox(1.15,.5,15.6,.12,iron,[0,FL+19*K,-4*K]);rbox(.4,.08,11.5,.03,steel,[0,FL+24*K,-26*K]);rbox(4,.3,.8,.14,iron,[0,FL,-78*K]);S(GP(0,-78,3),GP(0,-76,20),.24,iron);rbox(4.8,.3,.9,.14,iron,[0,FL,84*K]);S(GP(0,84,3),GP(0,80,40),.3,iron);
+  cylX(25*K,1.1,iron,[0,FL+42*K,82*K],undefined,72);cylX(20*K,1.16,green,[0,FL+42*K,82*K],undefined,72);cylX(15*K,1.2,iron,[0,FL+42*K,82*K],undefined,72);S(GP(0,80,62),GP(0,66,108),.18,iron);const e=rbox(1.9,1.3,.3,.12,rub,[0,FL+104*K,65*K]);e.rotation.x=-.2;S(GP(0,52,22),GP(0,80,30),.3,iron)}
  if(k==='bant')st.gym=1};
 const gymMove=(k,m,cz,add)=>{
  if(k==='bis'){add(cylX(8*K,.3,steel,[.62,FL+34*K,12*K],undefined,48));for(const [s,sg] of [['L',1],['R',-1]]){const b=J['b'+s],y=(b.y-FL)/K-2,z=b.z/K;add(stick(GP(sg*.75,12,34),GP(sg*.8,z,y),.13,steel));const p=rbox(1.05,.2,.8,.08,rub,[b.x,FL+y*K-.05,z*K]);add(p);add(stick(GP(sg*.75,z,y),V(b.x,FL+y*K,z*K),.08,steel))}}
@@ -64,6 +66,8 @@ const gymMove=(k,m,cz,add)=>{
   add(stick(g.clone().addScaledVector(u.clone().normalize(),-1).setX(g.x),pv,.15,iron));add(stick(g.clone().addScaledVector(u.clone().normalize(),-1.05),g.clone().addScaledVector(u.clone().normalize(),.75),.2,rub));add(stick(pv,lo,.15,iron));
   const c=b.clone().addScaledVector(dir,-.35).addScaledVector(up,-.3),p=rbox(1.5,.22,3.3,.3,rub,c.toArray());p.rotation.x=a;add(p);const fr=c.clone().addScaledVector(dir,1.6),bk=c.clone().addScaledVector(dir,-1.6);add(stick(fr,lo,.15,steel));
   const an=Math.atan2(b.y-FL-22*K,b.z-8*K);add(stick(bk,V(sg*.9,FL+27*K+12*K*Math.sin(an),-54*K+12*K*Math.cos(an)),.15,steel))}
+ if(k==='kurek'){const c=J.gL.clone().add(J.gR).multiplyScalar(.5);add(rbox(2.7,.5,2.5,.45,pad,[0,FL+28.5*K,(P0.h[0]-2)*K]));add(cylX(.17,5.4,rub,[0,c.y,c.z]));add(stick(c,GP(0,64,66),.05,steel));
+  for(const s of ['L','R']){const b=J['b'+s],a=-40*R,dir=V(0,-Math.sin(a),Math.cos(a)),up=V(0,Math.cos(a),Math.sin(a)),q=rbox(1.35,.16,3.3,.25,rub,b.clone().addScaledVector(dir,-.35).addScaledVector(up,-.2).toArray());q.rotation.x=a;add(q);add(stick(b.clone().addScaledVector(up,-.25),GP(0,54,24),.14,steel))}}
  if(k==='bant'){const z0=cz-1,L=17.6;const o=q=>{add(q);return q};o(rbox(6.6,DECK*K-.05,L,.3,iron,[0,FL-DECK*K,z0]));o(rbox(4.6,.05,L-.5,.1,rub,[0,FL-.045,z0]));for(const s of [1,-1]){o(rbox(.7,.1,L-.6,.1,green,[s*2.75,FL-.05,z0]));o(stick(V(s*3,FL-DECK*K,z0+L/2-1.6),V(s*3,FL+112*K,z0+L/2-.6),.2,iron));o(stick(V(s*3,FL+92*K,z0+L/2-.8),V(s*3,FL+88*K,z0+L/2-4.8),.17,rub))}
   const c=o(rbox(6.4,1.5,.4,.14,rub,[0,FL+108*K,z0+L/2-.7]));c.rotation.x=-.35;const sp=m.sp*K;for(let i=Math.ceil((z0-L/2+.6)/sp);i*sp<z0+L/2-.6;i++){const q=new T.Mesh(new T.BoxGeometry(4.4,.02,.12),new T.MeshBasicMaterial({color:'#4a5357'}));q.position.set(0,FL+.012,i*sp);dyn.add(q);add(q)}}};
 let P0=null;

@@ -230,3 +230,5 @@ SPEC['Sabit bisiklet']={gym:'bis',o:{...NAR,toe:3,pole:[.7,-.8,-.4],grip:1,palm:
 SPEC['Eliptik']={gym:'eli',o:{...NAR,toe:3,pole:[.6,-1,-.5],grip:1,palm:[-1,0,0]},m:{quad:.9,glut:.8,calf:.4},sw:1,az:58};
 SPEC['Koşu bandı']={...SPEC['Light Jog / Jog (slow pace)'],lines:undefined,gym:'bant',az:58};
 SPEC['Geri geri koşu']={...SPEC['Light Jog / Jog (slow pace)'],m:{quad:1,calf:.7},az:52};
+
+SPEC['Kürek makinesi']={gym:'kurek',o:{...NAR,toe:4,knee:6,pole:[.7,-.6,-.6],grip:1,palm:[0,-1,.1]},m:{quad:.9,glut:.7,ham:.5,back:1,bic:.6},sw:1,az:64};

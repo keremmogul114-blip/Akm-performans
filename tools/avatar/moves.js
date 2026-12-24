@@ -647,3 +647,10 @@ Object.assign(MOVES,(()=>{const C2=(n,fn)=>Array.from({length:n},(_,i)=>({d:1/30
  const jog=cycle({jog:1},1.35,{lean:5,arm:.6}),bp=cycle({jog:1},1.35,{lean:14,arm:.6}).reverse();
  return {'Sabit bisiklet':{base:{...STAND,...ARMT},box:[-62,82,172],frames:bis},'Eliptik':{base:{...STAND,...ARMT},box:[-70,84,186],frames:eli},
  'Koşu bandı':lin(jog,171/8,[-92,92,212],1),'Geri geri koşu':lin(bp,171/2,undefined,1)}})());
+
+Object.assign(MOVES,(()=>{const N=78,D=30,s=(a,b,x)=>sm((x-a)/(b-a));
+ // kürek: önce bacak, sonra gövde, en son kol; dönüşte tersi
+ const F=Array.from({length:N},(_,i)=>{let L,T,A;if(i<D){const u=i/D;L=s(0,.72,u);T=s(.32,.88,u);A=s(.52,1,u)}else{const u=(i-D)/(N-D);A=1-s(0,.34,u);T=1-s(.14,.5,u);L=1-s(.36,1,u)}
+  const hz=1-46*L,t=30-48*T,sh=[hz+50*Math.sin(t*Math.PI/180),40+50*Math.cos(t*Math.PI/180)],far=[sh[0]+50,68],near=[hz+14,67];
+  return {d:1/30,h:[hz,40],t,hd:t*.45,yaw:0,lean:0,ry:0,hy:0,px:0,n:[44,34,-40],f:[44,34,-40],fx:[1.35,-1.35],pn:[far[0]+(near[0]-far[0])*A,far[1]+(near[1]-far[1])*A],pf:[far[0]+(near[0]-far[0])*A,far[1]+(near[1]-far[1])*A],hx:[1.7,-1.7]}});
+ return {'Kürek makinesi':{base:{...STAND,...ARMT},box:[-88,112,138],frames:F}}})());
