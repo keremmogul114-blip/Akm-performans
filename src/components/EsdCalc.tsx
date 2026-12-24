@@ -11,6 +11,7 @@ import {
 import { InfoDot } from '@/components/ExosDecision';
 import { AerobicBadge, AtpTimer, isAlactic } from '@/components/ExosRecovery';
 import { esdInverse, EsdZone, INVERSE_MSG } from '@/data/exosDecision';
+import { ExosStage, greenFor, redFor } from '@/data/exosStages';
 import { C, F } from '@/theme';
 
 export type EsdAdd = { exercise: string; muscle: string; reps: string; note: string };
@@ -21,7 +22,7 @@ const dec2 = (t: string) => t.replace(/(\d+)\.(\d+)/g, (_m, a: string, b: string
 const pct = (v: number) => `%${dec2(String(v))}`;
 const dur = (sec: number) => (sec % 60 === 0 ? `${sec / 60} dk` : `${Math.floor(sec / 60)} dk ${sec % 60} sn`);
 
-export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
+export function EsdCalc({ onAdd, stage }: { onAdd: (a: EsdAdd) => void; stage?: ExosStage | null }) {
   const [p, setP] = useState<EsdProto | null>(null);
   const [w, setW] = useState(''); const [r, setR] = useState(''); const [k, setK] = useState('');
   const [mod, setMod] = useState(MODALITIES[0].k);
@@ -41,6 +42,20 @@ export function EsdCalc({ onAdd }: { onAdd: (a: EsdAdd) => void }) {
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>{MODALITIES.map((x) => <Chip key={x.k} text={x.k} on={mod === x.k} onPress={() => setMod(x.k)} />)}</Row>
       <Sub>Direnç: {m.resL} (kaynak: {m.res}) · Tempo: {m.paceL} (kaynak: {m.pace})</Sub>
 
+      {stage ? (
+        <View style={{ gap: 6 }}>
+          <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>{stage.l} basamağına uygun</Text>
+          <Sub>{stage.esd}</Sub>
+          <Row style={{ flexWrap: 'wrap', gap: 6 }}>
+            {greenFor(stage).map((x) => <Chip key={x.id} text={`Green ${x.work} / ${x.rest} × ${x.reps}`} on={p?.id === x.id} onPress={() => setP(p?.id === x.id ? null : x)} />)}
+            {redFor(stage).map((x) => {
+              const on = zone === 'Red Zone' && w === String(x.w) && r === String(x.r) && k === String(x.k);
+              return <Chip key={`${x.w}-${x.k}`} text={`Red ${x.w} / ${x.r} sn × ${x.k}`} on={on} onPress={() => { setP(null); setW(String(x.w)); setR(String(x.r)); setK(String(x.k)); setZone('Red Zone'); }} />;
+            })}
+          </Row>
+          {stage.redWork.length ? <Sub>Red seçince değerler aşağıdaki hesaplayıcıya yazılır; oradan programa eklenir.</Sub> : null}
+        </View>
+      ) : null}
       <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Hazır protokoller</Text>
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>{ESD_PROTOS.map((x) => <Chip key={x.id} text={x.id} on={p?.id === x.id} onPress={() => setP(p?.id === x.id ? null : x)} />)}</Row>
       {p ? (

@@ -109,6 +109,7 @@ export const HELP: Record<string, Help> = {
       'ESD\'de iş süresi 20 sn altındaysa ATP / PCr dinlenme sayacı çıkar; 100 / 200 / 400 m için aerobik katkı rozeti görünür.',
       'Faz seç (Temel, Hipertrofi, Kuvvet, Güç): reçete görünür; "Reçeteyi boş alanlara uygula" boş set/tekrar/%1RM/TUT/dinlenmeyi doldurur. Bölünme teması: Total, Mixed, Upper/Lower.',
       '%1RM yazınca sporcunun tahmini 1RM\'i varsa kg aralığı çıkar. Şiddet yüksekken tekrar/set fazla ya da dinlenme kısa ise ters orantı uyarısı görünür.',
+      '"EXOS basamağı" isteğe bağlıdır: antrenman yaşına göre Temel, Gelişim ya da Performans seç. ESD bölümünde uygun süreler öne çıkar, Kontrol adımı uymayan faz ve hareketleri yazar; kaydetmeni engellemez.',
       'Reaktif beceri eklerken sporcunun Step 1 onayı yoksa uyarı çıkar.',
       '"Sporcu ara"ya sporcunun numarasını (ör. 3) ya da adını yaz, listeden seç. Başka sporcuya geçmek için "Başka sporcu seç"e bas.',
       'Gün gün egzersiz, set, tekrar, dinlenme ve ağırlık gir; "Programı kaydet"e bas. Sporcu salon programında görür, haftalık ağırlıklarını girer; kuvvet takibi altta görünür.',

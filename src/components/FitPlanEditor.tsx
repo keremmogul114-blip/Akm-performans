@@ -5,6 +5,8 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { EsdCalc } from '@/components/EsdCalc';
+import { StageChecks, StagePicker } from '@/components/ExosStage';
+import { stageOf } from '@/data/exosStages';
 import { ExosAthleteSummary, ItemRx, PhasePanel } from '@/components/ExosDecision';
 import { ExercisePicker, OWN_GROUP, PickTarget } from '@/components/ExercisePicker';
 import { ExosDayGuide, withSplit } from '@/components/ExosDayGuide';
@@ -248,6 +250,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             <Row style={{ flexWrap: 'wrap' }}>
               {WEEK_OPTS.map((w) => <Chip key={w} text={`${w} hafta`} on={weeks === w} onPress={() => setWeeks(w)} />)}
             </Row>
+            <StagePicker days={days} onChange={(k) => { setMsg(null); setDays(days.map((x) => ({ ...x, stage: k }))); }} />
             <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>EXOS haftalık bölünmesini kur</Text>
             <Row style={{ flexWrap: 'wrap' }}>
               {WEEK_SPLITS.map((w) => <Btn key={w.k} title={w.l} kind="ghost" label={`EXOS bölünmesi kur: ${w.l}`} onPress={() => applySplit(w.days)} />)}
@@ -349,7 +352,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                 ) : null}
                 {exosCat === 'Pillar Prep' ? <PillarTargets prep={d.prep} /> : null}
                 {exosCat === 'Movement Prep' ? <MpSteps prep={d.prep} only={muscle} /> : null}
-                {exosCat === 'ESD' ? <EsdCalc onAdd={addEsd} /> : null}
+                {exosCat === 'ESD' ? <EsdCalc onAdd={addEsd} stage={stageOf(days)} /> : null}
               </>
             ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -462,6 +465,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                 </View>
               );
             })}
+            <StageChecks days={days} />
             {noDose.length ? <Notice tone="info" title="Dozu boş hareketler">{noDose.join(' · ')}</Notice> : null}
           </Card>
           <Pressable accessibilityRole="checkbox" aria-checked={asTpl} onPress={() => { setAsTpl(!asTpl); setTplMsg(''); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>

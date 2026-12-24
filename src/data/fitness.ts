@@ -11,7 +11,7 @@ export type FitItem = { id: string; muscle: string; exercise: string; sets: stri
   /** Haftalık bölünmede hangi yuvaya eklendi (SPLITS.slots sırası) */
   slot?: number };
 /** split: EXOS haftalık bölünme şablonu (SPLITS.k); session: seans şablonu (SESSIONS.k); stressor: toparlanma önerisi için seans stresörü */
-export type FitDay = { name: string; items: FitItem[]; split?: string; session?: string; stressor?: string; phase?: string; theme?: string; prep?: string;
+export type FitDay = { name: string; items: FitItem[]; split?: string; session?: string; stressor?: string; phase?: string; theme?: string; prep?: string; stage?: '1' | '2' | '3';
   /** Haftanın günleri (0 = Pazartesi … 6 = Pazar); boşsa sporcu sırayla gider */
   wd?: number[] };
 export type FitPlan = { id: number; athlete_id: string; title: string; weeks: number; days: FitDay[]; active: boolean; created_at: string; updated_at: string };
