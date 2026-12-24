@@ -316,3 +316,44 @@ export const MOVES: Record<string, string> = {
 };
 /** Animasyonu olan hareketin dosya adı */
 export const moveOf = (name: string | null | undefined): string | null => (name ? MOVES[name] ?? null : null);
+
+/** Hazır programlardaki birleşik ya da kendi animasyonu olmayan satırlar: kütüphanedeki karşılıkları.
+ *  near: birebir aynısı değil, en yakın hareket ya da örnek; ekranda böyle yazılır. */
+const PUSH_PULL = { near: 'Benzer hareket', of: ['Rotational Push-Pull - Staggered Stance Cable'] };
+const FOAM = { near: 'Örnek', of: ['Soft Tissue: Calves, Quads, Glutes, Thoracic Spine, Lats'] };
+const STRETCH = { near: 'Örnek esnetme', of: ['Quad-Hip-Flexor Stretch', 'Hamstring Stretch - Bent Leg', 'Adductor Stretch'] };
+const PARTS: Record<string, { near?: string; of: string[] }> = {
+  'Jump Rope (veya Bisiklet/Kürek)': { of: ['Jumping Rope / Jump Rope'] },
+  'Lateral Low March with mini-band': { of: ['Lateral March w/ Mini-band'] },
+  'Total Body Push/Pull (Integration)': PUSH_PULL,
+  'Total Body Push/Pull (Explosive)': PUSH_PULL,
+  'Soft Tissue: Foam Rolling / Self-Myofascial Release': FOAM,
+  'Foam Rolling + Statik Esnetme': FOAM,
+  'Foam Rolling + Statik Esnetme + Uyku/Beslenme': FOAM,
+  'Static Stretching': STRETCH,
+  'Alt Ekstremite Statik Esnetme': STRETCH,
+  'Chest Press - 1/2 Kneeling 1 Arm Cable Contra': { near: 'Benzer hareket (sen gövdeni döndürme)', of: ['Chest Press - 1/2 Kneeling w/ Rotation Cable Contralateral'] },
+  'Forward Lunge - 1 Arm KB Rack Ipsilateral': { near: 'Benzer hareket', of: ['Forward Lunge - 1 Arm KB Rack Ipsilateral w/ Free Arm Driver'] },
+  'Lateral Squat - 1 Arm KB Racked Ipsilateral': { near: 'Benzer hareket', of: ['Lateral Squat - 1 Arm KB Racked Ipsilateral w/ Free Arm Driver'] },
+  'Row - Half Kneeling 1 Arm Cable Ipsi w/ Rotation': { near: 'Benzer hareket', of: ['Row - Half Kneeling 1 Arm Cable Ipsi w/ Rotation Over Lead Leg'] },
+  'Row - Staggered Stance 1 Arm Cable Ipsi w/ Rotation': { near: 'Benzer hareket', of: ['Row - Staggered Stance 1 Arm Cable Ipsi w/ Rotation + Free Hand Driver Across Midline'] },
+  'Plank w/ Arm Lift': { near: 'Benzer hareket', of: ['Pillar Bridge with Arm Lift'] },
+  'Goblet Squat / Barbell Squat Pattern': { of: ['Goblet Squat', 'Front Squat - BB'] },
+  'Triceps Extension Standing Cable + Bicep Curls': { of: ['Triceps Extension Standing Cable', 'Bicep Curls'] },
+  'Bench Press - BB (Speed-Strength) / Med Ball Chest Pass': { of: ['Bench Press - BB', 'Medicine Ball Chest Pass - Staggered Stance'] },
+  'Shuffle/Cutting Iso-Hold + Lateral Push to Base (Single)': { of: ['Shuffle / Cutting Iso-Hold', 'Shuffle Resisted Drills: Lateral Push to Base-Single'] },
+  'Lateral Push to Base - Double & Triple (Resisted)': { of: ['Shuffle Resisted Drills: Lateral Push to Base-Double', 'Shuffle Resisted Drills: Lateral Push to Base-Triple'] },
+  'Base Position Chest Pass + High Split Parallel Throw': { of: ['Base Position Chest Pass', 'High Split Parallel Throw'] },
+  'High Split Chest Pass + Granny Toss Horizontal': { of: ['High Split Chest Pass', 'Granny Toss Horizontal'] },
+  'High Split & Single Leg Linear Throw': { of: ['High Split Linear Throw', 'Single Leg Linear Throw'] },
+  'Belt Resisted Bound & Belt Resisted Sprint': { of: ['Belt Resisted Bound', 'Belt Resisted Sprint'] },
+  'CM Vertical & Horizontal Lateral Jump': { of: ['CM Vertical Lateral Jump', 'CM Horizontal Lateral Jump'] },
+  'Double Contact & Continuous Vertical Hurdle Jump': { of: ['Double Contact Vertical Hurdle Jump', 'Continuous Vertical Hurdle Jump'] },
+  'Lateral Hurdle Hop & CM Rotational Bound to Quick Stick': { of: ['Lateral Hurdle Hop', 'CM Rotational Bound to Quick Stick'] },
+  'Falling Starts & Rapid Response Starts': { of: ['Falling Starts', 'Rapid Response Starts'] },
+  'Dribbles Series: Ankle (10m) -> Shin (20m) -> Knee (30m)': { of: ['Dribbles Series: Ankle Dribbles', 'Dribbles Series: Shin Dribbles', 'Dribbles Series: Knee Dribbles'] },
+  'Flying Starts (On Command) & Partner Flying Starts': { of: ['Flying Starts (on command)', "Partner Flying Starts (match partner's speed)"] },
+};
+/** Programdaki satırın gösterilecek animasyonları (yoksa boş liste) */
+export const animsOf = (name: string | null | undefined): { near?: string; of: string[] } =>
+  !name ? { of: [] } : MOVES[name] ? { of: [name] } : PARTS[name] ?? { of: [] };

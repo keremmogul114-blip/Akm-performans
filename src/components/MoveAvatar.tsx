@@ -8,8 +8,8 @@ import { moveOf } from '@/data/moves';
 import { webBase } from '@/lib/pwa';
 import { C, F } from '@/theme';
 
-/** Sporcu ekranında göster: antrenör animasyonların tekniğini onaylayınca true yapılır */
-export const MOVES_FOR_ATHLETES = false;
+/** Sporcu ekranında göster: antrenörün isteğiyle 24.12.2026'da açıldı */
+export const MOVES_FOR_ATHLETES = true;
 /** Videolar yeniden çizilince artır: telefon eski kopyayı göstermesin. */
 const MOVES_VERSION = 7;
 const SITE = 'https://keremmogul114-blip.github.io/Akm-performans';
