@@ -1,17 +1,18 @@
-// Salon (fitness) programının yazdırılabilir hâli: web'de "Yazdır / PDF kaydet", WhatsApp ya da paylaş menüsüyle metin olarak gönder.
+// Salon (fitness) programının önizlemesi: web'de A4 PDF dosyası hazırlanır, WhatsApp'a dosya olarak gönderilir ya da indirilir.
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 
 import { muscleLabel } from '@/data/exercises';
 import { regenOf, SESSIONS, SPLITS } from '@/data/exosRules';
-import { FitItem, FitPlan } from '@/data/fitness';
+import { FitPlan } from '@/data/fitness';
 import { trDate } from '@/lib/dates';
+import { dose, downloadFile, planPdf, shareFile } from '@/lib/planPdf';
 import { supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
-const dose = (it: FitItem) => (it.sets && it.reps ? `${it.sets} × ${it.reps}` : it.reps || '');
+const LOGO = require('@/assets/brand/akm_white.png');
 
 function planText(plan: FitPlan, name: string) {
   const lines = ['AKM Atletik Performans · Salon programı', `${name} · ${plan.title} · ${plan.weeks} hafta`, ''];
@@ -32,7 +33,10 @@ export default function SalonPdf() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [plan, setPlan] = useState<FitPlan | null | undefined>(undefined);
   const [name, setName] = useState('');
+  const [who, setWho] = useState('');
   const [msg, setMsg] = useState('');
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [pdfErr, setPdfErr] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -43,18 +47,20 @@ export default function SalonPdf() {
       ]);
       const p = b.data as { full_name: string; athlete_no: number | null; team_name?: string | null } | null;
       setName(p ? `${p.athlete_no != null ? `#${p.athlete_no} ` : ''}${p.full_name}${p.team_name ? ` · ${p.team_name}` : ''}` : '');
+      setWho(p?.full_name ?? '');
       setPlan(((a.data ?? []) as FitPlan[])[0] ?? null);
     })();
   }, [id]);
 
-  // Yazdırırken düğmeleri gizle, renkleri koru
+  // PDF önceden hazırlanır: paylaş menüsü yalnız dokunma anında açılabilir
   useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const el = document.createElement('style');
-    el.textContent = '@media print { #noprint { display: none !important; } @page { size: A4; margin: 12mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }';
-    document.head.appendChild(el);
-    return () => { el.remove(); };
-  }, []);
+    if (Platform.OS !== 'web' || !plan) return;
+    let live = true;
+    setPdf(null); setPdfErr(false);
+    const logo = typeof LOGO === 'string' ? LOGO : LOGO?.uri ?? LOGO?.default ?? undefined;
+    planPdf(plan, name, who, logo).then((f) => { if (live) setPdf(f); }).catch(() => { if (live) setPdfErr(true); });
+    return () => { live = false; };
+  }, [plan, name, who]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   if (plan === undefined) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: C.bg }}><ActivityIndicator color={C.green} /></View>;
@@ -67,30 +73,30 @@ export default function SalonPdf() {
     );
   }
 
-  const text = planText(plan, name);
-  const wa = () => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(text)}`);
-  const share = async () => {
-    const nav = typeof navigator !== 'undefined' ? (navigator as Navigator & { share?: (d: { title: string; text: string }) => Promise<void> }) : null;
-    try {
-      if (nav?.share) await nav.share({ title: plan.title, text });
-      else if (nav?.clipboard) { await nav.clipboard.writeText(text); setMsg('Program metni kopyalandı.'); }
-    } catch { /* kullanıcı vazgeçti */ }
+  const web = Platform.OS === 'web';
+  const send = async () => {
+    if (!web) { Share.share({ title: plan.title, message: planText(plan, name) }).catch(() => {}); return; }
+    if (!pdf) return;
+    setMsg('');
+    if (await shareFile(pdf) === 'downloaded') setMsg('Bu tarayıcı dosyayı doğrudan gönderemiyor; PDF indirildi. WhatsApp\'ta ataç simgesinden Belge\'yi seçip ekle.');
   };
+  const save = () => { if (pdf) { downloadFile(pdf); setMsg('PDF indirildi.'); } };
+  const wait = web && !pdf;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, alignItems: 'center' }}>
       <View style={{ width: '100%', maxWidth: 900, gap: 12 }}>
-        <View nativeID="noprint" style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <B t="← Geri" onPress={back} ghost />
-          {Platform.OS === 'web' && <B t="Yazdır / PDF kaydet" onPress={() => window.print()} />}
-          <B t="WhatsApp'ta gönder" onPress={wa} />
-          <B t="Paylaş / kopyala" onPress={share} ghost />
+          <B t={web ? (wait && !pdfErr ? 'PDF hazırlanıyor…' : 'WhatsApp\'ta PDF gönder') : 'Programı paylaş'} onPress={send} disabled={wait} />
+          {web && <B t="PDF indir" onPress={save} ghost disabled={wait} />}
+          {pdfErr ? <Text style={{ fontFamily: F.b, fontSize: 13, color: C.bad }}>PDF hazırlanamadı. Sayfayı yenileyip tekrar dene.</Text> : null}
           {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>{msg}</Text> : null}
         </View>
 
         <View style={{ backgroundColor: C.white, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
           <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
+            <Image source={LOGO} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>Salon programı</Text>
               <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>{name}</Text>
@@ -144,10 +150,10 @@ export default function SalonPdf() {
 
 const COLS = [0.5, 3.2, 1.3, 1, 1.8, 0.8];
 
-function B({ t, onPress, ghost }: { t: string; onPress: () => void; ghost?: boolean }) {
+function B({ t, onPress, ghost, disabled }: { t: string; onPress: () => void; ghost?: boolean; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress}
-      style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: ghost ? C.border2 : C.green, backgroundColor: ghost ? C.white : C.green }}>
+    <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}
+      style={{ opacity: disabled ? 0.5 : 1, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: ghost ? C.border2 : C.green, backgroundColor: ghost ? C.white : C.green }}>
       <Text style={{ fontFamily: F.b, fontSize: 14, color: ghost ? C.text : C.white }}>{t}</Text>
     </Pressable>
   );

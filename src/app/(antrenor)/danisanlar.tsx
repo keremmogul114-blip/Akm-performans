@@ -253,7 +253,7 @@ function ClientDetail({ p, data, onChange }: { p: P; data: NonNullable<ReturnTyp
               <View style={{ width: 130 }}><Field label="Kaç hafta tekrar" value={ap.repeat} onChangeText={(t) => setAp({ ...ap, repeat: t.replace(/\D/g, '') })} keyboardType="number-pad" /></View>
             </Row>
             <Field label="Not" value={ap.note} onChangeText={(t) => setAp({ ...ap, note: t })} placeholder="Ör. alt vücut + mobilite" />
-            <Sub>{active ? `Randevular “${active.name}” paketinden düşer (yapıldı ya da gelmedi işaretlenince).` : 'Aktif paket yok; randevu paketsiz kaydedilir.'}</Sub>
+            <Sub>{active ? `Randevular “${active.name}” paketinden düşer (yapıldı ya da gelmedi işaretlenince). Sporcu salon programındaki günü bitirince de 1 seans kendiliğinden düşer.` : 'Aktif paket yok; randevu paketsiz kaydedilir.'}</Sub>
             <Btn title="Randevuyu kaydet" onPress={addAppt} />
           </View>
         )}
