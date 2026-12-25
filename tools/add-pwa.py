@@ -4,15 +4,19 @@ Kullanım: python3 tools/add-pwa.py dist /Akm-performans
 (ikinci değer sitenin alt klasörü; kök adreste yayınlanıyorsa boş bırak)
 """
 import json
+import os
 import sys
 from pathlib import Path
 
 dist = Path(sys.argv[1])
 base = (sys.argv[2] if len(sys.argv) > 2 else '').rstrip('/')
+ortam = os.environ.get('EXPO_PUBLIC_ORTAM', 'development')
+ek = '' if ortam == 'production' else ' TEST'
+(dist / 'surum.json').write_text(json.dumps({'ortam': ortam, 'surum': os.environ.get('EXPO_PUBLIC_BUILD', 'yerel')}), encoding='utf-8')
 
 manifest = {
-    'name': 'AKM Atletik Performans',
-    'short_name': 'AKM',
+    'name': 'AKM Atletik Performans' + ek,
+    'short_name': 'AKM' + ek,
     'description': 'Sporcu performans takibi: günlük durum, program, test, GPS.',
     'lang': 'tr',
     'start_url': f'{base}/',
@@ -51,7 +55,7 @@ for name in ('index.html', '404.html'):
 # Çevrimdışı açılış: servis çalışanının saklayacağı dosya listesi ve derleme kimliği
 import hashlib
 files = sorted(str(f.relative_to(dist)).replace('\\', '/') for f in dist.rglob('*')
-               if f.is_file() and f.name not in ('sw.js', 'precache.json', '404.html', '.nojekyll', 'metadata.json')
+               if f.is_file() and f.name not in ('sw.js', 'precache.json', 'surum.json', '404.html', '.nojekyll', 'metadata.json')
                and f.suffix != '.mp4'  # hareket videoları yalnız açılınca iner
                and not str(f.relative_to(dist)).startswith('pdfjs'))  # PDF okuyucu yalnız gerekince indirilir
 (dist / 'precache.json').write_text(json.dumps(files), encoding='utf-8')

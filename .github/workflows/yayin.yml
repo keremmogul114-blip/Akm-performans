@@ -1,0 +1,61 @@
+# Canlı yayın yalnız buradan, elle: Actions → "Canlıya yayınla" → Run workflow.
+# Yeniden derlemez: main dalında bütün testleri geçmiş derlemenin aynısını yayınlar. Onay kelimesi yazılmazsa durur.
+name: Canlıya yayınla
+
+on:
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: Ne yapılsın?
+        type: choice
+        options: ['yayınla', 'önceki sürüme dön']
+        default: 'yayınla'
+      onay:
+        description: Onaylamak için büyük harfle CANLI yaz
+        required: true
+      surum:
+        description: 'İsteğe bağlı: belirli sürüm (commit). Boşsa testi geçen son sürüm / bir önceki sürüm'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  canli:
+    name: Canlı
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ONAY: ${{ inputs.onay }}
+      SURUM: ${{ inputs.surum }}
+      DEPO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - name: Onay denetimi
+        run: |
+          [ "$ONAY" = CANLI ] || { echo "::error::Onay kelimesi yanlış, yayın yapılmadı"; exit 1; }
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Yalnız main dalından yayın yapılır"; exit 1; }
+          [[ "$SURUM" =~ ^([0-9a-f]{7,40})?$ ]] || { echo "::error::Sürüm commit numarası olmalı"; exit 1; }
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Testi geçmiş derlemeyi bul ve yayınla
+        if: inputs.islem == 'yayınla'
+        run: |
+          gh run list -w web.yml -b main -e push -L 100 --json databaseId,headSha,conclusion > r.json
+          read -r ID SHA < <(jq -r --arg s "$SURUM" '[.[]|select(.conclusion=="success")|select($s=="" or (.headSha|startswith($s)))][0]|"\(.databaseId // "") \(.headSha // "")"' r.json)
+          [ -n "$ID" ] || { echo "::error::Bütün testleri geçmiş böyle bir sürüm yok"; exit 1; }
+          echo "Yayınlanacak sürüm: $SHA"
+          gh run download "$ID" -n web -D web
+          grep -q "$SHA" web/dist/surum.json || { echo "::error::Derleme ile sürüm tutmuyor"; exit 1; }
+          tools/yayinla.sh production web/dist "$SHA"
+      - name: Önceki sürüme dön
+        if: inputs.islem == 'önceki sürüme dön'
+        run: tools/yayinla.sh geri "$SURUM"

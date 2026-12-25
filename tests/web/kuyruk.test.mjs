@@ -1,4 +1,5 @@
 // Kayıt kaybı ve çift kayıt testleri: bağlantı kopması, 401 / 500 / 503, kaybolan cevap, ret, iki sekme, eski sürüm kuyruğu.
+import { readFileSync } from 'node:fs';
 import { bak, bekle, calistir, cihaz, KISI, kuyruk, oluncaya, sql } from './ortam.mjs';
 
 const say = (not) => Number(sql(`select count(*) from club_logs where note='${not}'`));
@@ -88,6 +89,42 @@ const TEST = {
     bak('iki sekme: birbirinin kaydını ezmez', (await kuyruk(p)).length === 2);
     c.ag.kural = null; for (const x of [p, p2]) x.evaluate(() => window.dispatchEvent(new Event('online'))).catch(() => {});
     bak('iki sekme: her kayıt bir kez yazılır', await oluncaya(async () => !(await kuyruk(p)).length && say('sekme1') === 1 && say('sekme2') === 1), `${say('sekme1')}/${say('sekme2')}`);
+  },
+  async 'çıkış'(c, p) {
+    c.ag.kural = yazma(503); await kaydet(p, 'cikis'); await yazi(p, /1 kayıt/);
+    await c.git(p, '/hesabim'); await p.getByText('Gönderilmeyi bekleyen kayıtlar').waitFor({ timeout: 15000 });
+    bak('çıkış: hesap sayfası bekleyen sayısını yazar', await yazi(p, /1 kayıt yalnız bu cihazda/));
+    let soru = ''; p.once('dialog', (d) => { soru = d.message(); d.dismiss(); });
+    const cik = () => p.getByRole('button', { name: /Çıkış yap/ }).last().click();
+    await cik(); await oluncaya(() => soru);
+    bak('çıkış: gönderilmemiş kayıt varken sorar', /1 kayıt henüz gönderilmedi/.test(soru), soru);
+    await bekle(500); bak('çıkış: vazgeçince oturum açık kalır', c.adres(p) === '/hesabim', c.adres(p));
+    p.once('dialog', (d) => d.accept()); await cik();
+    bak('çıkış: onaylayınca çıkar, kayıt cihazda kalır', await oluncaya(() => c.adres(p) === '/') && (await kuyruk(p)).length === 1 && say('cikis') === 0);
+    // Başka hesap aynı cihazda girerse bu kayıt gönderilmez
+    c.ag.kural = null; await c.gir(p, KISI.sporcu2); await c.git(p, '/ana'); await bekle(2500);
+    bak('çıkış: başka hesap bu kaydı göndermez ve görmez', (await kuyruk(p)).length === 1 && say('cikis') === 0 && !/1 kayıt/.test(await p.evaluate(() => document.body.innerText)));
+    await c.gir(p, KISI.sporcu1); await c.git(p, '/ana');
+    bak('çıkış: aynı hesap girince bir kez yazılır', await oluncaya(async () => say('cikis') === 1 && !(await kuyruk(p)).length), `${say('cikis')}`);
+  },
+  async 'dosya'(c, p) {
+    c.ag.kural = yazma('kopuk'); await kaydet(p, 'dosya'); await yazi(p, /1 kayıt/);
+    await c.git(p, '/hesabim'); const bek = p.waitForEvent('download'); await p.getByRole('button', { name: 'Dosyaya indir' }).click();
+    const yol = await (await bek).path(); const ic = JSON.parse(readFileSync(yol, 'utf8'));
+    bak('dosya: bekleyen kayıt içeriğiyle iner', ic.kayitlar.length === 1 && ic.kayitlar[0].body.includes('dosya'));
+    // Tarayıcı verisi silinmiş gibi: kuyruk yok. Dosyaya bir de "değiştiren" kayıt eklenir.
+    await p.evaluate(() => localStorage.removeItem('akm-offline-queue'));
+    ic.kayitlar.push({ ...ic.kayitlar[0], op: '33333333-3333-4333-8333-333333333333', label: 'Günlük durum', url: ic.kayitlar[0].url.replace('club_logs', 'wellness?on_conflict=athlete_id,day'), prefer: 'resolution=merge-duplicates', body: JSON.stringify([{ athlete_id: KISI.sporcu1, day: '2026-03-01', sleep: 2 }]) });
+    c.ag.kural = null; await c.git(p, '/hesabim');
+    const yukle = async (icerik) => { const f = p.waitForEvent('filechooser'); await p.getByRole('button', { name: 'Dosyadan geri al' }).click(); await (await f).setFiles({ name: 'k.json', mimeType: 'application/json', buffer: Buffer.from(icerik) }); };
+    await yukle(JSON.stringify(ic));
+    bak('dosya: geri alınan yeni kayıt gönderilir', await oluncaya(() => say('dosya') === 1), `${say('dosya')}`);
+    bak('dosya: değiştiren kayıt onay bekler', await yazi(p, /1 kayıt için onayın gerekiyor/) && sql("select count(*) from wellness where day='2026-03-01'") === '0');
+    await yukle(JSON.stringify(ic)); await bekle(1500);
+    bak('dosya: ikinci kez yüklemek çift kayıt açmaz', say('dosya') === 1, `${say('dosya')}`);
+    await yukle(JSON.stringify({ ...ic, kullanici: KISI.sporcu2 }));
+    bak('dosya: başka hesabın dosyası kabul edilmez', await yazi(p, /başka bir hesabın/));
+    await yukle('bozuk'); bak('dosya: bozuk dosya uyarı verir', await yazi(p, /Dosya okunamadı/));
   },
   async 'sıra'(c, p) {
     c.ag.kural = yazma(503); await kaydet(p, 'sira1'); await yazi(p, /1 kayıt/);

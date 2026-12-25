@@ -7,7 +7,9 @@
 // Kayıtlar yalnız web'de tutulur (Cache API). Çıkış yapınca silinir.
 import { Platform } from 'react-native';
 
-const CACHE = 'akm-veri-v1';
+import { ad } from '@/lib/ortam';
+
+const CACHE = ad('akm-veri-v1');
 const web = Platform.OS === 'web' && typeof window !== 'undefined' && typeof caches !== 'undefined';
 /** Neden beklediği: ag = internet yok, sunucu = geçici sunucu hatası, oturum = yeniden giriş gerekli */
 export type Why = 'ag' | 'sunucu' | 'oturum';
@@ -103,12 +105,15 @@ export const holdFor = (status: number): Why | null => (status === 401 ? 'oturum
 export const newOp = (): string => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
 export const tableOf = (url: string) => url.split('/rest/v1/')[1]?.split('?')[0] ?? '';
 
+/** Düz ekleme: işlem numarasıyla tek kez yazılabilen kayıt */
+export const isPlainInsert = (op: { method: string; url: string; body: string | null; prefer: string | null }) =>
+  op.method === 'POST' && !tableOf(op.url).startsWith('rpc/') && !/[?&]on_conflict=/.test(op.url) && !(op.prefer ?? '').includes('resolution=') && !!op.body;
+
 /** İsteği gönderir. Düz ekleme (insert) ise insert_once ile, işlem numarasına bağlı olarak gönderilir. */
 export async function sendRaw(op: Omit<Raw, 'uid'>, headers: Headers, ms: number, signal?: AbortSignal | null): Promise<Response> {
   const direct = () => timed(op.url, { method: op.method, headers, body: op.body ?? undefined, signal }, ms);
   const table = tableOf(op.url);
-  const plain = op.method === 'POST' && !table.startsWith('rpc/') && !/[?&]on_conflict=/.test(op.url) && !(op.prefer ?? '').includes('resolution=') && !!op.body;
-  if (!plain) return direct();
+  if (!isPlainInsert(op)) return direct();
   const rows: unknown = JSON.parse(op.body!);
   const hs = new Headers(headers); hs.delete('prefer');
   const res = await timed(`${op.url.split('/rest/v1/')[0]}/rest/v1/rpc/insert_once`, {

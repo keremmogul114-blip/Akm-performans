@@ -5,6 +5,7 @@ import { Platform, Text } from 'react-native';
 import { Btn, Card, H2, Row, Sub } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { cacheSize } from '@/lib/netcache';
+import { ad } from '@/lib/ortam';
 import { canInstall, install, installed, onInstallChange, prewarm, storageInfo } from '@/lib/pwa';
 import { supabase } from '@/lib/supabase';
 import { C, dec, F } from '@/theme';
@@ -15,7 +16,7 @@ const PAGES: Record<string, string[]> = {
   sporcu: ['/ana', '/program', '/testler', '/durum', '/takibim', '/mesajlar', '/kulup', '/gps', '/fitness', '/saglik', '/paketim'],
   veli: ['/cocugum', '/odemeler'],
 };
-const LAST = 'akm-prewarm-at';
+const LAST = ad('akm-prewarm-at');
 
 export function OfflineCard() {
   const { profile } = useStore();

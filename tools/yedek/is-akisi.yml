@@ -1,0 +1,62 @@
+# Günlük yedek. Bu dosya GİZLİ (private) bir depoda .github/workflows/yedek.yml olarak durur; herkese açık depoda çalıştırma.
+# Gerekli gizli değerler (depo → Settings → Secrets → Actions): DB_URL, SUPABASE_URL, SUPABASE_GIZLI
+name: Günlük yedek
+
+on:
+  schedule:
+    - cron: '43 23 * * *' # 02:43 (İstanbul)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: yedek
+
+jobs:
+  yedek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Depo gizli mi
+        run: '[ "$(gh api "repos/$GH_REPO" -q .private)" = true ] || { echo "::error::Bu depo herkese açık. Yedek alınmadı."; exit 1; }'
+      - uses: actions/checkout@v5
+        with:
+          repository: keremmogul114-blip/Akm-performans
+          ref: main
+          persist-credentials: false
+      - run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -q postgresql-client-17 >/dev/null
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Yedekle, geri yüklemeyi dene, şifrele
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          DB_URL: ${{ secrets.DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_GIZLI: ${{ secrets.SUPABASE_GIZLI }}
+        run: |
+          [ -n "$SUPABASE_GIZLI" ] && [ -n "$SUPABASE_URL" ] || { echo "::error::SUPABASE_URL ya da SUPABASE_GIZLI tanımlı değil; fotoğraflar yedeklenemez"; exit 1; }
+          tools/yedek/yedek.sh cikti
+      - name: Sakla ve süresi dolanları sil
+        run: |
+          E="yedek-$(date -u +%F)"
+          gh release delete "$E" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$E" cikti/*.pgp --title "$E" --notes-file cikti/ozet.txt
+          gh release list -L 200 --json tagName -q '.[].tagName' | node tools/yedek/sakla.mjs | while read -r x; do gh release delete "$x" --yes --cleanup-tag; echo "silindi: $x"; done
+      - name: Başarısızsa uyar
+        if: failure()
+        run: gh issue create --title "Yedek alınamadı · $(date -u +%F)" --body "Günlük yedek başarısız. Ayrıntı → $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -1,5 +1,5 @@
 // Salon (fitness) programı editörü: gün → egzersiz, set, tekrar, dinlenme, ağırlık, not. Kuvvet takibi altta.
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@/lib/depo';
 import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';

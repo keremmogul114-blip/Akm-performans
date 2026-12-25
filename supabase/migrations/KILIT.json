@@ -1,0 +1,172 @@
+{
+ "0001_ilk_kurulum.sql": {
+  "ozet": "8825ae7323918077",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0002_izinler_ve_kayit.sql": {
+  "ozet": "a9abc37e9eeea2d4",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0003_program_takvim_gps.sql": {
+  "ozet": "6f6e9815d16b7277",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0004_sporcu_maci_md_sablon.sql": {
+  "ozet": "bbff253fb31bdfcb",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0005_profil_fotografi.sql": {
+  "ozet": "fbe3c7f820e7db0f",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0006_onay_sifre.sql": {
+  "ozet": "aea783546f38ec48",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0007_olcum_sukl_profil.sql": {
+  "ozet": "3083be97fde62f1c",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0008_bolmeler_fitness.sql": {
+  "ozet": "13833525a45ffca7",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0009_norm_sakatlik_mesaj_paket.sql": {
+  "ozet": "bce79e451df4d475",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0010_bildirim_ai.sql": {
+  "ozet": "e4d8952424000f91",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0011_cmj_yorgunluk.sql": {
+  "ozet": "6348b5f0a109b39c",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0012_veli.sql": {
+  "ozet": "2d72669cd5666af4",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0013_yoklama_sablon.sql": {
+  "ozet": "6f4cc29184549537",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0014_aylik_rapor.sql": {
+  "ozet": "342bb046c8a8c342",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0015_atlet_sedanter.sql": {
+  "ozet": "7b4296e0f990e78d",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0016_paket_kvkk_hareket.sql": {
+  "ozet": "5a493e60f0cbea3f",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0017_randevu_sezon_saglik.sql": {
+  "ozet": "c293a0fb0b837f43",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0018_antrenman_gunlugu.sql": {
+  "ozet": "3c5524ce68ad5c2e",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0019_guvenlik_turu.sql": {
+  "ozet": "fe2801468e035931",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0020_toplu_sporcu.sql": {
+  "ozet": "0c15ec25ed837f3a",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0021_seans_bildirimi.sql": {
+  "ozet": "5e5884ce09c1ffd7",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0022_metin_program.sql": {
+  "ozet": "dc272690f78c68a7",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0023_sporcu_sedanter_takim.sql": {
+  "ozet": "2c1689ba9df96352",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0024_tanita.sql": {
+  "ozet": "803c6c0f1c609a48",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0025_tanita_sporcu_yukler.sql": {
+  "ozet": "37b1f27a72a41fab",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0026_exos_karar_destek.sql": {
+  "ozet": "8fe783ffee4d0be9",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0027_nefes_sirkadiyen.sql": {
+  "ozet": "6bb03a6880f14d1c",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0028_tamamlandi_veli_mesaj.sql": {
+  "ozet": "c72939637e7b0d4d",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0029_set_kaydi_salon_sablonu.sql": {
+  "ozet": "4c2445481392f2f6",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0030_koc_isaret_not.sql": {
+  "ozet": "87fd745164ce93a9",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0031_hareket_kategorileri.sql": {
+  "ozet": "8b7823beb37bab7c",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0032_ltad_deneme.sql": {
+  "ozet": "41004d8e7cd7c4c4",
+  "canli": "elle",
+  "staging": "2026-12-25"
+ },
+ "0033_program_paketten_duser.sql": {
+  "ozet": "0ad0dd93e4b75bc7",
+  "canli": "2026-12-24",
+  "staging": "2026-12-25"
+ },
+ "0034_guvenlik_ve_tek_kayit.sql": {
+  "ozet": "3b0c01ac6abc1c98",
+  "canli": "2026-12-25",
+  "staging": "2026-12-25"
+ }
+}
