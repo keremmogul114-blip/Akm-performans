@@ -86,7 +86,7 @@ const AKIS = {
   },
   async 'sakatlık'() {
     const c = await cihaz(S2), p = await c.sekme('/sakatlik'); await p.getByRole('button', { name: /Ağrı \/ sakatlık bildir/ }).click({ timeout: 20000 });
-    await p.locator('circle[r="14"]').nth(3).click({ force: true, timeout: 15000 }); await p.getByRole('button', { name: '6', exact: true }).first().click(); await p.getByRole('button', { name: 'Antrenörüme gönder' }).click();
+    await p.locator('circle[r="14"]').last().click({ force: true, timeout: 15000 }); await p.getByRole('button', { name: '6', exact: true }).first().click(); await p.getByRole('button', { name: 'Antrenörüme gönder' }).click();
     bak('sakatlık: bildirim yazılır', await oluncaya(() => sql(`select count(*) from injuries where athlete_id='${S2}' and pain=6`) === '1'), sql(`select region,pain from injuries where athlete_id='${S2}'`));
     return c;
   },

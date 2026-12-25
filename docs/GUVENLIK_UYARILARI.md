@@ -5,7 +5,7 @@
 | Uyarı | Gerçek risk | Karar |
 |---|---|---|
 | Sızmış şifre koruması kapalı | Orta: başka sitede çalınmış şifreyle giriş denenebilir | Özellik yalnız Pro planda. Ücretsiz planda yapılabilecek: en az şifre uzunluğunu 8+ yapmak (panel ayarı, onay bekliyor) |
-| Oturumsuz çağrılabilen 15 fonksiyon | Düşük: 7'si tetikleyici, doğrudan çağrılamaz; 8'i yalnız "sen kimsin / bu senin mi" sorusuna cevap verir, oturumsuz kişiye boş ya da hayır döner | Erişim kuralları bu fonksiyonları kullanıyor. Şimdi değiştirilmedi |
+| Oturumsuz çağrılabilen 15 fonksiyon | Düşük: 7'si tetikleyici, doğrudan çağrılamaz; 8'i yalnız "sen kimsin / bu senin mi" sorusuna cevap verir, oturumsuz kişiye boş ya da hayır döner (`train_session_of_block` yalnız rastgele üretilmiş bir numarayı başka bir numaraya çevirir) | Erişim kuralları bu fonksiyonları kullanıyor. Şimdi değiştirilmedi |
 | Oturum açanın çağırabildiği 25 fonksiyon | Düşük: onaylama, silme, şifre, randevu fonksiyonları yetkiyi kendi içinde denetler; 175 yetki testiyle sınanıyor | Bilerek böyle |
 | `valid_metrics` arama yolu sabit değil | Çok düşük: yetki yükseltmeyen, yalnız biçim denetleyen fonksiyon | Sonraki migration'a eklenebilir |
 | `pg_net` public şemasında | Düşük | Taşımak bildirimleri bozabilir, dokunulmadı |
