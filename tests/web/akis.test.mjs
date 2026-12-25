@@ -78,6 +78,18 @@ const AKIS = {
     bak('veli mesajı: antrenöre kendi kanalından gider', await oluncaya(() => sql("select athlete_id||' '||parent_id from messages where body='Yarın gelemeyecek'") === `${S1} ${V1}`));
     return c;
   },
+  async 'veli kodu'() {
+    const c = await cihaz(S2), p = await c.sekme('/hesabim'); await p.getByRole('button', { name: 'Veli davet kodu oluştur' }).first().click({ timeout: 20000 });
+    const kod = await oluncaya(() => sql(`select code from parent_invites where athlete_id='${S2}'`));
+    bak('veli kodu: sporcu 6 haneli kod oluşturur ve görür', /^\w{6}$/.test(kod) && await gorunur(p, new RegExp(kod)), kod);
+    return c;
+  },
+  async 'sakatlık'() {
+    const c = await cihaz(S2), p = await c.sekme('/sakatlik'); await p.getByRole('button', { name: /Ağrı \/ sakatlık bildir/ }).click({ timeout: 20000 });
+    await p.locator('circle[r="14"]').nth(3).click({ force: true, timeout: 15000 }); await p.getByRole('button', { name: '6', exact: true }).first().click(); await p.getByRole('button', { name: 'Antrenörüme gönder' }).click();
+    bak('sakatlık: bildirim yazılır', await oluncaya(() => sql(`select count(*) from injuries where athlete_id='${S2}' and pain=6`) === '1'), sql(`select region,pain from injuries where athlete_id='${S2}'`));
+    return c;
+  },
   async 'günlük durum'() {
     const c = await cihaz(S1), p = await c.sekme('/durum'); await p.getByRole('button', { name: 'Kaydet' }).first().waitFor({ timeout: 20000 });
     for (const n of ['Uyku', 'Zindelik', 'Kas', 'Stres', 'Ruh']) await p.getByRole('button', { name: new RegExp(`^${n}.*: 4$`) }).first().click();

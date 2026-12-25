@@ -8,6 +8,7 @@ Canlıda uygulananların listesi `supabase/migrations/KILIT.json` dosyasındadı
 - Supabase'in kendi geçmiş tablosunda yalnız 0033 ve 0034 yazıyor. 0001–0032 SQL ekranından elle çalıştırılmıştı. Bu tabloya sonradan satır **eklenmedi**: kayıt o tarihte tutulmamıştı, varmış gibi gösterilmedi.
 - 0001–0032'nin uygulanmış olduğu başka yolla doğrulandı: dosyalardan kurulan boş veritabanı ile canlının şeması 1240 öğede karşılaştırıldı. Tek fark bir fonksiyon izniydi, 0034 ile giderildi.
 - Bu dosyaları canlıda **yeniden çalıştırma**.
+- Staging'de 34 dosyanın tamamı 25.12.2026'da sırayla uygulandı ve geçmişe o gün gerçekten çalıştırıldıkları için yazıldı. Yerel, staging ve canlı şemaları karşılaştırıldı: 1254 öğenin tamamı aynı (0034 ile eklenen tabloyla sayı arttı).
 
 ## Yeni migration nasıl eklenir
 

@@ -24,7 +24,7 @@ date -u +%FT%TZ > "$T/y/tarih"; cp "$T/sonra" "$T/y/sayilar"
 # Geri yükleme denemesi
 "$HERE/geri-yukle.sh" --yerel akm_yedek_deneme "$T/y"
 say -d akm_yedek_deneme > "$T/geri"
-paste -d= "$T/once" "$T/sonra" "$T/geri" | awk -F= '$1!=$3||$1!=$5||!(($6>=$2&&$6<=$4)||($6<=$2&&$6>=$4)){print "TUTMADI: " $0; h=1} END{exit h}' || { echo "Yedek doğrulanamadı"; exit 1; }
+paste -d ' ' "$T/once" "$T/sonra" "$T/geri" | awk -F'[= ]' '$1!=$3||$1!=$5||!(($6>=$2&&$6<=$4)||($6<=$2&&$6>=$4)){print "TUTMADI: " $0; h=1} END{exit h}' || { echo "Yedek doğrulanamadı"; exit 1; }
 psql -X -q -d postgres -c "drop database akm_yedek_deneme"
 # Şifrele: yalnız özel anahtarın sahibi açabilir
 G="$T/gpg"; mkdir "$G"; gpg -q --homedir "$G" --batch --import "${ANAHTAR:-$HERE/anahtar.pub.asc}"

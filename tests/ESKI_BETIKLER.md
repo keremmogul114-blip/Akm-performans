@@ -1,0 +1,38 @@
+# Eski ekran betikleri (t2–t70)
+
+Bunlar her özellik eklenirken bir kez yazılmış deneme betikleriydi. Depoda hiç yer almadılar. Bellekte sahte bir sunucu kullanırlar: yetki kurallarını denemezler, çoğu geç/kal sonucu vermez, yalnız ekran görüntüsü alıp yazı basar. Faz 0'da 80 betiğin 33'ü geçti, 47'si ekranlar değiştiği için eskimişti.
+
+Karar: eskiler onarılmadı. Hâlâ geçerli olan akışlar gerçek PostgreSQL ve gerçek yetki kurallarıyla yeniden yazıldı. Aşağıdaki tablo betiklerin tümünü kapsar.
+
+| Betik | Konu | Karşılığı |
+|---|---|---|
+| t2, t47 | Giriş, kayıt | `akis` giriş; `staging.mjs` gerçek giriş |
+| t10, t11 | İnternetsiz kayıt, çıkış | `kuyruk` 33 test |
+| t9 | Randevu | `akis` randevu; yetki testleri |
+| t15, t15b | Sakatlık bildirme | `akis` sakatlık |
+| t19, t20, t21 | Tanita raporu | `akis` Tanita; birim testleri |
+| t43, t51 | Veli ve sporcu mesajı | `mesaj` 16 test; `akis` veli mesajı |
+| t44, t5, t6 | Test sonucu girişi | `akis` test girişi |
+| t45, t48, t49 | Veli davet kodu | `akis` veli kodu; yetki testleri |
+| t22, t34, t38, t42 | Program oluşturma ve taslak | `akis` program |
+| t60, t24, t25 | Sporcunun salon programı, set, video | `akis` salon |
+| t64 | Kayıt onayı | `akis` onay; yetki testleri |
+| t14, t37, t39–t41, t46, t52, t53, t62 | Sayfalar her rolde açılıyor mu | `roller` 66 test |
+| t24–t33, t63 | EXOS hareketleri listede mi | `icerik.mjs` 326 hareketi tek tek sayar |
+
+## Gereksiz bulunanlar
+
+| Betik | Neden |
+|---|---|
+| t3, t4, t9b, t16, t18 (takım bölümleri), t23 | Takım tarafı kapalı; ekran menüde yok |
+| t7, t22 (saha), t28, t29 (saha) | Saha programı kapalı |
+| t50 | Tek seferlik "Yeni sürüm hazır" denemesi |
+| t52, t53 | Tanıtım görseli çekimi, test değil |
+| t66, t67 | Animasyon görüntüsü; doğruluğu gözle bakılıyor |
+
+## Otomatik karşılığı henüz olmayanlar
+
+Bu ekranların açıldığı ve yetkileri sınanıyor, ama içindeki işlem baştan sona otomatik denenmiyor:
+
+- t12 antrenman günlüğü, t13 Excel'den toplu sporcu, t8 KVKK indirme ve silme talebi, t9 sezon planı, t15/t17 metinden program
+- t35, t36 EXOS karar destek ve nefes çalışması, t61 birden çok sporcuya atama, t65, t68, t69 hareket kütüphanesinde gezinme

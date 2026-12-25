@@ -31,7 +31,7 @@ jobs:
     steps:
       - name: Depo gizli mi
         run: '[ "$(gh api "repos/$GH_REPO" -q .private)" = true ] || { echo "::error::Bu depo herkese açık. Yedek alınmadı."; exit 1; }'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: keremmogul114-blip/Akm-performans
           ref: main
