@@ -1,0 +1,39 @@
+# Uydurma kişilerle tam kurtarma provası: gerçek Supabase sunucusu kurulur, yedeklenir, silinir, geri yüklenir. Canlıya ve staging'e bağlanmaz.
+name: Geri yükleme provası
+
+on:
+  push:
+    branches: [main, 'faz-*']
+    paths: ['tools/yedek/**', 'supabase/migrations/*.sql', 'docs/yeni-proje.sql', 'tests/db/tam-prova.*', '.github/workflows/prova.yml']
+  schedule:
+    - cron: '23 3 * * 1' # pazartesi 06:23 (İstanbul)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -q postgresql-client-17 >/dev/null
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - run: tests/db/tam-prova.sh

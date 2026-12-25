@@ -16,6 +16,7 @@ else
   [ "$($Q -At -d "$HEDEF" -c 'select count(*) from auth.users')" = 0 ] || { echo "DUR: hedefte kullanıcı var, boş değil."; exit 1; }
   if [ "$($Q -At -d "$HEDEF" -c "select to_regclass('public.profiles') is null")" = t ]; then
     YENI=$(echo "$HEDEF" | grep -oE '[a-z]{20}' | head -1); [ -n "$YENI" ] || { echo "Hedef proje adı adresten okunamadı"; exit 1; }
+    $Q -d "$HEDEF" -f docs/yeni-proje.sql # yeni projede varsayılan izinler canlıdan geniş; migration'lardan önce daraltılır
     for f in supabase/migrations/*.sql; do echo "· $(basename "$f")"; sed "s/$CANLI/$YENI/g" "$f" | $Q -1 -d "$HEDEF" -f - >/dev/null; done
   fi
 fi
