@@ -11,8 +11,9 @@ son() { SB stop --no-backup >/dev/null 2>&1 || true; rm -rf "$T"; }; trap son EX
 SB init --yes >/dev/null 2>&1
 sed -i -E 's/"project_id": "[^"]*"/"project_id": "akm-tam-prova"/' "$P/supabase/config.jsonc"
 ac() {
-  SB start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,postgres-meta,supavisor > "$T/durum" 2>"$T/hata" || { tail -20 "$T/hata"; exit 1; }
-  oku() { node -p "JSON.parse(require('fs').readFileSync('$T/durum','utf8').split('\n').findLast((x)=>x.startsWith('{')))['$1']"; }
+  SB start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,postgres-meta,supavisor > "$T/hata" 2>&1 || { tail -20 "$T/hata"; exit 1; }
+  SB status -o json > "$T/durum" 2>/dev/null
+  oku() { node -p "const s=require('fs').readFileSync('$T/durum','utf8'); JSON.parse(s.slice(s.indexOf('{')))['$1']"; }
   SUPABASE_URL=$(oku API_URL); SUPABASE_GIZLI=$(oku SECRET_KEY); ACIK_ANAHTAR=$(oku PUBLISHABLE_KEY); export SUPABASE_URL SUPABASE_GIZLI ACIK_ANAHTAR
   # Betik yeni projenin adını adresten okur; yerelde ad adresin sonuna yazılır
   HEDEF_URL="$(oku DB_URL)?application_name=provaprovaprovaprova"; export HEDEF_URL
