@@ -13,13 +13,18 @@ export const KOK = resolve(import.meta.dirname, '../..');
 const DIST = join(KOK, 'dist');
 const DB = process.env.TEST_DB ?? 'akm_web';
 const GIZLI = 'yalniz-test-icin-en-az-otuz-iki-karakter-anahtar';
-const SUPA = readFileSync(join(KOK, 'src/lib/supabase.ts'), 'utf8').match(/SUPABASE_URL = '([^']+)'/)[1];
+// Derlemenin hangi ortama ait olduğu surum.json'da yazar; o adrese giden bütün istekler burada yerel sunucuya çevrilir
+const SURUM = JSON.parse(readFileSync(join(DIST, 'surum.json'), 'utf8'));
+const URLS = readFileSync(join(KOK, 'src/lib/ortam.ts'), 'utf8').match(/SUPABASE_URL = .*?'(https:[^']+)' : '(https:[^']+)'/);
+const SUPA = URLS[SURUM.ortam === 'production' ? 1 : 2];
+const ON = SURUM.ortam === 'production' ? '' : 'test:'; // cihaz hafızası adı (src/lib/ortam.ts)
 const REF = new URL(SUPA).hostname.split('.')[0];
 export const KISI = {
   antrenor: 'a0000000-0000-0000-0000-000000000001', sporcu1: 'b0000000-0000-0000-0000-000000000001', sporcu2: 'b0000000-0000-0000-0000-000000000002',
   onaysiz: 'b0000000-0000-0000-0000-000000000003', veli1: 'c0000000-0000-0000-0000-000000000001',
 };
 export const sql = (q) => execFileSync('psql', ['-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-d', DB, '-c', q], { encoding: 'utf8' }).trim();
+export const pdfYap = async (html) => { const p = await tarayici.newPage(); await p.setContent(html); const b = await p.pdf(); await p.close(); return b; };
 export const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function oluncaya(f, ms = 15000) { const t = Date.now(); let v; for (;;) { v = await f(); if (v || Date.now() - t > ms) return v; await bekle(150); } }
 
@@ -36,7 +41,7 @@ export async function baslat(port) {
   // Test bir alt klasörde yayınlanan derlemeyi de açabilsin (GitHub Pages: /Akm-performans)
   const html = readFileSync(join(DIST, 'index.html'), 'utf8');
   const taban = html.match(/src="(.*?)\/_expo\//)?.[1] ?? '';
-  const TIP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json' };
+  const TIP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json' };
   web = createServer((q, r) => {
     const p = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(taban.length);
     let f = join(DIST, p);
@@ -55,6 +60,7 @@ export async function bitir() { await tarayici?.close(); pgrst?.kill(); web?.clo
 /** Yeni cihaz (tarayıcı bağlamı). ag.kural(istek) bir hata döndürürse istek o şekilde bozulur. */
 export async function cihaz(kisi, { w = 390, h = 844 } = {}) {
   const ctx = await tarayici.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
+  const kim = () => simdiki;
   const ag = { kural: null, yenileme: true, yazma: [], bozuk: [] };
   await ctx.route((u) => !u.href.startsWith('http://127.0.0.1'), async (route) => {
     const q = route.request(), u = new URL(q.url());
@@ -62,8 +68,8 @@ export async function cihaz(kisi, { w = 390, h = 844 } = {}) {
     const yol = u.pathname;
     try {
       if (yol.startsWith('/auth/v1/')) {
-        if (yol.endsWith('/user')) return await route.fulfill({ json: kullanici(kisi) });
-        if (yol.endsWith('/token')) return ag.yenileme ? await route.fulfill({ json: oturum(kisi) }) : await route.fulfill({ status: 400, json: { code: 'refresh_token_not_found', message: 'Invalid Refresh Token' } });
+        if (yol.endsWith('/user')) return await route.fulfill({ json: kullanici(kim()) });
+        if (yol.endsWith('/token')) return ag.yenileme ? await route.fulfill({ json: oturum(kim()) }) : await route.fulfill({ status: 400, json: { code: 'refresh_token_not_found', message: 'Invalid Refresh Token' } });
         return await route.fulfill({ status: 204, body: '' });
       }
       if (!yol.startsWith('/rest/v1/')) return await route.fulfill({ status: 404, json: { message: 'testte yok' } });
@@ -81,12 +87,15 @@ export async function cihaz(kisi, { w = 390, h = 844 } = {}) {
       await route.fulfill({ status: r.status, headers: { ...hs, 'access-control-allow-origin': '*', 'access-control-expose-headers': '*' }, body: govde });
     } catch (e) { if (!/closed|handled/i.test(e.message)) throw e; }
   });
-  if (kisi) await ctx.addInitScript(([k, v]) => { if (!localStorage.getItem('t-giris')) { localStorage.setItem(k, v); localStorage.setItem('t-giris', '1'); } }, [`sb-${REF}-auth-token`, JSON.stringify(oturum(kisi))]);
+  if (kisi) await ctx.addInitScript(([k, v]) => { if (!localStorage.getItem('t-giris')) { localStorage.setItem(k, v); localStorage.setItem('t-giris', '1'); } }, [`${ON}sb-${REF}-auth-token`, JSON.stringify(oturum(kisi))]);
   const hatalar = [];
   const sekme = async (yol) => { const p = await ctx.newPage(); p.on('pageerror', (e) => hatalar.push(e.message)); await p.goto(SITE + yol); return p; };
   const git = (p, yol) => p.goto(SITE + yol);
+  // Bu cihazda başka hesapla giriş yapılmış gibi
+  let simdiki = kisi;
+  const gir = async (p, id) => { simdiki = id; await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`${ON}sb-${REF}-auth-token`, JSON.stringify(oturum(id))]); };
   const adres = (p) => new URL(p.url()).pathname.slice(new URL(SITE).pathname.replace(/\/$/, '').length) || '/';
-  return { ctx, ag, hatalar, sekme, git, adres, kapat: () => ctx.close() };
+  return { ctx, ag, hatalar, sekme, git, gir, adres, kapat: () => ctx.close() };
 }
 export const kuyruk = (p) => p.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.endsWith('akm-offline-queue'))?.[1] ?? '[]'));
 

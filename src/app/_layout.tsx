@@ -7,9 +7,11 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StoreProvider, useStore } from '@/data/store';
+import { PROD } from '@/lib/ortam';
 import { startPwa } from '@/lib/pwa';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -26,6 +28,7 @@ function Root() {
   return (
     <>
       <StatusBar style="auto" />
+      {PROD ? null : <Text style={{ backgroundColor: '#7A3E00', color: '#FFFFFF', textAlign: 'center', fontSize: 13, paddingVertical: 4 }}>TEST SÜRÜMÜ · gerçek veriler burada yok</Text>}
       <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
     </>
   );

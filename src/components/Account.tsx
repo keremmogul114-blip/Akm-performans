@@ -6,6 +6,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { KvkkCard } from '@/components/KvkkCard';
 import { OfflineCard } from '@/components/OfflineCard';
+import { PendingCard } from '@/components/PendingCard';
 import { ParentInvite } from '@/components/ParentInvite';
 import { Icon } from '@/components/Icon';
 import type { NavItem } from '@/components/Shell';
@@ -98,7 +99,7 @@ export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: Reac
     setMsg({ ok: true, t: 'Şifren değişti. Bir sonraki girişte yeni şifreni kullan.' });
   };
 
-  const exit = async () => { await signOut(); router.replace('/'); };
+  const exit = async () => { if (await signOut()) router.replace('/'); };
   const isCoach = profile?.role === 'antrenor';
 
   return (
@@ -141,6 +142,7 @@ export function AccountScreen({ links, extra }: { links: NavItem[]; extra?: Reac
       {!demo && profile?.role === 'sporcu' && <ParentInvite athleteId={profile.id} />}
 
       {!demo && <PushCard coach={isCoach} parent={profile?.role === 'veli'} />}
+      {!demo && <PendingCard />}
       {!demo && <OfflineCard />}
 
       {!demo && !isCoach && <KvkkCard />}

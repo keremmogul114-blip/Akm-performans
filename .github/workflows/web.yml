@@ -1,12 +1,11 @@
-# main dalına her gönderimde önce testler çalışır; hepsi geçerse aynı derleme gh-pages dalına konur.
-# Tek bir test bile kalırsa yayın yapılmaz, sitedeki eski sürüm çalışmaya devam eder.
-# Testler yerel bir PostgreSQL üzerinde çalışır; canlı veritabanına bağlanmaz.
-# GitHub Pages ayarı: Source = "Deploy from a branch", dal = gh-pages, klasör = / (root).
-name: Web sürümünü yayınla
+# Her gönderimde: denetimler → testler → derleme → staging doğrulaması. Canlıya YAYIN YAPMAZ.
+# main dalında hepsi geçerse yalnız test sürümü (…/staging/) güncellenir.
+# Canlı yayın elle verilir: Actions → "Canlıya yayınla" (yayin.yml).
+name: Test ve staging
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'faz-*']
   pull_request:
   workflow_dispatch:
 
@@ -14,14 +13,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
     name: Testler
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:17
@@ -33,29 +32,26 @@ jobs:
       PGHOST: 127.0.0.1
       PGPORT: 5432
       PGUSER: postgres
+      EXPO_PUBLIC_BUILD: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - name: TypeScript kontrolü
+      - name: 1 · Bağımlılıklar
+        run: npm ci && node tools/paket-denetle.mjs
+      - name: 2 · TypeScript
         run: npx tsc --noEmit
-      - name: Korunan içerik (hareketler, EXOS, ölçüm alanları, videolar)
-        run: node tests/icerik.mjs
-      - name: Veritabanı, rol ve yetki testleri
-        run: tests/db/calistir.sh
-      - name: Web derlemesi
-        run: |
-          npx expo export --platform web --output-dir dist
-          cp dist/index.html dist/404.html
-          python3 tools/add-pwa.py dist /${{ github.event.repository.name }}
-        env:
-          EXPO_BASE_URL: /${{ github.event.repository.name }}
-          EXPO_PUBLIC_BUILD: ${{ github.sha }}
+      - name: 3 · Lint
+        run: npx eslint . --quiet
+      - name: 4 · Birim testleri ve korunan içerik
+        run: node --test tests/birim/*.test.mjs && node tests/icerik.mjs
       - name: Test araçları
         run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -q postgresql-client-17 >/dev/null
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/pgrst"
@@ -63,36 +59,47 @@ jobs:
           echo "bdab6ab3389ca0d6c1f3b8363491674dbca71875c3f30261d92d8fecdde35277  $RUNNER_TEMP/pgrst.tar.xz" | sha256sum -c -
           tar xf "$RUNNER_TEMP/pgrst.tar.xz" -C "$RUNNER_TEMP/pgrst"
           echo "POSTGREST=$RUNNER_TEMP/pgrst/postgrest" >> "$GITHUB_ENV"
-      - name: Ekran testleri (roller, bağlantı kopması, 401/500/503, çift kayıt, mesajlar)
+      - name: 5 · Migration, yedek ve geri yükleme, yayın betiği
+        run: node tests/db/migration-denetle.mjs && tests/db/yedek.sh && tests/yayin.sh
+      - name: 6 · Rol ve yetki testleri
+        run: tests/db/calistir.sh
+      - name: 7 · Web derlemeleri (canlı ve staging ayrı)
+        run: |
+          tools/derle.sh production dist /${{ github.event.repository.name }}
+          tools/derle.sh staging dist-staging /${{ github.event.repository.name }}/staging
+      - name: Ekran ve kullanıcı akışı testleri
         run: tests/web/calistir.sh
-      - name: Test edilen derlemeyi sakla
+      - name: 8 · Staging doğrulaması
+        run: node tests/web/staging.mjs
+        env:
+          STAGING_SIFRE: ${{ secrets.STAGING_SIFRE }}
+      - name: Test edilen derlemeleri sakla
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: web
-          path: dist
-          retention-days: 7
-          compression-level: 0
+          path: |
+            dist
+            dist-staging
+          retention-days: 90
+          include-hidden-files: true
 
-  publish:
-    name: Yayın
+  staging:
+    name: Test sürümünü yayınla (staging)
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: web
-          path: dist
-      - name: gh-pages dalına gönder
-        run: |
-          cd dist
-          touch .nojekyll
-          git init -q -b gh-pages
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "Yayın: ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+          path: web
+      - run: tools/yayinla.sh staging web/dist-staging "$GITHUB_SHA"
+        env:
+          DEPO: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git

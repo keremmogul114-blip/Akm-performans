@@ -1,5 +1,5 @@
 // Sporcu: salon programı. Hafta ve gün seçilir; her set tek dokunuşla tamamlanır, istenirse o setin tekrarı ve ağırlığı değiştirilir.
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@/lib/depo';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, ScrollViewInstance, Text, TextInput, View } from 'react-native';

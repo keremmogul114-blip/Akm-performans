@@ -1,13 +1,13 @@
 // Supabase bağlantısı. Bu anahtar herkese açık (publishable); verileri veritabanındaki kurallar korur.
 import 'react-native-url-polyfill/auto';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@/lib/depo';
 import { createClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { netFetch } from '@/lib/netcache';
+import { SUPABASE_KEY, SUPABASE_URL } from '@/lib/ortam';
 
-export const SUPABASE_URL = 'https://dnormylfnhyefgbtouwx.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_P9eW1weaBCp-TKlI-eNqFA_ol2x_TNH';
+export { SUPABASE_KEY, SUPABASE_URL };
 
 // Oturum kaydı: cihaz hafızası + bellekteki kopya. Bazı tarayıcılarda (Safari'de görüldü) kayıt girişten hemen sonra
 // okunamaz oluyor; o zaman istekler oturumsuz gidip "permission denied" (401) alıyordu. Kayıt kaybolursa bellekteki kopya kullanılır.

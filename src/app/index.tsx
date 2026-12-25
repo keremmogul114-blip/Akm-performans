@@ -76,7 +76,7 @@ export default function Login() {
             {signedIn && profileError ? (
               <View style={{ gap: 8 }}>
                 <Text style={{ fontFamily: F.s, fontSize: 14, color: '#FFB4B4' }}>Profilin okunamadı. {profileError}</Text>
-                <Pressable onPress={signOut}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.emerald }}>Çıkış yap</Text></Pressable>
+                <Pressable onPress={() => { signOut(); }}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.emerald }}>Çıkış yap</Text></Pressable>
               </View>
             ) : null}
             {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: '#FFB4B4' }}>{err}</Text> : null}

@@ -2,6 +2,8 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
+import { ad } from '@/lib/ortam';
+
 export const webBase = () => String((Constants.expoConfig?.experiments as { baseUrl?: string } | undefined)?.baseUrl ?? '').replace(/\/$/, '');
 const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
 
@@ -51,7 +53,7 @@ export async function storageInfo() {
 // Sayfaları görünmez bir çerçevede sırayla açar; her sayfanın verisi bu sırada cihaza kaydedilir.
 export async function prewarm(paths: string[], onStep: (i: number, path: string) => void, stop: () => boolean, waitMs = 3500) {
   if (!isWeb) return 0;
-  const modeKey = 'akm-mode', mode = localStorage.getItem(modeKey);
+  const modeKey = ad('akm-mode'), mode = localStorage.getItem(modeKey);
   const f = document.createElement('iframe');
   f.setAttribute('aria-hidden', 'true');
   f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0;visibility:hidden';

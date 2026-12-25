@@ -2,11 +2,12 @@
 // Kuyruğa alma src/lib/netcache.ts içinde, tüm Supabase yazmaları için kendiliğinden olur.
 // Hiçbir kayıt kendiliğinden silinmez: sunucunun kabul etmediği kayıt "gönderilemedi" olarak içeriğiyle birlikte saklanır;
 // kullanıcı yeniden dener ya da kendisi siler. Kuyruk hesaba bağlıdır: başka hesapla girilirse o hesabın kayıtları gönderilmez.
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@/lib/depo';
 import { AppState, Platform } from 'react-native';
 
-import { holdFor, newOp, Raw, sendRaw, setNetHooks, tableOf, Why } from '@/lib/netcache';
-import { supabase, SUPABASE_KEY, SUPABASE_URL } from '@/lib/supabase';
+import { holdFor, isPlainInsert, newOp, Raw, sendRaw, setNetHooks, tableOf, Why } from '@/lib/netcache';
+import { ad, SUPABASE_KEY, SUPABASE_URL } from '@/lib/ortam';
+import { supabase } from '@/lib/supabase';
 
 /** tries: sunucu hatasıyla dönen deneme sayısı · err: sunucunun kabul etmeme nedeni (doluysa kendiliğinden yeniden gönderilmez) */
 export type Op = Raw & { id: string; label: string; at: string; tries?: number; err?: string };
@@ -71,7 +72,7 @@ function mutate(f: (ops: Op[]) => Op[]): Promise<void> {
     await AsyncStorage.setItem(KEY, JSON.stringify(next));
     all = next; set();
   };
-  const p = chain.then(() => (locks ? locks.request('akm-kuyruk', {}, run) : run()));
+  const p = chain.then(() => (locks ? locks.request(ad('akm-kuyruk'), {}, run) : run()));
   chain = p.catch(() => {});
   return p;
 }
@@ -127,7 +128,7 @@ export async function flush(force = false) {
   try {
     await load();
     // Başka sekme gönderiyorsa bırak o bitirsin
-    if (locks) await locks.request('akm-gonderim', { ifAvailable: true }, async (l) => { if (l) await sendAll(); });
+    if (locks) await locks.request(ad('akm-gonderim'), { ifAvailable: true }, async (l) => { if (l) await sendAll(); });
     else await sendAll();
   } catch { later(); } finally { flushing = false; set({ sending: false }); }
 }
@@ -173,6 +174,43 @@ export async function retryFailed(id?: string) {
 export const removeFailed = (id: string) => mutate((l) => l.filter((o) => o.id !== id || !o.err));
 export const pendingCount = () => state.ops.length;
 
+/** Çıkıştan önce: bekleyenleri göndermeyi dener (en çok 6 sn), kalan kayıt sayısını döner */
+export async function settle() {
+  await load();
+  if (state.ops.length && !(web && navigator.onLine === false)) await Promise.race([flush(true), new Promise((r) => setTimeout(r, 6000))]);
+  return state.ops.length + state.failed.length;
+}
+
+// Yedek dosya: tarayıcı verisi silinirse kayıtlar kaybolmasın diye kullanıcı bekleyenleri dosyaya indirebilir.
+type Backup = { tur: 'akm-kuyruk'; sunucu: string; kullanici: string; tarih: string; kayitlar: Op[] };
+export function exportQueue(): Backup | null {
+  const list = [...state.ops, ...state.failed];
+  return uidNow && list.length ? { tur: 'akm-kuyruk', sunucu: SUPABASE_URL, kullanici: uidNow, tarih: new Date().toISOString(), kayitlar: list } : null;
+}
+/** Dosyadaki kayıtları geri alır. Yeni kayıtlar sıraya girer (işlem numarası aynı kaldığından daha önce gittiyse ikinci kez yazılmaz).
+ *  Var olanı değiştiren kayıtlar kendiliğinden gönderilmez: sunucudaki daha yeni değerin üstüne yazabilir, kullanıcı tek tek onaylar. */
+export async function importQueue(text: string): Promise<{ error?: string; added: number; ask: number }> {
+  const no = (error: string) => ({ error, added: 0, ask: 0 });
+  let b: Partial<Backup>;
+  try { b = JSON.parse(text) as Partial<Backup>; } catch { return no('Dosya okunamadı.'); }
+  if (b?.tur !== 'akm-kuyruk' || !Array.isArray(b.kayitlar)) return no('Bu dosya bir AKM kayıt dosyası değil.');
+  if (!uidNow || b.kullanici !== uidNow) return no('Bu dosya başka bir hesabın. O hesapla giriş yapıp yeniden dene.');
+  if (b.sunucu !== SUPABASE_URL) return no('Bu dosya uygulamanın başka bir ortamından alınmış.');
+  const ok = b.kayitlar.filter((o) => o && typeof o.op === 'string' && typeof o.method === 'string' && typeof o.url === 'string'
+    && o.uid === uidNow && o.url.startsWith(`${SUPABASE_URL}/rest/v1/`));
+  let added = 0, ask = 0;
+  await mutate((l) => {
+    const have = new Set(l.map((o) => o.op));
+    const fresh = ok.filter((o) => !have.has(o.op)).map((o) => {
+      if (isPlainInsert(o)) { added++; return { ...o, id: newOp(), err: undefined, tries: 0 }; }
+      ask++; return { ...o, id: newOp(), tries: 0, err: 'Dosyadan geldi. Bu bilgiyi sonradan değiştirmediysen "Tekrar dene" ile gönder.' };
+    });
+    return [...l, ...fresh];
+  });
+  flush(true);
+  return { added, ask };
+}
+
 let started = false;
 export function startOfflineSync() {
   if (started) return;
@@ -181,7 +219,7 @@ export function startOfflineSync() {
   if (web) {
     window.addEventListener('online', () => { setStatus(true); flush(true); });
     window.addEventListener('offline', () => setStatus(false));
-    window.addEventListener('storage', (e) => { if (e.key?.endsWith(KEY)) read().then((l) => { all = l; set(); }).catch(() => {}); });
+    window.addEventListener('storage', (e) => { if (e.key === ad(KEY)) read().then((l) => { all = l; set(); }).catch(() => {}); });
   }
   // Yeniden giriş yapılınca bekleyenler gider
   supabase.auth.onAuthStateChange((e, s) => {

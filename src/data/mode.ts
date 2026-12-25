@@ -1,5 +1,5 @@
 // Antrenör çalışma alanı: Takım ya da Bireysel. Menü buna göre süzülür; seçim cihazda saklanır.
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@/lib/depo';
 import { useEffect, useState } from 'react';
 
 export type Mode = 'takim' | 'bireysel';

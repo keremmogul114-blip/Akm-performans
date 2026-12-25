@@ -54,7 +54,7 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
   const who = profile?.full_name || '—';
   const whoSub = profile?.role === 'antrenor' ? 'Antrenör' : profile?.role === 'veli' ? 'Veli' : `Sporcu No ${profile?.athlete_no ?? '—'} · ${profile?.team_group ?? ''}`;
   const go = (h: string) => router.navigate(h as Href);
-  const exit = async () => { await signOut(); router.replace('/'); };
+  const exit = async () => { if (await signOut()) router.replace('/'); };
 
   if (wide) {
     return (

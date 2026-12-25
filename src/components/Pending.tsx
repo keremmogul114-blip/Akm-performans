@@ -29,7 +29,7 @@ export function Pending() {
         <View style={{ flex: 1 }} />
         <Btn title={busy ? 'Kontrol ediliyor…' : 'Onaylandı mı? Kontrol et'} kind="emerald" disabled={busy}
           onPress={async () => { setBusy(true); await refreshProfile(); setBusy(false); setChecked(true); }} />
-        <Btn title="Çıkış yap" kind="ghost" onPress={async () => { await signOut(); router.replace('/'); }} />
+        <Btn title="Çıkış yap" kind="ghost" onPress={async () => { if (await signOut()) router.replace('/'); }} />
       </View>
     </View>
   );

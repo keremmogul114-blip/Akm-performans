@@ -1,14 +1,15 @@
 // Uygulama durumu.
 // Gerçek mod: giriş Supabase ile, veriler veritabanında.
 // Örnek mod: hesap açmadan örnek verilerle gezinmek için; kayıtlar yalnızca bu cihazda kalır.
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@/lib/depo';
 import type { Session } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 import { ME } from '@/data/mock';
 import { clearDataCache } from '@/lib/netcache';
-import { write } from '@/lib/offline';
+import { settle, write } from '@/lib/offline';
+import { ask } from '@/lib/sor';
 import { Profile, supabase, trError } from '@/lib/supabase';
 
 export type Role = 'sporcu' | 'antrenor' | 'veli';
@@ -66,7 +67,8 @@ type Ctx = {
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (v: SignUpInput) => Promise<string | null>;
   startDemo: (r: Role) => void;
-  signOut: () => Promise<void>;
+  /** false: kullanıcı bekleyen kayıtları görünce vazgeçti */
+  signOut: () => Promise<boolean>;
   addWellness: (w: Wellness) => Promise<string | null>;
   addClubLog: (c: ClubLog) => Promise<string | null>;
   toggleDone: (id: string) => void;
@@ -176,9 +178,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     startDemo: (r) => setLocal((p) => ({ ...p, demoRole: r })),
 
     signOut: async () => {
+      const left = session ? await settle() : 0;
+      if (left && !(await ask(`${left} kayıt henüz gönderilmedi. Çıkarsan bu cihazda saklanır ve yalnız aynı hesapla yeniden girince gönderilir. Tarayıcı verilerini silersen kaybolur. Yine de çıkılsın mı?`))) return false;
       setLocal((p) => ({ ...p, demoRole: null }));
       if (session) await supabase.auth.signOut();
       await clearDataCache(); // bu cihazda saklanan veriler başka hesaba görünmesin
+      return true;
     },
 
     addWellness: async (w) => {

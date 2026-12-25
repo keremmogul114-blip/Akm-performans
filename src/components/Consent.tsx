@@ -64,7 +64,7 @@ export function Consent() {
         {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: '#FFB4A8' }}>{err}</Text> : null}
         <View style={{ flex: 1 }} />
         <Btn title={busy ? 'Kaydediliyor…' : 'Onayla ve devam et'} kind="emerald" disabled={!ready || busy} onPress={save} />
-        <Btn title="Çıkış yap" kind="ghost" onPress={async () => { await signOut(); router.replace('/'); }} />
+        <Btn title="Çıkış yap" kind="ghost" onPress={async () => { if (await signOut()) router.replace('/'); }} />
       </View>
     </ScrollView>
   );
