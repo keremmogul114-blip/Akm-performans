@@ -1,22 +1,38 @@
-# main dalına her gönderimde web sürümünü derler ve gh-pages dalına koyar.
+# main dalına her gönderimde önce testler çalışır; hepsi geçerse aynı derleme gh-pages dalına konur.
+# Tek bir test bile kalırsa yayın yapılmaz, sitedeki eski sürüm çalışmaya devam eder.
+# Testler yerel bir PostgreSQL üzerinde çalışır; canlı veritabanına bağlanmaz.
 # GitHub Pages ayarı: Source = "Deploy from a branch", dal = gh-pages, klasör = / (root).
 name: Web sürümünü yayınla
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  test:
+    name: Testler
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,19 +40,56 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: TypeScript kontrolü
+        run: npx tsc --noEmit
+      - name: Korunan içerik (hareketler, EXOS, ölçüm alanları, videolar)
+        run: node tests/icerik.mjs
+      - name: Veritabanı, rol ve yetki testleri
+        run: tests/db/calistir.sh
       - name: Web derlemesi
-        run: npx expo export --platform web --output-dir dist
+        run: |
+          npx expo export --platform web --output-dir dist
+          cp dist/index.html dist/404.html
+          python3 tools/add-pwa.py dist /${{ github.event.repository.name }}
         env:
           EXPO_BASE_URL: /${{ github.event.repository.name }}
           EXPO_PUBLIC_BUILD: ${{ github.sha }}
-      - name: GitHub Pages ayarları
+      - name: Test araçları
         run: |
-          touch dist/.nojekyll
-          cp dist/index.html dist/404.html
-          python3 tools/add-pwa.py dist /${{ github.event.repository.name }}
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/pgrst"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/pgrst.tar.xz" https://github.com/PostgREST/postgrest/releases/download/v14.1/postgrest-v14.1-linux-static-x86-64.tar.xz
+          echo "bdab6ab3389ca0d6c1f3b8363491674dbca71875c3f30261d92d8fecdde35277  $RUNNER_TEMP/pgrst.tar.xz" | sha256sum -c -
+          tar xf "$RUNNER_TEMP/pgrst.tar.xz" -C "$RUNNER_TEMP/pgrst"
+          echo "POSTGREST=$RUNNER_TEMP/pgrst/postgrest" >> "$GITHUB_ENV"
+      - name: Ekran testleri (roller, bağlantı kopması, 401/500/503, çift kayıt, mesajlar)
+        run: tests/web/calistir.sh
+      - name: Test edilen derlemeyi sakla
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: dist
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    name: Yayın
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: dist
       - name: gh-pages dalına gönder
         run: |
           cd dist
+          touch .nojekyll
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,15 +1,22 @@
 // Supabase istekleri için ara katman (createClient'a fetch olarak verilir).
 // Okuma (GET/HEAD): başarılı cevap kullanıcıya özel olarak saklanır; internet yoksa son kayıtlı cevap döner.
-// Yazma: internet yoksa istek kuyruğa alınır (src/lib/offline.ts) ve başarılı sayılır; sonucu beklenen
-// yazmalar (dönen satırı kullananlar) ve sunucu işlemleri (rpc; sporcu onayı hariç) kuyruğa alınmaz, hata döner.
+// Yazma: internet yoksa, sunucu geçici hata verirse (5xx, 429) ya da oturum düştüyse (401) istek kuyruğa alınır
+// (src/lib/offline.ts) ve başarılı sayılır; sonucu beklenen yazmalar (dönen satırı kullananlar) ve sunucu işlemleri
+// (rpc; sporcu onayı hariç) kuyruğa alınmaz, hata döner.
+// Yeni kayıtlar (insert) işlem numarasıyla insert_once fonksiyonuna gider: cevap kaybolup yeniden gönderilse de tek kez yazılır.
 // Kayıtlar yalnız web'de tutulur (Cache API). Çıkış yapınca silinir.
 import { Platform } from 'react-native';
 
 const CACHE = 'akm-veri-v1';
 const web = Platform.OS === 'web' && typeof window !== 'undefined' && typeof caches !== 'undefined';
+/** Neden beklediği: ag = internet yok, sunucu = geçici sunucu hatası, oturum = yeniden giriş gerekli */
+export type Why = 'ag' | 'sunucu' | 'oturum';
+export type Raw = { uid: string; method: string; url: string; body: string | null; prefer: string | null; op: string };
 type Hooks = {
   base: string;
-  enqueue: (op: { uid: string; method: string; url: string; body: string | null; prefer: string | null }) => Promise<void>;
+  enqueue: (op: Raw, why: Why | null) => Promise<void>;
+  /** Bekleyen kayıt varsa yenisi de sıraya girmeli: eski kayıt sonradan yenisinin üstüne yazmasın, seansın setleri seanstan önce gitmesin */
+  waiting: (uid: string) => Promise<boolean>;
   status: (online: boolean, cachedAt?: string) => void;
 };
 let hooks: Hooks | null = null;
@@ -23,7 +30,7 @@ const subOf = (auth: string | null) => {
 const isNet = (e: unknown) => e instanceof TypeError || /fetch|network/i.test(String((e as Error)?.message ?? ''));
 // İstek takılırsa sonsuza dek beklemesin: okumada süre dolunca kayıtlı kopya döner, yazmada hata gösterilir.
 class Timeout extends TypeError { constructor() { super('Failed to fetch (zaman aşımı)'); } }
-const timed = async (input: RequestInfo | URL, init: RequestInit | undefined, ms: number) => {
+export const timed = async (input: RequestInfo | URL, init: RequestInit | undefined, ms: number) => {
   const ac = new AbortController();
   const outer = init?.signal;
   if (outer) { if (outer.aborted) ac.abort(); else outer.addEventListener('abort', () => ac.abort(), { once: true }); }
@@ -72,18 +79,46 @@ export const netFetch: typeof fetch = async (input, init) => {
   // Yazma
   const prefer = h.get('prefer');
   // Sporcu onayı tekrar çalışsa da aynı sonucu verir; kuyruğa alınabilen tek sunucu işlemi odur
-  const queueable = rest && (!url.includes('/rest/v1/rpc/') || url.endsWith('/rpc/approve_athlete')) && !(prefer ?? '').includes('return=representation') && uid !== 'anon';
-  const queue = async () => {
-    const body = typeof init?.body === 'string' ? init.body : init?.body == null ? null : String(init.body);
-    await hooks!.enqueue({ uid, method, url, body, prefer });
-    hooks!.status(false);
+  const queueable = rest && (!url.includes('/rest/v1/rpc/') || url.endsWith('/rpc/approve_athlete')) && !(prefer ?? '').includes('return=representation') && uid !== 'anon'
+    && (init?.body == null || typeof init.body === 'string');
+  if (!queueable) return timed(input, init, 30000);
+  const op: Raw = { uid, method, url, body: (init?.body as string | null | undefined) ?? null, prefer, op: newOp() };
+  const queue = async (why: Why | null) => {
+    await hooks!.enqueue(op, why); // cihaza yazılamazsa hata verir; "kaydedildi" denmez
     return new Response(null, { status: method === 'POST' ? 201 : 204 });
   };
-  try { return await timed(input, init, 30000); } catch (e) {
-    if (queueable && isNet(e) && !(e instanceof Timeout)) return queue(); // zaman aşımında sunucuya ulaşmış olabilir: iki kez yazmasın
+  if (await hooks!.waiting(uid)) return queue(null);
+  let res: Response;
+  try { res = await sendRaw(op, h, 30000, init?.signal); } catch (e) {
+    if (isNet(e)) return queue('ag'); // zaman aşımı dahil: yeniden gönderim iki kez yazmaz
     throw e;
   }
+  const why = holdFor(res.status);
+  return why ? queue(why) : res;
 };
+
+/** Bu cevapta kayıt silinmemeli, beklemeli */
+export const holdFor = (status: number): Why | null => (status === 401 ? 'oturum' : status >= 500 || status === 429 || status === 408 ? 'sunucu' : null);
+
+export const newOp = (): string => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
+export const tableOf = (url: string) => url.split('/rest/v1/')[1]?.split('?')[0] ?? '';
+
+/** İsteği gönderir. Düz ekleme (insert) ise insert_once ile, işlem numarasına bağlı olarak gönderilir. */
+export async function sendRaw(op: Omit<Raw, 'uid'>, headers: Headers, ms: number, signal?: AbortSignal | null): Promise<Response> {
+  const direct = () => timed(op.url, { method: op.method, headers, body: op.body ?? undefined, signal }, ms);
+  const table = tableOf(op.url);
+  const plain = op.method === 'POST' && !table.startsWith('rpc/') && !/[?&]on_conflict=/.test(op.url) && !(op.prefer ?? '').includes('resolution=') && !!op.body;
+  if (!plain) return direct();
+  const rows: unknown = JSON.parse(op.body!);
+  const hs = new Headers(headers); hs.delete('prefer');
+  const res = await timed(`${op.url.split('/rest/v1/')[0]}/rest/v1/rpc/insert_once`, {
+    method: 'POST', headers: hs, signal, body: JSON.stringify({ p_op: op.op, p_table: table, p_rows: Array.isArray(rows) ? rows : [rows] }),
+  }, ms);
+  if (res.ok) return new Response(null, { status: 201 });
+  // Fonksiyon sunucuda yoksa (0034 geri alındıysa) eski yol
+  if (res.status === 404 && (await res.clone().text()).includes('PGRST202')) return direct();
+  return res;
+}
 
 export async function clearDataCache() {
   if (web) await caches.delete(CACHE).catch(() => {});

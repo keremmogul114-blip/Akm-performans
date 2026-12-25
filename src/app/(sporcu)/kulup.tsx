@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { useSyncState } from '@/components/kit';
 import { BackBtn } from '@/components/Shell';
 import { Btn, Card, Choice, Field, H2, Row, Scale, Screen, Sub, SubTabs } from '@/components/ui';
 import { KULUP_TABS } from '@/data/tabs';
@@ -21,6 +22,7 @@ export default function Kulup() {
   const [pain, setPain] = useState(false);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
+  const sync = useSyncState();
 
   const min = parseInt(minutes, 10) || 0;
   const load = min * rpe;
@@ -108,7 +110,7 @@ export default function Kulup() {
 
       {saved ? (
         <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14, gap: 6 }}>
-          <Text style={{ fontFamily: F.b, fontSize: 15, color: C.greenDark }}>Kaydedildi · antrenörüne iletildi.</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 15, color: C.greenDark }}>{sync.n ? 'Cihazına kaydedildi · bağlantı gelince antrenörüne iletilecek.' : 'Kaydedildi · antrenörüne iletildi.'}</Text>
           <Pressable onPress={() => { setSaved(false); setRpe(0); setFeel(0); setNote(''); }}>
             <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>Yeni kayıt ekle</Text>
           </Pressable>

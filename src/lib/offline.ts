@@ -1,26 +1,32 @@
-// İnternetsiz kayıt kuyruğu: bağlantı yokken yapılan kayıtlar cihazda bekler, bağlantı gelince sırayla gönderilir.
-// Kuyruğa alma src/lib/netcache.ts içinde, tüm Supabase yazmaları için ağ hatasında kendiliğinden olur.
-// Sunucu reddederse (yetki, geçersiz değer) gönderim sırasında "gönderilemedi" listesine düşer.
-// Kuyruk hesaba bağlıdır: başka hesapla giriş yapılırsa o hesabın kayıtları gönderilmez.
+// Kayıt kuyruğu: internet yokken, sunucu geçici hata verdiğinde ya da oturum düştüğünde yapılan kayıtlar cihazda bekler ve sırayla gönderilir.
+// Kuyruğa alma src/lib/netcache.ts içinde, tüm Supabase yazmaları için kendiliğinden olur.
+// Hiçbir kayıt kendiliğinden silinmez: sunucunun kabul etmediği kayıt "gönderilemedi" olarak içeriğiyle birlikte saklanır;
+// kullanıcı yeniden dener ya da kendisi siler. Kuyruk hesaba bağlıdır: başka hesapla girilirse o hesabın kayıtları gönderilmez.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, Platform } from 'react-native';
 
-import { setNetHooks } from '@/lib/netcache';
+import { holdFor, newOp, Raw, sendRaw, setNetHooks, tableOf, Why } from '@/lib/netcache';
 import { supabase, SUPABASE_KEY, SUPABASE_URL } from '@/lib/supabase';
 
-// Eski sürüm kayıtları (table/kind/rows) ve ham istekler (method/url/body) birlikte desteklenir
-type OldOp = { table: string; kind: 'insert' | 'upsert'; rows: Record<string, unknown>[]; onConflict?: string };
-type RawOp = { method: string; url: string; body: string | null; prefer: string | null };
-type Op = { id: string; uid: string; label: string; at: string } & (OldOp | RawOp);
-type State = { ops: Op[]; failed: { label: string; msg: string }[]; online: boolean; cachedAt: string | null };
+/** tries: sunucu hatasıyla dönen deneme sayısı · err: sunucunun kabul etmeme nedeni (doluysa kendiliğinden yeniden gönderilmez) */
+export type Op = Raw & { id: string; label: string; at: string; tries?: number; err?: string };
+type State = { ops: Op[]; failed: Op[]; online: boolean; why: Why | null; cachedAt: string | null; sending: boolean };
 
 const KEY = 'akm-offline-queue';
-let state: State = { ops: [], failed: [], online: true, cachedAt: null };
-let loaded: Promise<void> | null = null;
+const MAX_500 = 4;             // aynı kayıt 4 kez 500 alırsa sorun kayıttadır: arkadakiler beklemesin diye ayrılır (silinmez)
+const WAIT = [15, 30, 60, 120, 300, 600]; // saniye: denemeler arası bekleme
+const web = Platform.OS === 'web' && typeof window !== 'undefined';
+
+let all: Op[] = [];
+let uidNow: string | null = null;
+let state: State = { ops: [], failed: [], online: true, why: null, cachedAt: null, sending: false };
 const subs = new Set<(s: State) => void>();
-const emit = () => subs.forEach((f) => f(state));
-const persist = () => AsyncStorage.setItem(KEY, JSON.stringify(state.ops)).catch(() => {});
-const load = () => (loaded ??= AsyncStorage.getItem(KEY).then((v) => { try { state = { ...state, ops: v ? JSON.parse(v) : [] }; } catch { /* bozuk kayıt */ } emit(); }).catch(() => {}));
+const set = (p: Partial<State> = {}) => {
+  // Şerit yalnız giriş yapan hesabın kayıtlarını gösterir
+  const mine = all.filter((o) => !uidNow || o.uid === uidNow);
+  state = { ...state, ...p, ops: mine.filter((o) => !o.err), failed: mine.filter((o) => o.err) };
+  subs.forEach((f) => f(state));
+};
 
 const LABELS: Record<string, string> = {
   attendance: 'Yoklama', test_results: 'Test sonuçları', measurement_notes: 'Ölçüm notları', wellness: 'Günlük durum', fit_logs: 'Salon programı kaydı',
@@ -29,89 +35,161 @@ const LABELS: Record<string, string> = {
   matches: 'Maç', cycle_days: 'Haftalık döngü', fit_plans: 'Salon programı', season_phases: 'Sezon planı', exercises: 'Hareket',
   'rpc/approve_athlete': 'Sporcu onayı', coach_reviews: 'Değerlendirildi işareti', coach_notes: 'Antrenör notu', fit_templates: 'Salon şablonu',
   exos_assessments: '3P değerlendirme', exos_skill_approvals: 'Beceri onayı', exos_analysis: 'Analiz', breathwork_logs: 'Nefes çalışması', circadian_checkins: 'Sirkadiyen kontrol',
+  body_comp: 'Vücut analizi', train_sessions: 'Antrenman günlüğü', train_blocks: 'Antrenman günlüğü', train_sets: 'Antrenman günlüğü', message_reads: 'Okundu bilgisi', profiles: 'Profil',
 };
-const tableOf = (url: string) => url.split('/rest/v1/')[1]?.split('?')[0] ?? '';
-const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+// Eski sürümlerin kayıtları (table/kind/rows ya da işlem numarasız ham istek) yeni biçime çevrilir
+type Old = Partial<Op> & { table?: string; kind?: 'insert' | 'upsert'; rows?: unknown[]; onConflict?: string };
+function upgrade(o: Old): Op {
+  const base = { id: o.id ?? newOp(), uid: o.uid ?? '', label: o.label ?? 'Kayıt', at: o.at ?? new Date().toISOString(), op: o.op ?? newOp(), tries: o.tries, err: o.err };
+  if (o.url) return { ...base, method: o.method ?? 'POST', url: o.url, body: o.body ?? null, prefer: o.prefer ?? null };
+  const up = o.kind === 'upsert';
+  return { ...base, method: 'POST', url: `${SUPABASE_URL}/rest/v1/${o.table}${up && o.onConflict ? `?on_conflict=${encodeURIComponent(o.onConflict)}` : ''}`,
+    body: JSON.stringify(o.rows ?? []), prefer: up ? 'resolution=merge-duplicates' : null };
+}
+async function read(): Promise<Op[]> {
+  const v = await AsyncStorage.getItem(KEY);
+  if (!v) return [];
+  try {
+    const list = (JSON.parse(v) as Old[]).map(upgrade);
+    // Numarasız eski kayıt: numara gönderimden önce kalıcı olmalı
+    if (!v.includes('"op":')) await AsyncStorage.setItem(KEY, JSON.stringify(list));
+    return list;
+  } catch {
+    await AsyncStorage.setItem(`${KEY}-bozuk`, v).catch(() => {}); // okunamayan kuyruk silinmez, kenara alınır
+    return [];
+  }
+}
+
+// Tek yazar: değişiklikler sırayla ve depodaki son hâlin üstüne yapılır. Web'de ikinci sekme de aynı kilidi bekler.
+type Locks = { request: <T>(name: string, o: { ifAvailable?: boolean }, f: (l: unknown) => Promise<T>) => Promise<T> };
+const locks = web ? (navigator as unknown as { locks?: Locks }).locks : undefined;
+let chain: Promise<unknown> = Promise.resolve();
+function mutate(f: (ops: Op[]) => Op[]): Promise<void> {
+  const run = async () => {
+    const next = f(await read());
+    await AsyncStorage.setItem(KEY, JSON.stringify(next));
+    all = next; set();
+  };
+  const p = chain.then(() => (locks ? locks.request('akm-kuyruk', {}, run) : run()));
+  chain = p.catch(() => {});
+  return p;
+}
+let loaded: Promise<void> | null = null;
+const load = () => (loaded ??= chain.then(read).then((l) => { all = l; set(); }).catch(() => {}));
+const patch = (id: string, p: Partial<Op>) => mutate((l) => l.map((o) => (o.id === id ? { ...o, ...p } : o)));
 
 export const isNetErr = (e: { message?: string } | null | undefined) =>
   !!e && (/failed to fetch|network ?error|network request failed|load failed|fetch failed|timeout/i.test(e.message ?? '')
-    || (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.onLine === false));
+    || (web && navigator.onLine === false));
 
 const setStatus = (online: boolean, cachedAt?: string) => {
+  const back = online && !state.online;
   const c = online ? null : cachedAt ?? state.cachedAt;
-  if (state.online !== online || state.cachedAt !== c) { state = { ...state, online, cachedAt: c }; emit(); }
-  if (online && state.ops.length) flush();
+  if (state.online !== online || state.cachedAt !== c) set({ online, cachedAt: c, why: online && state.why === 'ag' ? null : state.why });
+  if (online && state.ops.length) flush(back);
 };
 
+let queued = 0; // bu oturumda kuyruğa giren kayıt sayısı
 setNetHooks({
   base: SUPABASE_URL,
   status: setStatus,
-  enqueue: async (op) => {
+  waiting: async (uid) => { await load(); return all.some((o) => o.uid === uid && !o.err); },
+  enqueue: async (op, why) => {
     await load();
-    state = { ...state, ops: [...state.ops, { id: newId(), at: new Date().toISOString(), label: LABELS[tableOf(op.url)] ?? 'Kayıt', ...op }] };
-    persist(); emit();
+    uidNow ??= op.uid;
+    try { await mutate((l) => [...l, { ...op, id: newOp(), at: new Date().toISOString(), label: LABELS[tableOf(op.url)] ?? 'Kayıt' }]); } catch {
+      throw new TypeError('Cihaz hafızası dolu, kayıt saklanamadı (fetch)');
+    }
+    queued++;
+    if (why === 'ag') setStatus(false);
+    if (why) { set({ why }); later(); } else flush(true);
   },
 });
 
-/** Kaydı gönder; ağ yoksa kendiliğinden kuyruğa alınır. queued=true ise kayıt cihazda bekliyor demektir. */
-export async function write(table: string, kind: OldOp['kind'], rows: Record<string, unknown>[], opts: { onConflict?: string; label: string }) {
+/** Kaydı gönder; gönderilemezse kendiliğinden kuyruğa alınır. queued=true ise kayıt cihazda bekliyor demektir. */
+export async function write(table: string, kind: 'insert' | 'upsert', rows: Record<string, unknown>[], opts: { onConflict?: string; label: string }) {
   await load();
-  const before = state.ops.length;
+  const before = queued;
   const t = supabase.from(table);
   const { error } = kind === 'upsert' ? await t.upsert(rows, { onConflict: opts.onConflict }) : await t.insert(rows);
-  return { error, queued: !error && state.ops.length > before };
+  return { error, queued: !error && queued > before };
 }
 
-async function send(op: Op, token: string) {
-  if ('method' in op) {
-    const headers: Record<string, string> = { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
-    if (op.prefer) headers.Prefer = op.prefer;
-    try {
-      const r = await fetch(op.url, { method: op.method, headers, body: op.body ?? undefined });
-      if (r.ok) return null;
-      const j = await r.json().catch(() => ({}));
-      return { message: (j as { message?: string }).message ?? `HTTP ${r.status}`, net: false };
-    } catch (e) { return { message: String((e as Error).message), net: true }; }
-  }
-  const t = supabase.from(op.table);
-  const { error } = op.kind === 'upsert' ? await t.upsert(op.rows, { onConflict: op.onConflict }) : await t.insert(op.rows);
-  return error ? { message: error.message, net: isNetErr(error) } : null;
-}
+let step = 0, nextAt = 0;
+const later = () => { nextAt = Date.now() + WAIT[Math.min(step++, WAIT.length - 1)] * 1000; };
 
 let flushing = false;
-export async function flush() {
-  if (flushing) return;
+/** Bekleyenleri sırayla gönderir. force: bekleme süresini atla ("Şimdi dene") */
+export async function flush(force = false) {
+  if (flushing || (!force && Date.now() < nextAt)) return;
   flushing = true; // ilk beklemeden önce: aynı anda iki tetikleme kaydı iki kez göndermesin
   try {
     await load();
-    if (!state.ops.length) return;
-    const { data } = await supabase.auth.getSession();
-    const uid = data.session?.user.id, token = data.session?.access_token;
-    if (!uid || !token) return;
-    for (const op of [...state.ops]) {
-      if (op.uid !== uid) continue;
-      const err = await send(op, token);
-      if (err?.net) { setStatus(false); break; }
-      state = { ...state, online: true, cachedAt: null, ops: state.ops.filter((x) => x.id !== op.id), failed: err ? [...state.failed, { label: op.label, msg: err.message }] : state.failed };
-      persist(); emit();
-    }
-  } finally { flushing = false; }
+    // Başka sekme gönderiyorsa bırak o bitirsin
+    if (locks) await locks.request('akm-gonderim', { ifAvailable: true }, async (l) => { if (l) await sendAll(); });
+    else await sendAll();
+  } catch { later(); } finally { flushing = false; set({ sending: false }); }
 }
 
-export const clearFailed = () => { state = { ...state, failed: [] }; emit(); };
+async function sendAll() {
+  const session = async () => (await supabase.auth.getSession()).data.session;
+  let s = await session();
+  uidNow = s?.user.id ?? null;
+  await chain; all = await read(); set(); // diğer sekmede gönderilmiş olabilir
+  if (!all.some((o) => !o.err)) return;
+  if (!s) return set({ why: 'oturum' });
+  let refreshed = false;
+  set({ sending: true });
+  for (;;) {
+    const op = all.find((o) => o.uid === s!.user.id && !o.err);
+    if (!op) break;
+    const h = new Headers({ apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' });
+    if (op.prefer) h.set('Prefer', op.prefer);
+    let res: Response;
+    try { res = await sendRaw(op, h, 30000); } catch { setStatus(false); set({ why: 'ag' }); return later(); }
+    if (res.ok) { await mutate((l) => l.filter((o) => o.id !== op.id)); step = 0; nextAt = 0; set({ online: true, cachedAt: null, why: null }); continue; }
+    const why = holdFor(res.status);
+    if (why === 'oturum') {
+      // Süresi dolmuş oturumu bir kez yenile; olmazsa kayıt bekler, giriş yapılınca gönderilir
+      if (!refreshed) { refreshed = true; const r = await supabase.auth.refreshSession().catch(() => null); if (r?.data.session) { s = r.data.session; continue; } }
+      set({ online: true, cachedAt: null, why }); return later();
+    }
+    const msg = ((await res.json().catch(() => ({}))) as { message?: string }).message || `HTTP ${res.status}`;
+    if (why === 'sunucu') {
+      const tries = (op.tries ?? 0) + (res.status === 500 ? 1 : 0);
+      if (tries < MAX_500) { await patch(op.id, { tries }); set({ online: true, cachedAt: null, why }); return later(); }
+    }
+    await patch(op.id, { err: msg, tries: 0 }); // kabul edilmedi: içerik cihazda kalır
+  }
+}
+
+/** Kabul edilmeyen kayıtları yeniden sıraya koy (id verilmezse hepsi) */
+export async function retryFailed(id?: string) {
+  await mutate((l) => l.map((o) => (o.err && (id ? o.id === id : o.uid === uidNow) ? { ...o, err: undefined, tries: 0 } : o)));
+  await flush(true);
+}
+/** Kullanıcı kabul edilmeyen kaydı kendisi siler; bekleyen kayıt silinmez */
+export const removeFailed = (id: string) => mutate((l) => l.filter((o) => o.id !== id || !o.err));
 export const pendingCount = () => state.ops.length;
 
 let started = false;
 export function startOfflineSync() {
   if (started) return;
   started = true;
-  load().then(flush);
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    window.addEventListener('online', () => { setStatus(true); flush(); });
+  load().then(() => flush(true));
+  if (web) {
+    window.addEventListener('online', () => { setStatus(true); flush(true); });
     window.addEventListener('offline', () => setStatus(false));
+    window.addEventListener('storage', (e) => { if (e.key?.endsWith(KEY)) read().then((l) => { all = l; set(); }).catch(() => {}); });
   }
+  // Yeniden giriş yapılınca bekleyenler gider
+  supabase.auth.onAuthStateChange((e, s) => {
+    uidNow = s?.user.id ?? null; set();
+    if (e === 'SIGNED_IN' || e === 'TOKEN_REFRESHED') setTimeout(() => flush(true), 0);
+  });
   AppState.addEventListener('change', (s) => { if (s === 'active') flush(); });
-  setInterval(() => { if (state.ops.length) flush(); }, 30000);
+  setInterval(() => { if (state.ops.length) flush(); }, 15000);
 }
 
 export function subscribe(f: (s: State) => void) {

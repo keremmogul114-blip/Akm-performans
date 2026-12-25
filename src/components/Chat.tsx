@@ -1,6 +1,6 @@
 // Mesaj balonları + yazma kutusu
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { Btn, Row, Sub } from '@/components/ui';
 import { Msg, timeLabel } from '@/data/messages';
@@ -8,10 +8,15 @@ import { C, F } from '@/theme';
 
 const KIND: Record<Msg['kind'], string> = { mesaj: '', duyuru: 'DUYURU', hatirlatma: 'HATIRLATMA' };
 
-export function Bubbles({ msgs, me, name }: { msgs: Msg[]; me: string; name?: (m: Msg) => string }) {
-  if (!msgs.length) return <Sub style={{ fontSize: 14, textAlign: 'center', paddingVertical: 20 }}>Henüz mesaj yok.</Sub>;
+export function Bubbles({ msgs, me, name, older }: { msgs: Msg[]; me: string; name?: (m: Msg) => string; older?: { more: boolean; busy: boolean; load: () => void } }) {
+  if (!msgs.length && !older?.more) return <Sub style={{ fontSize: 14, textAlign: 'center', paddingVertical: 20 }}>Henüz mesaj yok.</Sub>;
   return (
     <View style={{ gap: 8 }}>
+      {older?.more ? (
+        <Pressable accessibilityRole="button" disabled={older.busy} onPress={older.load} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>{older.busy ? 'Yükleniyor…' : 'Eski mesajları göster'}</Text>
+        </Pressable>
+      ) : null}
       {msgs.map((m) => {
         const mine = m.sender_id === me;
         const special = m.kind !== 'mesaj';

@@ -2,13 +2,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { clearFailed, flush, startOfflineSync, subscribe } from '@/lib/offline';
+import { flush, Op, removeFailed, retryFailed, startOfflineSync, subscribe } from '@/lib/offline';
+import type { Why } from '@/lib/netcache';
 import { onUpdate, updateReady } from '@/lib/pwa';
+import { trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
 export function OfflineBar({ top = 0 }: { top?: number }) {
-  const [s, setS] = useState<{ n: number; failed: { label: string; msg: string }[]; online: boolean; at: string | null }>({ n: 0, failed: [], online: true, at: null });
-  useEffect(() => { startOfflineSync(); return subscribe((x) => setS({ n: x.ops.length, failed: x.failed, online: x.online, at: x.cachedAt })); }, []);
+  const [s, setS] = useState<{ n: number; failed: Op[]; online: boolean; at: string | null; why: Why | null; sending: boolean }>({ n: 0, failed: [], online: true, at: null, why: null, sending: false });
+  useEffect(() => { startOfflineSync(); return subscribe((x) => setS({ n: x.ops.length, failed: x.failed, online: x.online, at: x.cachedAt, why: x.why, sending: x.sending })); }, []);
   const [fresh, setFresh] = useState(updateReady());
   useEffect(() => onUpdate(() => setFresh(updateReady())), []);
   // Kuyruk boşalınca 3 sn "eşitlendi" yazar
@@ -32,19 +34,49 @@ export function OfflineBar({ top = 0 }: { top?: number }) {
       </Pressable>
     );
   }
-  if (s.failed.length) {
-    return (
-      <Pressable onPress={clearFailed} accessibilityRole="button" style={{ backgroundColor: C.badBg, paddingTop: 8 + top, paddingBottom: 8, paddingHorizontal: 14 }}>
-        <Text style={{ fontFamily: F.b, fontSize: 13, color: C.bad }}>
-          {s.failed.length} bekleyen kayıt sunucu tarafından kabul edilmedi ({s.failed.map((f) => f.label).join(', ')}). Lütfen tekrar gir. · Kapat
-        </Text>
-      </Pressable>
-    );
-  }
+  if (s.failed.length) return <Failed list={s.failed} top={top} waiting={s.n} />;
   const at = s.at ? new Date(s.at).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   return s.n
-    ? <Badge top={top} bg={C.warnBg} fg={C.text} text={`${s.online ? 'Gönderiliyor' : 'Çevrimdışı'} · ${s.n} kayıt sırada bekliyor`} action="Şimdi dene" onPress={flush} />
+    ? <Badge top={top} bg={C.warnBg} fg={C.text} text={waitText(s)} action={s.sending || s.why === 'oturum' ? undefined : 'Şimdi dene'} onPress={() => flush(true)} />
     : <Badge top={top} bg={C.warnBg} fg={C.text} text={`Çevrimdışı · kayıtlı veriler${at ? ` (${at})` : ''}`} />;
+}
+
+const waitText = (s: { n: number; online: boolean; why: Why | null; sending: boolean }) =>
+  s.sending ? `Gönderiliyor · ${s.n} kayıt`
+    : !s.online ? `Çevrimdışı · ${s.n} kayıt bu cihazda bekliyor`
+      : s.why === 'oturum' ? `Oturumun kapanmış · ${s.n} kayıt bu cihazda duruyor, çıkış yapıp yeniden girince gönderilecek`
+        : s.why === 'sunucu' ? `Sunucu cevap vermiyor · ${s.n} kayıt bu cihazda bekliyor, kendiliğinden yeniden denenecek`
+          : `${s.n} kayıt sırada bekliyor`;
+
+// Sunucunun kabul etmediği kayıtlar: silinmez, kullanıcı yeniden dener ya da kendisi siler
+function Failed({ list, top, waiting }: { list: Op[]; top: number; waiting: number }) {
+  const [open, setOpen] = useState(false);
+  const [ask, setAsk] = useState<string | null>(null);
+  const link = (t: string, onPress: () => void, color: string = C.green) => (
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ fontFamily: F.b, fontSize: 13, color }}>{t}</Text></Pressable>
+  );
+  return (
+    <View style={{ backgroundColor: C.badBg, paddingTop: 4 + top, paddingBottom: 4, paddingHorizontal: 14 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16 }}>
+        <Text accessibilityLiveRegion="polite" style={{ flexShrink: 1, fontFamily: F.b, fontSize: 13, color: C.bad }}>
+          {list.length} kayıt gönderilemedi, bu cihazda saklanıyor{waiting ? ` · ${waiting} kayıt daha bekliyor` : ''}
+        </Text>
+        {link('Tekrar dene', () => { retryFailed().catch(() => {}); })}
+        {link(open ? 'Kapat' : 'Göster', () => setOpen(!open))}
+      </View>
+      {open ? list.map((o) => (
+        <View key={o.id} style={{ borderTopWidth: 1, borderColor: C.border2, paddingVertical: 6 }}>
+          <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text }}>{o.label} · {new Date(o.at).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</Text>
+          <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text2 }}>{trError(o.err ?? '')}</Text>
+          <View style={{ flexDirection: 'row', gap: 16 }}>
+            {link('Tekrar dene', () => { retryFailed(o.id).catch(() => {}); })}
+            {ask === o.id ? link('Evet, kalıcı olarak sil', () => { removeFailed(o.id).catch(() => {}); setAsk(null); }, C.bad) : link('Sil', () => setAsk(o.id), C.bad)}
+            {ask === o.id ? link('Vazgeç', () => setAsk(null), C.text3) : null}
+          </View>
+        </View>
+      )) : null}
+    </View>
+  );
 }
 
 // Başlığın üstünde, sağa yaslı küçük rozet

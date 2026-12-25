@@ -20,7 +20,7 @@ export default function Mesajlar() {
       {m.err ? <Sub style={{ color: C.bad }}>{m.err}</Sub> : null}
       {!m.list ? <ActivityIndicator color={C.green} /> : (
         <Card style={{ backgroundColor: C.bg, borderWidth: 0 }}>
-          <Bubbles msgs={m.list} me={profile.id} name={() => 'Antrenör'} />
+          <Bubbles msgs={m.list} me={profile.id} name={() => 'Antrenör'} older={{ more: m.hasOlder(), busy: m.busy, load: () => m.older() }} />
         </Card>
       )}
       <Compose placeholder="Antrenörüne yaz…" onSend={(text) => m.send({ athlete_id: profile.id, text })} />

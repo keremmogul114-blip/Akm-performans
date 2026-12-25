@@ -103,7 +103,7 @@ export function SyncBadge() {
   const s = useSyncState();
   if (!s.n && !s.failed && s.online) return null;
   const tone: Tone = s.failed ? 'bad' : 'warn';
-  const t = s.failed ? `${s.failed} kayıt gönderilemedi` : s.n ? `${s.n} kayıt gönderilmeyi bekliyor${s.online ? '' : ' (internet yok)'}` : 'İnternet yok';
+  const t = s.failed ? `${s.failed} kayıt gönderilemedi, bu cihazda saklanıyor` : s.n ? `${s.n} kayıt gönderilmeyi bekliyor${s.online ? '' : ' (internet yok)'}` : 'İnternet yok';
   return <Notice tone={tone}>{t}</Notice>;
 }
 

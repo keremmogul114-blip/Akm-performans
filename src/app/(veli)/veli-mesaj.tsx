@@ -29,7 +29,8 @@ export default function VeliMesaj() {
       {m.err ? <Notice tone="bad">{m.err}</Notice> : null}
       <Notice>Bu yazışmayı yalnız siz ve antrenör görürsünüz.</Notice>
       <Card>
-        <Bubbles msgs={thread} me={me} name={() => 'Antrenör'} />
+        <Bubbles msgs={thread} me={me} name={() => 'Antrenör'}
+          older={{ more: m.hasOlder({ athlete: child.id, parent: me }), busy: m.busy, load: () => m.older({ athlete: child.id, parent: me }) }} />
         <Compose placeholder="Antrenöre yazın…" onSend={(text) => m.send({ athlete_id: child.id, parent_id: me, text })} />
       </Card>
       {news.length ? (

@@ -7,7 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { Bubbles, Compose } from '@/components/Chat';
 import { Icon } from '@/components/Icon';
 import { Card, Chip, H2, Row, Screen, Sub, useWide } from '@/components/ui';
-import { ANNOUNCE_GROUPS, timeLabel, useMessages } from '@/data/messages';
+import { ANNOUNCE_GROUPS, Thread, timeLabel, useMessages } from '@/data/messages';
 import { useStore } from '@/data/store';
 import { supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
@@ -53,6 +53,12 @@ export default function MesajlarAntrenor() {
     : sel && sel !== 'duyuru' ? list.filter((x) => x.athlete_id === sel && !x.parent_id) : [];
   useEffect(() => { if (thread.length) m.markRead(thread.filter((x) => x.sender_id !== me).map((x) => x.id)); }, [sel, m.list]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const th: Thread | undefined = sel === 'duyuru' ? 'duyuru' : curV ? { athlete: curV.athlete, parent: curV.parent } : sel && !sel.startsWith('v:') ? { athlete: sel } : undefined;
+  const older = th ? { more: m.hasOlder(th), busy: m.busy, load: () => m.older(th) } : undefined;
+  // Son mesajları açılış sayfasına girmeyen yazışma açılınca eskileri kendiliğinden gelir
+  useEffect(() => { if (m.list && th && th !== 'duyuru' && !thread.length) m.older(th); }, [sel, !m.list]); // eslint-disable-line react-hooks/exhaustive-deps
+  const noMsg = (t: Thread) => (m.hasOlder(t) ? 'Eski yazışmayı aç' : 'Mesaj yok');
+
   if (demo || !profile) return <Screen title="Mesajlar"><Card><Sub style={{ fontSize: 14 }}>Antrenör hesabınla giriş yap.</Sub></Card></Screen>;
 
   const rows = people.map((p) => {
@@ -69,7 +75,7 @@ export default function MesajlarAntrenor() {
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.greenLight, alignItems: 'center', justifyContent: 'center' }}><Icon name="horn" size={20} color={C.greenDark} /></View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Duyuru gönder</Text>
-          <Sub>Gruba ya da herkese · {announcements.length} duyuru</Sub>
+          <Sub>Gruba ya da herkese · {announcements.length}{m.hasOlder('duyuru') ? '+' : ''} duyuru</Sub>
         </View>
       </Pressable>
       <View style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8 }}>
@@ -82,7 +88,7 @@ export default function MesajlarAntrenor() {
           <Avatar path={p.avatar} name={p.name} size={40} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }} numberOfLines={1}>{p.name} <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{p.group}</Text></Text>
-            <Text style={{ fontFamily: unread ? F.b : F.r, fontSize: 13, color: unread ? C.text : C.text3 }} numberOfLines={1}>{last ? last.body : 'Mesaj yok'}</Text>
+            <Text style={{ fontFamily: unread ? F.b : F.r, fontSize: 13, color: unread ? C.text : C.text3 }} numberOfLines={1}>{last ? last.body : noMsg({ athlete: p.id })}</Text>
           </View>
           {unread ? <View style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ fontFamily: F.b, fontSize: 12, color: C.white }}>{unread}</Text></View>
             : last ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>{timeLabel(last.created_at)}</Text> : null}
@@ -99,7 +105,7 @@ export default function MesajlarAntrenor() {
             <Avatar path={null} name={v.pname} size={40} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }} numberOfLines={1}>{v.pname} <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{v.aname} velisi</Text></Text>
-              <Text style={{ fontFamily: unread ? F.b : F.r, fontSize: 13, color: unread ? C.text : C.text3 }} numberOfLines={1}>{last ? last.body : 'Mesaj yok'}</Text>
+              <Text style={{ fontFamily: unread ? F.b : F.r, fontSize: 13, color: unread ? C.text : C.text3 }} numberOfLines={1}>{last ? last.body : noMsg({ athlete: v.athlete, parent: v.parent })}</Text>
             </View>
             {unread ? <View style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ fontFamily: F.b, fontSize: 12, color: C.white }}>{unread}</Text></View>
               : last ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>{timeLabel(last.created_at)}</Text> : null}
@@ -118,7 +124,7 @@ export default function MesajlarAntrenor() {
         </View>
         <Compose placeholder={`${grp === 'Herkes' ? 'Herkese' : `${grp} grubuna`} duyuru yaz…`} cta="Duyur" onSend={(text) => m.send({ team_group: grp, kind: 'duyuru', text })} />
       </Card>
-      <Bubbles msgs={announcements.slice(-30)} me={profile.id} />
+      <Bubbles msgs={announcements} me={profile.id} older={older} />
     </View>
   ) : curV ? (
     <View style={{ flex: wide ? 2 : undefined, gap: 12 }}>
@@ -126,7 +132,7 @@ export default function MesajlarAntrenor() {
         <Avatar path={null} name={curV.pname} size={40} />
         <View style={{ flex: 1 }}><H2>{curV.pname}</H2><Sub>{curV.aname} velisi · bu yazışmayı sporcu görmez</Sub></View>
       </Row>
-      <Bubbles msgs={thread} me={profile.id} name={() => curV.pname.split(' ')[0]} />
+      <Bubbles msgs={thread} me={profile.id} name={() => curV.pname.split(' ')[0]} older={older} />
       <Compose key={curV.key} initial={draft} placeholder="Veliye yaz…" onSend={(text) => m.send({ athlete_id: curV.athlete, parent_id: curV.parent, text })} />
     </View>
   ) : cur ? (
@@ -135,7 +141,7 @@ export default function MesajlarAntrenor() {
         <Avatar path={cur.avatar} name={cur.name} size={40} />
         <H2 style={{ flex: 1 }}>{cur.name}</H2>
       </Row>
-      <Bubbles msgs={thread} me={profile.id} name={() => cur.name.split(' ')[0]} />
+      <Bubbles msgs={thread} me={profile.id} name={() => cur.name.split(' ')[0]} older={older} />
       <Compose key={cur.id} initial={draft} placeholder={`${cur.name.split(' ')[0]}'a yaz…`} onSend={(text) => m.send({ athlete_id: cur.id, text })} />
     </View>
   ) : wide ? <Card style={{ flex: 2 }}><Sub style={{ fontSize: 14 }}>Soldan bir sporcu ya da “Duyuru gönder” seç.</Sub></Card> : null;
