@@ -1,5 +1,5 @@
 // Günlük kullanımın ana akışları, baştan sona. Eski tek kullanımlık betiklerin (t2–t70) hâlâ geçerli olan bölümlerinin karşılığı: tests/ESKI_BETIKLER.md
-import { bak, bekle, calistir, cihaz, KISI, oluncaya, pdfYap, sql } from './ortam.mjs';
+import { akislar, bak, bekle, cihaz, KISI, oluncaya, pdfYap, sql } from './ortam.mjs';
 
 const { antrenor: A, sporcu1: S1, sporcu2: S2, onaysiz: S3, veli1: V1 } = KISI;
 const metin = (p) => p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
@@ -108,11 +108,4 @@ const AKIS = {
     return c;
   },
 };
-await calistir('Akışlar', 8197, async () => {
-  const sira = Object.entries(AKIS).filter(([k]) => process.argv.length < 3 || process.argv.includes(k));
-  await Promise.all([0, 1, 2, 3].map(async () => {
-    for (let t; (t = sira.shift());) {
-      try { const c = await t[1](); bak(`${t[0]}: sayfa hatası ve reddedilen istek yok`, !c.hatalar.length && !c.ag.bozuk.length, `${c.hatalar[0] ?? ''} ${c.ag.bozuk[0] ?? ''}`); await c.kapat(); } catch (e) { bak(`${t[0]}: tamamlandı`, false, e.message.slice(0, 500)); }
-    }
-  }));
-});
+await akislar('Akışlar', 8197, AKIS);

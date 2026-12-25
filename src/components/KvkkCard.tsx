@@ -1,6 +1,6 @@
 // Hesap sayfası: KVKK hakları. Verilerimi indir, hesabımı sil (veli: çocuğunun hesabı için de).
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Btn, Card, Field, H2, Row, Sub } from '@/components/ui';
@@ -23,6 +23,7 @@ export function KvkkCard() {
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [reason, setReason] = useState('');
+  const sending = useRef(false); // çift dokunuş ikinci talep göndermesin
   if (!profile) return null;
 
   const download = async () => {
@@ -35,7 +36,10 @@ export function KvkkCard() {
     setBusy(false);
   };
   const send = async (id: string) => {
+    if (sending.current) return;
+    sending.current = true;
     const e = await del.request(id, profile.id, reason);
+    sending.current = false;
     setMsg(e ? { ok: false, t: e } : { ok: true, t: 'Silme talebiniz alındı. En geç 30 gün içinde hesap ve tüm veriler silinir.' });
     setAsking(null); setReason('');
   };

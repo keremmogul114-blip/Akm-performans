@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { useWide } from '@/components/ui';
 import {
-  addBlock, addSet, blockSummary, cellVal, cloneSession, createSession, deleteBlock, deleteSession, deleteSet, Metric, MetricType, newBlock, nextSet,
+  addBlock, addSet, blockSummary, cellVal, cloneSession, createSession, deleteBlock, deleteSession, deleteSet, editText, Metric, MetricType, newBlock, nextSet,
   num, saveTemplate, sessionProgress, setEntered, show, TBlock, TSession, TSet, updateSession, updateSet,
 } from '@/data/trainlog';
 import { parseTr, today, trDate } from '@/lib/dates';
@@ -300,15 +300,22 @@ function Cell({ x, m, field, coach, onFocus, onBlur, onCommit }: {
   onCommit: (f: 'target' | 'actual', v: number | null) => void;
 }) {
   const stored = field ? x[field][m.key] : cellVal(x, m);
-  const [t, setT] = useState(stored != null ? show(stored, m.dec) : '');
-  useEffect(() => { setT(stored != null ? show(stored, m.dec) : ''); }, [stored, m.dec]);
+  const yazi = field ? editText(stored) : show(stored);
+  const [t, setT] = useState(yazi);
+  useEffect(() => { setT(yazi); }, [yazi]);
+  // Yalnız gerçekten değişen değer yazılır; anlaşılmayan yazımda eski değer geri gelir
+  const kaydet = () => {
+    if (!field || t === yazi) return;
+    const v = num(t);
+    if (v == null && t !== '') setT(yazi); else onCommit(field, v);
+  };
   const goal = m.role === 'result' ? x.target[m.key] : undefined;          // sonuç sütununda antrenör hedefi
   const actual = m.role === 'result' ? x.actual[m.key] : undefined;
   // Antrenör, sporcu sonuç girdiyse onu görür (hedef düzenlenmez burada)
   if (coach && m.role === 'result' && actual != null) {
     return (
       <View style={{ width: COL.cell, marginRight: 6, height: 44, paddingHorizontal: 10, borderRadius: 8, backgroundColor: D.input, flexDirection: 'row', alignItems: 'center' }}>
-        <Text style={{ flex: 1, fontFamily: F.h, fontSize: 15, color: D.green }}>{show(actual, m.dec)}</Text>
+        <Text style={{ flex: 1, fontFamily: F.h, fontSize: 15, color: D.green }}>{show(actual)}</Text>
         <Text style={{ fontFamily: F.r, fontSize: 12, color: D.unit }}>{m.unit}</Text>
       </View>
     );
@@ -320,7 +327,7 @@ function Cell({ x, m, field, coach, onFocus, onBlur, onCommit }: {
       <View style={{ height: 44, paddingHorizontal: 10, borderRadius: 8, backgroundColor: editable ? D.input : 'transparent', borderWidth: editable ? 1 : 0, borderColor: D.line, flexDirection: 'row', alignItems: 'center' }}>
         {editable ? (
           <TextInput value={t} onChangeText={(v) => setT(v.replace(/[^0-9.,]/g, ''))} onFocus={onFocus}
-            onBlur={() => { onBlur(); onCommit(field!, num(t)); }} onSubmitEditing={() => onCommit(field!, num(t))}
+            onBlur={() => { onBlur(); kaydet(); }} onSubmitEditing={kaydet}
             keyboardType="decimal-pad" accessibilityLabel={`${m.label} (${m.unit})`}
             placeholder={m.role === 'result' && !coach ? '0' : '—'} placeholderTextColor={D.unit}
             style={{ flex: 1, minWidth: 0, fontFamily: F.h, fontSize: 15, color: m.role === 'result' ? D.green : D.text, paddingVertical: 0, outlineStyle: 'none' } as object} />
@@ -329,7 +336,7 @@ function Cell({ x, m, field, coach, onFocus, onBlur, onCommit }: {
         )}
         <Text style={{ fontFamily: F.r, fontSize: 12, color: D.unit }}>{m.unit}</Text>
       </View>
-      {goal != null && !coach && <Text style={{ fontFamily: F.r, fontSize: 11, color: D.mute, marginTop: 2 }}>hedef {show(goal, m.dec)} {m.unit}</Text>}
+      {goal != null && !coach && <Text style={{ fontFamily: F.r, fontSize: 11, color: D.mute, marginTop: 2 }}>hedef {show(goal)} {m.unit}</Text>}
     </View>
   );
 }
@@ -457,16 +464,20 @@ function AssignPanel({ s, athletes, onClose }: { s: TSession; athletes: { id: st
   const [sel, setSel] = useState<string[]>([]);
   const [day, setDay] = useState(trDate(s.day));
   const [msg, setMsg] = useState('');
+  const [kalan, setKalan] = useState('');
   const [busy, setBusy] = useState(false);
   const others = athletes.filter((a) => a.id !== s.athlete_id);
   const go = async () => {
     const d = parseTr(day);
     if (!d) return setMsg('Tarihi GG.AA.YYYY yaz.');
-    setBusy(true);
-    let n = 0;
-    for (const id of sel) if (!(await createSession(cloneSession(s, id, d, 'antrenor'))).error) n++;
+    setBusy(true); setMsg(''); setKalan('');
+    const olmadi: string[] = [];
+    for (const id of sel) if ((await createSession(cloneSession(s, id, d, 'antrenor'))).error) olmadi.push(id);
     setBusy(false);
-    setMsg(`${n} sporcuya atandı.`); setSel([]);
+    const n = sel.length - olmadi.length;
+    if (n) setMsg(`${n} sporcuya atandı.`);
+    if (olmadi.length) setKalan(`${olmadi.map((id) => others.find((a) => a.id === id)?.name).join(', ')}: atanamadı. Yeniden dene.`);
+    setSel(olmadi); // atanamayanlar seçili kalır
   };
   return (
     <Panel>
@@ -487,6 +498,7 @@ function AssignPanel({ s, athletes, onClose }: { s: TSession; athletes: { id: st
         <DarkBtn t={busy ? 'Atanıyor…' : `Ata (${sel.length})`} primary disabled={!sel.length || busy} on={go} />
         <DarkBtn t="Kapat" on={onClose} />
         {msg ? <Text style={{ fontFamily: F.s, fontSize: 13, color: D.green }}>{msg}</Text> : null}
+        {kalan ? <Text style={{ fontFamily: F.s, fontSize: 13, color: D.bad }}>{kalan}</Text> : null}
       </View>
     </Panel>
   );

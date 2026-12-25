@@ -1,5 +1,5 @@
 // Antrenör: KVKK silme talepleri. 30 gün içinde sonuçlandırılmalı; onay hesabı ve tüm kayıtları siler.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -12,6 +12,7 @@ export function DeletionRequests() {
   const { list, approve } = useAllDeletions();
   const [confirm, setConfirm] = useState<number | null>(null);
   const [msg, setMsg] = useState('');
+  const busy = useRef(false);
   if (!list.length && !msg) return null;
   return (
     <Card style={{ borderWidth: 2, borderColor: C.badBg, gap: 6 }}>
@@ -33,7 +34,7 @@ export function DeletionRequests() {
             </Row>
             {confirm === r.id ? (
               <Row style={{ flexWrap: 'wrap' }}>
-                <Btn title="Kalıcı olarak sil" onPress={async () => { const e = await approve(r); setConfirm(null); setMsg(e ? `Silinemedi: ${e}` : `${r.profiles?.full_name ?? 'Hesap'} ve tüm verileri silindi.`); }} style={{ backgroundColor: C.bad, minHeight: 40 }} />
+                <Btn title="Kalıcı olarak sil" onPress={async () => { if (busy.current) return; busy.current = true; const e = await approve(r); busy.current = false; setConfirm(null); setMsg(e ? `Silinemedi: ${e}` : `${r.profiles?.full_name ?? 'Hesap'} ve tüm verileri silindi.`); }} style={{ backgroundColor: C.bad, minHeight: 40 }} />
                 <Btn title="Vazgeç" kind="ghost" onPress={() => setConfirm(null)} style={{ minHeight: 40 }} />
               </Row>
             ) : <Btn title="Talebi uygula" kind="ghost" onPress={() => setConfirm(r.id)} style={{ alignSelf: 'flex-start', minHeight: 38, paddingHorizontal: 14 }} />}

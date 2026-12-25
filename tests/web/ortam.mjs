@@ -29,10 +29,17 @@ export const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function oluncaya(f, ms = 15000) { const t = Date.now(); let v; for (;;) { v = await f(); if (v || Date.now() - t > ms) return v; await bekle(150); } }
 
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
-export const jeton = (sub, sn = 36000) => {
-  const g = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub, role: 'authenticated', aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + sn, n: Math.random() })}`;
+export const jeton = (sub, sn = 36000, role = 'authenticated') => {
+  const g = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub, role, aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + sn, n: Math.random() })}`;
   return `${g}.${createHmac('sha256', GIZLI).update(g).digest('base64url')}`;
 };
+/** Veritabanına tarayıcısız, o kişinin yetkisiyle istek: { s: durum, g: gövde } */
+export async function api(kisi, yol, method = 'GET', govde) {
+  const r = await fetch(`${API}/${yol}`, { method, headers: { ...(kisi ? { authorization: `Bearer ${jeton(kisi)}` } : {}), 'content-type': 'application/json', prefer: 'return=representation' }, body: govde ? JSON.stringify(govde) : undefined });
+  const t = await r.text(); let g; try { g = JSON.parse(t); } catch { g = t; }
+  return { s: r.status, g };
+}
+export const apiAdresi = () => API;
 const kullanici = (id) => ({ id, aud: 'authenticated', role: 'authenticated', email: 'test@test.local', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' });
 const oturum = (id) => ({ access_token: jeton(id), refresh_token: 'yenile', expires_in: 36000, expires_at: Math.floor(Date.now() / 1000) + 36000, token_type: 'bearer', user: kullanici(id) });
 
@@ -61,7 +68,7 @@ export async function bitir() { await tarayici?.close(); pgrst?.kill(); web?.clo
 export async function cihaz(kisi, { w = 390, h = 844 } = {}) {
   const ctx = await tarayici.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
   const kim = () => simdiki;
-  const ag = { kural: null, yenileme: true, yazma: [], bozuk: [] };
+  const ag = { kural: null, ozel: null, yenileme: true, yazma: [], bozuk: [] };
   await ctx.route((u) => !u.href.startsWith('http://127.0.0.1'), async (route) => {
     const q = route.request(), u = new URL(q.url());
     if (u.origin !== SUPA) return route.abort();
@@ -72,6 +79,8 @@ export async function cihaz(kisi, { w = 390, h = 844 } = {}) {
         if (yol.endsWith('/token')) return ag.yenileme ? await route.fulfill({ json: oturum(kim()) }) : await route.fulfill({ status: 400, json: { code: 'refresh_token_not_found', message: 'Invalid Refresh Token' } });
         return await route.fulfill({ status: 204, body: '' });
       }
+      const o = await ag.ozel?.({ yol, method: q.method(), body: q.postData() ?? '', basliklar: q.headers() }); // dosya deposu ve sunucu fonksiyonları
+      if (o) return await route.fulfill({ status: o.status ?? 200, json: o.json ?? {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
       if (!yol.startsWith('/rest/v1/')) return await route.fulfill({ status: 404, json: { message: 'testte yok' } });
       const yaz = !['GET', 'HEAD', 'OPTIONS'].includes(q.method());
       const f = ag.kural?.({ yol, yaz, method: q.method(), body: q.postData() ?? '' });
@@ -108,3 +117,13 @@ export async function calistir(ad, port, f) {
   console.log(`${ad}: ${gecti} geçti, ${kaldi} kaldı`);
   process.exit(kaldi ? 1 : 0);
 }
+
+/** Adlı akışları paralel sekmelerde çalıştırır; komut satırında ad verilirse yalnız onlar. Akış cihaz(lar)ını döndürür. */
+export const akislar = (ad, port, liste, paralel = 4) => calistir(ad, port, async () => {
+  const sira = Object.entries(liste).filter(([k]) => process.argv.length < 3 || process.argv.includes(k));
+  await Promise.all(Array.from({ length: paralel }, async () => {
+    for (let t; (t = sira.shift());) {
+      try { for (const c of [await t[1]()].flat()) { bak(`${t[0]}: sayfa hatası ve reddedilen istek yok`, !c.hatalar.length && !c.ag.bozuk.length, `${c.hatalar[0] ?? ''} ${c.ag.bozuk[0] ?? ''}`); await c.kapat(); } } catch (e) { bak(`${t[0]}: tamamlandı`, false, e.message.slice(0, 500)); }
+    }
+  }));
+});

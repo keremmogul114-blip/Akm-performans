@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { supabase } from '@/lib/supabase';
+import { num2 } from '@/theme';
 
 export type Metric = { key: string; label: string; unit: string; role: 'plan' | 'result'; dec?: number };
 export type MetricType = { id: string; name: string; branch: string | null; metrics: Metric[] };
@@ -31,8 +32,10 @@ export const num = (s: string | number | null | undefined) => {
   const n = Number(String(s).replace(',', '.'));
   return Number.isFinite(n) ? n : null;
 };
-export const show = (v: number | null | undefined, dec = 0) =>
-  v == null ? '' : v.toLocaleString('tr-TR', { maximumFractionDigits: Math.max(dec, 2), minimumFractionDigits: 0 });
+/** Ekranda: yuvarlanmaz, en çok 2 ondalık */
+export const show = (v: number | null | undefined) => (v == null ? '' : num2(v));
+/** Düzenlenen kutuda: değerin tamamı, binlik ayırıcı olmadan (yoksa "1.500" geri okunurken 1,5 olur) */
+export const editText = (v: number | null | undefined) => (v == null ? '' : String(v).replace('.', ','));
 /** Hücrede gösterilecek değer: gerçekleşen varsa o, yoksa hedef */
 export const cellVal = (s: TSet, m: Metric) => s.actual[m.key] ?? s.target[m.key] ?? null;
 /** Setin "girilmiş" sayılması: tamamlandı işaretli ya da bir sonuç girilmiş */
@@ -97,10 +100,11 @@ export async function createSession(s: TSession): Promise<Res> {
   });
   if (a.error) return ok(a);
   if (blocks.length) {
-    const b = await supabase.from('train_blocks').insert(blocks.map(({ sets: _s, ...x }) => x));
-    if (b.error) return ok(b);
+    let r: Res = await supabase.from('train_blocks').insert(blocks.map(({ sets: _s, ...x }) => x));
     const sets = blocks.flatMap((x) => x.sets);
-    if (sets.length) return ok(await supabase.from('train_sets').insert(sets));
+    if (!r.error && sets.length) r = await supabase.from('train_sets').insert(sets);
+    // Yarım (setsiz) seans kalmasın: yeniden denenince iki kez oluşur
+    if (r.error) { await supabase.from('train_sessions').delete().eq('id', row.id); return ok(r); }
   }
   return { error: null };
 }

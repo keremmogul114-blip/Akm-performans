@@ -24,6 +24,12 @@ const KEYS: [RegExp, keyof In][] = [
   [/^(şifre|sifre|parola)/, 'password'],
 ];
 
+// Kişinin adı ya da e-postası sanılmaması gereken sütunlar
+const SKIP = /(^| )(no|numara\S*)\.?$|^adres|veli|anne|baba/;
+// "E-MAIL" Türkçe küçültülünce "e-maıl" olur; başlıklar ı/i ayrımı olmadan karşılaştırılır
+const headKey = (s: unknown) => low(s).replace(/ı/g, 'i');
+// E-posta Türkçe kurala göre küçültülmez: IRMAK@… → irmak@…
+const mailOf = (s: unknown) => String(s ?? '').trim().replace(/İ/g, 'i').toLowerCase();
 const low = (s: unknown) => String(s ?? '').trim().toLocaleLowerCase('tr-TR');
 // Boş ya da Sedanter dışındaki her yazım (U17, atlet, futbol…) Sporcu sayılır
 const groupOf = (v: string) => normGroup(v) || 'Sporcu';
@@ -37,9 +43,9 @@ function sexOf(v: string) {
 
 export function parseRows(rows: unknown[][]): In[] | string {
   if (!rows.length) return 'Dosya boş.';
-  const head = rows[0].map(low);
+  const head = rows[0].map(headKey);
   const col = new Map<keyof In, number>();
-  head.forEach((h, i) => { const k = KEYS.find(([re]) => re.test(h)); if (k && !col.has(k[1])) col.set(k[1], i); });
+  head.forEach((h, i) => { const k = SKIP.test(h) ? undefined : KEYS.find(([re]) => re.test(h)); if (k && !col.has(k[1])) col.set(k[1], i); });
   if (!col.has('full_name') || !col.has('email')) return 'İlk satırda "Ad soyad" ve "E-posta" başlıkları bulunamadı. Şablonu indirip onu doldur.';
   const get = (r: unknown[], k: keyof In) => (col.has(k) ? r[col.get(k)!] : '');
   const seen = new Set<string>();
@@ -51,7 +57,7 @@ export function parseRows(rows: unknown[][]): In[] | string {
     const rawGroup = String(get(r, 'team_group') ?? '').trim();
     const x: In = {
       full_name: String(get(r, 'full_name') ?? '').trim(),
-      email: low(get(r, 'email')),
+      email: mailOf(get(r, 'email')),
       team_group: groupOf(rawGroup),
       team_name: String(get(r, 'team_name') ?? '').trim().slice(0, 60),
       position: String(get(r, 'position') ?? '').trim(),
@@ -61,9 +67,9 @@ export function parseRows(rows: unknown[][]): In[] | string {
     };
     const p: string[] = [];
     if (!x.full_name) p.push('ad soyad yok');
-    if (!/^\S+@\S+\.\S+$/.test(x.email)) p.push('e-posta geçersiz');
+    if (!/^[\x21-\x7e]+@[\x21-\x7e]+\.[\x21-\x7e]+$/.test(x.email)) p.push('e-posta geçersiz');
     else if (seen.has(x.email)) p.push('e-posta listede iki kez');
-    if (year !== null && !(Number.isFinite(year) && year >= 1940 && year <= new Date().getFullYear())) p.push('doğum yılı geçersiz');
+    if (year !== null && !(Number.isInteger(year) && year >= 1940 && year <= new Date().getFullYear())) p.push('doğum yılı geçersiz');
     if (x.sex === '?') p.push('cinsiyet E ya da K olmalı');
     if (x.password && x.password.length < 6) p.push('şifre en az 6 karakter');
     seen.add(x.email);
@@ -122,9 +128,11 @@ export function ImportAthletes({ onDone }: { onDone: () => void }) {
     });
     setBusy(false);
     if (error) {
-      let m = 'Sporcular eklenemedi. İnternet bağlantını kontrol et.';
-      try { m = (await (error as { context?: Response }).context?.json())?.error ?? m; } catch {}
-      return setErr(m);
+      let m = '';
+      try { m = (await (error as { context?: Response }).context?.json())?.error ?? ''; } catch {}
+      if (m) return setErr(m);
+      onDone(); // yanıt yolda kaybolduysa hesaplar açılmış olabilir: liste yenilensin
+      return setErr('Sunucudan yanıt alınamadı; hesapların bir kısmı açılmış olabilir. Bağlantını kontrol edip aynı listeyi yeniden gönder. "Zaten hesap var" çıkan sporcuya sayfasından yeni şifre ver.');
     }
     const list = ((data as { results?: Res[] })?.results ?? []).map((x) => ({ ...x, name: x.name || ok[x.i]?.full_name }));
     setRes(list); setRows(null);
