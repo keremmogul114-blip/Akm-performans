@@ -19,6 +19,7 @@ Karar: eskiler onarılmadı. Hâlâ geçerli olan akışlar gerçek PostgreSQL v
 | t64 | Kayıt onayı | `akis` onay; yetki testleri |
 | t14, t37, t39–t41, t46, t52, t53, t62 | Sayfalar her rolde açılıyor mu | `roller` 66 test |
 | t24–t33, t63 | EXOS hareketleri listede mi | `icerik.mjs` 326 hareketi tek tek sayar |
+| t62, t63, t68, t69, t70 | Son regresyon betikleri | 25.12.2026 tarihinde bu dalda elle çalıştırıldı, geçti (t68 için sahte sunucuya yeni `insert_once` çağrısı eklendi) |
 
 ## Gereksiz bulunanlar
 
