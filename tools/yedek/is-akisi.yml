@@ -50,6 +50,10 @@ jobs:
           SUPABASE_GIZLI: ${{ secrets.SUPABASE_GIZLI }}
         run: |
           [ -n "$SUPABASE_GIZLI" ] && [ -n "$SUPABASE_URL" ] || { echo "::error::SUPABASE_URL ya da SUPABASE_GIZLI tanımlı değil; fotoğraflar yedeklenemez"; exit 1; }
+          # Yapıştırırken gelen boşluk ve satır sonları temizlenir; temiz hali de kayıtlarda gizlenir
+          for d in DB_URL SUPABASE_URL SUPABASE_GIZLI; do t=$(printf %s "${!d}" | tr -d '[:space:]'); echo "::add-mask::$t"; export "$d=$t"; done
+          sifre=$(printf %s "$DB_URL" | sed -nE 's#^postgres(ql)?://[^:/]+:(.+)@[^@]+$#\2#p'); [ -z "$sifre" ] || echo "::add-mask::$sifre"
+          [[ "$DB_URL" =~ ^postgres(ql)?://[^:/@]+:[^@/]+@[a-z0-9.-]+\.pooler\.supabase\.com:5432/postgres$ ]] || { echo "::error::DB_URL biçimi yanlış. Session pooler adresi tek satır olmalı; şifrede @ ve / olmamalı"; exit 1; }
           tools/yedek/yedek.sh cikti
       - name: Sakla ve süresi dolanları sil
         run: |
