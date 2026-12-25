@@ -31,9 +31,11 @@ Karar: eskiler onarılmadı. Hâlâ geçerli olan akışlar gerçek PostgreSQL v
 | t52, t53 | Tanıtım görseli çekimi, test değil |
 | t66, t67 | Animasyon görüntüsü; doğruluğu gözle bakılıyor |
 
-## Otomatik karşılığı henüz olmayanlar
+## Faz 2 · Aşama 2'de eklenenler
 
-Bu ekranların açıldığı ve yetkileri sınanıyor, ama içindeki işlem baştan sona otomatik denenmiyor:
-
-- t12 antrenman günlüğü, t13 Excel'den toplu sporcu, t8 KVKK indirme ve silme talebi, t9 sezon planı, t15/t17 metinden program
-- t35, t36 EXOS karar destek ve nefes çalışması, t61 birden çok sporcuya atama, t65, t68, t69 hareket kütüphanesinde gezinme
+| Eski betik | Konu | Şimdiki karşılığı |
+|---|---|---|
+| t12 | Antrenman günlüğü | `gunluk` |
+| t13, t8 | Excel'den toplu sporcu, KVKK indirme ve silme | `kisi` (sunucu fonksiyonunun kendi kodu çalışır) |
+| t9, t15, t17, t61 | Sezon planı, metinden program, birden çok sporcuya atama | `program` |
+| t35, t36, t65, t68, t69 | EXOS karar destek, nefes, hareket kütüphanesi | `program` |

@@ -16,7 +16,8 @@ const empty: Draft = { name: '', category: '', video_url: '', cues: '' };
 const PAGE = 60;
 
 export default function Hareketler() {
-  const { list, reload } = useLibrary();
+  const { list, err, reload } = useLibrary();
+  const [confirmDel, setConfirmDel] = useState(false);
   const [tab, setTab] = useState<'anim' | 'video'>('anim');
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
@@ -35,7 +36,7 @@ export default function Hareketler() {
   const main = mainCat(cat);
   const subs = EX_CATS.filter((c) => c.includes(' · ') && mainCat(c) === main);
   const shown = matched.slice(0, limit);
-  const edit = (e: Exercise) => { setMsg(null); setD({ id: e.id, name: e.name, category: e.category ?? '', video_url: e.video_url ?? '', cues: e.cues ?? '' }); };
+  const edit = (e: Exercise) => { setMsg(null); setConfirmDel(false); setD({ id: e.id, name: e.name, category: e.category ?? '', video_url: e.video_url ?? '', cues: e.cues ?? '' }); };
 
   const save = async () => {
     if (!d) return;
@@ -51,6 +52,8 @@ export default function Hareketler() {
     setMsg({ ok: true, t: `${name} kaydedildi.` }); setD(null); reload();
   };
   const remove = async (id: number) => {
+    if (!confirmDel) return setConfirmDel(true);
+    setConfirmDel(false);
     const { error } = await supabase.from('exercises').delete().eq('id', id);
     if (error) return setMsg({ ok: false, t: 'Silinemedi.' });
     setMsg({ ok: true, t: 'Hareket silindi.' }); setD(null); reload();
@@ -77,7 +80,7 @@ export default function Hareketler() {
             <Btn title={busy ? 'Kaydediliyor…' : 'Kaydet'} onPress={save} disabled={busy} style={{ flexGrow: 1 }} />
             <Btn title="Vazgeç" kind="ghost" onPress={() => setD(null)} style={{ flexGrow: 1 }} />
           </Row>
-          {d.id ? <Pressable accessibilityRole="button" onPress={() => remove(d.id!)} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.bad }}>Hareketi sil</Text></Pressable> : null}
+          {d.id ? <Pressable accessibilityRole="button" onPress={() => remove(d.id!)} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.bad }}>{confirmDel ? 'Emin misin? Hareketi sil' : 'Hareketi sil'}</Text></Pressable> : null}
         </Card>
       )}
       {msg ? <Text style={{ fontFamily: F.s, fontSize: 14, color: msg.ok ? C.greenDark : C.bad }}>{msg.t}</Text> : null}
@@ -104,7 +107,7 @@ export default function Hareketler() {
       )}
 
       {list && list.length > 0 && <Sub>{matched.length === list.length ? `${list.length} hareket` : `${matched.length} / ${list.length} hareket`}</Sub>}
-      {!list ? <ActivityIndicator color={C.green} /> : shown.length === 0 ? (
+      {!list && err ? <Card><Sub style={{ fontSize: 14 }}>Hareketler yüklenemedi. İnternet bağlantını kontrol et.</Sub><Btn title="Tekrar dene" kind="ghost" onPress={reload} /></Card> : !list ? <ActivityIndicator color={C.green} /> : shown.length === 0 ? (
         <Card><Sub style={{ fontSize: 14 }}>{list.length ? 'Aramaya uyan hareket yok.' : 'Henüz hareket yok. "+ Hareket" ile ekle; programda aynı adla yazınca sporcu videoyu ve ipuçlarını görür.'}</Sub></Card>
       ) : (
         <Card style={{ gap: 0, paddingVertical: 4 }}>

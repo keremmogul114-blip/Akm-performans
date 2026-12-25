@@ -108,8 +108,8 @@ export function useCircadian(athleteId: string | undefined, day: string) {
   const [c, setC] = useState<Circadian | null | undefined>(undefined);
   const reload = useCallback(async () => {
     if (!athleteId) return setC(null);
-    const { data } = await supabase.from('circadian_checkins').select('*').eq('athlete_id', athleteId).eq('day', day).maybeSingle();
-    setC((data as Circadian) ?? null);
+    const { data, error } = await supabase.from('circadian_checkins').select('*').eq('athlete_id', athleteId).eq('day', day).maybeSingle();
+    if (!error) setC((data as Circadian) ?? null); // okunamadıysa boş form günün kaydını silmesin
   }, [athleteId, day]);
   useEffect(() => { reload(); }, [reload]);
   return { c, reload };

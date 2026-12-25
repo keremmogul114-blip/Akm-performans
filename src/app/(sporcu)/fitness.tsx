@@ -87,7 +87,7 @@ export default function Fitness() {
     return (
       <Screen title="Salon programım" sub="Salon antrenmanı">
         <Card>
-          <H2>Henüz salon programın yok</H2>
+          <H2>{err ? 'Salon programı açılamadı' : 'Henüz salon programın yok'}</H2>
           <Sub style={{ fontSize: 14, lineHeight: 20 }}>{err || 'Antrenörün programını hazırladığında günlerin ve egzersizlerin burada çıkacak.'}</Sub>
         </Card>
       </Screen>

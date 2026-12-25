@@ -144,10 +144,13 @@ export function ThreePCard({ athleteId, context = 'genel', coach = true }: { ath
   const { list, reload } = useAssessments(athleteId);
   const [a, setA] = useState<Assessment | null>(null);
   const [msg, setMsg] = useState('');
+  const busy = useRef(false); // çift dokunuş aynı değerlendirmeyi iki kez göndermesin
   const set = (part: 'position' | 'pattern', k: string, m?: Mark) => a && setA({ ...a, [part]: Object.fromEntries(Object.entries({ ...a[part], [k]: m }).filter(([, x]) => x)) });
   const save = async () => {
-    if (!a) return;
+    if (!a || busy.current) return;
+    busy.current = true;
     const { error } = await supabase.from('exos_assessments').insert(a);
+    busy.current = false;
     if (error) return setMsg(trError(error.message));
     setMsg('Kaydedildi.'); setA(null); reload();
   };
@@ -262,18 +265,19 @@ export async function loadLife(athleteId: string): Promise<LifeLoad> {
 }
 
 export function AnalysisCard({ athleteId, coach = true, tests }: { athleteId: string; coach?: boolean; tests?: string }) {
-  const { a, reload } = useAnalysis(athleteId);
+  const { a, err, reload } = useAnalysis(athleteId);
   const [f, setF] = useState<Analysis | null>(null);
   const [life, setLife] = useState<LifeLoad | null>(null);
   const [msg, setMsg] = useState('');
   useEffect(() => { if (a !== undefined) setF(a ?? emptyAnalysis(athleteId)); }, [a, athleteId]);
   useEffect(() => { loadLife(athleteId).then(setLife).catch(() => setLife(null)); }, [athleteId]);
-  if (!f) return <Card><Sub>Yükleniyor…</Sub></Card>;
+  if (!f) return <Card>{err ? <><Sub>Analiz yüklenemedi. İnternet bağlantını kontrol et.</Sub><Btn title="Tekrar dene" kind="ghost" onPress={reload} /></> : <Sub>Yükleniyor…</Sub>}</Card>;
   const warns = life ? lifeWarnings(life) : [];
   const save = async () => {
     setMsg('');
+    const { athlete_note: _n, ...mine } = f; // sporcunun notu ona aittir: ekran açıkken yazdığı ezilmesin
     const { error } = coach
-      ? await supabase.from('exos_analysis').upsert({ ...f, updated_at: new Date().toISOString() }, { onConflict: 'athlete_id' })
+      ? await supabase.from('exos_analysis').upsert({ ...mine, updated_at: new Date().toISOString() }, { onConflict: 'athlete_id' })
       : a ? await supabase.from('exos_analysis').update({ athlete_note: f.athlete_note, updated_at: new Date().toISOString() }).eq('athlete_id', athleteId)
         : await supabase.from('exos_analysis').insert({ id: f.id, athlete_id: athleteId, athlete_note: f.athlete_note });
     if (error) return setMsg(trError(error.message));

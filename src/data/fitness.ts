@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { dateOf, keyOf, today } from '@/lib/dates';
+import { readAll } from '@/lib/readAll';
 import { supabase } from '@/lib/supabase';
 
 /** tempo: ör. 3-1-1-0; load: yük tipi/şiddet (ör. %70-80 1RM, RPE 8, bant); group: süperset etiketi (ör. A1, A2) */
@@ -61,9 +62,13 @@ export function useFitPlan(athleteId: string | undefined) {
     if (error) { setErr('Salon programı yüklenemedi.'); setPlan(null); return; }
     const p = ((data ?? []) as FitPlan[])[0] ?? null;
     if (!p) { setLogs(new Map()); setPlan(null); return; }
-    const { data: l } = await supabase.from('fit_logs').select('*').eq('plan_id', p.id);
+    let l: FitLog[];
+    try {
+      l = await readAll<FitLog>((from, to) => supabase.from('fit_logs').select('*').eq('plan_id', p.id).order('week').order('day_idx').order('item_id').range(from, to));
+    } catch { setErr('Salon kayıtların yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.'); setPlan(null); return; } // boş kutucuk gösterilirse eski kaydın üstüne yazılır
+    setErr('');
     // Önce kayıtlar, sonra plan: ekran planı gördüğünde kayıtlar hazır olsun
-    setLogs(new Map(((l ?? []) as FitLog[]).map((x) => [logKey(x.week, x.day_idx, x.item_id), x])));
+    setLogs(new Map(l.map((x) => [logKey(x.week, x.day_idx, x.item_id), x])));
     setPlan(p);
   }, [athleteId]);
   useEffect(() => { load(); }, [load]);

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { testByKey } from '@/data/tests';
 import { addDays, today } from '@/lib/dates';
+import { readAll } from '@/lib/readAll';
 import { supabase } from '@/lib/supabase';
 
 export type PR = { key: string; name: string; unit: string; dp: number; best: number; on: string; prev: number | null; isNew: boolean; count: number };
@@ -47,7 +48,7 @@ export function useAchievements(athleteId: string | undefined) {
         supabase.from('club_logs').select('id', { count: 'exact', head: true }).eq('athlete_id', athleteId),
         supabase.from('program_complete').select('program_id', { count: 'exact', head: true }).eq('athlete_id', athleteId),
         supabase.from('test_results').select('test_key, value, tested_on').eq('athlete_id', athleteId),
-        supabase.from('fit_logs').select('plan_id, week').eq('athlete_id', athleteId),
+        readAll((from, to) => supabase.from('fit_logs').select('plan_id, week').eq('athlete_id', athleteId).order('plan_id').order('week').order('day_idx').order('item_id').range(from, to)).catch(() => []),
         supabase.from('injuries').select('status').eq('athlete_id', athleteId).eq('status', 'iyilesti'),
       ]);
       const days = ((w.data ?? []) as { day: string }[]).map((x) => x.day);
@@ -56,7 +57,7 @@ export function useAchievements(athleteId: string | undefined) {
       for (const d of [...days].sort()) { run = prevDay && addDays(prevDay, 1) === d ? run + 1 : 1; best = Math.max(best, run); prevDay = d; }
       const prs = personalRecords((t.data ?? []) as T[]);
       const improved = prs.filter((p) => p.prev != null).length;
-      const fitWeeks = new Set(((f.data ?? []) as { plan_id: number; week: number }[]).map((x) => `${x.plan_id}:${x.week}`)).size;
+      const fitWeeks = new Set((f as { plan_id: number; week: number }[]).map((x) => `${x.plan_id}:${x.week}`)).size;
       const B = (k: string, icon: IconName, tt: string, d: string, now: number, goal: number): Badge => ({ k, icon, t: tt, d, now: Math.min(now, goal), goal, got: now >= goal });
       setSt({
         prs, streak: s,

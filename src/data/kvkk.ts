@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, Share } from 'react-native';
 
+import { readAll } from '@/lib/readAll';
 import { supabase } from '@/lib/supabase';
 
 // Sporcuya bağlı kayıtlar (athlete_id sütunu olan tablolar)
@@ -15,18 +16,6 @@ const KEYS: Record<string, string[]> = {
   dev_profiles: ['athlete_id'], parent_invites: ['code'], fit_logs: ['plan_id', 'week', 'day_idx', 'item_id'], guardians: ['parent_id'],
   program_complete: ['program_id', 'day'], ltad_profiles: ['athlete_id'], ltad_screens: ['day'],
 };
-const PAGE = 1000; // sunucu bir istekte en çok bu kadar satır verir
-type Page = { data: unknown[] | null; error: { message: string } | null };
-/** Bütün satırlar. Bir sayfa bile okunamazsa hata verir: eksik dosya "verileriniz" diye verilmez. */
-async function readAll(page: (from: number, to: number) => PromiseLike<Page>) {
-  const out: unknown[] = [];
-  for (;;) {
-    const { data, error } = await page(out.length, out.length + PAGE - 1);
-    if (error || !data) throw new Error(error?.message ?? 'okunamadı');
-    out.push(...data);
-    if (data.length < PAGE) return out;
-  }
-}
 
 export type DelReq = { id: number; target_id: string; requested_by: string | null; reason: string | null; created_at: string };
 

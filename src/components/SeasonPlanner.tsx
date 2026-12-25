@@ -1,5 +1,5 @@
 // Yıllık plan: dönemler (hazırlık, müsabaka, geçiş, tatil) zaman çizelgesinde; haftalık hedef yük Takip'te görünür.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Btn, Card, Chip, Field, H2, Row, Sub } from '@/components/ui';
@@ -17,7 +17,9 @@ export function SeasonPlanner({ group }: { group: string }) {
   const [f, setF] = useState<Form>(empty(today()));
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
-  useEffect(() => { setF(empty(list?.length ? addDays(list[list.length - 1].ends_on, 1) : today())); setMsg(null); }, [group, list]);
+  useEffect(() => { setF(empty(list?.length ? addDays(list[list.length - 1].ends_on, 1) : today())); }, [group, list]);
+  useEffect(() => { setMsg(null); }, [group]);
+  const busy = useRef(false); // çift dokunuş aynı dönemi iki kez eklemesin
 
   const save = async () => {
     const a = parseTr(f.from), b = parseTr(f.to);
@@ -27,17 +29,23 @@ export function SeasonPlanner({ group }: { group: string }) {
     const clash = (list ?? []).find((p) => p.id !== f.id && p.starts_on <= b && p.ends_on >= a);
     if (clash) return setMsg({ ok: false, t: `"${clash.name}" ile tarihler çakışıyor.` });
     const t = f.target ? Number(f.target) : null;
+    if (t != null && t > 10000) return setMsg({ ok: false, t: 'Haftalık hedef yük en çok 10 000 olabilir.' });
+    if (busy.current) return;
+    busy.current = true;
     const row = { team_group: group, name: f.name.trim(), kind: f.kind, starts_on: a, ends_on: b, load_target: t, note: f.note.trim() || null };
     const { error } = f.id ? await supabase.from('season_phases').update(row).eq('id', f.id) : await supabase.from('season_phases').insert(row);
-    if (error) return setMsg({ ok: false, t: 'Kaydedilemedi.' });
+    busy.current = false;
+    if (error) return setMsg({ ok: false, t: 'Kaydedilemedi. Tekrar dene.' });
     setMsg({ ok: true, t: f.id ? 'Dönem güncellendi.' : 'Dönem eklendi.' });
     reload();
   };
   const del = async () => {
     if (!f.id) return;
     if (!confirmDel) return setConfirmDel(true);
-    await supabase.from('season_phases').delete().eq('id', f.id);
-    setConfirmDel(false); reload();
+    const { error } = await supabase.from('season_phases').delete().eq('id', f.id);
+    setConfirmDel(false);
+    if (error) return setMsg({ ok: false, t: 'Silinemedi. Tekrar dene.' });
+    setMsg({ ok: true, t: 'Dönem silindi.' }); reload();
   };
   const edit = (p: Phase) => { setF({ id: p.id, name: p.name, kind: p.kind, from: trDate(p.starts_on), to: trDate(p.ends_on), target: p.load_target ? String(p.load_target) : '', note: p.note ?? '' }); setMsg(null); setConfirmDel(false); };
 

@@ -219,6 +219,8 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
   ];
 
   if (plan === undefined) return <ActivityIndicator color={C.green} />;
+  // Mevcut program okunamadıysa boş form açılmaz: kaydedilirse eskisinin yerine geçerdi
+  if (own.err && !plan) return <Notice tone="bad" title="Sporcunun programı yüklenemedi" action={<Btn title="Tekrar dene" kind="ghost" onPress={() => { reload(); }} />}>İnternet bağlantını kontrol et.</Notice>;
   const total = days.reduce((n, x) => n + x.items.length, 0);
   const noDose = days.flatMap((x, i) => x.items.filter((it) => !it.sets.trim() && !it.reps.trim()).map((it) => `${x.name || `${i + 1}. gün`}: ${it.exercise}`));
   const go = (i: number) => { if (i === 0) return onChangeAthlete?.(); setStep(i); };

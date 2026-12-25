@@ -7,6 +7,7 @@ import { EXOS } from '@/data/exos';
 import { ESD_PROTOS, esdDensity, esdDuration, REGEN } from '@/data/exosRules';
 import { FitItem } from '@/data/fitness';
 import { uuid } from '@/data/trainlog';
+import { today } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 
 /* ───────────── Modül 1: faz ve yükleme matrisi ───────────── */
@@ -150,7 +151,7 @@ export function useAssessments(athleteId?: string | null) {
   return { list, reload };
 }
 export const newAssessment = (athleteId: string, context: Assessment['context']): Assessment =>
-  ({ id: uuid(), athlete_id: athleteId, assessed_on: new Date().toISOString().slice(0, 10), context, position: {}, pattern: {}, power: {}, note: null });
+  ({ id: uuid(), athlete_id: athleteId, assessed_on: today(), context, position: {}, pattern: {}, power: {}, note: null });
 
 /* ───────────── Modül 3: iki aşamalı beceri onayı ───────────── */
 
@@ -183,7 +184,7 @@ export function useApprovals(athleteId?: string | null) {
 }
 export async function approve(athleteId: string, skill: Skill, step: 1 | 2, override: boolean) {
   return supabase.from('exos_skill_approvals').upsert(
-    { id: uuid(), athlete_id: athleteId, skill, step, override, approved_on: new Date().toISOString().slice(0, 10) },
+    { id: uuid(), athlete_id: athleteId, skill, step, override, approved_on: today() },
     { onConflict: 'athlete_id,skill,step', ignoreDuplicates: true },
   );
 }
@@ -209,13 +210,16 @@ export const emptyAnalysis = (athleteId: string): Analysis =>
 
 export function useAnalysis(athleteId?: string | null) {
   const [a, setA] = useState<Analysis | null | undefined>(undefined);
+  const [err, setErr] = useState(false);
   const reload = useCallback(async () => {
     if (!athleteId) return setA(null);
-    const { data } = await supabase.from('exos_analysis').select('*').eq('athlete_id', athleteId).maybeSingle();
+    const { data, error } = await supabase.from('exos_analysis').select('*').eq('athlete_id', athleteId).maybeSingle();
+    setErr(!!error);
+    if (error) return; // boş form gösterilmez: kaydedilirse eski analizi silerdi
     setA((data as Analysis) ?? null);
   }, [athleteId]);
   useEffect(() => { reload(); }, [reload]);
-  return { a, reload };
+  return { a, err, reload };
 }
 
 /** Yaşam / takvim yükü: son 21 gün kulüp raporu + maç takvimi. Eşikler uygulamanın mevcut kurallarıdır. */

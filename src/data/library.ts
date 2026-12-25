@@ -1,6 +1,7 @@
 // Hareket kütüphanesi: antrenörün kendi hareketleri, video bağlantısı ve uygulama ipuçları.
 import { useCallback, useEffect, useState } from 'react';
 
+import { readAll } from '@/lib/readAll';
 import { supabase } from '@/lib/supabase';
 
 export type Exercise = { id: number; name: string; category: string | null; video_url: string | null; cues: string | null };
@@ -23,24 +24,19 @@ const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '
 let cache: Exercise[] | null = null;
 const subs = new Set<(l: Exercise[]) => void>();
 async function fetchAll() {
-  // Sunucu tek seferde en fazla 1000 satır verir: parça parça al
-  const all: Exercise[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from('exercises').select('id, name, category, video_url, cues').order('name').range(from, from + 999);
-    if (error || !data?.length) break;
-    all.push(...(data as Exercise[]));
-    if (data.length < 1000) break;
-  }
-  cache = all;
+  try {
+    cache = await readAll<Exercise>((from, to) => supabase.from('exercises').select('id, name, category, video_url, cues').order('name').range(from, to));
+  } catch { return false; } // eldeki liste durur; hiç yoksa sonraki açılışta yeniden denenir
   subs.forEach((f) => f(cache!));
-  return cache;
+  return true;
 }
 
 export function useLibrary() {
   const [list, setList] = useState<Exercise[] | null>(cache);
-  useEffect(() => { subs.add(setList); if (!cache) fetchAll(); return () => { subs.delete(setList); }; }, []);
-  const reload = useCallback(() => fetchAll(), []);
-  return { list, reload };
+  const [err, setErr] = useState(false);
+  const reload = useCallback(async () => { setErr(false); setErr(!(await fetchAll())); }, []);
+  useEffect(() => { subs.add(setList); if (!cache) fetchAll().then((ok) => setErr(!ok)); return () => { subs.delete(setList); }; }, []);
+  return { list, err, reload };
 }
 
 /** Programdaki hareket adına karşılık gelen kütüphane kaydı */

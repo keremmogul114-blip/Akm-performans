@@ -1,5 +1,5 @@
 // Salon programını birden çok sporcuya birlikte atama ve kayıtlı salon şablonları.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { AthleteAlerts } from '@/components/AthleteAlerts';
@@ -19,18 +19,23 @@ export function BulkAssign({ people, tpl, onClearTpl, preNoPlan }: { people: Pro
   const [grp, setGrp] = useState<string | null>(null);
   const [go, setGo] = useState(false);
   const [n, setN] = useState(0);
+  const [err, setErr] = useState(false);
+  const load = () => { setErr(false); setN(n + 1); };
   useEffect(() => {
-    supabase.from('fit_plans').select('athlete_id').eq('active', true).then(({ data }) => setPlans(new Set(((data ?? []) as { athlete_id: string }[]).map((x) => x.athlete_id))));
+    supabase.from('fit_plans').select('athlete_id').eq('active', true).then(({ data, error }) => { if (error) return setErr(true); setPlans(new Set(((data ?? []) as { athlete_id: string }[]).map((x) => x.athlete_id))); });
   }, [n]);
+  const picked = useRef(false); // hazır seçim yalnız ilk açılışta
   const ready = !!plans && people.length > 0;
   useEffect(() => {
-    if (ready && preNoPlan && !n) setSel(new Set(people.filter((p) => !plans!.has(p.id)).map((p) => p.id)));
+    if (ready && preNoPlan && !picked.current) { picked.current = true; setSel(new Set(people.filter((p) => !plans!.has(p.id)).map((p) => p.id))); }
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const groups = useMemo(() => {
     const m = new Map<string, string[]>();
     for (const p of people) for (const g of new Set([p.team_name?.trim(), p.team_group].filter((x): x is string => !!x))) m.set(g, [...(m.get(g) ?? []), p.id]);
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'tr'));
   }, [people]);
+  // Kimin programı olduğu bilinmeden atama yapılmaz
+  if (err && !plans) return <Notice tone="bad" title="Programlar yüklenemedi" action={<Btn title="Tekrar dene" kind="ghost" onPress={load} />}>İnternet bağlantını kontrol et.</Notice>;
   if (!ready) return <ActivityIndicator color={C.green} />;
   const chosen = people.filter((p) => sel.has(p.id));
   const shown = people.filter((p) => !grp || groups.find(([g]) => g === grp)?.[1].includes(p.id));
