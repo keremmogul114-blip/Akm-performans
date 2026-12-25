@@ -1,0 +1,30 @@
+{
+  "name": "AKM Atletik Performans TEST",
+  "short_name": "AKM TEST",
+  "description": "Sporcu performans takibi: günlük durum, program, test, GPS.",
+  "lang": "tr",
+  "start_url": "/Akm-performans/staging/",
+  "scope": "/Akm-performans/staging/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0D0C",
+  "theme_color": "#0B0D0C",
+  "icons": [
+    {
+      "src": "/Akm-performans/staging/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/Akm-performans/staging/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/Akm-performans/staging/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
