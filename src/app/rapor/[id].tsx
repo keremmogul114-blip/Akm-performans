@@ -15,6 +15,7 @@ import {
   catLabel,
 } from '@/data/tests';
 import { trDate } from '@/lib/dates';
+import { PRINT_CSS } from '@/lib/printCss';
 import { Profile, supabase } from '@/lib/supabase';
 import { HelpButton } from '@/components/Help';
 import { C, dec, F } from '@/theme';
@@ -55,7 +56,7 @@ export default function Rapor() {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const el = document.createElement('style');
-    el.textContent = '@media print { #noprint { display: none !important; } @page { size: A4; margin: 12mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }';
+    el.textContent = PRINT_CSS;
     document.head.appendChild(el);
     return () => { el.remove(); };
   }, []);
@@ -121,7 +122,7 @@ export default function Rapor() {
           <HelpButton />
         </View>
 
-        <View style={{ backgroundColor: C.white, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
+        <View nativeID="rapor" style={{ backgroundColor: C.white, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
           {/* Başlık */}
           <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />

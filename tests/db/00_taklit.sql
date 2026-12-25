@@ -13,7 +13,7 @@ create extension "uuid-ossp" with schema extensions;
 grant usage on schema public, auth, storage, extensions to anon, authenticated, service_role;
 -- Canlıda yeni tabloya okuma/yazma izni kendiliğinden verilmez; her migration kendi iznini yazar
 alter default privileges in schema public grant references, trigger on tables to anon, authenticated;
-alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant references, trigger, truncate on tables to service_role; -- canlıdaki gibi: okuma/yazma ayrıca verilir
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 

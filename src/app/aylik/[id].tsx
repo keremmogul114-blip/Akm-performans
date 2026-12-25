@@ -13,6 +13,7 @@ import { groupLabel } from '@/data/groups';
 import { testByKey } from '@/data/tests';
 import { loadRaw, Raw } from '@/data/tracking';
 import { diffDays, keyOf, today, trDate } from '@/lib/dates';
+import { PRINT_CSS } from '@/lib/printCss';
 import { Profile, supabase } from '@/lib/supabase';
 import { HelpButton } from '@/components/Help';
 import { C, dec, F, fmt } from '@/theme';
@@ -57,7 +58,7 @@ export default function Aylik() {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const el = document.createElement('style');
-    el.textContent = '@media print { #noprint { display: none !important; } @page { size: A4; margin: 12mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }';
+    el.textContent = PRINT_CSS;
     document.head.appendChild(el);
     return () => { el.remove(); };
   }, []);
@@ -164,7 +165,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
   const chg = (a: number | null, b: number | null, dp = 0, unit = '') => (a == null || b == null ? null : `${a - b >= 0 ? '+' : '−'}${dec(Math.abs(a - b), dp)}${unit}`);
 
   return (
-    <View style={{ backgroundColor: C.white, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
+    <View nativeID="rapor" style={{ backgroundColor: C.white, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border2 }}>
       <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
         <View style={{ flex: 1 }}>

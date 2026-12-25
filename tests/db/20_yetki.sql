@@ -114,6 +114,11 @@ select t.esit('antrenör: sporcu onaylar', format('select approve_athlete(%L)>0'
 select t.esit('antrenör: randevuyu tablo üzerinden değiştirir', format('with u as (update appointments set status=''iptal'' where id=%s returning 1) select count(*) from u', :'r2'), '1');
 reset role;
 
+-- ── Bildirim servisi (service_role): kullandığı tabloları okur, başka tabloya dokunamaz ──
+select t.esit('bildirim servisi: gereken tabloları okur', $q$select bool_and(has_table_privilege('service_role', 'public.'||x, 'select')) from unnest(array['profiles','messages','guardians','push_subscriptions','wellness','club_logs','cmj_checks','injuries','program_complete','train_sessions','packages','package_notices','appointments','payments']) x$q$, 'true');
+select t.esit('bildirim servisi: bitmiş aboneliği siler, paket uyarısını yazar', $q$select has_table_privilege('service_role','public.push_subscriptions','delete') and has_table_privilege('service_role','public.package_notices','insert')$q$, 'true');
+select t.esit('bildirim servisi: profil ve mesaj değiştiremez', $q$select has_table_privilege('service_role','public.profiles','update') or has_table_privilege('service_role','public.messages','insert') or has_table_privilege('service_role','public.coach_notes','select')$q$, 'false');
+
 \o
 \pset format unaligned
 \pset tuples_only on
