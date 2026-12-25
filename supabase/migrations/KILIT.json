@@ -168,5 +168,10 @@
   "ozet": "3b0c01ac6abc1c98",
   "canli": "2026-12-25",
   "staging": "2026-12-25"
+ },
+ "0035_bildirim_izinleri.sql": {
+  "ozet": "17b3e5600ed1c452",
+  "staging": "2026-12-25",
+  "canli": "2026-12-25"
  }
 }

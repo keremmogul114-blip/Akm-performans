@@ -4,27 +4,27 @@ Canlıda uygulananların listesi `supabase/migrations/KILIT.json` dosyasındadı
 
 ## Bugünkü durum (25.12.2026)
 
-- 34 migration dosyasının tamamı canlıda uygulanmış durumda. Uygulanmayı bekleyen yok.
-- Supabase'in kendi geçmiş tablosunda yalnız 0033 ve 0034 yazıyor. 0001–0032 SQL ekranından elle çalıştırılmıştı. Bu tabloya sonradan satır **eklenmedi**: kayıt o tarihte tutulmamıştı, varmış gibi gösterilmedi.
+- 35 migration dosyasının tamamı canlıda uygulanmış durumda. Uygulanmayı bekleyen yok.
+- Supabase'in kendi geçmiş tablosunda yalnız 0033, 0034 ve 0035 yazıyor. 0001–0032 SQL ekranından elle çalıştırılmıştı. Bu tabloya sonradan satır **eklenmedi**: kayıt o tarihte tutulmamıştı, varmış gibi gösterilmedi.
 - 0001–0032'nin uygulanmış olduğu başka yolla doğrulandı: dosyalardan kurulan boş veritabanı ile canlının şeması 1240 öğede karşılaştırıldı. Tek fark bir fonksiyon izniydi, 0034 ile giderildi.
 - Bu dosyaları canlıda **yeniden çalıştırma**.
-- Staging'de 34 dosyanın tamamı 25.12.2026'da sırayla uygulandı ve geçmişe o gün gerçekten çalıştırıldıkları için yazıldı. Yerel, staging ve canlı şemaları karşılaştırıldı: 1254 öğenin tamamı aynı (0034 ile eklenen tabloyla sayı arttı).
+- Staging'de 35 dosyanın tamamı 25.12.2026'da sırayla uygulandı ve geçmişe o gün gerçekten çalıştırıldıkları için yazıldı. 0034 sonrasında yerel, staging ve canlı şemaları karşılaştırıldı: 1254 öğenin tamamı aynı (0034 ile eklenen tabloyla sayı arttı).
 
 ## Yeni migration nasıl eklenir
 
-1. Sıradaki numarayla dosya aç: `supabase/migrations/0035_kisa_ad.sql`. Başına şu dört satırı yaz:
+1. Sıradaki numarayla dosya aç: `supabase/migrations/0036_kisa_ad.sql`. Başına şu dört satırı yaz:
 
 ```sql
--- 0035: Kısa başlık
+-- 0036: Kısa başlık
 -- Değişen: ne değişti
 -- Etkilenen: hangi tablo ve fonksiyonlar
 -- Veri kaybı riski: yok / varsa ne
--- Geri alma: supabase/geri/0035_geri.sql
+-- Geri alma: supabase/geri/0036_geri.sql
 ```
 
-2. Geri alma dosyasını yaz: `supabase/geri/0035_geri.sql`.
-3. `tests/db/calistir.sh` ile yerelde dene, staging projesine uygula, `node tests/db/migration-denetle.mjs --kilitle 0035 staging` çalıştır.
-4. O günün yedeğini doğrula, onay al, canlıya uygula, `node tests/db/migration-denetle.mjs --kilitle 0035 canli` çalıştır.
+2. Geri alma dosyasını yaz: `supabase/geri/0036_geri.sql`.
+3. `tests/db/calistir.sh` ile yerelde dene, staging projesine uygula, `node tests/db/migration-denetle.mjs --kilitle 0036 staging` çalıştır.
+4. O günün yedeğini doğrula, onay al, canlıya uygula, `node tests/db/migration-denetle.mjs --kilitle 0036 canli` çalıştır.
 
 Veri silen komutlar (`drop table`, `drop column`, `truncate`, `delete from`) için ayrıca `-- ONAYLI SİLME: neden, kim onayladı` satırı gerekir; yoksa yayın durur. Uygulanmış bir dosyayı değiştirmek de yayını durdurur.
 
@@ -68,3 +68,4 @@ Veri silen komutlar (`drop table`, `drop column`, `truncate`, `delete from`) iç
 | 0032 | LTAD (uzun dönemli sporcu gelişimi) denemesi. Yalnız ekleme yapar; mevcut veri değişmez | yeni tablo: ltad_profiles, ltad_screens; değişen tablo: season_phases | yok | yedekten | elle |
 | 0033 | Salon programında bir günü bitiren sporcunun aktif paketinden 1 seans düşer | değişen tablo: appointments; fonksiyon: fit_day_to_package, fit_logs_package | yok | yedekten | kayıtlı |
 | 0034 | Faz 1A. Randevu fonksiyonlarında kesin yetki denetimi + yarım kalan kayıtların iki kez yazılmaması | yeni tablo: client_ops; fonksiyon: book_slot, cancel_booking, insert_once | yok | `geri/0034_geri.sql` | kayıtlı |
+| 0035 | Bildirim servisinin (service_role) okuma izinleri | yalnız izin: 14 tablo | yok | `geri/0035_geri.sql` | kayıtlı |
