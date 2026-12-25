@@ -19,7 +19,7 @@ import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, muscleLabel, REP_OPTS, REST_OPTS, SE
 import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf } from '@/data/exos';
 import { FILTERS, SPLITS, WEEK_SPLITS } from '@/data/exosRules';
 import { exCountMsg, inverseCheck, openSkillWarning, PHASES_RX, useApprovals } from '@/data/exosDecision';
-import { FitDay, FitItem, lastE1rm, useFitPlan, WD } from '@/data/fitness';
+import { FitDay, FitItem, keepIds, lastE1rm, useFitPlan, WD } from '@/data/fitness';
 import { newItemId } from '@/data/program';
 import { pendingCount, write } from '@/lib/offline';
 import { supabase, trError } from '@/lib/supabase';
@@ -144,7 +144,8 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     if (!days.some((x) => x.items.length)) return setMsg({ ok: false, t: 'En az bir egzersiz ekle.' });
     setBusy(true);
     const before = pendingCount();
-    const body = { athlete_id: who, title: title.trim() || 'Salon programı', weeks, days, active: true, updated_at: new Date().toISOString() };
+    const kept = plan && !asNew ? keepIds(plan.days, days) : days; // sporcunun yaptığı setler hareketlere bağlı kalsın
+    const body = { athlete_id: who, title: title.trim() || 'Salon programı', weeks, days: kept, active: true, updated_at: new Date().toISOString() };
     let error;
     if (plan && !asNew) ({ error } = await supabase.from('fit_plans').update(body).eq('id', plan.id));
     else {
@@ -156,7 +157,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     AsyncStorage.removeItem(draftKey(who)).catch(() => {});
     await saveTemplate();
     if (pendingCount() > before) {
-      setWaiting(true); base.current = JSON.stringify({ title, weeks, days });
+      setWaiting(true); setDays(kept); base.current = JSON.stringify({ title, weeks, days: kept });
       return setMsg({ ok: true, t: 'Program cihazda bekliyor; internet gelince gönderilecek.' });
     }
     await reload();

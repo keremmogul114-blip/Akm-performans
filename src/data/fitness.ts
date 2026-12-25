@@ -70,6 +70,23 @@ export function useFitPlan(athleteId: string | undefined) {
   return { plan, setPlan, logs, setLogs, err, reload: load };
 }
 
+/**
+ * Program yeniden kaydedilirken aynı gündeki aynı hareketin eski numarasını korur.
+ * Sporcunun kayıtları (fit_logs) hareket numarasına bağlıdır; numara değişirse yaptığı setler ekrandan kaybolur.
+ */
+export function keepIds(old: FitDay[], next: FitDay[]): FitDay[] {
+  const key = (x: FitItem) => x.exercise.trim().toLocaleLowerCase('tr');
+  return next.map((d, i) => {
+    const was = old[i]?.items ?? [], had = new Set(was.map((x) => x.id)), now = new Set(d.items.map((x) => x.id));
+    const free = was.filter((x) => !now.has(x.id)); // yeni listede numarası kalmamış eski hareketler
+    return { ...d, items: d.items.map((it) => {
+      if (had.has(it.id)) return it;
+      const j = free.findIndex((x) => key(x) === key(it));
+      return j < 0 ? it : { ...it, id: free.splice(j, 1)[0].id };
+    }) };
+  });
+}
+
 // Bir günün haftalık toplam hacmi
 export function dayVolume(plan: FitPlan, logs: Map<string, FitLog>, week: number, day: number) {
   return plan.days[day]?.items.reduce((s, it) => s + (volumeOf(logs.get(logKey(week, day, it.id))) ?? 0), 0) ?? 0;

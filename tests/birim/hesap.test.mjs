@@ -14,6 +14,13 @@ test('tarih: yaz saati değişimi gün kaydırmaz', () => { for (let i = 0, k = 
 test('maç gününe göre etiket', () => { assert.equal(D.mdLabel('2026-12-25', ['2026-12-25']), 'MD'); assert.equal(D.mdLabel('2026-12-23', ['2026-12-25']), 'MD-2'); assert.equal(D.mdLabel('2026-12-26', ['2026-12-25']), 'MD+1'); });
 test('sayı: virgülden sonra en çok 2 hane, yuvarlanmaz', () => { assert.equal(N.num2(1.999), '1,99'); assert.equal(X.dec2(4.567), '4,56'); assert.equal(T.showVal(69.75), '69,75'); assert.equal(T.showVal(2.5), '2,5'); assert.equal(T.diffOf(69.75, 70.1), -0.35); });
 test('salon: hacim setlerden hesaplanır', () => { assert.equal(F.volumeOf({ sets: [{ r: 5, w: 70, d: true }, { r: 3, w: 72.5, d: true }, { r: 9, w: 99, d: false }] }), 567.5); assert.equal(F.itemDone({ done: true }), true); assert.equal(F.itemDone(null), false); });
+test('salon: program yeniden kaydedilince aynı hareketin numarası korunur', () => {
+  const g = (...x) => ({ name: 'G', items: x.map(([id, exercise]) => ({ id, exercise })) }), no = (d) => d.map((x) => x.items.map((i) => i.id).join());
+  assert.deepEqual(no(F.keepIds([g(['a', 'Squat'], ['b', 'Row']), g(['c', 'Squat'])], [g(['x', 'Row'], ['y', 'squat '], ['z', 'Press']), g(['w', 'Squat'])])), ['b,a,z', 'c']); // sıra değişse de; günler karışmaz
+  assert.deepEqual(no(F.keepIds([g(['a', 'Squat'], ['b', 'Squat'])], [g(['a', 'Squat'], ['y', 'Squat'], ['z', 'Squat'])])), ['a,b,z']); // aynı hareket iki kez: numara tekrarlanmaz
+  assert.deepEqual(no(F.keepIds([g(['a', 'Squat'])], [g(['a', 'Front Squat'], ['y', 'Squat'])])), ['a,y']); // elle değiştirilen hareketin numarası alınmaz
+  assert.deepEqual(no(F.keepIds([], [g(['x', 'Row'])])), ['x']);
+});
 test('ESD: süre ve yoğunluk (kaynaktaki örnek)', () => { assert.equal(R.esdDuration(120, 120, 5), 1200); assert.equal(R.esdDensity(30, 30), 50); assert.equal(R.esdDensity(0, 0), null); });
 test('sıçrama: uçuş süresinden yükseklik', () => { assert.ok(Math.abs(C.heightFromFlight(0.5) - 30.65) < 0.05); });
 test('program metni: hareket, doz, bölüm, video, not', () => {
