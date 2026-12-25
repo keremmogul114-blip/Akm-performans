@@ -1,5 +1,5 @@
 // Staging doğrulaması: test derlemesi (dist-staging) gerçek staging projesine bağlanır. Gerçek veri ve canlı proje kullanılmaz.
-// STAGING_SIFRE verilirse üç rolle giriş de denenir; şifre depoda durmaz.
+// Üç rolle gerçek giriş için STAGING_SIFRE zorunludur; tanımlı değilse test kalır. Şifre depoda durmaz.
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -33,7 +33,7 @@ try {
   if (process.env.STAGING_SIFRE) for (const [e, y] of [['antrenor', '/panel'], ['sporcu1', '/ana'], ['veli1', '/cocugum']]) {
     const { c: c2, p: p2, canliya: k2 } = await ac(); await gir(p2, `${e}@test.local`, process.env.STAGING_SIFRE);
     await p2.waitForURL(`**${y}`, { timeout: 25000 }).catch(() => {}); bak(`staging: ${e} girer, ${y} açılır, canlıya istek yok`, p2.url().endsWith(y) && !k2.length, p2.url()); await c2.close();
-  } else console.log('::notice::STAGING_SIFRE tanımlı değil; rollerle giriş denemesi atlandı');
+  } else bak('staging: üç rolle giriş denendi', false, 'STAGING_SIFRE tanımlı değil (GitHub → Settings → Secrets and variables → Actions)');
 } catch (e) { bak('staging sayfası açılır', false, e.message.slice(0, 300)); }
 await b.close(); srv.close();
 console.log(`Staging: ${kaldi} kaldı`); process.exit(kaldi ? 1 : 0);

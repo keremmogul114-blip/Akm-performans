@@ -12,12 +12,12 @@
 - Adres ve anahtar tek dosyada seçilir: `src/lib/ortam.ts`. Ortam yazılmamışsa **staging** seçilir; canlı yalnız `EXPO_PUBLIC_ORTAM=production` ile bağlanır.
 - `tools/ortam-denetle.mjs` derlenmiş dosyalara bakar. Diğer ortamın adresi ya da gizli anahtar bulunursa derleme reddedilir.
 - Cihaz hafızası, bekleyen kayıtlar ve önbellek ayrı adlarla tutulur (`test:` ön eki); aynı tarayıcıda iki sürüm birbirini görmez.
-- Staging'de bildirim ve yapay zekâ fonksiyonları kurulu değildir, dışarı mesaj gitmez.
+- Staging'de bildirim ve yapay zekâ fonksiyonları kurulu değildir, dışarı mesaj gitmez. Staging'deki `call_push` yalnız staging adresini çağırır; `hook_secret` de tanımlı olmadığından hiç istek atmaz. `0010` dosyasındaki `call_push` canlı adresi içerir: staging yeniden kurulursa adres staging projesine çevrilmeli, canlının `hook_secret` değeri staging'e konmamalı.
 - Staging'e gerçek kişi verisi konmaz. Canlı yedek staging'e yüklenmez.
 
 ## Test kullanıcıları (staging)
 
-`antrenor@test.local`, `sporcu1@test.local`, `sporcu2@test.local`, `bekleyen@test.local` (onaysız), `veli1@test.local`, `veli2@test.local`. Şifre depoda yazmaz; GitHub'da `STAGING_SIFRE` adlı gizli değerdir. Tanımlı değilse rollerle giriş denemesi atlanır, diğer denetimler çalışır.
+`antrenor@test.local`, `sporcu1@test.local`, `sporcu2@test.local`, `bekleyen@test.local` (onaysız), `veli1@test.local`, `veli2@test.local`. Şifre depoda yazmaz; GitHub'da `STAGING_SIFRE` adlı gizli değerdir. Tanımlı değilse 8. adım kalır ve yayınlanacak derleme oluşmaz.
 
 Ücretsiz staging projesi uzun süre kullanılmazsa Supabase tarafından duraklatılır. O zaman 8. adım kalır; Supabase panelinden "Restore" ile açılır.
 
