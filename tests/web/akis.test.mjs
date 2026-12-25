@@ -36,10 +36,10 @@ const AKIS = {
     await p.getByRole('button', { name: /^Programı (kaydet|güncelle)/ }).first().click();
     bak('program: sporcuya kaydedilir', await oluncaya(() => sql(`select count(*) from fit_plans where athlete_id='${S2}' and title='Akış testi' and active and days::text like '%Trap Bar%'`) === '1'));
     // Aynı hareket çıkarılıp yeniden eklenirse (hazır programı yeniden yüklemek gibi) numarası değişmez: sporcunun tikleri kaybolmaz
-    const kayit = () => sql(`select (select string_agg(i->>'id', ',') from jsonb_array_elements(days) g, jsonb_array_elements(g->'items') i where i->>'exercise' like 'Trap Bar%')||'|'||updated_at from fit_plans where athlete_id='${S2}' and active`);
+    const kayit = () => sql(`select (select string_agg(i->>'id', ',') from jsonb_array_elements(days) g, jsonb_array_elements(g->'items') i where i->>'exercise' like '%Trap Bar%')||'|'||updated_at from fit_plans where athlete_id='${S2}' and active`);
     const ilk = kayit();
     await c.git(p, `/program-olustur?a=${S2}`); await p.getByRole('button', { name: /Egzersiz →/ }).click({ timeout: 20000 });
-    await p.getByRole('button', { name: /^Trap Bar.* sil$/ }).first().click(); await p.getByLabel('Hareket ara').first().fill('deadlift');
+    await p.getByRole('button', { name: /Trap Bar.* sil$/ }).first().click(); await p.getByLabel('Hareket ara').first().fill('deadlift');
     await p.getByRole('button', { name: /^Trap Bar Deadlift ekle/ }).first().click();
     await p.getByRole('button', { name: /Dozaj →/ }).first().click(); await p.getByRole('button', { name: /Kontrol →/ }).click();
     await p.getByRole('button', { name: /^Programı (kaydet|güncelle)/ }).first().click();
