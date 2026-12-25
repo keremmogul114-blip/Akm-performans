@@ -33,6 +33,7 @@ try {
   if (process.env.STAGING_SIFRE) for (const [e, y] of [['antrenor', '/panel'], ['sporcu1', '/ana'], ['veli1', '/cocugum']]) {
     const { c: c2, p: p2, canliya: k2 } = await ac(); await gir(p2, `${e}@test.local`, process.env.STAGING_SIFRE);
     await p2.waitForURL(`**${y}`, { timeout: 25000 }).catch(() => {}); bak(`staging: ${e} girer, ${y} açılır, canlıya istek yok`, p2.url().endsWith(y) && !k2.length, p2.url()); await c2.close();
+    if (e !== 'antrenor') continue; // aşağısı bir kez yeter
     // Gerçek dosya deposu ve gerçek sunucu: hesap silmedeki fotoğraf adımı ile veri indirmedeki sıralı okuma (uydurma hesaplarla)
     const { createClient } = require('@supabase/supabase-js');
     const gir2 = async (e) => { const s = createClient(test, anahtar, { auth: { persistSession: false } }); const { data, error } = await s.auth.signInWithPassword({ email: `${e}@test.local`, password: process.env.STAGING_SIFRE }); if (error) throw error; return [s, data.user.id]; };
