@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Btn, Card, Field, Row, Screen, Scale, Sub, SubTabs } from '@/components/ui';
@@ -25,6 +25,10 @@ export default function Durum() {
   const [v, setV] = useState<Wellness>(existing ?? { date: todayKey(), sleep: 0, energy: 0, soreness: 0, stress: 0, mood: 0, hours: '', rpe: '' });
   const [sent, setSent] = useState(!!existing);
   const [err, setErr] = useState('');
+  // Sayfa doğrudan açılınca bugünün kaydı sonradan gelir; sporcu formu değiştirmeye başlamadıysa kayıt gösterilir
+  const touched = useRef(false);
+  const edit = (p: Partial<Wellness>) => { touched.current = true; setV((x) => ({ ...x, ...p })); setSent(false); };
+  useEffect(() => { if (existing && !touched.current) { setV(existing); setSent(true); } }, [existing]);
   const [busy, setBusy] = useState(false);
   const [askCmj, setAskCmj] = useState(false);
   const cmj = useCmj(demo ? undefined : profile?.id);
@@ -50,13 +54,13 @@ export default function Durum() {
             <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{q.name}</Text>
             <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text2 }}>{q.hint}</Text>
           </Row>
-          <Scale mood label={q.name} value={v[q.key] as number} onChange={(n) => { setV({ ...v, [q.key]: n }); setSent(false); }} />
+          <Scale mood label={q.name} value={v[q.key] as number} onChange={(n) => edit({ [q.key]: n })} />
         </View>
       ))}
       </Card>
       <Row style={{ alignItems: 'flex-start' }}>
-        <Field label="Uyku süresi (saat)" keyboardType="decimal-pad" placeholder="7,5" value={v.hours} onChangeText={(t) => setV({ ...v, hours: t })} />
-        <Field label="Dünkü seans RPE (1–10)" keyboardType="number-pad" placeholder="7" value={v.rpe} onChangeText={(t) => setV({ ...v, rpe: t.replace(/[^0-9]/g, '').slice(0, 2) })} />
+        <Field label="Uyku süresi (saat)" keyboardType="decimal-pad" placeholder="7,5" value={v.hours} onChangeText={(t) => edit({ hours: t })} />
+        <Field label="Dünkü seans RPE (1–10)" keyboardType="number-pad" placeholder="7" value={v.rpe} onChangeText={(t) => edit({ rpe: t.replace(/[^0-9]/g, '').slice(0, 2) })} />
       </Row>
       {sent ? (
         <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14, gap: 4 }}>

@@ -11,6 +11,7 @@ export const COACH_SECTIONS: { k: string; items: { label: string; href: string }
   { k: 'antrenman', items: [
     { label: 'Takvim ve seanslar', href: '/antrenman' },
     { label: 'Program oluştur', href: '/program-olustur' },
+    { label: 'Antrenman günlüğü', href: '/seans-planla' },
     { label: 'Hareket kütüphanesi', href: '/hareketler' },
   ] },
   { k: 'performans', items: [

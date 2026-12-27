@@ -74,7 +74,8 @@ export default function Ana() {
   const t = today();
   const md = w.mdOf(t);
   const toMatch = daysToMatch(t, w.matchDays);
-  const prog = w.dayPrograms(t)[0];
+  const progs = w.dayPrograms(t);
+  const prog = progs[0];
   const me = demo ? undefined : profile?.id;
   const inbox = useMessages(me);
   const ach = useAchievements(me);
@@ -86,6 +87,8 @@ export default function Ana() {
   const salon = todayFit(fit.plan, fit.logs, toMatch === 0, t);
   const workout = salon ? { title: fit.plan!.title || 'Salon programı', name: salon.name, done: salon.done, total: salon.total, href: '/fitness' }
     : prog ? { title: prog.title, name: prog.place ?? '', done: prog.items.filter((e) => w.done.has(`${prog.id}:${t}:${e.id}`)).length, total: prog.items.length, href: '/program' } : null;
+  // Salon programıyla aynı güne yazılmış öbür programlar da görünür
+  const others = salon ? progs : progs.slice(1);
   const loading = !demo && !!me && (fit.plan === undefined || w.loading);
   const hasPlan = !!fit.plan || !!prog;
   const restLabel = toMatch === 0 ? 'Maç günü' : toMatch != null && toMatch <= 2 ? 'Maç öncesi' : hasPlan ? 'Dinlenme' : 'Serbest';
@@ -96,6 +99,7 @@ export default function Ana() {
   const y = addDays(t, -1);
   const todo: { icon: IconName; t: string; s: string; href: string }[] = [];
   if (!demo) {
+    for (const p of others) todo.push({ icon: 'dumbbell', t: `Bugün ayrıca: ${p.title}`, s: [`${p.items.filter((e) => w.done.has(`${p.id}:${t}:${e.id}`)).length}/${p.items.length} hareket`, p.place].filter(Boolean).join(' · '), href: '/program' });
     if (!filled && !workout && !loading) todo.push({ icon: 'pulse', t: 'Günlük durumunu gir', s: '30 saniye · antrenörün bugünkü hazır olma durumunu görsün', href: '/durum' });
     if (w.matchDays.includes(y) && !clubLogs.some((l) => l.date === y)) todo.push({ icon: 'ball', t: 'Dünkü maçını kaydet', s: 'Süre ve zorluk · yük hesabı için gerekli', href: '/kulup' });
     if (inbox.unread.length) todo.push({ icon: 'chat', t: `${inbox.unread.length} yeni mesaj`, s: inbox.unread[inbox.unread.length - 1].body.slice(0, 60), href: '/mesajlar' });
@@ -169,7 +173,7 @@ export default function Ana() {
         {todo.length > 0 && (
           <Card style={{ gap: 0, paddingVertical: 4, borderWidth: 1, borderColor: C.border2 }}>
             {todo.map((x, i) => (
-              <Pressable key={x.t} accessibilityRole="link" onPress={() => router.push(x.href as Href)}
+              <Pressable key={`${i}${x.t}`} accessibilityRole="link" onPress={() => router.push(x.href as Href)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
                 <Icon name={x.icon} size={20} color={C.green} />
                 <View style={{ flex: 1 }}>

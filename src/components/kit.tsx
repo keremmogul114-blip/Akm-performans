@@ -167,3 +167,13 @@ export const ENTRY_STEPS = ['Seç', 'Gir / yükle', 'Önizle', 'Kaydet'];
 export function EntryFlow({ current }: { current: number }) {
   return <Stepper steps={ENTRY_STEPS} current={current} />;
 }
+
+/* ───────── Telefonda seçilen kaydın ayrıntısından listeye dönüş ───────── */
+export function ListBack({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Listeye dön" onPress={onPress}
+      style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="back" size={20} />
+    </Pressable>
+  );
+}

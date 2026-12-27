@@ -42,7 +42,7 @@ export default function ProgramYaz() {
     if (demo) { setLoading(false); return; }
     setLoading(true);
     const end = addDays(start, 6);
-    const { data: a } = await supabase.from('profiles').select('id, athlete_no, full_name').eq('role', 'sporcu').eq('team_group', group).order('athlete_no');
+    const { data: a } = await supabase.from('profiles').select('id, athlete_no, full_name').eq('role', 'sporcu').eq('team_group', group).not('approved_at', 'is', null).order('athlete_no');
     const list = (a as Ath[]) ?? [];
     const ids = list.map((x) => x.id);
     const orFilter = ids.length ? `team_group.eq."${group}",athlete_id.in.(${ids.join(',')})` : `team_group.eq."${group}"`;

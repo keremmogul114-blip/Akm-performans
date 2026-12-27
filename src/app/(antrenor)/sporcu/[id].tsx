@@ -229,6 +229,11 @@ export default function SporcuDetay() {
 
       {tab === 'gunluk' && (
         <>
+          <Card>
+            <H2>Antrenman günlüğü</H2>
+            <Sub style={{ fontSize: 14 }}>Planladığın seanslar, sporcunun girdiği değerler ve notları.</Sub>
+            <Btn title="Antrenman günlüğünü aç" kind="ghost" onPress={() => router.push({ pathname: '/seans-planla', params: { a: p.id } })} />
+          </Card>
           <AcwrTrend raw={raw} id={p.id} />
           <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
             <Row style={{ justifyContent: 'space-between', padding: 16 }}><H2>Günlük durum</H2><Sub>Son {Math.min(ws.length, 14)} giriş · 5 en iyi</Sub></Row>

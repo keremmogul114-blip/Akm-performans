@@ -7,7 +7,8 @@ import { Pressable, Text, View } from 'react-native';
 import { GroupPicker } from '@/components/GroupPicker';
 import { Avatar } from '@/components/Avatar';
 import { CmjPanel } from '@/components/CmjPanel';
-import { Card, Chip, H2, Pill, Row, Screen, Sub } from '@/components/ui';
+import { ListBack } from '@/components/kit';
+import { Card, Chip, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { groupLabel } from '@/data/groups';
 import { CmjDay, LEVEL_TEXT, teamCmj } from '@/data/fatigue';
 import { GROUPS } from '@/data/program';
@@ -19,6 +20,7 @@ import { C, dec, F } from '@/theme';
 export default function CmjCoach() {
   const { a } = useLocalSearchParams<{ a?: string }>();
   const { demo } = useStore();
+  const wide = useWide();
   const [people, setPeople] = useState<Profile[]>([]);
   const [group, setGroup] = useState<string>(GROUPS[0]);
   const [sel, setSel] = useState<string | null>(a ?? null);
@@ -44,8 +46,19 @@ export default function CmjCoach() {
   const groups = GROUPS.filter((g) => people.some((p) => p.team_group === g));
   const chosen = people.find((p) => p.id === sel);
 
+  const detail = chosen ? (
+    <>
+      <CmjPanel key={chosen.id} athleteId={chosen.id} coach onSaved={() => setTick((x) => x + 1)} />
+      <ThreePCard key={`3p-${chosen.id}`} athleteId={chosen.id} context="cmj" />
+    </>
+  ) : null;
+  // Telefonda ölçüm ekranı listenin yerine açılır; geniş ekranda listenin altında kalır
+  if (chosen && !wide) return (
+    <Screen key="detay" title={chosen.full_name} sub="CMJ yorgunluk kontrolü" back={<ListBack onPress={() => setSel(null)} />} maxWidth={1000}>{detail}</Screen>
+  );
+
   return (
-    <Screen title="CMJ yorgunluk kontrolü" sub="Sıçrama yüksekliği kişisel ortalamanın %5 altı dikkat, %10 altı yorgun" maxWidth={1000}>
+    <Screen key="liste" title="CMJ yorgunluk kontrolü" sub="Sıçrama yüksekliği kişisel ortalamanın %5 altı dikkat, %10 altı yorgun" maxWidth={1000}>
       {demo ? <Card><Sub style={{ fontSize: 14 }}>Örnek modda ölçüm yapılamaz.</Sub></Card> : (
         <>
           <GroupPicker value={group} onChange={(g) => { setGroup(g); setSel(null); }} people={people.map((p) => p.team_group)} />
@@ -72,8 +85,7 @@ export default function CmjCoach() {
           {chosen ? (
             <>
               <H2>{chosen.full_name}</H2>
-              <CmjPanel key={chosen.id} athleteId={chosen.id} coach onSaved={() => setTick((x) => x + 1)} />
-              <ThreePCard key={`3p-${chosen.id}`} athleteId={chosen.id} context="cmj" />
+              {detail}
             </>
           ) : <Sub style={{ fontSize: 14 }}>Ölçmek için listeden sporcu seç.</Sub>}
         </>

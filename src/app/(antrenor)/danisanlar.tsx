@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-nativ
 
 import { Avatar } from '@/components/Avatar';
 import { SlotsAdmin } from '@/components/SlotsAdmin';
+import { ListBack } from '@/components/kit';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { WeekNav, WeekStrip } from '@/components/Week';
 import { Appt, APPT_STATUS, apptTime, localDay, METHODS, pkgState, toIsoTime, tl, useClients } from '@/data/clients';
@@ -68,8 +69,15 @@ export default function Danisanlar() {
   const list = people.filter((p) => (q ? p.name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')) : withPkg.has(p.id)));
   const cur = people.find((p) => p.id === sel);
 
+  // Telefonda danışan ayrıntısı listenin yerine açılır
+  if (cur && !wide) return (
+    <Screen key="detay" title={cur.name} sub="Paket, ödeme ve randevuları" back={<ListBack onPress={() => setSel(null)} />}>
+      <ClientDetail p={cur} data={data} onChange={reload} />
+    </Screen>
+  );
+
   return (
-    <Screen title="Paket ve randevu" sub="Bireysel danışanların seans, ödeme ve randevuları" maxWidth={1200}>
+    <Screen key="liste" title="Paket ve randevu" sub="Bireysel danışanların seans, ödeme ve randevuları" maxWidth={1200}>
       {err ? <Sub style={{ color: C.bad, fontSize: 14 }}>{err}</Sub> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         <Stat l="Toplam alacak" v={tl(debt)} tone={debt > 0 ? 'warn' : 'ok'} />

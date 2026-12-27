@@ -23,6 +23,7 @@ export default function Tanita() {
   const [aths, setAths] = useState<Ath[]>([]);
   const [sel, setSel] = useState<string | null>(prm.a ?? null);
   const [q, setQ] = useState('');
+  const [all, setAll] = useState(false);
   const [rows, setRows] = useState<Row2[] | null>(null);
   const [file, setFile] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -39,7 +40,7 @@ export default function Tanita() {
   const list = useMemo(() => {
     const s = normName(q);
     const f = s ? aths.filter((a) => normName(a.full_name).includes(s) || String(a.athlete_no ?? '') === q.trim()) : aths;
-    return f.slice(0, 12);
+    return f;
   }, [aths, q]);
 
   // Dosyadaki ad / sporcu no ile eşleştir; bulunamayan satır seçili sporcuya gider
@@ -96,7 +97,9 @@ export default function Tanita() {
         <TextInput value={q} onChangeText={setQ} placeholder="İsim ya da sporcu no ara" placeholderTextColor={C.text4} accessibilityLabel="Sporcu ara"
           style={{ minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, fontFamily: F.m, fontSize: 16, color: C.text, backgroundColor: C.white }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {list.map((a) => <Chip key={a.id} text={a.full_name} on={sel === a.id} onPress={() => setSel(sel === a.id ? null : a.id)} />)}
+          {(all ? list : list.filter((a, i) => i < 12 || a.id === sel)).map((a) => <Chip key={a.id} text={a.full_name} on={sel === a.id} onPress={() => setSel(sel === a.id ? null : a.id)} />)}
+          {!all && list.length > 12 ? <Btn title={`Tümünü göster (${list.length} sporcu)`} kind="ghost" onPress={() => setAll(true)} style={{ minHeight: 44 }} /> : null}
+          {list.length === 0 && aths.length > 0 ? <Sub style={{ fontSize: 14 }}>Bu adla sporcu bulunamadı.</Sub> : null}
         </View>
         <Sub style={{ fontSize: 13 }}>Dosyada sporcu adı varsa satırlar ada göre kendiliğinden eşleşir; ad yoksa seçtiğin sporcuya kaydedilir.</Sub>
       </Card>
