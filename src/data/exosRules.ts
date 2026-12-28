@@ -35,6 +35,8 @@ const S = (l: string): Slot => ({
         : l.startsWith('Lower Body Pull') ? ['MBD_LowPull']
           : l.startsWith('Rotational') ? ['MBD_RotStab', 'MBD_RotProp'] : [],
 });
+/** Bölünmenin Türkçe adı; kaynaktaki İngilizce ad yanında gösterilir */
+export const splitTr = (k: string) => `${k.startsWith('TB') ? 'Tüm vücut' : 'Karma bölünme'} ${k.slice(-1)}`;
 export const SPLITS: { k: string; day: string; name: string; slots: Slot[] }[] = [
   { k: 'MIX_A', day: 'TRAINING DAY 1', name: 'MIXED SPLIT OPTION-A', slots: ['Total Body Push/Pull', 'Upper Body Push + Complementary', 'Lower Body Pull + Complementary', 'Rotational Stability/Propulsive', 'Upper Body Push + Complementary', 'Lower Body Pull + Complementary'].map(S) },
   { k: 'MIX_B', day: 'TRAINING DAY 2', name: 'MIXED SPLIT OPTION-B', slots: ['Total Body Push/Pull', 'Lower Body Push + Complementary', 'Upper Body Pull + Complementary', 'Rotational Stability/Propulsive', 'Lower Body Push + Complementary', 'Upper Body Pull + Complementary'].map(S) },

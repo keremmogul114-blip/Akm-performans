@@ -2,7 +2,7 @@
 // gönderilmeyi bekleyen kayıt göstergesi, bölüm sekmeleri ve adım çubuğu. Renk tek başına anlam taşımaz: her durumda ikon + metin var.
 import { Href, router } from 'expo-router';
 import { ReactNode, useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { Icon, IconName } from '@/components/Icon';
 import { subscribe } from '@/lib/offline';
@@ -128,16 +128,17 @@ export function SectionTabs({ items, current }: { items: Section[]; current: str
 
 /* ───────── Adım çubuğu ───────── */
 export function Stepper({ steps, current, onPick }: { steps: string[]; current: number; onPick?: (i: number) => void }) {
+  const wide = useWindowDimensions().width >= 600;
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, flexWrap: wide ? 'wrap' : 'nowrap' }}>
       {steps.map((s, i) => {
         const on = i === current, done = i < current;
         return (
           <Pressable key={s} accessibilityRole="tab" aria-selected={on} accessibilityLabel={`${i + 1}. adım: ${s}${done ? ', tamamlandı' : ''}`}
-            onPress={() => onPick?.(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10, borderRadius: 10,
+            onPress={() => onPick?.(i)} style={{ ...(wide ? { flexDirection: 'row' as const, gap: 6, paddingHorizontal: 10 } : { flex: 1, paddingHorizontal: 2, paddingVertical: 4 }), alignItems: 'center', justifyContent: 'center', minHeight: 48, borderRadius: 10,
               backgroundColor: on ? C.green : done ? C.greenLight : C.white, borderWidth: 1, borderColor: on || done ? C.green : C.border2 }}>
             <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.green }}>{done ? '✓' : i + 1}</Text>
-            <Text style={{ fontFamily: F.s, fontSize: 13, color: on ? C.white : C.text2 }}>{s}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: F.s, fontSize: wide ? 13 : 12, color: on ? C.white : C.text2 }}>{s}</Text>
           </Pressable>
         );
       })}

@@ -61,10 +61,9 @@ export default function ProgramOlustur() {
       {mode === 'sablon' ? <><ReadyPrograms who={cur?.full_name} onUse={(x, m) => { setTpl(x); setMode(m); }} /><TemplateList onUse={(x, m) => { setTpl(x); setMode(m); }} /></> : null}
       {mode === 'tek' ? <>
       {tpl ? <Notice tone="info" title={`Şablon: ${tpl.name}`} action={<Btn title="Şablonsuz devam et" kind="ghost" onPress={() => setTpl(null)} />}>{cur ? 'Şablon forma yüklendi; kaydedene kadar sporcunun programı değişmez.' : 'Şimdi sporcuyu seç.'}</Notice> : null}
-      {!tpl ? <Btn title="Hazır EXOS programı seç" kind="ghost" onPress={() => setMode('sablon')} /> : null}
+      {!tpl && !cur ? <Btn title="Hazır EXOS programı seç" kind="ghost" onPress={() => setMode('sablon')} /> : null}
       {!cur ? <Stepper steps={STEPS} current={0} /> : null}
       <Card>
-        <H2>Sporcu</H2>
         {cur ? (
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <Row style={{ gap: 10, flexShrink: 1 }}>
@@ -78,6 +77,7 @@ export default function ProgramOlustur() {
           </Row>
         ) : (
           <>
+            <H2>Sporcu</H2>
             <Field label="Sporcu ara" value={q} onChangeText={setQ} placeholder="Numara ya da ad (ör. 3 ya da Kerem)" accessibilityLabel="Sporcu ara: numara ya da ad" autoFocus />
             <View style={{ gap: 6 }}>
               {list.length === 0 ? <Sub style={{ fontSize: 14 }}>Sporcu bulunamadı.</Sub> : list.map((p) => (
@@ -107,7 +107,7 @@ export default function ProgramOlustur() {
                 : <FitPlanEditor key={`${cur.id}-${tpl?.id ?? ''}`} initial={tpl ? { title: tpl.name, weeks: tpl.weeks, days: tpl.days } : undefined} who={cur.id} name={cur.full_name} onChangeAthlete={() => setSel(null)} />}
             </View>
             <View style={{ flex: wide ? 2 : undefined, width: wide ? undefined : '100%' }}>
-              <ClubLogList athleteId={cur.id} />
+              <ClubLogList athleteId={cur.id} open={wide} />
             </View>
           </View>
         </>

@@ -2,14 +2,16 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Card, H2, Pill, Row, Sub } from '@/components/ui';
+import { Fold } from '@/components/kit';
+import { Pill, Row, Sub } from '@/components/ui';
 import { addDays, longDate, today } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
 type L = { id: number; day: string; kind: string; minutes: number | null; rpe: number | null; feel: number | null; content: string[] | null; pain: boolean; note: string | null; load_au: number | null };
 
-export function ClubLogList({ athleteId, days = 21 }: { athleteId: string; days?: number }) {
+/** open: geniş ekranda yan sütunda açık, telefonda kapalı başlar */
+export function ClubLogList({ athleteId, days = 21, open }: { athleteId: string; days?: number; open?: boolean }) {
   const [logs, setLogs] = useState<L[] | null>(null);
   useEffect(() => {
     setLogs(null);
@@ -19,9 +21,8 @@ export function ClubLogList({ athleteId, days = 21 }: { athleteId: string; days?
   }, [athleteId, days]);
 
   return (
-    <Card>
-      <H2>Takım antrenmanında yaptıkları</H2>
-      <Sub>Sporcunun kulübünde yaptığı antrenman ve maçlar (son {days} gün). Programı bunlara göre ayarla.</Sub>
+    <Fold key={open ? 'a' : 'k'} open={open} title="Kulüp antrenmanları" sub={logs === null ? 'Yükleniyor…' : `Son ${days} gün: ${logs.length ? `${logs.length} kayıt${logs.some((l) => l.pain) ? ` · ${logs.filter((l) => l.pain).length} ağrı bildirimi` : ''}` : 'kayıt yok'}`}>
+      <Sub>Sporcunun kulübünde yaptığı antrenman ve maçlar. Programı bunlara göre ayarla.</Sub>
       {logs === null ? <Sub>Yükleniyor…</Sub> : logs.length === 0 ? <Sub style={{ fontSize: 14 }}>Bu dönemde gönderdiği kayıt yok.</Sub> : logs.map((l) => (
         <View key={l.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 8, gap: 3 }}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -38,6 +39,6 @@ export function ClubLogList({ athleteId, days = 21 }: { athleteId: string; days?
           {l.note ? <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: l.pain ? C.bad : C.text2 }}>“{l.note}”</Text> : null}
         </View>
       ))}
-    </Card>
+    </Fold>
   );
 }

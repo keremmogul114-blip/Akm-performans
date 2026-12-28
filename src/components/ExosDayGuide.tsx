@@ -8,7 +8,7 @@ import { ExosRegenCard } from '@/components/ExosRegenCard';
 import { Notice } from '@/components/kit';
 import { Btn, Chip, Row, Sub } from '@/components/ui';
 import { EXOS_GROUPS } from '@/data/exos';
-import { PHASES, phaseOf, REGEN, SESSIONS, SPLITS } from '@/data/exosRules';
+import { PHASES, phaseOf, REGEN, SESSIONS, SPLITS, splitTr } from '@/data/exosRules';
 import { addTemplate, LEVEL_PARTS, LEVELS, missingOf, ODD_DOSE, doseTr, sessionItems, TplItem, tplItems } from '@/data/exosTemplates';
 import { MAX_ITEMS } from '@/data/exercises';
 import { FitDay, FitItem } from '@/data/fitness';
@@ -86,11 +86,11 @@ export function ExosDayGuide({ day, onChange, onPick, onReady }: { day: FitDay; 
   };
 
   return (
-    <View style={{ gap: 10, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
+    <View style={{ gap: 10 }}>
       <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Kuvvet örneği (haftalık bölünme)</Text>
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>
         <Chip text="Yok" on={!split} onPress={() => onChange(withSplit(day))} />
-        {SPLITS.map((s) => <Chip key={s.k} text={s.name} on={day.split === s.k} onPress={() => onChange(withSplit(day, s.k))} />)}
+        {SPLITS.map((s) => <Chip key={s.k} text={`${splitTr(s.k)} (${s.name})`} on={day.split === s.k} onPress={() => onChange(withSplit(day, s.k))} />)}
       </Row>
       {split ? (
         <View style={{ gap: 8 }}>

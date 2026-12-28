@@ -51,7 +51,7 @@ export const HELP: Record<string, Help> = {
     steps: [
       'Analiz kartı: antrenman yaşı, hedef nitelikler, değerlendirme ve yaşam/takvim. Son 21 gün kulüp yükü ve maç takvimi yoğunsa uyarı çıkar.',
       '3P kartı: Position (mobilite/stabilite), Pattern (mekanik) ve Power (kuvvet-zaman) gözlemlerini kaydet.',
-      'Beceri onayı: Step 1 kapalı beceri onayı; Step 2 reaktif aşama. Step 1 yoksa uyarı çıkar.',
+      'Beceri onayı: 1. adım kapalı beceri onayı; 2. adım reaktif aşama. 1. adım yoksa uyarı çıkar.',
       'Maçları: sporcunun maçını tarihiyle gir. MD günleri (MD-2, MD-1, MD) yalnız bu sporcunun takvimini ve programını değiştirir, diğer sporcular etkilenmez.',
       'Grup ve takım: sporcunun grubunu (Sporcu / Sedanter) seç; "Takımı" kutusuna oynadığı takımın adını yaz, kutudan çıkınca kaydedilir.',
       'Günlük durum, kulüp antrenmanı, CMJ, testler ve GPS kartlarında son değerleri görürsün.',
@@ -110,7 +110,7 @@ export const HELP: Record<string, Help> = {
       'Faz seç (Temel, Hipertrofi, Kuvvet, Güç): reçete görünür; "Reçeteyi boş alanlara uygula" boş set/tekrar/%1RM/TUT/dinlenmeyi doldurur. Bölünme teması: Total, Mixed, Upper/Lower.',
       '%1RM yazınca sporcunun tahmini 1RM\'i varsa kg aralığı çıkar. Şiddet yüksekken tekrar/set fazla ya da dinlenme kısa ise ters orantı uyarısı görünür.',
       '"EXOS basamağı" isteğe bağlıdır: antrenman yaşına göre Temel, Gelişim ya da Performans seç. ESD bölümünde uygun süreler öne çıkar, Kontrol adımı uymayan faz ve hareketleri yazar; kaydetmeni engellemez.',
-      'Reaktif beceri eklerken sporcunun Step 1 onayı yoksa uyarı çıkar.',
+      'Reaktif beceri eklerken sporcunun 1. adım onayı yoksa uyarı çıkar.',
       '"Sporcu ara"ya sporcunun numarasını (ör. 3) ya da adını yaz, listeden seç. Başka sporcuya geçmek için "Başka sporcu seç"e bas.',
       'Gün gün egzersiz, set, tekrar, dinlenme ve ağırlık gir; "Programı kaydet"e bas. Sporcu salon programında görür, haftalık ağırlıklarını girer; kuvvet takibi altta görünür.',
       'Egzersizler yalnız EXOS listesinden eklenir. "Hareket ara" kutusu EXOS hareketlerini İngilizce ve Türkçe adla arar. EXOS dallarında "Ekipman" süzgeci de vardır.',

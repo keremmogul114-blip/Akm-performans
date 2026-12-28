@@ -165,11 +165,11 @@ export const SKILLS: { k: Skill; l: string; closed: string[]; open: string[] }[]
 export type Approval = { id: string; athlete_id: string; skill: Skill; step: 1 | 2; approved_on: string; override: boolean; note: string | null };
 export const skillOfGroup = (grp: string) => SKILLS.find((s) => s.open.includes(grp)) ?? null;
 export const hasStep = (ap: Approval[], s: Skill, step: 1 | 2) => ap.some((a) => a.skill === s && a.step === step);
-/** Açık (reaktif) beceri eklenirken Step 1 onayı yoksa uyarı metni */
+/** Açık (reaktif) beceri eklenirken 1. adım onayı yoksa uyarı metni */
 export function openSkillWarning(ap: Approval[] | null, grp: string) {
   const s = skillOfGroup(grp);
   if (!s || !ap || hasStep(ap, s.k, 1)) return null;
-  return `${s.l}: Step 1 (kapalı beceri) mekanik onayı yok. Reaktif / açık beceriye geçmeden önce Position – Pattern – Power temelleri öngörülebilir ortamda oturmalı.`;
+  return `${s.l}: 1. adım (kapalı beceri) mekanik onayı yok. Reaktif / açık beceriye geçmeden önce Position – Pattern – Power temelleri öngörülebilir ortamda oturmalı.`;
 }
 
 export function useApprovals(athleteId?: string | null) {
@@ -288,9 +288,9 @@ export const INFO: Record<string, { t: string; lines: string[] }> = {
     'Sıra önemlidir: Position yetersizse önce onu çöz, sonra Pattern, sonra Power.',
   ] },
   skills: { t: 'İki aşamalı beceri onayı', lines: [
-    'Step 1 (kapalı beceri): öngörülebilir ortamda temel mekanik. Position – Pattern – Power oturunca onay ver.',
-    'Step 2 (açık beceri): reaksiyon ve bağlamsal girişim (contextual interference) içeren çalışmalar.',
-    'Step 1 onayı olmadan Step 2 vermek ya da programa reaktif beceri eklemek istersen uyarı çıkar; yine de devam edebilirsin, kayıtta "uyarıya rağmen" diye işaretlenir.',
+    '1. adım (kapalı beceri): öngörülebilir ortamda temel mekanik. Position – Pattern – Power oturunca onay ver.',
+    '2. adım (açık beceri): reaksiyon ve bağlamsal girişim (contextual interference) içeren çalışmalar.',
+    '1. adım onayı olmadan 2. adım vermek ya da programa reaktif beceri eklemek istersen uyarı çıkar; yine de devam edebilirsin, kayıtta "uyarıya rağmen" diye işaretlenir.',
   ] },
   analysis: { t: 'Analiz (programlamanın ilk adımı)', lines: [
     'EXOS akışı analizle başlar: antrenman yaşı, hedef performans nitelikleri, değerlendirmeler, yaşam ve takvim.',

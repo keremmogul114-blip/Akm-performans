@@ -2,7 +2,7 @@
 import AsyncStorage from '@/lib/depo';
 import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { EsdCalc } from '@/components/EsdCalc';
 import { StageChecks, StagePicker } from '@/components/ExosStage';
@@ -13,11 +13,11 @@ import { ExosDayGuide, withSplit } from '@/components/ExosDayGuide';
 import { MpSteps, PillarTargets, PrepGuide } from '@/components/ExosRecovery';
 import { ExosRulesInfo } from '@/components/ExosRulesInfo';
 import { FitTracker } from '@/components/FitTracker';
-import { Notice, Stepper } from '@/components/kit';
+import { Fold, Notice, Stepper } from '@/components/kit';
 import { Btn, Card, Chip, Field, H2, Row, Sub, useWide } from '@/components/ui';
 import { EXOS_MUSCLES, MAX_DAYS, MAX_ITEMS, muscleLabel, REP_OPTS, REST_OPTS, SET_OPTS, WEEK_OPTS } from '@/data/exercises';
 import { doseOf, roleOf, EXOS, EXOS_CATS, EXOS_GROUPS, exosOf } from '@/data/exos';
-import { FILTERS, SPLITS, WEEK_SPLITS } from '@/data/exosRules';
+import { FILTERS, SPLITS, splitTr, WEEK_SPLITS } from '@/data/exosRules';
 import { exCountMsg, inverseCheck, openSkillWarning, PHASES_RX, useApprovals } from '@/data/exosDecision';
 import { FitDay, FitItem, keepIds, lastE1rm, useFitPlan, WD } from '@/data/fitness';
 import { newItemId } from '@/data/program';
@@ -60,6 +60,9 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
   const [busy, setBusy] = useState(false);
   const { list: approvals } = useApprovals(bulk ? null : who);
   const [skillWarn, setSkillWarn] = useState('');
+  const [openId, setOpenId] = useState<string | null>(null); // Dozaj adımında açık olan hareket
+  const [all, setAll] = useState({ sets: '', reps: '', rest: '' });
+  const [undo, setUndo] = useState<{ day: number; items: FitItem[]; n: number } | null>(null);
 
 
   // Seçilen sporcunun mevcut programını forma al
@@ -107,7 +110,8 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
 
   const d = days[Math.min(day, days.length - 1)];
   const di = days.indexOf(d);
-  const upDay = (nd: FitDay) => { setMsg(null); setDays(days.map((x, i) => (i === di ? nd : x))); };
+  const phase = PHASES_RX.find((x) => x.k === d.phase);
+  const upDay = (nd: FitDay) => { setMsg(null); setUndo(null); setDays(days.map((x, i) => (i === di ? nd : x))); };
   const upItem = (id: string, patch: Partial<FitItem>) => upDay({ ...d, items: d.items.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
   const addItem = (exercise: string, m: string, slot?: number) => {
     if (d.items.length >= MAX_ITEMS) return setMsg({ ok: false, t: `Bir güne en çok ${MAX_ITEMS} egzersiz eklenir.` });
@@ -118,7 +122,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     // Yuvaya eklenen hareket, sonraki yuvaların önüne girer (seans sırası bozulmaz)
     const next = slot == null ? -1 : d.items.findIndex((x) => x.slot != null && x.slot > slot), at = next < 0 ? d.items.length : next;
     upDay({ ...d, items: [...d.items.slice(0, at), { id: newItemId(), muscle: m, exercise, weight: '', ...item, ...(slot == null ? {} : { slot }) }, ...d.items.slice(at)] });
-    // Açık (reaktif) beceri: Step 1 onayı yoksa uyar (engellemez)
+    // Açık (reaktif) beceri: 1. adım onayı yoksa uyar (engellemez)
     setSkillWarn(openSkillWarning(approvals, m) ?? '');
   };
   const addEsd = (a: { exercise: string; muscle: string; reps: string; note: string }) => {
@@ -130,9 +134,17 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
     const nd = [...days];
     keys.map((k) => SPLITS.find((s) => s.k === k)!).forEach((sp, i) => {
       const cur = nd[i] ?? emptyDay(i);
-      nd[i] = { ...withSplit(cur, sp.k), name: cur.items.length || (cur.name && cur.name !== `${i + 1}. gün`) ? cur.name : `${sp.day} · ${sp.name}` };
+      nd[i] = { ...withSplit(cur, sp.k), name: cur.items.length || (cur.name && cur.name !== `${i + 1}. gün`) ? cur.name : `${i + 1}. gün · ${splitTr(sp.k)}` };
     });
     setDays(nd.slice(0, MAX_DAYS)); setDay(0); setMsg(null); setStep(2); // yuvalar Egzersiz adımında doldurulur
+  };
+  // Yalnız doldurulan alanlar yazılır; kaynakta dozu yazan hareketin tekrarına dokunulmaz
+  const applyAll = () => {
+    upDay({ ...d, items: d.items.map((it) => {
+      const x = exosOf(it.exercise, it.muscle), src = !!(x && doseOf(x));
+      return { ...it, ...(all.sets ? { sets: all.sets } : {}), ...(all.reps && !src ? { reps: all.reps } : {}), ...(all.rest ? { rest: all.rest } : {}) };
+    }) });
+    setUndo({ day: di, items: d.items, n: d.items.length });
   };
   const move = (i: number, dir: -1 | 1) => {
     const j = i + dir; if (j < 0 || j >= d.items.length) return;
@@ -227,7 +239,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
   const nav = (
     <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
       {step > 1 ? <Btn title={`← ${STEPS[step - 1]}`} kind="ghost" onPress={() => setStep(step - 1)} /> : <View />}
-      {step < 4 ? <Btn title={`${STEPS[step + 1]} →`} onPress={() => setStep(step + 1)} style={{ minWidth: 180 }} /> : null}
+      {step < 4 && (wide || step !== 2) ? <Btn title={`${STEPS[step + 1]} →`} onPress={() => setStep(step + 1)} style={{ minWidth: 180 }} /> : null}
     </Row>
   );
   return (
@@ -253,6 +265,8 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             <Row style={{ flexWrap: 'wrap' }}>
               {WEEK_OPTS.map((w) => <Chip key={w} text={`${w} hafta`} on={weeks === w} onPress={() => setWeeks(w)} />)}
             </Row>
+          </Card>
+          <Fold title="EXOS araçları" sub={[stageOf(days) ? `Basamak: ${stageOf(days)!.l}` : null, 'basamak, haftalık bölünme, kurallar', bulk ? null : 'analiz ve beceri onayı'].filter(Boolean).join(' · ')}>
             <StagePicker days={days} onChange={(k) => { setMsg(null); setDays(days.map((x) => ({ ...x, stage: k }))); }} />
             <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>EXOS haftalık bölünmesini kur</Text>
             <Row style={{ flexWrap: 'wrap' }}>
@@ -261,7 +275,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             <Sub>3 gün: Mixed A, Mixed B, Total Body A (iki seçenekte günler aynı, haftaya yerleşimi farklı). 4 gün: Mixed A, B, C, D. Hareket seçme adımı açılır; eklediğin egzersizler silinmez.</Sub>
             <ExosRulesInfo />
             {bulk ? null : <ExosAthleteSummary athleteId={who} />}
-          </Card>
+          </Fold>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             {days.map((x, i) => <Chip key={i} text={`${x.name || `${i + 1}. gün`} · ${x.items.length}`} on={i === di} onPress={() => setDay(i)} />)}
             {days.length < MAX_DAYS && (
@@ -282,9 +296,11 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
               {WD.map((l, k) => <Chip key={l} text={l} on={!!d.wd?.includes(k)} onPress={() => toggleWd(k)} />)}
             </View>
             <Sub>Seçersen sporcunun ana sayfasında yalnız o günler “Bugünkü antrenmanım” çıkar, diğer günler dinlenme görünür. Seçmezsen sıradaki bitmemiş gün gösterilir.</Sub>
+          </Card>
+          <Fold title="Günün kuvvet fazı ve hazırlığı" sub={phase ? `Faz: ${phase.l}` : 'EXOS yükleme matrisi ve hazırlık sırası (isteğe bağlı)'}>
             <PhasePanel day={d} onChange={upDay} />
             <PrepGuide day={d} onChange={upDay} />
-          </Card>
+          </Fold>
           {nav}
         </>
       )}
@@ -310,9 +326,11 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
               </Row>
             ))}
             <Btn title="+ Hareket ekle" onPress={() => setPick({ title: 'Hareket ekle', groups: [] })} />
-            <ExosDayGuide day={d} onChange={upDay} onPick={setPick} onReady={(g) => setSkillWarn([...new Set(g.map((x) => openSkillWarning(approvals, x)).filter((x): x is string => !!x))].join('\n'))} />
             {skillWarn ? <Notice tone="warn">{skillWarn}</Notice> : null}
           </Card>
+          <Fold key={`rehber${di}`} open={!!d.split || !!d.session} title="EXOS örnekleri ve seans akışı" sub="Haftalık bölünme, sürat seansı, pliometri reçetesi, sıralama ve toparlanma">
+              <ExosDayGuide day={d} onChange={upDay} onPick={setPick} onReady={(g) => setSkillWarn([...new Set(g.map((x) => openSkillWarning(approvals, x)).filter((x): x is string => !!x))].join('\n'))} />
+          </Fold>
           <Card>
             <H2>Egzersiz ekle · {d.name || `${di + 1}. gün`} ({d.items.length}/{MAX_ITEMS})</H2>
             <Field label="Hareket ara" value={q} onChangeText={setQ} placeholder="EXOS hareketi: İngilizce ya da Türkçe ad (ör. deadlift, köprü)" accessibilityLabel="Hareket ara" />
@@ -405,13 +423,32 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             <H2>Dozaj · {d.name || `${di + 1}. gün`}</H2>
             {d.items.length === 0 && <Sub style={{ fontSize: 14 }}>Bu günde hareket yok.</Sub>}
             <Btn title="+ Hareket ekle" kind="ghost" onPress={() => setPick({ title: 'Hareket ekle', groups: [] })} />
-            {d.items.map((it, i) => (
-              <View key={it.id} style={{ borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12, gap: 8 }}>
-                <Row>
-                  <View style={{ flex: 1 }}>
+            {d.items.length > 1 ? (
+              <Fold title="Hepsine birden uygula" sub="Bu günün bütün hareketlerine aynı set, tekrar, dinlenme">
+                <Opts label="Set" opts={SET_OPTS} v={all.sets} on={(v) => setAll({ ...all, sets: v === all.sets ? '' : v })} who="Hepsi" />
+                <Opts label="Tekrar" opts={REP_OPTS} v={all.reps} on={(v) => setAll({ ...all, reps: v === all.reps ? '' : v })} who="Hepsi" />
+                <Opts label="Dinlenme (sn)" opts={REST_OPTS} v={all.rest} on={(v) => setAll({ ...all, rest: v === all.rest ? '' : v })} who="Hepsi" />
+                <Sub>Boş bıraktığın alan değişmez. Dozu EXOS kaynağında yazan hareketlerin tekrarı da korunur.</Sub>
+                <Btn title={`${d.items.length} harekete uygula`} disabled={!all.sets && !all.reps && !all.rest} onPress={applyAll} />
+              </Fold>
+            ) : null}
+            {undo && undo.day === di ? <Notice tone="ok" action={<Btn title="Geri al" kind="ghost" onPress={() => { upDay({ ...d, items: undo.items }); }} />}>{`${undo.n} harekete uygulandı.`}</Notice> : null}
+            {d.items.map((it, i) => {
+              const on = openId === it.id, warn = inverseCheck(it).length > 0;
+              return (
+              <View key={it.id} style={{ borderWidth: 1, borderColor: on ? C.green : C.border2, borderRadius: 10, paddingHorizontal: 12, paddingVertical: on ? 12 : 4, gap: 8 }}>
+                <Pressable accessibilityRole="button" aria-expanded={on} accessibilityLabel={`${it.exercise} dozunu ${on ? 'kapat' : 'aç'}`} onPress={() => setOpenId(on ? null : it.id)}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52 }}>
+                  <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{it.group ? `${it.group} · ` : `${i + 1}. `}{it.exercise}</Text>
-                    <Sub>{muscleLabel(it.muscle)}</Sub>
+                    <Text style={{ fontFamily: F.r, fontSize: 13, color: doseLine(it) ? C.text2 : C.warn }}>{doseLine(it) || 'Doz yazılmadı'}</Text>
                   </View>
+                  {warn ? <Text style={{ fontFamily: F.b, fontSize: 13, color: C.warn }}>! Kontrol et</Text> : null}
+                  <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>{on ? 'Kapat' : 'Düzenle'}</Text>
+                </Pressable>
+                {on ? <>
+                <Row>
+                  <Sub style={{ flex: 1 }}>{muscleLabel(it.muscle)}</Sub>
                   <Mini t="↑" a={`${it.exercise} yukarı`} onPress={() => move(i, -1)} />
                   <Mini t="↓" a={`${it.exercise} aşağı`} onPress={() => move(i, 1)} />
                   <Mini t="×" a={`${it.exercise} sil`} danger onPress={() => upDay({ ...d, items: d.items.filter((x) => x.id !== it.id) })} />
@@ -438,8 +475,11 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                 </Row>
                 {(() => { const x = exosOf(it.exercise, it.muscle); const ds = x ? doseOf(x) : ''; return ds ? <Sub>EXOS kaynağı: {ds}</Sub> : null; })()}
                 <ItemRx it={it} rm={lastE1rm(it, logs)} />
+                {d.items[i + 1] ? <Btn title={`Sonraki: ${d.items[i + 1].exercise}`} kind="ghost" onPress={() => setOpenId(d.items[i + 1].id)} /> : null}
+                </> : null}
               </View>
-            ))}
+              );
+            })}
           </Card>
           {nav}
         </>
@@ -461,7 +501,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
                     <Btn title="Düzenle" kind="ghost" onPress={() => { setDay(i); setStep(3); }} style={{ minHeight: 44, paddingHorizontal: 12 }} />
                   </Row>
                   {x.items.length === 0 ? <Sub>Hareket yok.</Sub> : x.items.map((it, j) => (
-                    <Sub key={it.id}>{it.group ? `${it.group} · ` : `${j + 1}. `}{it.exercise} — {[it.sets && `${it.sets} set`, it.reps && (/^[\d\s-]+$/.test(it.reps) ? `${it.reps} tekrar` : it.reps), it.rest && `${it.rest} sn dinlenme`, it.load].filter(Boolean).join(' · ') || 'doz yok'}</Sub>
+                    <Sub key={it.id}>{it.group ? `${it.group} · ` : `${j + 1}. `}{it.exercise} — {doseLine(it) || 'doz yok'}</Sub>
                   ))}
                   {cnt ? <Notice tone="warn">{cnt}</Notice> : null}
                   {inv.map((w) => <Notice key={w} tone="warn">{w}</Notice>)}
@@ -478,7 +518,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
             <Text style={{ fontFamily: F.s, fontSize: 15, color: C.text }}>Şablon olarak da kaydet</Text>
           </Pressable>
           <Row style={{ flexWrap: 'wrap' }}>
-            {bulk ? <Btn title={busy ? 'Atanıyor…' : `${bulk.length} sporcuya ata`} onPress={() => (bulk.some((b) => b.hasPlan) ? setAsk(true) : assign())} disabled={busy || ask || waiting} style={{ minWidth: 220 }} />
+            {!wide ? null : bulk ? <Btn title={busy ? 'Atanıyor…' : `${bulk.length} sporcuya ata`} onPress={() => (bulk.some((b) => b.hasPlan) ? setAsk(true) : assign())} disabled={busy || ask || waiting} style={{ minWidth: 220 }} />
               : <Btn title={busy ? 'Kaydediliyor…' : plan ? 'Programı güncelle' : 'Programı kaydet'} onPress={() => save(false)} disabled={busy || waiting} style={{ minWidth: 220 }} />}
             {plan && <Btn title="Yeni program olarak başlat" kind="ghost" onPress={() => save(true)} disabled={busy || waiting} />}
             {plan && <Btn title="PDF / paylaş" kind="ghost" onPress={() => router.push(`/salon/${who}`)} />}
@@ -491,6 +531,12 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
           {tplMsg ? <Sub style={{ fontSize: 14 }}>{tplMsg}</Sub> : null}
           {msg ? <Notice tone={msg.ok ? 'ok' : 'bad'}>{msg.t}</Notice> : null}
           {bulk ? null : <Sub>“Güncelle” mevcut programı ve kayıtlarını korur. “Yeni program olarak başlat” eskisini arşivler, haftalar 1’den başlar.</Sub>}
+          {!wide ? (
+            <View style={{ position: 'sticky' as never, bottom: 12, zIndex: 5, padding: 8, borderRadius: 14, backgroundColor: C.text }}>
+              {bulk ? <Btn title={busy ? 'Atanıyor…' : `${bulk.length} sporcuya ata`} onPress={() => (bulk.some((b) => b.hasPlan) ? setAsk(true) : assign())} disabled={busy || ask || waiting} />
+                : <Btn title={busy ? 'Kaydediliyor…' : plan ? 'Programı güncelle' : 'Programı kaydet'} onPress={() => save(false)} disabled={busy || waiting} />}
+            </View>
+          ) : null}
           {nav}
           {plan && <FitTracker plan={plan} logs={logs} />}
         </>
@@ -499,6 +545,7 @@ export function FitPlanEditor({ who, name, onChangeAthlete, bulk, initial, onAss
   );
 }
 
+const doseLine = (it: FitItem) => [it.sets && `${it.sets} set`, it.reps && (/^[\d\s-]+$/.test(it.reps) ? `${it.reps} tekrar` : it.reps), it.rest && `${it.rest} sn dinlenme`, it.load, it.weight && `${it.weight} kg`].filter(Boolean).join(' · ');
 const GROUP_OPTS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 function Mini({ t, a, onPress, danger }: { t: string; a: string; onPress: () => void; danger?: boolean }) {
@@ -510,20 +557,21 @@ function Mini({ t, a, onPress, danger }: { t: string; a: string; onPress: () => 
   );
 }
 
-function Opts({ label, opts, v, on }: { label: string; opts: string[]; v: string; on: (v: string) => void }) {
+function Opts({ label, opts, v, on, who }: { label: string; opts: string[]; v: string; on: (v: string) => void; who?: string }) {
+  const a = who ? `${who}: ${label}` : label;
   return (
-    <Row style={{ gap: 8 }}>
-      <Text style={{ width: 96, fontFamily: F.s, fontSize: 12, color: C.text3 }}>{label}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>{label}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {opts.map((o) => (
-          <Pressable key={o} accessibilityRole="button" aria-selected={o === v} accessibilityLabel={`${label} ${o}`} onPress={() => on(o)}
-            style={{ paddingHorizontal: 10, minHeight: 44, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: o === v ? C.green : C.border2, backgroundColor: o === v ? C.green : C.white }}>
-            <Text style={{ fontFamily: F.b, fontSize: 12, color: o === v ? C.white : C.text2 }}>{o}</Text>
+          <Pressable key={o} accessibilityRole="button" aria-selected={o === v} accessibilityLabel={`${a} ${o}`} onPress={() => on(o)}
+            style={{ minWidth: 44, paddingHorizontal: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: o === v ? C.green : C.border2, backgroundColor: o === v ? C.green : C.white }}>
+            <Text style={{ fontFamily: F.b, fontSize: 13, color: o === v ? C.white : C.text2 }}>{o}</Text>
           </Pressable>
         ))}
-      </ScrollView>
-      <TextInput value={opts.includes(v) ? '' : v} onChangeText={on} placeholder="diğer" placeholderTextColor={C.border} accessibilityLabel={`${label} elle`}
-        style={{ width: 64, height: 44, borderRadius: 8, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 8, fontFamily: F.r, fontSize: 12, color: C.text }} />
-    </Row>
+        <TextInput value={opts.includes(v) ? '' : v} onChangeText={on} placeholder="diğer" placeholderTextColor={C.text4} accessibilityLabel={`${a} elle`}
+          style={{ width: 84, height: 44, borderRadius: 8, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 8, fontFamily: F.r, fontSize: 14, color: C.text }} />
+      </View>
+    </View>
   );
 }

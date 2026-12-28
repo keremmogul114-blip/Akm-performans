@@ -83,6 +83,21 @@ await akislar('Ekran davranışları', 8215, {
     await dugme(p, 'Sedanter').or(p.getByRole('radio', { name: 'Sedanter' })).first().click(); bak('profil: grup ayarlardan değişir', await oluncaya(() => sql(`select team_group from profiles where id='${S1}'`) === 'Sedanter'));
     return c;
   },
+  async 'dozaj'() {
+    const D = 'd0000000-0000-0000-0000-000000000009', gun = JSON.stringify([{ name: 'Gün 1', items: [{ id: 'q1', muscle: 'x', exercise: 'Hareket Bir', sets: '3', reps: '5', rest: '90', weight: '', note: '' }, { id: 'q2', muscle: 'x', exercise: 'Hareket İki', sets: '', reps: '', rest: '', weight: '', note: '' }] }]);
+    sql(`insert into fit_plans (athlete_id, title, weeks, days, active) values ('${D}', 'Dozaj deneme', 4, '${gun}', true)`);
+    const c = await cihaz(A), p = await c.sekme(`/program-olustur?a=${D}`); await p.getByRole('tab', { name: /4\. adım: Dozaj/ }).click({ timeout: 20000 });
+    bak('dozaj: hareketler kapalı satır, dozu yazılı', await gorunur(p, /1\. Hareket Bir 3 set · 5 tekrar · 90 sn dinlenme.*2\. Hareket İki Doz yazılmadı/) && await p.getByLabel('Tekrar elle').count() === 0, (await metin(p)).slice(0, 900));
+    await dugme(p, /Hepsine birden uygula/).click(); await dugme(p, 'Hepsi: Set 4').click(); await dugme(p, '2 harekete uygula').click();
+    bak('dozaj: hepsine uygulanır, boş alan değişmez', await gorunur(p, /Hareket Bir 4 set · 5 tekrar · 90 sn.*Hareket İki 4 set Düzenle/), (await metin(p)).slice(0, 900));
+    await dugme(p, 'Geri al').click(); bak('dozaj: geri alınır', await gorunur(p, /Hareket Bir 3 set · 5 tekrar.*Hareket İki Doz yazılmadı/));
+    await dugme(p, 'Hareket Bir dozunu aç').click(); await p.getByRole('button', { name: 'Set 5', exact: true }).click(); await dugme(p, 'Sonraki: Hareket İki').click(); await p.getByLabel('Tekrar elle', { exact: true }).fill('7');
+    bak('dozaj: telefonda yana taşma yok', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await dugme(p, 'Kontrol →').click(); const k = dugme(p, 'Programı güncelle'); await k.waitFor(); bak('kontrol: kaydet düğmesi hep ekranda', await ekranda(k)); await k.click();
+    const son = () => sql(`select string_agg((i->>'sets')||'/'||(i->>'reps')||'/'||(i->>'id'), ' ') from fit_plans, jsonb_array_elements(days->0->'items') i where athlete_id='${D}' and active`);
+    bak('dozaj: değişen dozlar ve hareket numaraları kaydedilir', await oluncaya(() => son() === '5/5/q1 /7/q2'), son());
+    return c;
+  },
   async 'günlük durum'() {
     sql(`insert into wellness (athlete_id, day, sleep, energy, soreness, stress, mood, sleep_hours, prev_rpe) values ('${S1}', (now() at time zone 'Europe/Istanbul')::date, 5,4,3,4,5, 8.5, 6)`);
     const c = await cihaz(S1), p = await c.sekme('/durum');

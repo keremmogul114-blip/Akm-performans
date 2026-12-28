@@ -214,9 +214,9 @@ export function SkillGate({ athleteId, coach = true }: { athleteId: string; coac
   const run = async (p: PromiseLike<{ error: { message: string } | null }>) => { const { error } = await p; setMsg(error ? trError(error.message) : ''); reload(); };
   const give2 = (s: (typeof SKILLS)[number]) => {
     if (hasStep(ap, s.k, 1)) return run(approve(athleteId, s.k, 2, false));
-    const text = `${s.l} için Step 1 (kapalı beceri) mekanik onayı yok. Reaktif aşamaya yine de geçilsin mi?`;
+    const text = `${s.l} için 1. adım (kapalı beceri) mekanik onayı yok. Reaktif aşamaya yine de geçilsin mi?`;
     if (Platform.OS === 'web') { if (globalThis.confirm?.(text)) run(approve(athleteId, s.k, 2, true)); return; }
-    Alert.alert('Step 1 onayı yok', text, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Yine de onayla', style: 'destructive', onPress: () => run(approve(athleteId, s.k, 2, true)) }]);
+    Alert.alert('1. adım onayı yok', text, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Yine de onayla', style: 'destructive', onPress: () => run(approve(athleteId, s.k, 2, true)) }]);
   };
   return (
     <Card style={{ gap: 10 }}>
@@ -227,13 +227,13 @@ export function SkillGate({ athleteId, coach = true }: { athleteId: string; coac
           <View key={s.k} style={{ gap: 6, borderTopWidth: 1, borderColor: C.border2, paddingTop: 8 }}>
             <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{s.l}</Text>
             <Row style={{ flexWrap: 'wrap', gap: 6 }}>
-              <Pill text={s1 ? `Step 1 ✓ ${trDate(s1.approved_on)}` : 'Step 1 yok'} tone={s1 ? 'ok' : 'mute'} />
-              <Pill text={s2 ? `Step 2 ✓ ${trDate(s2.approved_on)}${s2.override ? ' (uyarıya rağmen)' : ''}` : s1 ? 'Step 2 açılabilir' : 'Step 2 kilitli'} tone={s2 ? (s2.override ? 'warn' : 'ok') : 'mute'} />
+              <Pill text={s1 ? `1. adım ✓ ${trDate(s1.approved_on)}` : '1. adım yok'} tone={s1 ? 'ok' : 'mute'} />
+              <Pill text={s2 ? `2. adım ✓ ${trDate(s2.approved_on)}${s2.override ? ' (uyarıya rağmen)' : ''}` : s1 ? '2. adım açılabilir' : '2. adım kilitli'} tone={s2 ? (s2.override ? 'warn' : 'ok') : 'mute'} />
             </Row>
             {coach ? (
               <Row style={{ flexWrap: 'wrap' }}>
-                <Btn title={s1 ? 'Step 1 onayını kaldır' : 'Mekanik onay ver (Step 1)'} kind="ghost" onPress={() => run(s1 ? unapprove(athleteId, s.k, 1) : approve(athleteId, s.k, 1, false))} />
-                <Btn title={s2 ? 'Step 2 onayını kaldır' : 'Reaktif aşamaya geç (Step 2)'} kind="ghost" onPress={() => (s2 ? run(unapprove(athleteId, s.k, 2)) : give2(s))} />
+                <Btn title={s1 ? '1. adım onayını kaldır' : 'Mekanik onay ver (1. adım)'} kind="ghost" onPress={() => run(s1 ? unapprove(athleteId, s.k, 1) : approve(athleteId, s.k, 1, false))} />
+                <Btn title={s2 ? '2. adım onayını kaldır' : 'Reaktif aşamaya geç (2. adım)'} kind="ghost" onPress={() => (s2 ? run(unapprove(athleteId, s.k, 2)) : give2(s))} />
               </Row>
             ) : null}
           </View>

@@ -10,15 +10,15 @@ export type StageKey = '1' | '2' | '3';
 export type ExosStage = { k: StageKey; l: string; who: string; phases: Phase[]; skill: string; plyo: string; stance: string; esd: string; green: [number, number]; redWork: number[] };
 export const EXOS_STAGES: ExosStage[] = [
   { k: '1', l: '1. Temel', who: 'Antrenman yaşı düşük ya da spora yeni başlayan', phases: ['Foundational'],
-    skill: 'Kapalı beceri (Step 1), önceden bilinen drill. Pozisyon → örüntü, yavaştan hızlıya, uzun yer teması',
+    skill: 'Kapalı beceri (1. adım), önceden bilinen drill. Pozisyon → örüntü, yavaştan hızlıya, uzun yer teması',
     plyo: 'Non-countermovement → stabilize. Öncelik: ağırlık merkezinin kontrolü', stance: 'Diz üstü, yarım diz, base position',
     esd: 'Darbesiz ya da az darbeli makine; sahada doğrusal, reaktif olmayan', green: [0, 60], redWork: [] },
   { k: '2', l: '2. Gelişim', who: 'Orta antrenman yaşı, temel mekaniği oturmuş', phases: ['Hypertrophy', 'Strength'],
-    skill: 'Kapalı beceri (Step 1), önceden bilinenden reaktife geçiş. Örüntü → güç, uzundan kısaya yer teması',
+    skill: 'Kapalı beceri (1. adım), önceden bilinenden reaktife geçiş. Örüntü → güç, uzundan kısaya yer teması',
     plyo: 'Countermovement → quick stick. Kontrol ve kuvvet üretimi birlikte', stance: 'High split ya da base position → tek bacak',
     esd: 'Darbeli makine; sahada doğrusal ve çok yönlü, reaktif olmayan', green: [60, 75], redWork: [8] },
   { k: '3', l: '3. Performans', who: 'Antrenman yaşı yüksek, ileri düzey', phases: ['Strength', 'Power'],
-    skill: 'Açık beceri (Step 2), reaktif drill. Hızlı, kısa yer teması',
+    skill: 'Açık beceri (2. adım), reaktif drill. Hızlı, kısa yer teması',
     plyo: 'Double contact → continuous. Öncelik: kuvvet üretim kapasitesi', stance: 'Tek bacak → base position (rotasyonel → doğrusal)',
     esd: 'Sahada doğrusal ve çok yönlü, reaktif dahil', green: [66, 100], redWork: [8, 10, 12] },
 ];
