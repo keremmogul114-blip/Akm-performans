@@ -78,13 +78,13 @@ export function SlotsAdmin({ nameOf, apptAthlete }: { nameOf: (id: string) => st
             {(slots ?? []).filter((s) => localDay(s.starts_at) === d).map((s) => {
               const who = s.appointment_id ? apptAthlete(s.appointment_id) : null;
               return (
-                <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 10, paddingRight: s.appointment_id ? 10 : 4, paddingVertical: 4, borderRadius: 8,
+                <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 10, paddingRight: s.appointment_id ? 10 : 0, minHeight: 46, borderRadius: 10,
                   backgroundColor: s.appointment_id ? C.greenLight : C.white, borderWidth: 1, borderColor: s.appointment_id ? C.greenLine : C.border2 }}>
                   <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text }}>{apptTime(s.starts_at)}</Text>
                   <Text style={{ fontFamily: F.r, fontSize: 12, color: s.appointment_id ? C.greenDark : C.text3 }}>{s.appointment_id ? (who ? nameOf(who) : 'Dolu') : 'boş'}</Text>
                   {!s.appointment_id && (
-                    <Pressable accessibilityRole="button" accessibilityLabel={`${apptTime(s.starts_at)} saatini sil`} onPress={() => remove(s.id)} hitSlop={8} style={{ paddingHorizontal: 6 }}>
-                      <Text style={{ fontFamily: F.b, fontSize: 14, color: C.bad }}>×</Text>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`${apptTime(s.starts_at)} saatini sil`} onPress={() => remove(s.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ fontFamily: F.b, fontSize: 18, color: C.bad }}>×</Text>
                     </Pressable>
                   )}
                 </View>

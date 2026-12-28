@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { GroupPicker } from '@/components/GroupPicker';
 import { Icon } from '@/components/Icon';
+import { Fold } from '@/components/kit';
 import { PhaseBanner } from '@/components/PhaseBanner';
 import { EdAth, ProgramEditor } from '@/components/ProgramEditor';
 import { SeasonPlanner } from '@/components/SeasonPlanner';
@@ -32,6 +33,7 @@ type Comp = { program_id: number; athlete_id: string; rpe: number | null; minute
 type Done = { program_id: number; athlete_id: string; day: string; item_id: string; result: string | null };
 
 const W_KEYS: [keyof Well, string][] = [['sleep', 'Uyku'], ['energy', 'Enerji'], ['soreness', 'Ağrı'], ['stress', 'Stres'], ['mood', 'Moral']];
+const SHORT = 4; // gün görünümünde ilk açılışta görünen sporcu sayısı (dikkat gerekenler üstte)
 const wSum = (w: Well) => w.sleep + w.energy + w.soreness + w.stress + w.mood;
 const wTone = (n: number) => (n < 13 ? C.bad : n < 17 ? '#C98A1B' : C.green);
 
@@ -162,7 +164,15 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
     }).sort((x, y) => Number(y.flag) - Number(x.flag) || (x.score ?? 99) - (y.score ?? 99));
   }, [s, day]);
   const missing = rows.filter((r) => !r.w);
+  const [allRows, setAllRows] = useState(false);
+  const flags = rows.filter((r) => r.flag).length;
   const progs = progsOn(day);
+  // Aynı içerik birden çok sporcuya tek tek yazıldıysa tek kartta toplanır
+  const packs = useMemo(() => {
+    const m = new Map<string, Program[]>();
+    progs.forEach((p) => { const k = p.athlete_id ? JSON.stringify([p.title, p.target_rpe, p.items.map((e) => [e.name, e.dose])]) : `g${p.id}`; m.set(k, [...(m.get(k) ?? []), p]); });
+    return [...m.values()];
+  }, [progs]);
 
   return (
     <>
@@ -175,7 +185,7 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
               <H2>1 · Sporcuların durumu</H2>
               <Pill text={`${rows.length - missing.length} / ${rows.length} girdi`} tone={missing.length ? 'warn' : 'ok'} />
             </Row>
-            {rows.length === 0 ? <Sub style={{ fontSize: 14 }}>Bu grupta onaylı sporcu yok.</Sub> : rows.map(({ a, w, score, club, inj, flag }) => (
+            {rows.length === 0 ? <Sub style={{ fontSize: 14 }}>Bu grupta onaylı sporcu yok.</Sub> : (allRows ? rows : rows.slice(0, SHORT)).map(({ a, w, score, club, inj, flag }) => (
               <Pressable key={a.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/sporcu/[id]', params: { id: a.id } })}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10, borderTopWidth: 1, borderColor: C.border3, opacity: pressed ? 0.8 : 1 })}>
                 <Avatar path={a.avatar_path} name={a.full_name} size={36} />
@@ -206,6 +216,9 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
                 </View>}
               </Pressable>
             ))}
+            {rows.length > SHORT ? (
+              <Btn title={allRows ? 'Kısalt' : `Tümünü göster (${rows.length} sporcu${flags > SHORT ? `, ${flags} dikkat` : ''})`} kind="ghost" onPress={() => setAllRows(!allRows)} style={{ minHeight: 44 }} />
+            ) : null}
             {missing.length > 0 && day === today() && me && (
               <Row style={{ flexWrap: 'wrap', borderTopWidth: 1, borderColor: C.border3, paddingTop: 10 }}>
                 <Btn title={`Girmeyenlere hatırlat (${missing.length})`} kind="ghost" disabled={!!remind} style={{ minHeight: 40 }} onPress={async () => {
@@ -231,7 +244,15 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
           )}
           {!editing && (progs.length === 0
             ? <Card><Sub style={{ fontSize: 14 }}>{match ? 'Maç günü.' : 'Bu gün için program yok.'} "+ Program yaz" ile programı yaz ya da yapıştır.{md ? ` Her hafta ${md} gününe kendiliğinden gelmesini istersen Hafta sekmesindeki "MD programları"nı kullan.` : ''}</Sub></Card>
-            : progs.map((p) => <CoachProgram key={p.id} p={p} day={day} s={s!} onEdit={() => { setMsg(''); setEditing({ p }); }} />))}
+            : packs.map((g) => {
+              const cards = g.map((p) => <CoachProgram key={p.id} p={p} day={day} s={s!} onEdit={() => { setMsg(''); setEditing({ p }); }} />);
+              if (g.length === 1) return cards[0];
+              const fin = g.filter((p) => s!.comp.some((c) => c.program_id === p.id && c.day === day)).length;
+              return (
+                <Fold key={`p${g[0].id}`} title={g[0].title} right={<Pill text={`${g.length} sporcu`} tone="run" />}
+                  sub={`${g[0].items.length} hareket${g[0].target_rpe ? ` · hedef RPE ${g[0].target_rpe}` : ''} · tamamlayan ${fin}/${g.length} · ${g.map((p) => s!.aths.find((a) => a.id === p.athlete_id)?.full_name ?? 'Sporcu').join(', ')}`}>{cards}</Fold>
+              );
+            }))}
         </>
       )}
     </>
@@ -286,6 +307,8 @@ function CoachProgram({ p, day, s, onEdit }: { p: Program; day: string; s: NonNu
   );
 }
 
+const same = (a: Program, b: Program) => a.id === b.id || (!!a.athlete_id && !!b.athlete_id && a.title === b.title && a.target_rpe === b.target_rpe && a.md_label === b.md_label);
+
 // ───────────────────────── HAFTA ─────────────────────────
 function WeekTab({ group, day, setDay, s, mdOf, progsOn, goDay }: {
   group: string; day: string; setDay: (k: string) => void; s: WeekState; mdOf: (k: string) => string | null; progsOn: (k: string) => Program[]; goDay: (k: string) => void;
@@ -314,7 +337,7 @@ function WeekTab({ group, day, setDay, s, mdOf, progsOn, goDay }: {
                 <View style={{ flex: 1, gap: 2 }}>
                   {m ? <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>Maç{m.opponent ? ` · ${m.opponent}` : ''}</Text> : null}
                   {ownM.length ? <Text style={{ fontFamily: F.b, fontSize: 13, color: C.bad }}>Maçı var: {ownM.join(', ')}</Text> : null}
-                  {ps.length ? ps.map((p) => <Text key={p.id} style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{p.title}{p.target_rpe ? <Text style={{ color: C.text3 }}> · RPE {p.target_rpe}</Text> : null}{!p.day ? <Text style={{ color: C.text4 }}> · {p.md_label}</Text> : null}</Text>)
+                  {ps.length ? ps.filter((p, i) => ps.findIndex((x) => same(x, p)) === i).map((p) => <Text key={p.id} style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{p.title}{ps.filter((x) => same(x, p)).length > 1 ? <Text style={{ color: C.text3 }}> · {ps.filter((x) => same(x, p)).length} sporcu</Text> : null}{p.target_rpe ? <Text style={{ color: C.text3 }}> · RPE {p.target_rpe}</Text> : null}{!p.day ? <Text style={{ color: C.text4 }}> · {p.md_label}</Text> : null}</Text>)
                     : !m ? <Text style={{ fontFamily: F.r, fontSize: 14, color: C.text4 }}>Program yok</Text> : null}
                   <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>
                     {[ws.length ? `durum ${ws.length}/${s.aths.length}` : null, comp.length ? `tamamlayan ${comp.length}` : null].filter(Boolean).join(' · ')}

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { EmptyState, Notice, QuickAction, TabRow } from '@/components/kit';
+import { EmptyState, Fold, ListRow, Notice, QuickAction, TabRow } from '@/components/kit';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Segmented, Sub } from '@/components/ui';
 import { Achievements } from '@/components/Achievements';
@@ -23,6 +23,7 @@ import { ParentInvite } from '@/components/ParentInvite';
 import { CmjStatus, CmjTrend } from '@/components/CmjPanel';
 import { useCmj } from '@/data/fatigue';
 import { currentWeek, dayVolume, FitLog, FitPlan, itemDone, logKey, loggedWeeks, useFitPlan } from '@/data/fitness';
+import { apptTime, localDay, pkgState, tl, useClients } from '@/data/clients';
 import { useBodyComp } from '@/data/bodycomp';
 import { acwr, acwrBand, dailyLoad, loadRaw, Raw } from '@/data/tracking';
 import { diffOf, FIELDS } from '@/lib/parseTanita';
@@ -172,14 +173,20 @@ export default function SporcuDetay() {
           <Card>
             <H2>Hızlı işlemler</H2>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <QuickAction icon="plus" label="Salon programı oluştur" onPress={() => router.push({ pathname: '/program-olustur', params: { a: p.id } })} />
-              <QuickAction icon="table" label="Test sonucu gir" onPress={() => router.push({ pathname: '/test-girisi', params: { a: p.id } })} />
-              <QuickAction icon="heart" label="Tanita ölçümü ekle" onPress={() => router.push({ pathname: '/tanita', params: { a: p.id } })} />
-              <QuickAction icon="chat" label="Mesaj yaz" onPress={() => router.push({ pathname: '/gelen-kutusu', params: { a: p.id } })} />
+              <QuickAction compact icon="plus" label="Salon programı oluştur" onPress={() => router.push({ pathname: '/program-olustur', params: { a: p.id } })} />
+              <QuickAction compact icon="table" label="Test sonucu gir" onPress={() => router.push({ pathname: '/test-girisi', params: { a: p.id } })} />
+              <QuickAction compact icon="heart" label="Tanita ölçümü ekle" onPress={() => router.push({ pathname: '/tanita', params: { a: p.id } })} />
+              <QuickAction compact icon="calendar" label="Antrenman günlüğü" onPress={() => router.push({ pathname: '/seans-planla', params: { a: p.id } })} />
+              <QuickAction compact icon="wallet" label="Randevu ve paket" onPress={() => router.push({ pathname: '/danisanlar', params: { a: p.id } })} />
+              <QuickAction compact icon="chat" label="Mesaj yaz" onPress={() => router.push({ pathname: '/gelen-kutusu', params: { a: p.id } })} />
             </View>
           </Card>
 
-          <Card>
+          <Glance athleteId={p.id} tests={tests} onTab={pick} />
+          <Card><CoachNote athleteId={p.id} /></Card>
+          <InjuryPanel athleteId={p.id} coach />
+          {p.team_group === 'Sedanter' && <HealthPanel athleteId={p.id} mode="coach" />}
+          <Fold title="Profil ve hesap ayarları" sub="Fotoğraf, grup, takım, şifre ve veli erişimi">
             <Row style={{ gap: 14 }}>
               <Avatar path={p.avatar_path} name={p.full_name} size={64} />
               <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -193,19 +200,15 @@ export default function SporcuDetay() {
                 ) : null}
               </View>
             </Row>
-            <H2>Grup ve notlar</H2>
+            <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Grubu</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {GROUPS.map((g) => <Chip key={g} text={g} on={p.team_group === g} onPress={() => setGroup(g)} />)}
             </View>
-            <CoachNote athleteId={p.id} />
             <TeamField value={p.team_name ?? ''} onSave={saveTeam} />
             {groupMsg ? <Sub>{groupMsg}</Sub> : null}
-          </Card>
-
-          <InjuryPanel athleteId={p.id} coach />
-          {p.team_group === 'Sedanter' && <HealthPanel athleteId={p.id} mode="coach" />}
           <ResetPassword id={p.id} name={p.full_name} />
           <ParentInvite athleteId={p.id} coach />
+          </Fold>
         </>
       )}
 
@@ -348,7 +351,7 @@ export default function SporcuDetay() {
           <ProgressShare athleteId={p.id} name={p.full_name} group={p.team_group} />
           {Platform.OS === 'web' && <ExcelCard people={[p]} label={p.full_name} />}
           <PackageView athleteId={p.id} />
-          <Btn title="Randevu ve paketleri yönet" kind="ghost" onPress={() => router.push('/danisanlar')} />
+          <Btn title="Randevu ve paketleri yönet" kind="ghost" onPress={() => router.push({ pathname: '/danisanlar', params: { a: p.id } })} />
         </>
       )}
     </Screen>
@@ -356,6 +359,26 @@ export default function SporcuDetay() {
 }
 
 // Aktif salon programının özeti: başlık, hafta, gün ve hareket sayısı, sporcunun girdiği hafta sayısı
+// Özet: aktif program, son test, paket ve sıradaki randevu tek kartta
+function Glance({ athleteId, tests, onTab }: { athleteId: string; tests: T[]; onTab: (k: TabKey) => void }) {
+  const { plan, logs } = useFitPlan(athleteId);
+  const { data } = useClients(athleteId);
+  const last = tests[0], c = last ? TEST_CATALOG.find((x) => x.key === last.test_key) : null;
+  const pkg = data?.pkgs.map((x) => ({ x, s: pkgState(x, data.appts, data.pays) })).find((x) => !x.s.done);
+  const next = data?.appts.filter((a) => a.status === 'planli' && a.starts_at >= new Date().toISOString()).at(-1); // liste yeniden eskiye sıralı
+  const w = plan ? currentWeek(plan, logs) : 0;
+  const n = plan ? plan.days.reduce((s, d, i) => s + d.items.filter((it) => itemDone(logs.get(logKey(w, i, it.id)))).length, 0) : 0;
+  const total = plan ? plan.days.reduce((s, d) => s + d.items.length, 0) : 0;
+  return (
+    <Card style={{ gap: 0, paddingVertical: 6 }}>
+      <ListRow title={plan ? plan.title || 'Salon programı' : plan === null ? 'Aktif salon programı yok' : 'Program yükleniyor…'} sub={plan ? `${w}. hafta / ${plan.weeks} · bu hafta ${n}/${total} hareket` : undefined} right="Program" onPress={() => onTab('program')} />
+      <ListRow title={last ? `${c?.name ?? last.test_key} ${num2(Number(last.value), c?.dp)} ${c?.unit ?? ''}` : 'Test sonucu yok'} sub={last ? trDate(last.tested_on) : undefined} right="Son test" onPress={() => onTab('olcum')} />
+      <ListRow title={!data ? 'Paket yükleniyor…' : pkg ? `${pkg.x.name}${pkg.s.left != null ? ` · ${pkg.s.left} seans kaldı` : ''}` : 'Aktif paket yok'}
+        sub={[pkg && pkg.s.debt > 0 ? `${tl(pkg.s.debt)} borç` : null, next ? `sıradaki randevu ${trDate(localDay(next.starts_at))} ${apptTime(next.starts_at)}` : data ? 'planlı randevu yok' : null].filter(Boolean).join(' · ')} right="Paket" onPress={() => onTab('rapor')} />
+    </Card>
+  );
+}
+
 function PlanSummary({ athleteId }: { athleteId: string }) {
   const { plan, logs } = useFitPlan(athleteId);
   const open = () => router.push({ pathname: '/program-olustur', params: { a: athleteId } });

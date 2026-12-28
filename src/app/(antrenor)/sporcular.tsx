@@ -9,6 +9,7 @@ import { DeletionRequests } from '@/components/DeletionRequests';
 import { GroupPicker } from '@/components/GroupPicker';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
+import { Fold } from '@/components/kit';
 import { Btn, Card, Chip, Field, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
 import { Athlete, ATHLETES } from '@/data/mock';
 import { teamCmj } from '@/data/fatigue';
@@ -139,6 +140,7 @@ export default function Sporcular() {
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState('');
   const [newGroup, setNewGroup] = useState('Sporcu');
+  const finding = q.trim() !== '';
   const nextNo = Math.max(0, ...list.map((a) => a.no)) + 1; // sporcu numarası sırayla verilir
 
   const shown = list.filter((a) =>
@@ -153,7 +155,7 @@ export default function Sporcular() {
 
   return (
     <Screen title="Sporcularım" sub={demo ? `${list.length} aktif sporcu` : `${list.length} sporcu · bugün ${filledToday} durum girişi`} maxWidth={1000}
-      right={<Btn title={wide ? (demo ? `Sporcu ekle (No ${nextNo})` : 'Sporcu ekle') : '+'} onPress={() => setAdding(!adding)} style={{ minHeight: 44, paddingHorizontal: wide ? 16 : 0, width: wide ? undefined : 44 }} />}>
+      right={<Btn label="Sporcu ekle" title={wide ? (demo ? `Sporcu ekle (No ${nextNo})` : 'Sporcu ekle') : '+'} onPress={() => setAdding(!adding)} style={{ minHeight: 44, paddingHorizontal: wide ? 16 : 0, width: wide ? undefined : 44 }} />}>
       {adding && !demo && (
         <Card>
           <Text style={{ fontFamily: F.h, fontSize: 16 }}>Sporcu nasıl eklenir?</Text>
@@ -173,7 +175,13 @@ export default function Sporcular() {
           <Row><Btn title="Ekle" onPress={add} disabled={!newName.trim()} style={{ flex: 1 }} /><Btn title="Vazgeç" kind="ghost" onPress={() => setAdding(false)} style={{ flex: 1 }} /></Row>
         </Card>
       )}
-      {!demo && inbox.unread.length > 0 && (
+      <Row style={{ minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14 }}>
+        <Icon name="users" size={18} color={C.text4} />
+        <TextInput value={q} onChangeText={setQ} placeholder="İsim, takım veya sporcu no ara" accessibilityLabel="Sporcu ara" placeholderTextColor={C.text4} style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: C.text, minHeight: 48 }} />
+      </Row>
+      <GroupPicker value={g} onChange={setG} people={list.map((a) => a.group)} all />
+      {/* Arama yaparken sonuçlar hemen altta görünsün diye bildirimler gizlenir */}
+      {!demo && !finding && inbox.unread.length > 0 && (
         <Pressable accessibilityRole="link" onPress={() => router.push('/gelen-kutusu')}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: C.border2 }}>
             <Icon name="chat" size={22} color={C.green} />
@@ -182,8 +190,8 @@ export default function Sporcular() {
           </Card>
         </Pressable>
       )}
-      {!demo && <DeletionRequests />}
-      {!demo && (pending.length > 0 || pMsg) && (
+      {!demo && !finding && <DeletionRequests />}
+      {!demo && !finding && (pending.length > 0 || pMsg) && (
         <Card style={{ borderWidth: 1, borderColor: C.border2 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={{ fontFamily: F.h, fontSize: 17 }}>Onay bekleyen kayıtlar</Text>
@@ -195,12 +203,9 @@ export default function Sporcular() {
         </Card>
       )}
 
-      {!demo && !loading && (
-        <Card>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: F.h, fontSize: 17 }}>Bugün dikkat</Text>
-            <Pill text={alerts.length ? `${alerts.length} sporcu` : 'Herkes iyi'} tone={alerts.length ? 'bad' : 'ok'} />
-          </Row>
+      {!demo && !loading && !finding && (
+        <Fold title="Bugün dikkat" right={<Pill text={alerts.length ? `${alerts.length} sporcu` : 'Herkes iyi'} tone={alerts.length ? 'bad' : 'ok'} />}
+          sub={alerts.length ? alerts.slice(0, 2).map((a) => `${a.name}: ${a.reasons[0].t}`).join(' · ') + (alerts.length > 2 ? ` · +${alerts.length - 2} sporcu` : '') : missing.length ? `${missing.length} sporcu bugün durum girmedi` : undefined}>
           {alerts.length === 0 ? (
             <Sub style={{ fontSize: 14 }}>Ağrı, düşük durum ya da ani yük artışı olan sporcu yok.</Sub>
           ) : alerts.map((a) => (
@@ -228,14 +233,9 @@ export default function Sporcular() {
               </Row>
             </View>
           )}
-        </Card>
+        </Fold>
       )}
 
-      <Row style={{ minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14 }}>
-        <Icon name="users" size={18} color={C.text4} />
-        <TextInput value={q} onChangeText={setQ} placeholder="İsim, takım veya sporcu no ara" placeholderTextColor={C.text4} style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: C.text, minHeight: 48 }} />
-      </Row>
-      <GroupPicker value={g} onChange={setG} people={list.map((a) => a.group)} all />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {shown.map((a) => (
           <Pressable key={a.id ?? a.no} accessibilityRole="button" disabled={!a.id} onPress={() => a.id && router.push({ pathname: '/sporcu/[id]', params: { id: a.id } })}

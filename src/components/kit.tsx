@@ -50,15 +50,15 @@ export function StatTile({ label, value, sub, tone, onPress }: { label: string; 
 }
 
 /* ───────── Hızlı işlem düğmesi ───────── */
-export function QuickAction({ icon, label, href, onPress }: { icon: IconName; label: string; href?: string; onPress?: () => void }) {
+export function QuickAction({ icon, label, href, onPress, compact }: { icon: IconName; label: string; href?: string; onPress?: () => void; compact?: boolean }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress ?? (() => href && router.push(href as Href))}
-      style={({ pressed }) => ({ flexGrow: 1, flexBasis: 140, minHeight: 72, borderRadius: 14, borderWidth: 1, borderColor: C.border2, backgroundColor: pressed ? C.greenLight : C.white,
-        padding: 12, gap: 6, justifyContent: 'center' })}>
+      style={({ pressed }) => ({ flexGrow: 1, flexBasis: 140, minHeight: compact ? 48 : 72, borderRadius: compact ? 10 : 14, borderWidth: 1, borderColor: C.border2, backgroundColor: pressed ? C.greenLight : C.white,
+        padding: compact ? 10 : 12, gap: compact ? 8 : 6, ...(compact ? { flexDirection: 'row', alignItems: 'center' } : { justifyContent: 'center' }) })}>
       <View style={{ height: 24, justifyContent: 'center' }}>
         <Icon name={icon} size={20} color={C.green} />
       </View>
-      <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{label}</Text>
+      <Text style={{ flexShrink: 1, fontFamily: F.b, fontSize: 14, color: C.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -175,5 +175,25 @@ export function ListBack({ onPress }: { onPress: () => void }) {
       style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="back" size={20} />
     </Pressable>
+  );
+}
+
+/* ───────── Açılır bölüm: ikinci derecede bilgi kapalı başlar ───────── */
+export function Fold({ title, sub, right, open: open0 = false, children }: { title: string; sub?: string; right?: ReactNode; open?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(open0);
+  const [seen, setSeen] = useState(open0); // bir kez açıldıysa kapanınca yazılanlar kaybolmaz
+  return (
+    <View style={{ backgroundColor: C.white, borderRadius: 14, borderWidth: 1, borderColor: C.border2 }}>
+      <Pressable accessibilityRole="button" aria-expanded={open} onPress={() => { setOpen(!open); setSeen(true); }}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontFamily: F.h, fontSize: 16, color: C.text }}>{title}</Text>
+          {sub ? <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 18, color: C.text3 }}>{sub}</Text> : null}
+        </View>
+        {right}
+        <View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={18} color={C.text3} /></View>
+      </Pressable>
+      {seen ? <View style={{ display: open ? 'flex' : 'none', gap: 12, paddingHorizontal: 16, paddingBottom: 16 }}>{children}</View> : null}
+    </View>
   );
 }

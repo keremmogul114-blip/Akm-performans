@@ -93,7 +93,13 @@ async function load(me: string): Promise<Data> {
   ].filter((x) => x.at).sort((a, b) => b.at.localeCompare(a.at))
     // aynı anda girilen test sonuçlarını tek satırda topla
     .filter((x, i, arr) => !(i > 0 && arr[i - 1].title === x.title && arr[i - 1].sub === x.sub && arr[i - 1].at.slice(0, 16) === x.at.slice(0, 16)))
-    .slice(0, 8);
+    // toplu işlem (aynı dakikada aynı iş, farklı sporcular) tek satır olur
+    .reduce<(Act & { n: number })[]>((l, x) => {
+      const o = l.at(-1);
+      if (o && o.title === x.title && x.title !== 'Mesaj gönderildi' && o.at.slice(0, 16) === x.at.slice(0, 16)) l[l.length - 1] = { ...o, n: o.n + 1, sub: `${o.sub.replace(/ · \+\d+ sporcu$/, '')} · +${o.n} sporcu`, href: '/sporcular' };
+      else l.push({ ...x, n: 1 });
+      return l;
+    }, []).slice(0, 8);
 
   return { athletes, pending, wellToday, apptsToday: ((ap.data ?? []) as { status: string }[]).filter((a) => a.status !== 'iptal').length, tasks, recent };
 }
@@ -107,6 +113,7 @@ export default function Panel() {
   const [note, setNote] = useState<{ ok: boolean; t: string } | null>(null);
   const [remind, setRemind] = useState<{ ok: boolean; t: string } | null>(null);
   const [sending, setSending] = useState(false);
+  const [allMsgs, setAllMsgs] = useState(false);
   const inbox = useMessages(demo ? undefined : profile?.id, { coach: true });
   const reload = useCallback(async () => {
     if (!profile?.id || demo) return;
@@ -154,36 +161,52 @@ export default function Panel() {
             <StatTile label="Aktif sporcu" value={String(d.athletes.length)} sub={d.pending.length ? `${d.pending.length} onay bekliyor` : undefined} tone={d.pending.length ? 'warn' : undefined} onPress={() => go('/sporcular')} />
             <StatTile label="Bugün durum bildiren" value={`${d.athletes.length - noWell.length} / ${d.athletes.length}`} sub={noWell.length ? `${noWell.length} sporcu bildirmedi` : 'herkes bildirdi'} tone={noWell.length ? 'warn' : 'ok'} onPress={() => setList(true)} />
             <StatTile label="Bugünkü randevu" value={String(d.apptsToday)} onPress={() => go('/danisanlar')} />
-            <StatTile label="Takip gerektiren" value={String(urgent)} sub={urgent ? 'aşağıdaki işlem merkezinde' : 'acil iş yok'} tone={tk.health.length ? 'bad' : urgent ? 'warn' : 'ok'} />
+            <StatTile label="Takip gerektiren" value={String(urgent)} sub={urgent ? 'sağlık, onay ve mesaj' : 'acil iş yok'} tone={tk.health.length ? 'bad' : urgent ? 'warn' : 'ok'} />
           </View>
 
-          <Card>
-            <H2>İşlem merkezi</H2>
-            {note ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 14, color: note.ok ? C.greenDark : C.bad }}>{note.t}</Text> : null}
-            {!urgent && !tk.admin.length ? <EmptyState text="Bekleyen iş yok." /> : null}
-            {tk.health.length ? <Tier title="Acil sağlık" n={tk.health.length} color={C.bad} /> : null}
-            {tk.health.map((h) => (
-              <Item key={h.athlete} tier="bad" title={h.name} onPress={() => setHealth(h)}
-                sub={[...h.injuries.map((i) => `${injuryTitle(i)}${i.pain != null ? ` · ağrı ${i.pain}/10` : ''}`), h.club[0] ? `kulüp raporunda ağrı (${trDate(h.club[0].day)})${h.club[0].note ? `: ${h.club[0].note}` : ''}` : null].filter(Boolean).join(' · ')} />
-            ))}
-            {comm.length + pend.length ? <Tier title="Onay ve iletişim" n={comm.length + pend.length} color={C.warn} /> : null}
-            {pend.map((p) => <PendItem key={p.id} p={p} onDecide={(yes) => decide(p, yes)} />)}
-            {comm.map((x) => <Item key={x.key} tier="warn" title={x.title} sub={x.sub} onPress={() => go(x.href)} />)}
-            {tk.admin.length ? <Tier title="Planlama" n={tk.admin.length} color={C.text2} /> : null}
-            {tk.admin.map((x) => <Item key={x.key} title={x.title} sub={x.sub} act={x.act} onPress={() => go(x.href)} />)}
-          </Card>
+          {note ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 14, color: note.ok ? C.greenDark : C.bad }}>{note.t}</Text> : null}
+          {tk.health.length ? (
+            <Card>
+              <H2>Acil sağlık · {tk.health.length}</H2>
+              {tk.health.map((h) => (
+                <Item key={h.athlete} tier="bad" title={h.name} onPress={() => setHealth(h)}
+                  sub={[...h.injuries.map((i) => `${injuryTitle(i)}${i.pain != null ? ` · ağrı ${i.pain}/10` : ''}`), h.club[0] ? `kulüp raporunda ağrı (${trDate(h.club[0].day)})${h.club[0].note ? `: ${h.club[0].note}` : ''}` : null].filter(Boolean).join(' · ')} />
+              ))}
+            </Card>
+          ) : null}
 
           <Card>
             <H2>Hızlı işlemler</H2>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <QuickAction icon="plus" label="Program oluştur" href="/program-olustur" />
-              <QuickAction icon="calendar" label="Hazır programlar" href="/program-olustur?m=sablon" />
-              <QuickAction icon="users" label="Sporcu ekle" href="/sporcular" />
-              <QuickAction icon="table" label="Test sonucu gir" href="/test-girisi" />
-              <QuickAction icon="heart" label="Tanita verisi ekle" href="/tanita" />
-              <QuickAction icon="chat" label="Mesaj yaz" href="/gelen-kutusu" />
-              <QuickAction icon="wallet" label="Randevu ve paket" href="/danisanlar" />
+              <QuickAction compact icon="plus" label="Program oluştur" href="/program-olustur" />
+              <QuickAction compact icon="calendar" label="Hazır programlar" href="/program-olustur?m=sablon" />
+              <QuickAction compact icon="users" label="Sporcu ekle" href="/sporcular" />
+              <QuickAction compact icon="table" label="Test sonucu gir" href="/test-girisi" />
+              <QuickAction compact icon="heart" label="Tanita verisi ekle" href="/tanita" />
+              <QuickAction compact icon="chat" label="Mesaj yaz" href="/gelen-kutusu" />
+              <QuickAction compact icon="wallet" label="Randevu ve paket" href="/danisanlar" />
             </View>
+          </Card>
+
+          <Card>
+            <H2>İşlem merkezi</H2>
+            {!comm.length && !pend.length && !tk.admin.length ? <EmptyState text="Bekleyen iş yok." /> : null}
+            {comm.length + pend.length ? <Tier title="Onay ve iletişim" n={comm.length + pend.length} color={C.warn} /> : null}
+            {pend.map((p) => <PendItem key={p.id} p={p} onDecide={(yes) => decide(p, yes)} />)}
+            {/* Çok konuşma varsa tek satırda toplanır; dokununca hepsi açılır */}
+            {comm.length > 2 ? (
+              <Pressable accessibilityRole="button" aria-expanded={allMsgs} onPress={() => setAllMsgs(!allMsgs)}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.border2, opacity: pressed ? 0.7 : 1 })}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{comm.length} konuşmada {inbox.unread.filter((m) => m.athlete_id).length} okunmamış mesaj</Text>
+                  <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 18, color: C.text2 }} numberOfLines={1}>{comm.map((x) => x.title.split(':')[0]).join(', ')}</Text>
+                </View>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>{allMsgs ? 'Gizle' : 'Göster'}</Text>
+              </Pressable>
+            ) : null}
+            {comm.length <= 2 || allMsgs ? comm.map((x) => <Item key={x.key} tier="warn" title={x.title} sub={x.sub} onPress={() => go(x.href)} />) : null}
+            {tk.admin.length ? <Tier title="Planlama" n={tk.admin.length} color={C.text2} /> : null}
+            {tk.admin.map((x) => <Item key={x.key} title={x.title} sub={x.sub} act={x.act} onPress={() => go(x.href)} />)}
           </Card>
 
           <Card style={{ gap: 0 }}>

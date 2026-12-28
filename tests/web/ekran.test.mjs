@@ -26,6 +26,7 @@ await akislar('Ekran davranışları', 8215, {
   },
   async 'seçince ayrıntı'() {
     const c = await cihaz(A), p = await c.sekme('/danisanlar');
+    await p.getByRole('tab', { name: 'Danışanlar' }).click({ timeout: 20000 });
     await p.getByRole('button', { name: /Sporcu İki.*Paket/ }).last().click({ timeout: 20000 });
     bak('danışan: ayrıntı kaydırmadan görünür', await ekranda(dugme(p, '+ Paket')));
     await dugme(p, '+ Randevu').click(); await p.getByLabel('Saat').fill('07:15'); await dugme(p, 'Randevuyu kaydet').click();
@@ -42,6 +43,44 @@ await akislar('Ekran davranışları', 8215, {
     await p.getByText('Sporcu İki', { exact: true }).click(); bak('tanita: 12. sıradan sonraki sporcu da seçilir', await gorunur(p, /Elle gir · Sporcu İki/));
     await c.git(p, '/program-yaz'); await dugme(p, '+ Program ekle').click({ timeout: 20000 }); await gorunur(p, /Tüm sporcular/);
     const t = await metin(p); bak('program yaz: onaysız sporcu seçilemez, onaylılar listede', !/Onaysız Sporcu/.test(t) && /Sporcu İki/.test(t));
+    return c;
+  },
+  async 'ana sayfa ve sporcular'() {
+    const uc = [S2, 'd0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002'];
+    sql(uc.map((id) => `insert into messages (sender_id, athlete_id, body) values ('${id}', '${id}', 'Soru var ${id.slice(-2)}')`).join(';'));
+    const c = await cihaz(A), p = await c.sekme('/panel');
+    bak('ana sayfa: okunmamış mesajlar tek satırda toplanır', await gorunur(p, /3 konuşmada 3 okunmamış mesaj/) && !/Soru var 02/.test(await metin(p)), (await metin(p)).slice(0, 600));
+    await dugme(p, /3 konuşmada/).click(); await dugme(p, /Sporcu İki.*Soru var/).click(); bak('ana sayfa: açılınca konuşmaya gidilir', await oluncaya(() => c.adres(p) === '/gelen-kutusu') && await gorunur(p, /Soru var/));
+    await c.git(p, '/sporcular'); const ara = p.getByLabel('Sporcu ara'); await gorunur(p, /Bugün dikkat/);
+    bak('sporcular: arama kutusu ilk ekranda', await ekranda(ara)); await ara.fill('kişi 07');
+    bak('sporcular: arama sonucu kaydırmadan görünür', await ekranda(dugme(p, /Liste Kişi 07/)) && !/Bugün dikkat/.test(await metin(p)));
+    await ara.fill(''); await dugme(p, /Bugün dikkat/).click(); bak('sporcular: uyarılar açılınca sakat sporcu görünür', await gorunur(p, /Sakat: Diz/i));
+    return c;
+  },
+  async 'antrenman günü'() {
+    const gun = sql(`select (now() at time zone 'Europe/Istanbul')::date`);
+    sql(`insert into programs (day, title, items, athlete_id) select '${gun}', 'Ortak kuvvet', '[{"id":"y1","name":"Hamle","dose":"3x8"}]', id from profiles where id::text like 'd0000000%' and athlete_no<=54`);
+    const c = await cihaz(A), p = await c.sekme(`/antrenman`);
+    bak('antrenman: aynı program tek kartta, kişi sayısıyla', await gorunur(p, /Ortak kuvvet.{0,200}4 sporcu/) && !/Hamle/.test(await metin(p)), (await metin(p)).slice(0, 900));
+    await dugme(p, /Ortak kuvvet/).click(); await dugme(p, 'Düzenle').nth(3).click(); bak('antrenman: kişinin kendi programı düzenlenir', await gorunur(p, /Programı düzenle/));
+    await c.git(p, '/antrenman'); await dugme(p, /Tümünü göster \(17 sporcu/).click({ timeout: 20000 }); bak('antrenman: bütün sporcuların durumu açılır', await gorunur(p, /Liste Kişi 15/));
+    return c;
+  },
+  async 'randevu'() {
+    const id = sql(`insert into appointments (athlete_id, starts_at, minutes, note) values ('${S1}', now(), 45, 'Deneme randevusu') returning id`), c = await cihaz(A), p = await c.sekme('/danisanlar');
+    await gorunur(p, /Deneme randevusu/); const b = p.getByText(/Deneme randevusu/).locator('xpath=ancestor::div[.//*[text()="Yapıldı"]][1]').getByRole('button', { name: 'Yapıldı' }), k = await b.boundingBox(); bak('randevu: durum düğmesi en az 44 px', k.height >= 44, JSON.stringify(k));
+    await b.click(); bak('randevu: yapıldı işaretlenir', await oluncaya(() => sql(`select status from appointments where id=${id}`) === 'yapildi'));
+    const say = () => +sql('select count(*) from availability_slots where appointment_id is null'), once = say();
+    await p.getByRole('tab', { name: 'Boş saatler' }).click(); const x = dugme(p, /saatini sil/).first(); await x.waitFor(); const kx = await x.boundingBox(); await x.click();
+    bak('randevu: boş saat büyük düğmeyle silinir', kx.width >= 44 && kx.height >= 44 && await oluncaya(() => say() === once - 1));
+    return c;
+  },
+  async 'profil özeti'() {
+    const c = await cihaz(A), p = await c.sekme(`/sporcu/${S1}`);
+    bak('profil: program, son test ve paket özette', await gorunur(p, /Test programı.*1,8.*Paket · 10 seans kaldı/i), (await metin(p)).slice(0, 900));
+    bak('profil: şifre ve veli kodu kapalı bölümde', !/Veli davet kodu oluştur/.test(await metin(p))); await dugme(p, /Profil ve hesap ayarları/).click();
+    bak('profil: ayarlar açılır', await gorunur(p, /Veli davet kodu oluştur/) && /Şifreyi sıfırla/.test(await metin(p)));
+    await dugme(p, 'Sedanter').or(p.getByRole('radio', { name: 'Sedanter' })).first().click(); bak('profil: grup ayarlardan değişir', await oluncaya(() => sql(`select team_group from profiles where id='${S1}'`) === 'Sedanter'));
     return c;
   },
   async 'günlük durum'() {

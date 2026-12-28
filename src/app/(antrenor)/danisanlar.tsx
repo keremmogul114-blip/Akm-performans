@@ -1,11 +1,12 @@
 // Antrenör: bireysel danışanlar için paket, randevu ve ödeme takibi.
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { SlotsAdmin } from '@/components/SlotsAdmin';
 import { ListBack } from '@/components/kit';
-import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub, useWide } from '@/components/ui';
+import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Segmented, Sub, useWide } from '@/components/ui';
 import { WeekNav, WeekStrip } from '@/components/Week';
 import { Appt, APPT_STATUS, apptTime, localDay, METHODS, pkgState, toIsoTime, tl, useClients } from '@/data/clients';
 import { useStore } from '@/data/store';
@@ -20,7 +21,10 @@ export default function Danisanlar() {
   const wide = useWide();
   const { data, err, reload } = useClients();
   const [people, setPeople] = useState<P[]>([]);
-  const [sel, setSel] = useState<string | null>(null);
+  const { a, tab: tab0 } = useLocalSearchParams<{ a?: string; tab?: string }>();
+  const [sel, setSel] = useState<string | null>(a ?? null);
+  const [tab, setTab] = useState<'randevu' | 'danisan' | 'saat'>(a || tab0 === 'danisan' ? 'danisan' : tab0 === 'saat' ? 'saat' : 'randevu');
+  const pick = (id: string) => { setSel(id); if (wide) setTab('danisan'); };
   const [offset, setOffset] = useState(0);
   const start = addDays(mondayOf(today()), offset * 7);
   const [day, setDay] = useState(today());
@@ -83,31 +87,12 @@ export default function Danisanlar() {
         <Stat l="Toplam alacak" v={tl(debt)} tone={debt > 0 ? 'warn' : 'ok'} />
         <Stat l="Bu ay tahsilat" v={tl(monthPaid)} />
         <Stat l="Bu hafta randevu" v={String(appts.filter((a) => localDay(a.starts_at) >= start && localDay(a.starts_at) <= addDays(start, 6) && a.status !== 'iptal').length)} />
-        <Stat l="Yenilenecek paket" v={String(warns.length + lapsed.length)} tone={warns.length + lapsed.length ? 'warn' : undefined} />
+        <Stat l="Yenilenecek paket" v={String(warns.length + lapsed.length)} tone={warns.length + lapsed.length ? 'warn' : undefined} onPress={() => setTab('danisan')} />
       </View>
 
-      {(warns.length > 0 || lapsed.length > 0) && (
-        <Card style={{ borderWidth: 1, borderColor: C.border2, gap: 4 }}>
-          <H2>Yenilenecek paketler</H2>
-          <Sub>Sporcuya ve velisine otomatik bildirim gider (2 seans ya da 7 gün kala, bir de bitince). İstersen "Hatırlat" ile mesaj da atabilirsin.</Sub>
-          {[...lapsed, ...warns].map((x) => (
-            <Row key={x.p.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8, flexWrap: 'wrap' }}>
-              <Pressable onPress={() => setSel(x.p.athlete_id)} style={{ flex: 1, minWidth: 200 }}>
-                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{name(x.p.athlete_id)} <Text style={{ fontFamily: F.r, color: C.text3 }}>· {x.p.name}</Text></Text>
-                <Text style={{ fontFamily: F.s, fontSize: 13, color: x.s.done ? C.bad : C.warn }}>
-                  {[x.s.done ? `Bitti${x.p.ends_on && x.s.expired ? ` · ${trDate(x.p.ends_on)}` : ''} · yenilenmedi` : null,
-                    !x.s.done && x.s.left != null ? `${x.s.left} seans kaldı` : null,
-                    !x.s.done && x.s.daysLeft != null && x.s.daysLeft <= 7 ? `${x.s.daysLeft} gün sonra bitiyor` : null,
-                    x.s.debt > 0 ? `${tl(x.s.debt)} borç` : null].filter(Boolean).join(' · ')}
-                </Text>
-              </Pressable>
-              {reminded[x.p.id] === 'ok' ? <Pill text="Mesaj gitti ✓" tone="ok" />
-                : <Btn title={reminded[x.p.id] === 'hata' ? 'Tekrar dene' : 'Hatırlat'} kind="ghost" onPress={() => remind(x)} style={{ minHeight: 38, paddingHorizontal: 14 }} />}
-            </Row>
-          ))}
-        </Card>
-      )}
+      <Segmented items={[{ k: 'randevu', l: 'Randevular' }, { k: 'danisan', l: 'Danışanlar' }, { k: 'saat', l: 'Boş saatler' }]} value={tab} onChange={setTab} />
 
+      {tab === 'randevu' && (<>
       <Card>
         <H2>Randevular</H2>
         <WeekNav start={start} offset={offset} setOffset={setOffset} />
@@ -119,7 +104,7 @@ export default function Danisanlar() {
           <View key={a.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 10, gap: 6 }}>
             <Row>
               <Text style={{ fontFamily: F.h, fontSize: 16, width: 56 }}>{apptTime(a.starts_at)}</Text>
-              <Pressable style={{ flex: 1 }} onPress={() => setSel(a.athlete_id)}>
+              <Pressable accessibilityRole="button" style={{ flex: 1, minHeight: 44, justifyContent: 'center' }} onPress={() => pick(a.athlete_id)}>
                 <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{name(a.athlete_id)}</Text>
                 <Sub>{a.minutes} dk{a.package_id ? ` · ${pkgs.find((p) => p.id === a.package_id)?.name ?? ''}` : ''}{a.note ? ` · ${a.note}` : ''}</Sub>
               </Pressable>
@@ -127,28 +112,32 @@ export default function Danisanlar() {
             </Row>
             <Row style={{ flexWrap: 'wrap', gap: 6 }}>
               {(['yapildi', 'gelmedi', 'iptal', 'planli'] as const).filter((s) => s !== a.status).map((s) => (
-                <Pressable key={s} accessibilityRole="button" onPress={() => setStatus(a, s)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: C.border2 }}>
-                  <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text2 }}>{APPT_STATUS[s].l}</Text>
+                <Pressable key={s} accessibilityRole="button" onPress={() => setStatus(a, s)} style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text2 }}>{APPT_STATUS[s].l}</Text>
                 </Pressable>
               ))}
             </Row>
           </View>
         ))}
       </Card>
+      <Btn title="+ Randevu ekle" kind="ghost" onPress={() => setTab('danisan')} />
+      <Sub>Randevu eklemek için danışanı seç, sonra "+ Randevu"ya dokun.</Sub>
+      </>)}
 
-      <SlotsAdmin nameOf={name} apptAthlete={(id) => appts.find((a) => a.id === id)?.athlete_id ?? null} />
+      {tab === 'saat' && <SlotsAdmin nameOf={name} apptAthlete={(id) => appts.find((a) => a.id === id)?.athlete_id ?? null} />}
 
+      {tab === 'danisan' && (<>
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
         <Card style={{ width: wide ? 340 : '100%', gap: 0, paddingVertical: 6 }}>
           <H2 style={{ marginVertical: 8 }}>Danışanlar</H2>
           <TextInput value={q} onChangeText={setQ} placeholder="Herkesten ara (paket eklemek için)" placeholderTextColor={C.text4} accessibilityLabel="Danışan ara"
-            style={{ height: 42, borderRadius: 10, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 12, fontFamily: F.r, fontSize: 14, color: C.text, marginBottom: 6 }} />
+            style={{ minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 12, fontFamily: F.r, fontSize: 16, color: C.text, marginBottom: 6 }} />
           {list.length === 0 && <Sub style={{ fontSize: 14, paddingVertical: 8 }}>{q ? 'Bulunamadı.' : 'Henüz paketi olan danışan yok. Yukarıdan ara ve paket ekle.'}</Sub>}
           {list.map((p) => {
             const act = states.filter((x) => x.p.athlete_id === p.id && !x.s.done)[0];
             const d = states.filter((x) => x.p.athlete_id === p.id).reduce((s, x) => s + Math.max(0, x.s.debt), 0);
             return (
-              <Pressable key={p.id} accessibilityRole="button" onPress={() => setSel(p.id)}
+              <Pressable key={p.id} accessibilityRole="button" onPress={() => pick(p.id)}
                 style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderColor: C.border3, backgroundColor: sel === p.id ? C.greenLight : undefined }}>
                 <Avatar path={p.avatar} name={p.name} size={36} />
                 <View style={{ flex: 1 }}>
@@ -161,17 +150,40 @@ export default function Danisanlar() {
         </Card>
         {cur ? <ClientDetail p={cur} data={data} onChange={reload} /> : wide ? <Card style={{ flex: 1 }}><Sub style={{ fontSize: 14 }}>Bir danışan seç.</Sub></Card> : null}
       </View>
+      {(warns.length > 0 || lapsed.length > 0) && (
+        <Card style={{ borderWidth: 1, borderColor: C.border2, gap: 4 }}>
+          <H2>Yenilenecek paketler</H2>
+          <Sub>Sporcuya ve velisine otomatik bildirim gider (2 seans ya da 7 gün kala, bir de bitince). İstersen "Hatırlat" ile mesaj da atabilirsin.</Sub>
+          {[...lapsed, ...warns].map((x) => (
+            <Row key={x.p.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8, flexWrap: 'wrap' }}>
+              <Pressable accessibilityRole="button" onPress={() => pick(x.p.athlete_id)} style={{ flex: 1, minWidth: 200, minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{name(x.p.athlete_id)} <Text style={{ fontFamily: F.r, color: C.text3 }}>· {x.p.name}</Text></Text>
+                <Text style={{ fontFamily: F.s, fontSize: 13, color: x.s.done ? C.bad : C.warn }}>
+                  {[x.s.done ? `Bitti${x.p.ends_on && x.s.expired ? ` · ${trDate(x.p.ends_on)}` : ''} · yenilenmedi` : null,
+                    !x.s.done && x.s.left != null ? `${x.s.left} seans kaldı` : null,
+                    !x.s.done && x.s.daysLeft != null && x.s.daysLeft <= 7 ? `${x.s.daysLeft} gün sonra bitiyor` : null,
+                    x.s.debt > 0 ? `${tl(x.s.debt)} borç` : null].filter(Boolean).join(' · ')}
+                </Text>
+              </Pressable>
+              {reminded[x.p.id] === 'ok' ? <Pill text="Mesaj gitti ✓" tone="ok" />
+                : <Btn title={reminded[x.p.id] === 'hata' ? 'Tekrar dene' : 'Hatırlat'} kind="ghost" onPress={() => remind(x)} style={{ minHeight: 44, paddingHorizontal: 14 }} />}
+            </Row>
+          ))}
+        </Card>
+      )}
+      </>)}
     </Screen>
   );
 }
 
-function Stat({ l, v, tone }: { l: string; v: string; tone?: 'ok' | 'warn' }) {
-  return (
-    <Card style={{ flexGrow: 1, flexBasis: 160, gap: 2, padding: 14 }}>
+function Stat({ l, v, tone, onPress }: { l: string; v: string; tone?: 'ok' | 'warn'; onPress?: () => void }) {
+  const card = (
+    <Card style={{ ...(onPress ? {} : { flexGrow: 1, flexBasis: 140 }), gap: 2, padding: 12 }}>
       <Text style={{ fontFamily: F.h, fontSize: 20, color: tone === 'warn' ? C.warn : tone === 'ok' ? C.greenDark : C.text }}>{v}</Text>
       <Sub>{l}</Sub>
     </Card>
   );
+  return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={`${l}: ${v}`} onPress={onPress} style={{ flexGrow: 1, flexBasis: 140 }}>{card}</Pressable> : card;
 }
 
 function ClientDetail({ p, data, onChange }: { p: P; data: NonNullable<ReturnType<typeof useClients>['data']>; onChange: () => void }) {
@@ -225,9 +237,9 @@ function ClientDetail({ p, data, onChange }: { p: P; data: NonNullable<ReturnTyp
           </View>
         </Row>
         <Row style={{ flexWrap: 'wrap' }}>
-          <Btn title="+ Paket" kind={form === 'paket' ? 'dark' : 'ghost'} onPress={() => setForm('paket')} style={{ minHeight: 40 }} />
-          <Btn title="+ Ödeme" kind={form === 'odeme' ? 'dark' : 'ghost'} onPress={() => setForm('odeme')} style={{ minHeight: 40 }} />
-          <Btn title="+ Randevu" kind={form === 'randevu' ? 'dark' : 'ghost'} onPress={() => setForm('randevu')} style={{ minHeight: 40 }} />
+          <Btn title="+ Paket" kind={form === 'paket' ? 'dark' : 'ghost'} onPress={() => setForm('paket')} style={{ minHeight: 44 }} />
+          <Btn title="+ Ödeme" kind={form === 'odeme' ? 'dark' : 'ghost'} onPress={() => setForm('odeme')} style={{ minHeight: 44 }} />
+          <Btn title="+ Randevu" kind={form === 'randevu' ? 'dark' : 'ghost'} onPress={() => setForm('randevu')} style={{ minHeight: 44 }} />
         </Row>
         {form === 'paket' && (
           <View style={{ gap: 8 }}>

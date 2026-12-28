@@ -54,7 +54,7 @@ export default function SeansPlanla() {
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
           <Card style={{ width: wide ? 300 : '100%', gap: 8 }}>
             <GroupPicker value={group} onChange={setGroup} people={people.map((p) => p.team_group)} all />
-            <Field value={q} onChangeText={setQ} placeholder="Sporcu ara" accessibilityLabel="Sporcu ara" />
+            <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }} value={q} onChangeText={setQ} placeholder="Sporcu ara" accessibilityLabel="Sporcu ara" />
             <ScrollView style={wide ? { maxHeight: 560 } : undefined} contentContainerStyle={{ gap: 2 }}>
               {list.map((p) => (
                 <Pressable key={p.id} onPress={() => setSel(p.id)} accessibilityRole="button" aria-selected={p.id === sel}
