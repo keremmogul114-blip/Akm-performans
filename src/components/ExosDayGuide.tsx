@@ -40,7 +40,7 @@ function Place({ no, title, sub, items, onAdd, onRemove }: { no: number; title: 
         <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 12, borderRadius: 10, backgroundColor: C.greenLight }}>
           <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14, color: C.text }}>{it.exercise}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={`${it.exercise} çıkar`} onPress={() => onRemove(it.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: F.b, fontSize: 18, color: C.bad }}>×</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 17, color: C.bad }}>×</Text>
           </Pressable>
         </View>
       ))}

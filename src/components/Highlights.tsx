@@ -44,6 +44,6 @@ const Line = ({ l, t, s }: { l: string; t: string; s: string }) => (
       <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{l}</Text>
       <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text2 }}>{s}</Text>
     </View>
-    <Text style={{ fontFamily: F.h, fontSize: 18, color: C.greenDark }}>{t}</Text>
+    <Text style={{ fontFamily: F.h, fontSize: 17, color: C.greenDark }}>{t}</Text>
   </View>
 );

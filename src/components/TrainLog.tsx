@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { EmptyState } from '@/components/kit';
 import { DARK as D, DarkBtn, DarkInput, Role, TrainSessionCard } from '@/components/TrainSessionCard';
 import { Card, Chip, Row, Sub } from '@/components/ui';
 import { cloneSession, createSession, deleteTemplate, MetricType, newBlock, TSession, useMetricTypes, useSessions, useTemplates, uuid } from '@/data/trainlog';
@@ -47,7 +48,7 @@ export function TrainLog({ athleteId, role, athletes, limit }: { athleteId: stri
       {upcoming.length > 0 && <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>Planlanan</Text>}
       {upcoming.map(card)}
       <Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>Bugün ve öncesi</Text>
-      {shown.length === 0 && <Card><Sub style={{ fontSize: 14 }}>Bu aralıkta seans yok.</Sub></Card>}
+      {shown.length === 0 && <Card><EmptyState title="Bu aralıkta seans yok" text="Yukarıdan yeni seans ekleyebilir ya da aşağıdan daha uzun bir süre seçebilirsin." /></Card>}
       {shown.map(card)}
       {!limit && (
         <Row style={{ flexWrap: 'wrap' }}>
@@ -102,7 +103,7 @@ function NewSession({ role, types, templates, athleteId, onCreated, onClose, onD
 
   return (
     <View style={{ backgroundColor: C.black, borderRadius: 14, padding: 16, gap: 12 }}>
-      <Text style={{ fontFamily: F.h, fontSize: 18, color: D.text }}>{coach ? 'Yeni seans planla' : 'Kendi seansın'}</Text>
+      <Text style={{ fontFamily: F.h, fontSize: 17, color: D.text }}>{coach ? 'Yeni seans planla' : 'Kendi seansın'}</Text>
       {coach && templates.length > 0 && (
         <View style={{ gap: 6 }}>
           <Text style={{ fontFamily: F.s, fontSize: 12, color: D.mute }}>Şablondan başla (isteğe bağlı)</Text>

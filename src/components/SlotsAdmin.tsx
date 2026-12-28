@@ -84,7 +84,7 @@ export function SlotsAdmin({ nameOf, apptAthlete }: { nameOf: (id: string) => st
                   <Text style={{ fontFamily: F.r, fontSize: 12, color: s.appointment_id ? C.greenDark : C.text3 }}>{s.appointment_id ? (who ? nameOf(who) : 'Dolu') : 'boş'}</Text>
                   {!s.appointment_id && (
                     <Pressable accessibilityRole="button" accessibilityLabel={`${apptTime(s.starts_at)} saatini sil`} onPress={() => remove(s.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ fontFamily: F.b, fontSize: 18, color: C.bad }}>×</Text>
+                      <Text style={{ fontFamily: F.b, fontSize: 17, color: C.bad }}>×</Text>
                     </Pressable>
                   )}
                 </View>

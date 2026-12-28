@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
+import { AthleteSearch, matchAthlete } from '@/components/AthletePick';
 import { Avatar } from '@/components/Avatar';
 import { Bubbles, Compose } from '@/components/Chat';
 import { Icon } from '@/components/Icon';
@@ -64,7 +65,7 @@ export default function MesajlarAntrenor() {
   const rows = people.map((p) => {
     const msgs = list.filter((x) => x.athlete_id === p.id && !x.parent_id);
     return { p, last: msgs[msgs.length - 1], unread: m.unread.filter((x) => x.athlete_id === p.id && !x.parent_id).length };
-  }).filter((r) => (q ? r.p.name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')) : true))
+  }).filter((r) => matchAthlete(q, r.p))
     .sort((a, b) => b.unread - a.unread || (b.last?.created_at ?? '').localeCompare(a.last?.created_at ?? '') || a.p.name.localeCompare(b.p.name, 'tr'));
   const announcements = list.filter((x) => !x.athlete_id);
   const cur = people.find((p) => p.id === sel);
@@ -79,8 +80,7 @@ export default function MesajlarAntrenor() {
         </View>
       </Pressable>
       <View style={{ borderTopWidth: 1, borderColor: C.border3, paddingVertical: 8 }}>
-        <TextInput value={q} onChangeText={setQ} placeholder="Sporcu ara" placeholderTextColor={C.text4} accessibilityLabel="Sporcu ara"
-          style={{ height: 42, borderRadius: 10, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 12, fontFamily: F.r, fontSize: 14, color: C.text }} />
+        <AthleteSearch value={q} onChange={setQ} />
       </View>
       {rows.map(({ p, last, unread }) => (
         <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`${p.name} ile mesajlar${unread ? `, ${unread} okunmamış` : ''}`} onPress={() => setSel(p.id)}

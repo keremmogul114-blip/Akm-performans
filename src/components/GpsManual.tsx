@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
 
+import { HScroll, stick } from '@/components/kit';
 import { Btn, Card, Chip, Field, H2, Row, Sub } from '@/components/ui';
 import { GROUPS, loadMatches } from '@/data/program';
 import { useStore } from '@/data/store';
@@ -114,15 +115,15 @@ export function GpsManual({ onSaved }: { onSaved: () => void }) {
       {loading ? <ActivityIndicator color={C.green} /> : aths.length === 0 ? (
         <Sub style={{ fontSize: 14 }}>Bu grupta kayıtlı sporcu yok.</Sub>
       ) : (
-        <ScrollView horizontal style={{ marginHorizontal: -4 }}>
+        <HScroll table style={{ marginHorizontal: -4 }}>
           <View style={{ paddingHorizontal: 4 }}>
             <View style={{ flexDirection: 'row', gap: 6, paddingBottom: 6 }}>
-              <Text style={{ width: 150, fontFamily: F.b, fontSize: 12, color: C.text3 }}>Sporcu</Text>
-              {COLS.map((c) => <Text key={c.key} style={{ width: 88, fontFamily: F.b, fontSize: 11, color: C.text3 }}>{c.label}</Text>)}
+              <Text style={[{ width: 130, fontFamily: F.b, fontSize: 12, color: C.text3 }, stick(C.white)]}>Sporcu</Text>
+              {COLS.map((c) => <Text key={c.key} style={{ width: 88, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{c.label}</Text>)}
             </View>
             {aths.map((a) => (
               <View key={a.id} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', paddingVertical: 4, borderTopWidth: 1, borderColor: C.border3 }}>
-                <Text style={{ width: 150, fontFamily: F.s, fontSize: 13, color: C.text }} numberOfLines={1}>{a.athlete_no} · {a.full_name}</Text>
+                <Text style={[{ width: 130, fontFamily: F.s, fontSize: 13, color: C.text }, stick(C.white)]} numberOfLines={2}>{a.athlete_no} · {a.full_name}</Text>
                 {COLS.map((c) => (
                   <TextInput key={c.key} value={vals[a.id]?.[c.key] ?? ''} onChangeText={(t) => set(a.id, c.key, t)} keyboardType="decimal-pad"
                     accessibilityLabel={`${a.full_name} ${c.label}`} placeholder="—" placeholderTextColor={C.text4}
@@ -131,7 +132,7 @@ export function GpsManual({ onSaved }: { onSaved: () => void }) {
               </View>
             ))}
           </View>
-        </ScrollView>
+        </HScroll>
       )}
       {msg ? <Text style={{ fontFamily: F.s, fontSize: 14, color: msg.startsWith('Kaydedildi') ? C.greenDark : C.bad }}>{msg}</Text> : null}
       <Btn title={busy ? 'Kaydediliyor…' : 'Kaydet ve sporculara göster'} onPress={save} disabled={busy || aths.length === 0} />

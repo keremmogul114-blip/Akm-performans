@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 
+import { HScroll, stick } from '@/components/kit';
 import { GroupPicker } from '@/components/GroupPicker';
 import { EntryFlow, Notice } from '@/components/kit';
 import { Btn, Card, Chip, Field, H2, Row, Screen, Segmented, Sub } from '@/components/ui';
@@ -117,11 +118,11 @@ export default function TestGirisi() {
         })}
       </View>
       <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
-        <ScrollView horizontal>
+        <HScroll table>
           <View>
             <View style={{ flexDirection: 'row', backgroundColor: C.bg, borderBottomWidth: 1, borderColor: C.border2, paddingVertical: 10 }}>
               <Text style={{ width: 50, paddingLeft: 14, fontFamily: F.b, fontSize: 12, color: C.text3 }}>No</Text>
-              <Text style={{ width: 150, fontFamily: F.b, fontSize: 12, color: C.text3 }}>Sporcu</Text>
+              <Text style={[{ width: 130, paddingLeft: 6, fontFamily: F.b, fontSize: 12, color: C.text3 }, stick(C.bg)]}>Sporcu</Text>
               {cat === NOTES ? NOTE_COLS.map((c) => (
                 <Text key={c.key} style={{ width: c.w, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{c.name}</Text>
               )) : cols.map((c) => (
@@ -132,7 +133,7 @@ export default function TestGirisi() {
             {rows.map((a) => (
               <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: C.border3, paddingVertical: 8 }}>
                 <Text style={{ width: 50, paddingLeft: 14, fontFamily: F.m, fontSize: 13, color: C.text3 }}>{a.no}</Text>
-                <Text style={{ width: 150, fontFamily: F.b, fontSize: 14, color: C.text }} numberOfLines={1}>{a.name}</Text>
+                <Text style={[{ width: 130, paddingLeft: 6, paddingRight: 6, fontFamily: F.b, fontSize: 14, color: C.text }, stick(C.white)]} numberOfLines={2}>{a.name}</Text>
                 {cat === NOTES && NOTE_COLS.map((c) => (
                   <View key={c.key} style={{ width: c.w }}>
                     <TextInput
@@ -165,7 +166,7 @@ export default function TestGirisi() {
               </View>
             ))}
           </View>
-        </ScrollView>
+        </HScroll>
       </Card>
       <Sub>{cat === 'HAREKET KALİTESİ (FMS)' ? 'FMS: her hareket 0–3 puan. Toplam (/21) sağ ve sol puanın düşüğüyle raporda otomatik hesaplanır.'
         : cat === 'ANTROPOMETRİ' ? 'VKİ ve bel-kalça oranı raporda otomatik hesaplanır. Yağ oranı boş bırakılırsa deri kıvrımından (Jackson-Pollock 3) hesaplanır.'

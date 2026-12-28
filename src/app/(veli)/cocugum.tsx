@@ -125,7 +125,7 @@ const Tile = ({ l, v, s, href, warn }: { l: string; v: string; s: string; href: 
   <Pressable accessibilityRole="link" accessibilityLabel={`${l}: ${v}. ${s}`} onPress={() => router.push(href as Href)}
     style={({ pressed }) => ({ flexGrow: 1, flexBasis: '45%', minHeight: 92, padding: 14, gap: 4, borderRadius: 14, backgroundColor: C.white, borderWidth: 1, borderColor: warn ? C.warn : C.border2, opacity: pressed ? 0.8 : 1 })}>
     <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>{l}</Text>
-    <Text style={{ fontFamily: F.h, fontSize: 18, lineHeight: 23, color: C.text }}>{v}</Text>
+    <Text style={{ fontFamily: F.h, fontSize: 17, lineHeight: 23, color: C.text }}>{v}</Text>
     <Text style={{ fontFamily: F.r, fontSize: 13, color: warn ? C.warn : C.text3 }}>{s}</Text>
   </Pressable>
 );

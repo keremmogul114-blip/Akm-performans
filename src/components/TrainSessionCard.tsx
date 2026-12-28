@@ -69,7 +69,7 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
           <View>
             <Pressable accessibilityRole="button" accessibilityLabel="Seans menüsü" onPress={() => setMenu(!menu)} hitSlop={8}
               style={{ width: 36, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: menu ? D.row : 'transparent' }}>
-              <Text style={{ fontFamily: F.b, fontSize: 18, color: D.text2, marginTop: -6 }}>⋯</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 17, color: D.text2, marginTop: -6 }}>⋯</Text>
             </Pressable>
             {menu && (
               <View style={{ position: 'absolute', right: 0, top: 36, minWidth: 210, backgroundColor: D.surface, borderRadius: 10, borderWidth: 1, borderColor: D.line, paddingVertical: 6, zIndex: 10 }}>
@@ -96,7 +96,7 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
           style={{ fontFamily: F.r, fontSize: 15, lineHeight: 20, color: D.text, paddingVertical: 6, borderBottomWidth: 1, borderColor: D.line }} />
       ) : s.note ? (
         <View style={{ gap: 2 }}>
-          <Text style={{ fontFamily: F.b, fontSize: 11, color: D.mute }}>Sporcu notu</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 12, color: D.mute }}>Sporcu notu</Text>
           <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 20, color: D.text }}>{s.note}</Text>
         </View>
       ) : null}
@@ -232,14 +232,14 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {/* Set numaraları: tablo yatay kaysa da solda sabit kalır */}
             <View style={{ width: COL.no, gap: 6 }}>
-              <Text style={{ height: HEAD, fontFamily: F.b, fontSize: 11, color: D.mute, textAlign: 'center' }}>Set</Text>
+              <Text style={{ height: HEAD, fontFamily: F.b, fontSize: 12, color: D.mute, textAlign: 'center' }}>Set</Text>
               {b.sets.map((x, i) => {
                 const hot = setEntered(x, b.metrics) || active === x.id;
                 return (
                   <View key={x.id} style={{ height: rowH, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
                     backgroundColor: hot ? D.greenBg : D.row, borderWidth: 1.5, borderColor: hot ? D.green : D.line }}>
                     <Text style={{ fontFamily: F.h, fontSize: 15, color: hot ? D.green : D.text2 }}>{i + 1}</Text>
-                    {x.added_by === 'sporcu' && !selfMade && <Text style={{ fontFamily: F.b, fontSize: 11, color: D.mute }}>Ek</Text>}
+                    {x.added_by === 'sporcu' && !selfMade && <Text style={{ fontFamily: F.b, fontSize: 12, color: D.mute }}>Ek</Text>}
                   </View>
                 );
               })}
@@ -249,11 +249,11 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
                 {/* Sütun başlıkları */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', height: HEAD, paddingHorizontal: 8 }}>
                   {b.metrics.map((m) => (
-                    <Text key={m.key} style={{ width: COL.cell, marginRight: 6, fontFamily: F.b, fontSize: 11, color: m.role === 'result' ? D.green : D.mute }} numberOfLines={1}>
+                    <Text key={m.key} style={{ width: COL.cell, marginRight: 6, fontFamily: F.b, fontSize: 12, color: m.role === 'result' ? D.green : D.mute }} numberOfLines={1}>
                       {m.label}
                     </Text>
                   ))}
-                  {canDone && <Text style={{ width: COL.done, fontFamily: F.b, fontSize: 11, color: D.mute, textAlign: 'center' }}>✓</Text>}
+                  {canDone && <Text style={{ width: COL.done, fontFamily: F.b, fontSize: 12, color: D.mute, textAlign: 'center' }}>✓</Text>}
                 </View>
                 {b.sets.map((x, i) => {
                   const hot = setEntered(x, b.metrics) || active === x.id;
@@ -274,7 +274,7 @@ function BlockView({ b, role, selfMade, canStructure, closed, toggle, onChange, 
                       )}
                       {canRemove(x) && (
                         <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`${i + 1}. seti sil`} hitSlop={6} style={{ width: COL.del, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                          <Text style={{ fontFamily: F.b, fontSize: 16, color: D.mute }}>×</Text>
+                          <Text style={{ fontFamily: F.b, fontSize: 17, color: D.mute }}>×</Text>
                         </Pressable>
                       )}
                     </View>
@@ -336,7 +336,7 @@ function Cell({ x, m, field, coach, onFocus, onBlur, onCommit }: {
         )}
         <Text style={{ fontFamily: F.r, fontSize: 12, color: D.unit }}>{m.unit}</Text>
       </View>
-      {goal != null && !coach && <Text style={{ fontFamily: F.r, fontSize: 11, color: D.mute, marginTop: 2 }}>hedef {show(goal)} {m.unit}</Text>}
+      {goal != null && !coach && <Text style={{ fontFamily: F.r, fontSize: 12, color: D.mute, marginTop: 2 }}>hedef {show(goal)} {m.unit}</Text>}
     </View>
   );
 }
@@ -366,8 +366,8 @@ function MenuItem({ t, on, bad }: { t: string; on: () => void; bad?: boolean }) 
 function DarkBtn({ t, on, bad, primary, disabled }: { t: string; on: () => void; bad?: boolean; primary?: boolean; disabled?: boolean }) {
   return (
     <Pressable onPress={on} disabled={disabled} accessibilityRole="button"
-      style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, opacity: disabled ? 0.5 : 1, backgroundColor: primary ? D.green : bad ? 'rgba(240,138,138,0.15)' : D.row, borderWidth: 1, borderColor: primary ? D.green : D.line }}>
-      <Text style={{ fontFamily: F.b, fontSize: 14, color: primary ? C.black : bad ? D.bad : D.text }}>{t}</Text>
+      style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, backgroundColor: disabled ? D.line : primary ? D.green : bad ? 'rgba(240,138,138,0.15)' : D.row, borderWidth: 1, borderColor: primary && !disabled ? D.green : D.line }}>
+      <Text style={{ fontFamily: F.b, fontSize: 14, color: disabled ? D.text2 : primary ? C.black : bad ? D.bad : D.text }}>{t}</Text>
     </Pressable>
   );
 }

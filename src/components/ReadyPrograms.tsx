@@ -31,7 +31,7 @@ export function ReadyPrograms({ who, onUse }: { who?: string; onUse: (t: FitTemp
         const on = open === p.code, d = p.days[Math.min(day, p.days.length - 1)];
         return (
           <View key={p.code} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 12, gap: 8 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text }}>{p.code} · {p.level}</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text }}>{p.code} · {p.level}</Text>
             <View style={{ gap: 2 }}>
               {p.days.map((x, i) => <Sub key={i} style={{ fontSize: 14 }}>{i + 1}. gün: {x.name} · {x.rows.length} satır</Sub>)}
             </View>

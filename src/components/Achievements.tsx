@@ -18,7 +18,7 @@ export function Achievements({ athleteId, compact }: { athleteId: string; compac
         <Card style={{ backgroundColor: C.black }}>
           <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Yeni rekor{fresh.length > 1 ? 'lar' : ''}</Text>
           {fresh.map((p) => (
-            <Text key={p.key} style={{ fontFamily: F.h, fontSize: 18, color: C.white }}>
+            <Text key={p.key} style={{ fontFamily: F.h, fontSize: 17, color: C.white }}>
               {p.name}: {dec(p.best, p.dp)} {p.unit}
               <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>  (önceki {dec(p.prev!, p.dp)})</Text>
             </Text>
@@ -57,7 +57,7 @@ export function Achievements({ athleteId, compact }: { athleteId: string; compac
                 <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text }}>{p.name}{p.isNew ? <Text style={{ color: C.green }}> · yeni</Text> : null}</Text>
                 <Sub>{trDate(p.on)} · {p.count} ölçüm</Sub>
               </View>
-              <Text style={{ fontFamily: F.h, fontSize: 16, color: C.text }}>{dec(p.best, p.dp)} <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{p.unit}</Text></Text>
+              <Text style={{ fontFamily: F.h, fontSize: 17, color: C.text }}>{dec(p.best, p.dp)} <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{p.unit}</Text></Text>
             </Row>
           ))}
         </Card>

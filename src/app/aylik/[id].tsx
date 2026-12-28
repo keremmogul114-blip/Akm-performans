@@ -169,7 +169,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
       <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>Aylık gelişim raporu</Text>
+          <Text style={{ fontFamily: F.hBlack, fontSize: 17, color: C.white }}>Aylık gelişim raporu</Text>
           <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>{cur.label}{partial ? ' · ay sürüyor' : ''}</Text>
         </View>
       </View>
@@ -234,7 +234,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
             </Text>
           </View>
         )) : <Empty t="Bu ay test ölçümü yapılmadı." />}
-        {testRows.some((r) => r.before) ? <Text style={{ paddingHorizontal: 12, paddingBottom: 8, fontFamily: F.r, fontSize: 11, color: C.text4 }}>Değişim, bir önceki ölçüme göredir. Yeşil gelişme, kırmızı gerileme demektir (süre testlerinde düşük değer daha iyidir).</Text> : null}
+        {testRows.some((r) => r.before) ? <Text style={{ paddingHorizontal: 12, paddingBottom: 8, fontFamily: F.r, fontSize: 12, color: C.text4 }}>Değişim, bir önceki ölçüme göredir. Yeşil gelişme, kırmızı gerileme demektir (süre testlerinde düşük değer daha iyidir).</Text> : null}
       </Sec>
 
       <Sec title="Sakatlık">
@@ -249,7 +249,7 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         )) : <Empty t="Bu ay sakatlık kaydı yok." />}
       </Sec>
 
-      <Text style={{ padding: 12, fontFamily: F.r, fontSize: 11, color: C.text4 }}>
+      <Text style={{ padding: 12, fontFamily: F.r, fontSize: 12, color: C.text4 }}>
         Bu rapor uygulamaya girilen kayıtlardan otomatik hazırlanır; tıbbi değerlendirme yerine geçmez. Oluşturma: {trDate(today())}.
       </Text>
     </View>
@@ -263,7 +263,7 @@ const B = ({ t, onPress, ghost }: { t: string; onPress: () => void; ghost?: bool
 );
 const Info = ({ l, v, wide }: { l: string; v: string; wide?: boolean }) => (
   <View style={{ minWidth: wide ? 160 : 70 }}>
-    <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text3 }}>{l}</Text>
+    <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>{l}</Text>
     <Text style={{ fontFamily: F.h, fontSize: 15, color: C.text }}>{v}</Text>
   </View>
 );
@@ -276,9 +276,9 @@ const Sec = ({ title, children }: { title: string; children: ReactNode }) => (
 const Kpis = ({ children }: { children: ReactNode }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 10 }}>{children}</View>;
 const Kpi = ({ l, v, u, s }: { l: string; v: string; u?: string; s?: string }) => (
   <View style={{ flexGrow: 1, flexBasis: 140, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 10 }}>
-    <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{l}</Text>
-    <Text style={{ fontFamily: F.hBlack, fontSize: 22, color: C.text }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}> {u}</Text> : null}</Text>
-    {s ? <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>{s}</Text> : null}
+    <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{l}</Text>
+    <Text style={{ fontFamily: F.hBlack, fontSize: 20, color: C.text }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}> {u}</Text> : null}</Text>
+    {s ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>{s}</Text> : null}
   </View>
 );
 const Empty = ({ t }: { t: string }) => <Text style={{ padding: 12, fontFamily: F.r, fontSize: 13, color: C.text3 }}>{t}</Text>;

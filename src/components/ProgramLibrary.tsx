@@ -64,7 +64,7 @@ export function ProgramLibrary({ current, onLoad }: { current: LibContent; onLoa
               <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{t.name}</Text>
               <Sub>{[t.focus, t.place, `${t.items?.length ?? 0} hareket`, t.target_rpe ? `RPE ${t.target_rpe}` : null].filter(Boolean).join(' · ')}</Sub>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`${t.name} şablonunu sil`} onPress={() => del(t)} hitSlop={8}><Text style={{ fontFamily: F.b, fontSize: 18, color: C.bad }}>×</Text></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${t.name} şablonunu sil`} onPress={() => del(t)} hitSlop={8}><Text style={{ fontFamily: F.b, fontSize: 17, color: C.bad }}>×</Text></Pressable>
           </Row>
         )))}
       {open === 'kaydet' && (

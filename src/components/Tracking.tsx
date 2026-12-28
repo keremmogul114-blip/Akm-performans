@@ -59,13 +59,13 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
         <View style={{ height: 150, flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
           {tgt != null && (
             <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: `${(tgt / max) * 88}%`, borderTopWidth: 2, borderStyle: 'dashed', borderColor: C.warn, zIndex: 1 }}>
-              <Text style={{ position: 'absolute', right: 0, top: -16, fontFamily: F.b, fontSize: 11, color: C.warn }}>hedef {fmt(tgt)}</Text>
+              <Text style={{ position: 'absolute', right: 0, top: -16, fontFamily: F.b, fontSize: 12, color: C.warn }}>hedef {fmt(tgt)}</Text>
             </View>
           )}
           {bs.map((b, j) => (
             <Pressable key={b.key} onPress={() => setSel(j)} accessibilityRole="button" accessibilityLabel={`${b.label} ${num2(b.load)} AU`}
               style={{ flex: 1, height: '100%', justifyContent: 'flex-end', opacity: j === i ? 1 : 0.7 }}>
-              {j === i && b.load > 0 && <Text style={{ fontFamily: F.b, fontSize: 11, textAlign: 'center', color: C.text }}>{num2(b.load)}</Text>}
+              {j === i && b.load > 0 && <Text style={{ fontFamily: F.b, fontSize: 12, textAlign: 'center', color: C.text }}>{num2(b.load)}</Text>}
               <View style={{ height: `${(b.load / max) * 88}%`, minHeight: b.load ? 3 : 1, borderRadius: 4, overflow: 'hidden', backgroundColor: C.border2 }}>
                 {(['prog', 'match', 'club'] as const).map((k) => b[k] > 0 ? <View key={k} style={{ flex: b[k], backgroundColor: COL[k] }} /> : null)}
               </View>
@@ -73,7 +73,7 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
           ))}
         </View>
         <Row style={{ justifyContent: 'space-between' }}>
-          {bs.map((b, j) => <Text key={b.key} style={{ flex: 1, textAlign: 'center', fontFamily: j === i ? F.b : F.r, fontSize: 11, color: j === i ? C.text : C.text4 }}>{period === 'gun' && j % 2 && j !== i ? '' : b.label}</Text>)}
+          {bs.map((b, j) => <Text key={b.key} style={{ flex: 1, textAlign: 'center', fontFamily: j === i ? F.b : F.r, fontSize: 12, color: j === i ? C.text : C.text4 }}>{period === 'gun' && j % 2 && j !== i ? '' : b.label}</Text>)}
         </Row>
         <Row style={{ flexWrap: 'wrap', gap: 12 }}>
           {[['Kulüp antrenmanı', COL.club], ['Maç', COL.match], ['AKM programı', COL.prog]].map(([t, c]) => (
@@ -117,24 +117,24 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
 
 function TeamTable({ raw, b, names }: { raw: Raw; b: Bucket; names: Record<string, string> }) {
   const rows = perAthlete(raw, b.from, b.to).sort((x, y) => y.load - x.load);
-  const hd = { fontFamily: F.b, fontSize: 11, color: C.text3 } as const;
+  const hd = { fontFamily: F.b, fontSize: 12, color: C.text3 } as const;
   return (
     <Card style={{ gap: 0, paddingVertical: 6 }}>
       <H2 style={{ paddingVertical: 8 }}>Sporcular</H2>
-      <Row style={{ paddingVertical: 6 }}>
-        <Text style={[hd, { flex: 1 }]}>SPORCU</Text>
-        <Text style={[hd, { width: 64, textAlign: 'right' }]}>YÜK</Text>
-        <Text style={[hd, { width: 50, textAlign: 'right' }]}>A/K</Text>
-        <Text style={[hd, { width: 58, textAlign: 'right' }]}>DURUM</Text>
-        <Text style={[hd, { width: 50, textAlign: 'right' }]}>KATILIM</Text>
+      <Row style={{ paddingVertical: 6, gap: 6 }}>
+        <Text style={[hd, { flex: 1 }]}>Sporcu</Text>
+        <Text style={[hd, { width: 54, textAlign: 'right' }]}>Yük</Text>
+        <Text style={[hd, { width: 36, textAlign: 'right' }]}>A/K</Text>
+        <Text style={[hd, { width: 46, textAlign: 'right' }]}>Durum</Text>
+        <Text style={[hd, { width: 50, textAlign: 'right' }]}>Katılım</Text>
       </Row>
       {rows.map((r) => (
         <Pressable key={r.id} accessibilityRole="link" onPress={() => router.push(`/sporcu/${r.id}`)}
-          style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, borderTopWidth: 1, borderColor: C.border3, gap: 8 }}>
-          <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14 }} numberOfLines={1}>{names[r.id] ?? '—'}</Text>
-          <Text style={{ width: 64, textAlign: 'right', fontFamily: F.b, fontSize: 14 }}>{num2(r.load)}</Text>
-          <Text style={{ width: 50, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.acwr != null && (r.acwr > 1.5 || r.acwr < 0.8) ? C.bad : C.text2 }}>{r.acwr != null ? num2(r.acwr) : '—'}</Text>
-          <Text style={{ width: 58, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.wellPct != null && r.wellPct < 0.6 ? C.warn : C.text2 }}>{pct(r.wellPct)}</Text>
+          style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingVertical: 4, borderTopWidth: 1, borderColor: C.border3, gap: 6 }}>
+          <Text style={{ flex: 1, fontFamily: F.s, fontSize: 14 }} numberOfLines={2}>{names[r.id] ?? '—'}</Text>
+          <Text style={{ width: 54, textAlign: 'right', fontFamily: F.b, fontSize: 14 }}>{num2(r.load)}</Text>
+          <Text style={{ width: 36, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.acwr != null && (r.acwr > 1.5 || r.acwr < 0.8) ? C.bad : C.text2 }}>{r.acwr != null ? num2(r.acwr) : '—'}</Text>
+          <Text style={{ width: 46, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.wellPct != null && r.wellPct < 0.6 ? C.warn : C.text2 }}>{pct(r.wellPct)}</Text>
           <Text style={{ width: 50, textAlign: 'right', fontFamily: F.s, fontSize: 13, color: r.attPct != null && r.attPct < 0.8 ? C.warn : C.text2 }}>{pct(r.attPct)}</Text>
         </Pressable>
       ))}
@@ -152,7 +152,7 @@ function Kpi({ l, v, u, s, d, warn, badge, badgeText }: { badge?: { fg: string; 
   return (
     <View style={{ flexGrow: 1, flexBasis: 140, borderWidth: 1, borderColor: warn ? C.warn : C.border2, borderRadius: 10, padding: 12, gap: 2, backgroundColor: C.white }}>
       <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{l}</Text>
-      <Text style={{ fontFamily: F.hBlack, fontSize: 22, color: C.text }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}> {u}</Text> : null}</Text>
+      <Text style={{ fontFamily: F.hBlack, fontSize: 20, color: C.text }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}> {u}</Text> : null}</Text>
       {d != null && <Text style={{ fontFamily: F.b, fontSize: 12, color: d > 0.3 ? C.warn : d < 0 ? C.text3 : C.greenDark }}>{d >= 0 ? '▲' : '▼'} %{num2(Math.abs(d) * 100)}</Text>}
       {badge && badgeText ? <Text style={{ alignSelf: 'flex-start', marginTop: 4, borderRadius: 8, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 4, fontFamily: F.b, fontSize: 12, lineHeight: 16, color: badge.fg, backgroundColor: badge.bg }}>{badgeText}</Text> : null}
       {s ? <Text style={{ fontFamily: F.r, fontSize: 12, color: warn ? C.warn : C.text3 }}>{s}</Text> : null}

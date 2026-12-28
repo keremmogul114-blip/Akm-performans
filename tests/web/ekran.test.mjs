@@ -132,6 +132,32 @@ await akislar('Ekran davranışları', 8215, {
     for (const y of ['/cocugum', '/veli-rapor', '/odemeler', '/veli-mesaj']) { await c2.git(p2, y); await dugme(p2, 'Kod gir').click({ timeout: 15000 }); bak(`veli: ${y} sayfasından kod girmeye gidilir`, await oluncaya(() => p2.url().includes('/veli-hesap'))); }
     return [c, c2];
   },
+  async 'ortak tasarım'() {
+    const c = await cihaz(S1), p = await c.sekme('/ana'); await gorunur(p, /Her şey burada/, 20000);
+    const vurgu = () => p.evaluate(() => [...document.querySelectorAll('[role=tab][aria-selected=true]')].map((x) => x.innerText.trim()).filter((x) => /^(Ana Sayfa|Antrenman|Mesajlar|Durum|Hesabım)$/.test(x)).join()), eksik = [], bos = [], uzun = [];
+    for (const y of ['paketim', 'testler', 'rozetler', 'gelisim', 'takibim', 'vucut', 'fitness', 'gunluk', 'sicrama', 'sakatlik']) {
+      await c.git(p, `/${y}`); if (!(await oluncaya(() => p.getByRole('button', { name: 'Geri' }).isVisible().catch(() => false)))) eksik.push(y);
+      if (!(await vurgu())) bos.push(y);
+      if (!(await p.evaluate(() => [...document.querySelectorAll('[role=tablist]')].every((x) => new Set([...x.children].map((k) => Math.round(k.getBoundingClientRect().top))).size <= 1)))) uzun.push(y);
+    }
+    bak('ortak: alt sayfaların hepsinde geri düğmesi', !eksik.length, eksik.join()); bak('ortak: alt menüde bölüm hep vurgulu', !bos.length, bos.join()); bak('ortak: sekmeler telefonda tek satır', !uzun.length, uzun.join());
+    await c.git(p, '/sakatlik'); const sec = p.getByRole('tab', { name: 'Sakatlık ve ağrı' }); await sec.waitFor({ timeout: 15000 });
+    bak('ortak: seçili sekme görünür yere kayar', await oluncaya(() => sec.evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })));
+    await p.getByRole('button', { name: 'Geri' }).click(); bak('ortak: geri düğmesi çalışır', await oluncaya(() => !p.url().includes('/sakatlik')));
+    const c3 = await cihaz(S2), p3 = await c3.sekme('/durum'); const k = dugme(p3, 'Tüm soruları yanıtla'); await k.waitFor({ timeout: 15000 });
+    const renk = await k.evaluate((e) => { let t = e; while (t.firstElementChild) t = t.firstElementChild; const s = getComputedStyle(e); return [s.backgroundColor, getComputedStyle(t).color, s.opacity]; });
+    const isik = (r) => { const v = (r.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const [a, b] = [isik(renk[0]), isik(renk[1])], oran = renk[2] === '1' ? (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) : 0;
+    bak('ortak: pasif düğmenin yazısı okunur (en az 4,5)', oran >= 4.5, `${oran} ${renk}`);
+    const c2 = await cihaz(A), p2 = await c2.sekme('/test-girisi'); const ad = p2.getByText('Sporcu İki', { exact: true }).first(); await ad.waitFor({ timeout: 40000 });
+    bak('tablo: kaydırma ipucu yazar', await gorunur(p2, /Tablo yana kayar/)); await p2.getByLabel('Sporcu İki 20 m sprint').scrollIntoViewIfNeeded(); await p2.getByLabel(/^Sporcu İki /).last().scrollIntoViewIfNeeded(); await bekle(300);
+    bak('tablo: yana kaydırınca sporcu adı sabit kalır', await ad.evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && e.contains(document.elementFromPoint(r.x + 20, r.y + r.height / 2)); }));
+    for (const [y, r] of [['/sporcular', /Sporcu İki/], ['/seans-planla', /Sporcu İki/], ['/tanita', /Sporcu İki/], ['/gelen-kutusu', /Sporcu İki/], ['/program-olustur', /Sporcu İki/]]) {
+      await c2.git(p2, y); const ara = p2.getByLabel('Sporcu ara', { exact: true }); await ara.fill('SPORCU IKI', { timeout: 20000 });
+      bak(`seçici: ${y} Türkçe karaktersiz bulur`, await oluncaya(async () => { const m = await metin(p2); return r.test(m) && !/Liste Kişi 0[1-9]/.test(m); }), (await metin(p2)).slice(0, 300));
+    }
+    return [c, c2, c3];
+  },
   async 'günlük durum'() {
     sql(`insert into wellness (athlete_id, day, sleep, energy, soreness, stress, mood, sleep_hours, prev_rpe) values ('${S1}', (now() at time zone 'Europe/Istanbul')::date, 5,4,3,4,5, 8.5, 6)`);
     const c = await cihaz(S1), p = await c.sekme('/durum');

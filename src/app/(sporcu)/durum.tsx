@@ -92,7 +92,7 @@ export default function Durum() {
       ) : null}
       <Sheet open={askCmj} onClose={() => setAskCmj(false)} title="Günlük durumun kaydedildi" kicker="Sıçrama (CMJ)"
         footer={<><Btn title="Evet, CMJ ölç" onPress={() => { setAskCmj(false); router.push('/sicrama'); }} /><Btn title="Şimdilik geç" kind="ghost" onPress={() => setAskCmj(false)} /></>}>
-        <Text style={{ fontFamily: F.r, fontSize: 16, lineHeight: 23, color: C.text }}>Bugün kamera ile sıçrama (CMJ) ölçümü yapacak mısın?</Text>
+        <Text style={{ fontFamily: F.r, fontSize: 17, lineHeight: 23, color: C.text }}>Bugün kamera ile sıçrama (CMJ) ölçümü yapacak mısın?</Text>
         <Sub style={{ fontSize: 14 }}>Video telefonundan çıkmaz, yalnız sonuç kaydedilir.</Sub>
       </Sheet>
     </Screen>

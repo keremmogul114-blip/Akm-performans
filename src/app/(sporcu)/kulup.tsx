@@ -105,7 +105,7 @@ export default function Kulup() {
           <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Antrenman yükü (süre × zorluk)</Text>
           <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Son kayıtlar toplamı: {fmt(weekTotal)} AU</Text>
         </View>
-        <Text style={{ fontFamily: F.hBlack, fontSize: 26, color: C.emerald }}>{fmt(load)} AU</Text>
+        <Text style={{ fontFamily: F.hBlack, fontSize: 28, color: C.emerald }}>{fmt(load)} AU</Text>
       </View>
 
       {saved ? (

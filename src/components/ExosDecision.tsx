@@ -29,10 +29,10 @@ export function InfoDot({ k, info }: { k?: keyof typeof INFO; info?: { t: string
         <Pressable accessibilityLabel="Kapat" onPress={() => setOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(11,13,12,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
           <Pressable onPress={() => {}} accessibilityRole="none" style={{ width: '100%', maxWidth: 520, maxHeight: '85%', backgroundColor: C.white, borderRadius: 20, overflow: 'hidden' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 18, borderBottomWidth: 1, borderColor: C.border2 }}>
-              <Text accessibilityRole="header" style={{ flex: 1, fontFamily: F.h, fontSize: 18, color: C.text }}>{h.t}</Text>
+              <Text accessibilityRole="header" style={{ flex: 1, fontFamily: F.h, fontSize: 17, color: C.text }}>{h.t}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={() => setOpen(false)} hitSlop={10}
                 style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: F.b, fontSize: 18, color: C.text2 }}>×</Text>
+                <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text2 }}>×</Text>
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={{ padding: 18, gap: 10 }}>
@@ -122,7 +122,7 @@ export function RestTimer({ rest, label }: { rest: string; label: string }) {
         style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: C.green, backgroundColor: left != null ? C.green : C.white, justifyContent: 'center' }}>
         <Text style={{ fontFamily: F.b, fontSize: 14, color: left != null ? C.white : C.green }}>{left != null ? 'Durdur' : `⏱ Dinlen ${mm(sec)}`}</Text>
       </Pressable>
-      {left != null ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 18, color: left === 0 ? C.green : C.text }}>{left === 0 ? 'Süre doldu' : mm(left)}</Text> : null}
+      {left != null ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 17, color: left === 0 ? C.green : C.text }}>{left === 0 ? 'Süre doldu' : mm(left)}</Text> : null}
     </Row>
   );
 }

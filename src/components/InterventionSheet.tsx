@@ -56,7 +56,7 @@ function Body({ h, onClose, onReviewed }: { h: Health; onClose: () => void; onRe
       {h.injuries.map((i) => (
         <View key={i.id} style={{ backgroundColor: C.urgentBg, borderRadius: 10, padding: 12, gap: 4 }}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-            <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text, flexShrink: 1 }}>{injuryTitle(i)}</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text, flexShrink: 1 }}>{injuryTitle(i)}</Text>
             <Pill text={STATUS[i.status].l} tone={STATUS[i.status].tone} />
           </Row>
           <Text style={{ fontFamily: F.s, fontSize: 14, color: C.text2 }}>{[i.kind, i.pain != null ? `ağrı ${i.pain}/10` : null, `başlangıç ${trDate(i.started_on)}`].filter(Boolean).join(' · ')}</Text>

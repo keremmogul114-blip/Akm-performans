@@ -40,7 +40,7 @@ function Quick({ icon, title, sub, href, accent }: { icon: IconName; title: stri
         <Icon name={icon} size={19} color={accent ? C.white : C.green} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: F.b, fontSize: wide ? 16 : 15, color: C.text }}>{title}</Text>
+        <Text style={{ fontFamily: F.b, fontSize: wide ? 17 : 15, color: C.text }}>{title}</Text>
         {wide || accent ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{sub}</Text> : null}
       </View>
       {wide ? <Icon name="chevron" size={18} color={C.text4} /> : null}
@@ -202,7 +202,7 @@ export default function Ana() {
           <Pressable accessibilityRole="link" onPress={() => router.push('/rozetler')}>
             <Card style={{ backgroundColor: C.black }}>
               <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Yeni rekor</Text>
-              <Text style={{ fontFamily: F.h, fontSize: 18, color: C.white }}>{fresh[0].name}: {num2(fresh[0].best, fresh[0].dp)} {fresh[0].unit}</Text>
+              <Text style={{ fontFamily: F.h, fontSize: 17, color: C.white }}>{fresh[0].name}: {num2(fresh[0].best, fresh[0].dp)} {fresh[0].unit}</Text>
               <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>Önceki en iyin {num2(fresh[0].prev!, fresh[0].dp)} · rozetlerini gör →</Text>
             </Card>
           </Pressable>

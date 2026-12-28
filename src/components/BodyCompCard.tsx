@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
+import { EmptyState } from '@/components/kit';
 import { Card, H2, Row, Sub } from '@/components/ui';
 import { BodyComp, deleteBody, useBodyComp } from '@/data/bodycomp';
 import { trDate } from '@/lib/dates';
@@ -23,7 +24,7 @@ export function BodyCompCard({ athleteId, coach, title = 'Vücut analizi (Tanita
   if (!list.length) return (
     <Card>
       <H2>{title}</H2>
-      <Sub style={{ fontSize: 14 }}>{coach ? 'Henüz ölçüm yok. "Tanita" sayfasından dosya aktar ya da elle gir.' : 'Henüz vücut analizi ölçümün yok. Ölçüm yapıldığında burada görünür.'}</Sub>
+      <EmptyState title="Henüz ölçüm yok" text={coach ? '"Tanita" sayfasından dosya aktar ya da elle gir.' : 'Vücut analizi yapılınca sonuçlar burada görünür.'} />
     </Card>
   );
   const [last, prev] = list;

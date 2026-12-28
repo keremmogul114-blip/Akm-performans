@@ -98,12 +98,12 @@ export default function SalonPdf() {
           <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Image source={LOGO} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>Salon programı</Text>
+              <Text style={{ fontFamily: F.hBlack, fontSize: 17, color: C.white }}>Salon programı</Text>
               <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>{name}</Text>
             </View>
           </View>
           <View style={{ padding: 16, gap: 4 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text }}>{plan.title}</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text }}>{plan.title}</Text>
             <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{plan.weeks} hafta · {plan.days.length} gün · güncelleme {trDate(plan.updated_at.slice(0, 10))}</Text>
           </View>
 
@@ -115,17 +115,17 @@ export default function SalonPdf() {
                   {d.name || `${di + 1}. gün`}
                 </Text>
                 {sp || ses ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[sp?.name, ses ? `${ses.l} · ${ses.min}` : null].filter(Boolean).join(' · ')}</Text> : null}
-                <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: C.border2, paddingVertical: 4 }}>
+                <View style={{ flexDirection: 'row', gap: 4, borderBottomWidth: 1, borderColor: C.border2, paddingVertical: 4 }}>
                   {['#', 'Hareket', 'Doz', 'Tempo', 'Yük / şiddet', 'Dinl.'].map((h, i) => (
-                    <Text key={h} style={{ flex: COLS[i], fontFamily: F.b, fontSize: 11, color: C.text3 }}>{h}</Text>
+                    <Text key={h} style={{ flex: COLS[i], fontFamily: F.b, fontSize: 12, color: C.text3 }}>{h}</Text>
                   ))}
                 </View>
                 {d.items.map((it, i) => (
-                  <View key={it.id} style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: C.border3, paddingVertical: 6 }}>
+                  <View key={it.id} style={{ flexDirection: 'row', gap: 4, borderBottomWidth: 1, borderColor: C.border3, paddingVertical: 6 }}>
                     <Text style={{ flex: COLS[0], fontFamily: F.b, fontSize: 12, color: C.text }}>{it.group || i + 1}</Text>
                     <View style={{ flex: COLS[1] }}>
                       <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text }}>{it.exercise}</Text>
-                      <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{[muscleLabel(it.muscle), it.note].filter(Boolean).join(' · ')}</Text>
+                      <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{[muscleLabel(it.muscle), it.note].filter(Boolean).join(' · ')}</Text>
                     </View>
                     <Text style={{ flex: COLS[2], fontFamily: F.r, fontSize: 12, color: C.text }}>{dose(it) || '—'}</Text>
                     <Text style={{ flex: COLS[3], fontFamily: F.r, fontSize: 12, color: C.text }}>{it.tempo || '—'}</Text>
@@ -134,27 +134,27 @@ export default function SalonPdf() {
                   </View>
                 ))}
                 {r ? (
-                  <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text2 }}>
+                  <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text2 }}>
                     <Text style={{ fontFamily: F.b }}>Toparlanma ({r.tr}): </Text>{r.methods.map((m) => `${m.m}: ${m.p}`).join(' · ')}
                   </Text>
                 ) : null}
               </View>
             );
           })}
-          <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3, padding: 16 }}>Süperset: aynı harfli hareketler (A1, A2) art arda yapılır, dinlenme grubun sonunda verilir.</Text>
+          <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3, padding: 16 }}>Süperset: aynı harfli hareketler (A1, A2) art arda yapılır, dinlenme grubun sonunda verilir.</Text>
         </View>
       </View>
     </ScrollView>
   );
 }
 
-const COLS = [0.5, 3.2, 1.3, 1, 1.8, 0.8];
+const COLS = [0.5, 3, 1.4, 1.2, 1.6, 0.9];
 
 function B({ t, onPress, ghost, disabled }: { t: string; onPress: () => void; ghost?: boolean; disabled?: boolean }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}
-      style={{ opacity: disabled ? 0.5 : 1, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: ghost ? C.border2 : C.green, backgroundColor: ghost ? C.white : C.green }}>
-      <Text style={{ fontFamily: F.b, fontSize: 14, color: ghost ? C.text : C.white }}>{t}</Text>
+      style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: ghost || disabled ? C.border : C.green, backgroundColor: disabled ? C.border2 : ghost ? C.white : C.green }}>
+      <Text style={{ fontFamily: F.b, fontSize: 14, color: ghost || disabled ? C.text2 : C.white }}>{t}</Text>
     </Pressable>
   );
 }

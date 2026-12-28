@@ -18,11 +18,11 @@ export function Sheet({ open, onClose, title, kicker, children, footer, wideTo =
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, borderBottomWidth: 1, borderColor: C.border2 }}>
             <View style={{ flex: 1 }}>
               {kicker ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{kicker}</Text> : null}
-              <Text accessibilityRole="header" style={{ fontFamily: F.h, fontSize: 19, color: C.text }}>{title}</Text>
+              <Text accessibilityRole="header" style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{title}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={onClose}
               style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: F.b, fontSize: 18, color: C.text2 }}>×</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text2 }}>×</Text>
             </Pressable>
           </View>
           <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: footer ? 16 : pb + 8, gap: 12 }}>{children}</ScrollView>

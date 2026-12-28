@@ -212,7 +212,7 @@ function DayTab({ group, day, setDay, s, reload, mdOf, progsOn, me }: {
                 </View>
                 {score != null && <View style={{ minWidth: 44, paddingVertical: 6, borderRadius: 10, backgroundColor: C.bg, alignItems: 'center' }}>
                   <Text style={{ fontFamily: F.h, fontSize: 17, color: wTone(score) }}>{score}</Text>
-                  <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>/25</Text>
+                  <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>/25</Text>
                 </View>}
               </Pressable>
             ))}
@@ -271,7 +271,7 @@ function CoachProgram({ p, day, s, onEdit }: { p: Program; day: string; s: NonNu
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View style={{ flex: 1, gap: 2 }}>
           {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{p.focus}</Text> : null}
-          <H2 style={{ fontSize: 18 }}>{p.title}</H2>
+          <H2 style={{ fontSize: 17 }}>{p.title}</H2>
           <Sub>{[!p.day && p.md_label ? `${p.md_label} programı (her hafta)` : null, p.place, `${p.items.length} hareket`, p.target_rpe ? `hedef RPE ${p.target_rpe}` : null].filter(Boolean).join(' · ')}</Sub>
         </View>
         <Pill text={p.athlete_id ? name(p.athlete_id) : allOf(p.team_group)} tone={p.athlete_id ? 'run' : 'mute'} />
@@ -331,7 +331,7 @@ function WeekTab({ group, day, setDay, s, mdOf, progsOn, goDay }: {
               <Pressable key={k} accessibilityRole="button" onPress={() => goDay(k)}
                 style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: C.border3, opacity: pressed ? 0.7 : 1, backgroundColor: k === today() ? C.greenLight : undefined, borderRadius: 8, paddingHorizontal: 6 })}>
                 <View style={{ width: 54, alignItems: 'center' }}>
-                  <Text style={{ fontFamily: F.b, fontSize: 11, color: m ? C.bad : C.text3 }}>{mdOf(k) ?? dayShort(k)}</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 12, color: m ? C.bad : C.text3 }}>{mdOf(k) ?? dayShort(k)}</Text>
                   <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{dateOf(k).getDate()}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
@@ -343,7 +343,7 @@ function WeekTab({ group, day, setDay, s, mdOf, progsOn, goDay }: {
                     {[ws.length ? `durum ${ws.length}/${s.aths.length}` : null, comp.length ? `tamamlayan ${comp.length}` : null].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
-                {avg != null && <Text style={{ fontFamily: F.h, fontSize: 16, color: wTone(avg) }}>{avg}</Text>}
+                {avg != null && <Text style={{ fontFamily: F.h, fontSize: 17, color: wTone(avg) }}>{avg}</Text>}
                 <Icon name="chevron" size={16} color={C.text4} />
               </Pressable>
             );
@@ -407,14 +407,14 @@ function MonthTab({ group, day, goDay }: { group: string; day: string; goDay: (k
     <>
       <Row style={{ justifyContent: 'space-between' }}>
         <Btn title="‹" kind="ghost" onPress={() => shift(-1)} style={{ minHeight: 40, width: 48, paddingHorizontal: 0 }} />
-        <Text style={{ fontFamily: F.h, fontSize: 18, color: C.text }}>{AYLAR[d0.getMonth()]} {d0.getFullYear()}</Text>
+        <Text style={{ fontFamily: F.h, fontSize: 17, color: C.text }}>{AYLAR[d0.getMonth()]} {d0.getFullYear()}</Text>
         <Btn title="›" kind="ghost" onPress={() => shift(1)} style={{ minHeight: 40, width: 48, paddingHorizontal: 0 }} />
       </Row>
       {!data ? <ActivityIndicator color={C.green} /> : (
         <Card style={{ gap: 4, padding: 10 }}>
           <View style={{ flexDirection: 'row' }}>
-            {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((x) => <Text key={x} style={{ flex: 1, textAlign: 'center', fontFamily: F.b, fontSize: 11, color: C.text3 }}>{x}</Text>)}
-            <Text style={{ width: 64, textAlign: 'right', fontFamily: F.b, fontSize: 11, color: C.text3 }}>Yük/sp.</Text>
+            {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((x) => <Text key={x} style={{ flex: 1, textAlign: 'center', fontFamily: F.b, fontSize: 12, color: C.text3 }}>{x}</Text>)}
+            <Text style={{ width: 64, textAlign: 'right', fontFamily: F.b, fontSize: 12, color: C.text3 }}>Yük/sp.</Text>
           </View>
           {Array.from({ length: weeks }, (_, w) => {
             const ws = addDays(gridStart, w * 7);
@@ -432,15 +432,15 @@ function MonthTab({ group, day, goDay }: { group: string; day: string; goDay: (k
                       style={{ flex: 1, margin: 2, minHeight: 52, borderRadius: 8, borderTopWidth: 4, borderTopColor: p ? KINDS[p.kind].c : 'transparent',
                         backgroundColor: isM ? C.black : k === today() ? C.greenLight : inM ? C.bg : 'transparent', alignItems: 'center', paddingTop: 4, gap: 2, opacity: inM ? 1 : 0.4 }}>
                       <Text style={{ fontFamily: F.b, fontSize: 13, color: isM ? C.white : C.text }}>{dateOf(k).getDate()}</Text>
-                      {isM ? <Text style={{ fontFamily: F.b, fontSize: 11, color: C.emerald }}>Maç</Text>
-                        : data.own.some((x) => x.match_date === k) ? <Text style={{ fontFamily: F.b, fontSize: 11, color: C.bad }}>{data.own.filter((x) => x.match_date === k).length} maç</Text>
+                      {isM ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Maç</Text>
+                        : data.own.some((x) => x.match_date === k) ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.bad }}>{data.own.filter((x) => x.match_date === k).length} maç</Text>
                         : hasProg(k) ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.green }} /> : null}
                     </Pressable>
                   );
                 })}
                 <View style={{ width: 64, justifyContent: 'center', alignItems: 'flex-end' }}>
                   <Text style={{ fontFamily: F.b, fontSize: 12, color: tgt && per > tgt * 1.15 ? C.bad : C.text }}>{per ? fmt(per) : '—'}</Text>
-                  {tgt ? <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>hedef {fmt(tgt)}</Text> : null}
+                  {tgt ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>hedef {fmt(tgt)}</Text> : null}
                 </View>
               </View>
             );

@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { AthleteSearch, matchAthlete } from '@/components/AthletePick';
 import { Avatar } from '@/components/Avatar';
 import { ReadyPrograms } from '@/components/ReadyPrograms';
 import { ClubLogList } from '@/components/ClubLogList';
@@ -46,11 +47,9 @@ export default function ProgramOlustur() {
 
   if (demo) return <Screen title="Antrenman programı oluştur"><Card><Sub style={{ fontSize: 14 }}>Program yazmak için antrenör hesabınla giriş yap.</Sub></Card></Screen>;
 
-  const lq = q.trim().toLocaleLowerCase('tr');
-  // Numara yazılırsa forma numarasıyla, değilse ad ya da takımla arar
-  const list = people.filter((p) => !lq || (/^\d+$/.test(lq) ? String(p.athlete_no ?? '') === lq || String(p.athlete_no ?? '').startsWith(lq)
-    : `${p.full_name} ${p.team_name ?? ''}`.toLocaleLowerCase('tr').includes(lq)))
-    .sort((a, b) => (/^\d+$/.test(lq) ? (String(a.athlete_no) === lq ? -1 : String(b.athlete_no) === lq ? 1 : 0) : 0));
+  // Tam numara yazılınca o sporcu en üste gelir
+  const list = people.filter((p) => matchAthlete(q, { name: p.full_name, no: p.athlete_no, team: p.team_name }))
+    .sort((a, b) => Number(String(b.athlete_no) === q.trim()) - Number(String(a.athlete_no) === q.trim()));
   const cur = people.find((p) => p.id === sel);
 
   return (
@@ -78,18 +77,18 @@ export default function ProgramOlustur() {
         ) : (
           <>
             <H2>Sporcu</H2>
-            <Field label="Sporcu ara" value={q} onChangeText={setQ} placeholder="Numara ya da ad (ör. 3 ya da Kerem)" accessibilityLabel="Sporcu ara: numara ya da ad" autoFocus />
+            <AthleteSearch value={q} onChange={setQ} autoFocus />
             <View style={{ gap: 6 }}>
               {list.length === 0 ? <Sub style={{ fontSize: 14 }}>Sporcu bulunamadı.</Sub> : list.map((p) => (
                 <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`${p.athlete_no != null ? p.athlete_no + ' numara ' : ''}${p.full_name} seç`} onPress={() => { setSel(p.id); setQ(''); }}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: C.border2, backgroundColor: pressed ? C.greenLight : C.white })}>
-                  <Text style={{ minWidth: 34, fontFamily: F.h, fontSize: 16, color: C.green, textAlign: 'center' }}>{p.athlete_no != null ? `#${p.athlete_no}` : '—'}</Text>
+                  <Text style={{ minWidth: 34, fontFamily: F.h, fontSize: 17, color: C.green, textAlign: 'center' }}>{p.athlete_no != null ? `#${p.athlete_no}` : '—'}</Text>
                   <Avatar path={p.avatar_path} name={p.full_name} size={34} />
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{p.full_name}</Text>
                     <Sub>{[p.team_group, p.team_name].filter(Boolean).join(' · ')}</Sub>
                   </View>
-                  <Text style={{ fontFamily: F.b, fontSize: 18, color: C.green }}>›</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 17, color: C.green }}>›</Text>
                 </Pressable>
               ))}
             </View>

@@ -14,7 +14,7 @@ const pctText = (p: number | null) => (p == null ? '' : `${p >= 0 ? '+' : '−'}
 export function CmjStatus({ d }: { d: CmjDay }) {
   return (
     <Row style={{ flexWrap: 'wrap', alignItems: 'center' }}>
-      <Text style={{ fontFamily: F.hBlack, fontSize: 30, color: C.text }}>{dec(d.best, 1)}<Text style={{ fontFamily: F.s, fontSize: 14, color: C.text3 }}> cm</Text></Text>
+      <Text style={{ fontFamily: F.hBlack, fontSize: 28, color: C.text }}>{dec(d.best, 1)}<Text style={{ fontFamily: F.s, fontSize: 14, color: C.text3 }}> cm</Text></Text>
       <View style={{ gap: 4, flex: 1, minWidth: 160 }}>
         <Pill text={LEVEL_TEXT[d.level]} tone={tone(d)} />
         {d.base != null && <Sub>Kişisel ortalama {dec(d.base, 1)} cm · {pctText(d.pct)}</Sub>}

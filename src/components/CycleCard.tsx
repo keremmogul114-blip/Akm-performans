@@ -21,7 +21,7 @@ export function CycleCard({ md, f, used = [] }: { md: string; f: Record<string, 
   return (
     <Card style={{ gap: 8 }}>
       <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{md} · Haftalık döngü</Text>
-      <Text style={{ fontFamily: F.h, fontSize: 18, color: C.text }}>{[f.tur, f.odak].filter(Boolean).join(' · ')}</Text>
+      <Text style={{ fontFamily: F.h, fontSize: 17, color: C.text }}>{[f.tur, f.odak].filter(Boolean).join(' · ')}</Text>
       {facts ? <Sub style={{ fontSize: 13 }}>{facts}</Sub> : null}
       {used.length ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.greenDark }}>Sana özel: {used.map(segLabel).join(' · ')}</Text> : null}
       {lines.map(([l, v]) => (

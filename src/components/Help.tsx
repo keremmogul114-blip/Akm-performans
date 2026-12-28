@@ -34,11 +34,11 @@ export function HelpButton({ dark }: { dark?: boolean }) {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{cs && !more ? 'Bu ekrandaki kavramlar' : 'Nasıl kullanılır'}</Text>
-                <Text style={{ fontFamily: F.h, fontSize: 19, color: C.text }}>{h.title}</Text>
+                <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{h.title}</Text>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={() => setOpen(false)} hitSlop={10}
                 style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: F.b, fontSize: 18, color: C.text2 }}>×</Text>
+                <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text2 }}>×</Text>
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 24 + (wide ? 0 : insets.bottom), gap: 14 }}>
@@ -46,7 +46,7 @@ export function HelpButton({ dark }: { dark?: boolean }) {
                 <>
                   {cs.map((c) => (
                     <View key={c.t} style={{ backgroundColor: C.bg, borderRadius: 14, padding: 14, gap: 4 }}>
-                      <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text }}>{c.t}</Text>
+                      <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text }}>{c.t}</Text>
                       <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 22, color: C.text2 }}>{c.d}</Text>
                     </View>
                   ))}

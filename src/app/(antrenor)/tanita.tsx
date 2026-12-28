@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { AthletePick } from '@/components/AthletePick';
 import { EntryFlow } from '@/components/kit';
 import { BodyCompCard } from '@/components/BodyCompCard';
 import { Btn, Card, Chip, Field, H2, Row, Screen, Sub } from '@/components/ui';
@@ -22,8 +23,6 @@ export default function Tanita() {
   const prm = useLocalSearchParams<{ a?: string }>();
   const [aths, setAths] = useState<Ath[]>([]);
   const [sel, setSel] = useState<string | null>(prm.a ?? null);
-  const [q, setQ] = useState('');
-  const [all, setAll] = useState(false);
   const [rows, setRows] = useState<Row2[] | null>(null);
   const [file, setFile] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -37,11 +36,6 @@ export default function Tanita() {
   }, [demo]);
 
   const selAth = aths.find((a) => a.id === sel);
-  const list = useMemo(() => {
-    const s = normName(q);
-    const f = s ? aths.filter((a) => normName(a.full_name).includes(s) || String(a.athlete_no ?? '') === q.trim()) : aths;
-    return f;
-  }, [aths, q]);
 
   // Dosyadaki ad / sporcu no ile eşleştir; bulunamayan satır seçili sporcuya gider
   // single: dosyada tek kişi var (ör. PDF raporu); ancak o zaman tanınmayan ad seçili sporcuya yazılır
@@ -94,13 +88,7 @@ export default function Tanita() {
       <EntryFlow current={msg?.ok && !rows ? 3 : rows ? 2 : sel ? 1 : 0} />
       <Card>
         <H2>1 · Sporcu</H2>
-        <TextInput value={q} onChangeText={setQ} placeholder="İsim ya da sporcu no ara" placeholderTextColor={C.text4} accessibilityLabel="Sporcu ara"
-          style={{ minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, fontFamily: F.m, fontSize: 16, color: C.text, backgroundColor: C.white }} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {(all ? list : list.filter((a, i) => i < 12 || a.id === sel)).map((a) => <Chip key={a.id} text={a.full_name} on={sel === a.id} onPress={() => setSel(sel === a.id ? null : a.id)} />)}
-          {!all && list.length > 12 ? <Btn title={`Tümünü göster (${list.length} sporcu)`} kind="ghost" onPress={() => setAll(true)} style={{ minHeight: 44 }} /> : null}
-          {list.length === 0 && aths.length > 0 ? <Sub style={{ fontSize: 14 }}>Bu adla sporcu bulunamadı.</Sub> : null}
-        </View>
+        <AthletePick people={aths.map((a) => ({ id: a.id, name: a.full_name, no: a.athlete_no }))} value={sel} onPick={setSel} clear />
         <Sub style={{ fontSize: 13 }}>Dosyada sporcu adı varsa satırlar ada göre kendiliğinden eşleşir; ad yoksa seçtiğin sporcuya kaydedilir.</Sub>
       </Card>
 

@@ -2,6 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { HScroll } from '@/components/kit';
 import { GpsManual } from '@/components/GpsManual';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
@@ -87,7 +88,7 @@ export default function GpsYukle() {
           <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="upload" color={C.white} />
           </View>
-          <Text style={{ fontFamily: F.h, fontSize: 16, color: C.text }}>Dosya seç</Text>
+          <Text style={{ fontFamily: F.h, fontSize: 17, color: C.text }}>Dosya seç</Text>
           <Sub style={{ textAlign: 'center' }}>Birden fazla dosya aynı anda seçilebilir · dosya başına en çok 25 MB</Sub>
           <Row style={{ gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
             {['PDF', 'XLSX', 'XLS', 'CSV', 'JPG', 'PNG'].map((x) => <Pill key={x} text={x} tone="mute" />)}
@@ -106,7 +107,7 @@ export default function GpsYukle() {
             </View>
             <Pill text={f.dup ? 'Mükerrer' : 'Hazır'} tone={f.dup ? 'warn' : 'ok'} />
             <Pressable accessibilityRole="button" accessibilityLabel="Kaldır" onPress={() => setFiles(files.filter((_, k) => k !== i))} hitSlop={8}>
-              <Text style={{ fontFamily: F.b, fontSize: 18, color: C.text4 }}>×</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text4 }}>×</Text>
             </Pressable>
           </Row>
         ))}
@@ -124,7 +125,7 @@ export default function GpsYukle() {
           <Sub>Son 30 kayıt</Sub>
         </Row>
         {listMsg ? <Text style={{ paddingHorizontal: 16, paddingBottom: 8, fontFamily: F.s, fontSize: 13, color: listMsg.startsWith('Silinemedi') ? C.bad : C.greenDark }}>{listMsg}</Text> : null}
-        <ScrollView horizontal>
+        <HScroll table>
           <View style={{ minWidth: '100%' }}>
             <View style={{ flexDirection: 'row', backgroundColor: C.bg, paddingVertical: 10, paddingHorizontal: 16 }}>
               {[['Belge', 260], ['Takım', 70], ['Seans', 210], ['Kayıt', 140], ['Durum', 150], ['', 90]].map(([h, w]) => (
@@ -146,13 +147,13 @@ export default function GpsYukle() {
                       <Pressable accessibilityRole="button" onPress={() => setAsk(null)} hitSlop={6}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.text3 }}>Vazgeç</Text></Pressable>
                     </Row>
                   ) : (
-                    <Pressable accessibilityRole="button" accessibilityLabel="Seansı sil" onPress={() => setAsk(d.id!)} hitSlop={8}><Text style={{ fontFamily: F.b, fontSize: 18, color: C.text4 }}>×</Text></Pressable>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Seansı sil" onPress={() => setAsk(d.id!)} hitSlop={8}><Text style={{ fontFamily: F.b, fontSize: 17, color: C.text4 }}>×</Text></Pressable>
                   ))}
                 </View>
               </View>
             ))}
           </View>
-        </ScrollView>
+        </HScroll>
       </Card>
     </Screen>
   );

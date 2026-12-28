@@ -1,22 +1,24 @@
 // Haftalık antrenman mikro döngüsü (haftada 1 maç). Grup başına MD günleri × plan satırları.
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
+import { HScroll, stick } from '@/components/kit';
 import { GroupPicker } from '@/components/GroupPicker';
 import { PhaseBanner } from '@/components/PhaseBanner';
 import { usePhases } from '@/data/season';
-import { Btn, Card, Chip, Row, Screen, Sub } from '@/components/ui';
+import { Btn, Card, Chip, Row, Screen, Sub, useWide } from '@/components/ui';
 import { BASE, CYCLE_DAYS, CYCLE_DEFAULTS, CYCLE_ROWS, defaultsAll, posGroup, SEGMENTS, useCycle } from '@/data/cycle';
 import { GROUPS } from '@/data/program';
 import { useStore } from '@/data/store';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
-const LW = 190, DW = 160;
+const DW = 160;
 const PLAN_TONE: Record<string, string> = { PERFORMANS: C.black, TOPARLANMA: '#1F4E9B', YÜKLENME: C.bad, TAPER: C.green };
 
 export default function Dongu() {
   const { demo } = useStore();
+  const wide = useWide();
   const [group, setGroup] = useState('Sporcu');
   const { list: phases } = usePhases(group);
   const { segs, setSegs, savedSegs } = useCycle(demo ? null : group);
@@ -56,6 +58,7 @@ export default function Dongu() {
     setMsg({ ok: true, t: 'Varsayılan yüklendi; kaydetmeyi unutma.' });
   };
 
+  const LW = wide ? 190 : 120; // telefonda satır adı dar ve sabit
   let lastSec = '';
   return (
     <Screen title="Haftalık antrenman döngüsü" sub="Haftada 1 maça göre · MD günleri maç takvimine göre otomatik oturur" maxWidth={1400}>
@@ -74,14 +77,14 @@ export default function Dongu() {
         {seg.startsWith('poz:') && unknownPos.length > 0 && <Sub style={{ fontSize: 13, color: C.warn }}>Mevkisi anlaşılamayanlar (profilde düzelt): {unknownPos.map((m) => m.name).join(', ')}</Sub>}
       </Card>
       <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
-        <ScrollView horizontal>
+        <HScroll table>
           <View>
             <View style={{ flexDirection: 'row', backgroundColor: C.black }}>
-              <Text style={{ width: LW, padding: 12, fontFamily: F.b, fontSize: 12, color: C.onDark }}>MD GÜNÜ</Text>
+              <Text style={[{ width: LW, padding: 12, fontFamily: F.b, fontSize: 12, color: C.onDark }, stick(C.black)]}>MD GÜNÜ</Text>
               {CYCLE_DAYS.map((d) => (
                 <View key={d} style={{ width: DW, padding: 12 }}>
-                  <Text style={{ fontFamily: F.hBlack, fontSize: 16, color: d === 'MD' ? C.emerald : C.white }}>{d}</Text>
-                  <Text style={{ fontFamily: F.b, fontSize: 11, color: C.onDark }} numberOfLines={1}>{rows[d]?.tur || base[d]?.tur}</Text>
+                  <Text style={{ fontFamily: F.hBlack, fontSize: 17, color: d === 'MD' ? C.emerald : C.white }}>{d}</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 12, color: C.onDark }} numberOfLines={1}>{rows[d]?.tur || base[d]?.tur}</Text>
                 </View>
               ))}
             </View>
@@ -90,9 +93,9 @@ export default function Dongu() {
               lastSec = r.sec;
               return (
                 <View key={r.k}>
-                  {head && <Text style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: C.greenLight, fontFamily: F.b, fontSize: 11, color: C.greenDark }}>{r.sec}</Text>}
+                  {head && <Text style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: C.greenLight, fontFamily: F.b, fontSize: 12, color: C.greenDark }}>{r.sec}</Text>}
                   <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: C.border3, alignItems: 'center' }}>
-                    <Text style={{ width: LW, paddingHorizontal: 12, fontFamily: F.s, fontSize: 13, color: C.text2 }}>{r.l}</Text>
+                    <Text style={[{ width: LW, paddingHorizontal: 12, paddingVertical: 8, fontFamily: F.s, fontSize: 13, color: C.text2 }, stick(C.white)]}>{r.l}</Text>
                     {CYCLE_DAYS.map((d) => {
                       const v = rows[d]?.[r.k] ?? '';
                       const inherited = isBase ? '' : base[d]?.[r.k] ?? '';
@@ -121,7 +124,7 @@ export default function Dongu() {
               );
             })}
           </View>
-        </ScrollView>
+        </HScroll>
       </Card>
       <Sub>Saha / salon için + ya da − yaz. Dışsal yükler maç değerinin yüzdesi olarak girilir (örn. HSR 60). Plan: PERFORMANS, TOPARLANMA, YÜKLENME, TAPER.</Sub>
       <Row style={{ flexWrap: 'wrap' }}>

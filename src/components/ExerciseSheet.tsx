@@ -26,7 +26,7 @@ export function ExerciseBadge({ it, day, onPress }: { it: FitItem; day?: FitItem
       style={{ width: 76, height: 76, borderRadius: 10, overflow: 'hidden', backgroundColor: '#EEF2F0', borderWidth: 1, borderColor: C.border2 }}>
       <MoveThumb name={thumb} />
       <View style={{ position: 'absolute', right: 4, bottom: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: F.b, fontSize: 11, color: C.white }}>▶</Text>
+        <Text style={{ fontFamily: F.b, fontSize: 12, color: C.white }}>▶</Text>
       </View>
     </Pressable>
   );

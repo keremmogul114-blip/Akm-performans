@@ -33,7 +33,7 @@ export function Screen({ title, sub, right, back, children, maxWidth = 720, dark
         <View style={{ width: '100%', maxWidth, alignSelf: wide ? 'flex-start' : 'center', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {back}
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontFamily: F.h, fontSize: wide ? 26 : 24, color: dark ? C.white : C.text }}>{title}</Text>
+            <Text style={{ fontFamily: F.h, fontSize: wide ? 28 : 20, color: dark ? C.white : C.text }}>{title}</Text>
             {sub ? <Text style={{ fontFamily: F.r, fontSize: 13, color: dark ? C.onDark : C.text3, marginTop: 2 }}>{sub}</Text> : null}
           </View>
           <HelpButton dark={dark} />
@@ -60,7 +60,7 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 export function H2({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
-  return <Text style={[{ fontFamily: F.h, fontSize: 16, color: C.text }, style]}>{children}</Text>;
+  return <Text style={[{ fontFamily: F.h, fontSize: 17, color: C.text }, style]}>{children}</Text>;
 }
 
 export function Sub({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
@@ -75,7 +75,7 @@ export function Btn({ title, onPress, kind = 'primary', disabled, icon, style, l
   title: string; onPress?: () => void; kind?: 'primary' | 'ghost' | 'dark' | 'emerald'; disabled?: boolean; icon?: ReactNode; style?: StyleProp<ViewStyle>; label?: string;
 }) {
   const bg = { primary: C.green, ghost: C.white, dark: C.text, emerald: C.emerald }[kind];
-  const fg = kind === 'ghost' ? C.text : kind === 'emerald' ? C.black : C.white;
+  const fg = disabled ? C.text2 : kind === 'ghost' ? C.text : kind === 'emerald' ? C.black : C.white;
   return (
     <Pressable
       accessibilityLabel={label}
@@ -83,8 +83,8 @@ export function Btn({ title, onPress, kind = 'primary', disabled, icon, style, l
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [{
-        minHeight: 48, borderRadius: 10, paddingHorizontal: 18, backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
-        borderWidth: kind === 'ghost' ? 1 : 0, borderColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+        minHeight: 48, borderRadius: 10, paddingHorizontal: 18, backgroundColor: disabled ? C.border2 : bg, opacity: pressed ? 0.85 : 1, // pasif: gri zemin, koyu yazı (okunur kalır)
+        borderWidth: kind === 'ghost' || disabled ? 1 : 0, borderColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
       }, style]}>
       {icon}
       <Text style={{ fontFamily: F.b, fontSize: 15, color: fg }}>{title}</Text>
@@ -179,7 +179,7 @@ export function Field(props: TextInputProps & { label?: string; boxStyle?: Style
         placeholderTextColor={C.text4}
         accessibilityLabel={label}
         {...rest}
-        style={[{ minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14, fontFamily: F.s, fontSize: 16, color: C.text }, style]}
+        style={[{ minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14, fontFamily: F.s, fontSize: 17, color: C.text }, style]}
       />
     </View>
   );
@@ -204,12 +204,7 @@ export function Grid({ children, min = 320 }: { children: ReactNode; min?: numbe
 
 // Birleştirilmiş sayfaların üstündeki sekmeler (ör. Kulüp antrenmanı | Maçlarım)
 export function SubTabs({ items }: { items: { label: string; href: string }[] }) {
-  const path = usePathname();
-  return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {items.map((it) => <Chip key={it.href} text={it.label} on={path === it.href} onPress={() => path !== it.href && router.replace(it.href as Href)} />)}
-    </View>
-  );
+  return <SectionTabs items={items} current={usePathname()} />;
 }
 
 // Seçenekleri tek satırda, eşit genişlikte gösteren seçici (az sayıda seçenek için)

@@ -104,6 +104,9 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
   }
 
   const tabs = items.filter((i) => isTab(i, mode));
+  const at = (it: NavItem) => path === it.href || !!inAlso(it.also, path);
+  // Alt çubukta kendi düğmesi olmayan sayfa (ör. Testler) ana sayfadan açılır: bölüm olarak Ana Sayfa vurgulanır
+  const sub = !tabs.some(at) && items.some(at);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flex: 1 }}>
@@ -115,8 +118,8 @@ export function Shell({ items: all, modes }: { items: NavItem[]; modes?: boolean
         flexDirection: 'row', backgroundColor: C.white, borderTopWidth: modes ? 0 : 1, borderColor: C.border2,
         paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), paddingHorizontal: 6,
       }}>
-        {tabs.map((it) => {
-          const on = path === it.href || !!inAlso(it.also, path);
+        {tabs.map((it, i) => {
+          const on = at(it) || (sub && i === 0);
           return (
             <Pressable key={it.href} accessibilityRole="tab" aria-selected={on} onPress={() => go(it.href)}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 }}>

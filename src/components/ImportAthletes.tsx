@@ -144,7 +144,7 @@ export function ImportAthletes({ onDone }: { onDone: () => void }) {
 
   return (
     <Card>
-      <Text style={{ fontFamily: F.h, fontSize: 16 }}>Excel'den toplu ekle</Text>
+      <Text style={{ fontFamily: F.h, fontSize: 17 }}>Excel'den toplu ekle</Text>
       <Sub style={{ fontSize: 14, lineHeight: 20 }}>
         Şablonu indir, sporcuları doldur, dosyayı seç. Hesaplar onaylı açılır ve sporcu numaraları sırayla verilir. Şifre sütununu boş bırakırsan geçici şifre üretilir. Sporcu ilk girişte KVKK onayını kendisi verir. T.C. kimlik numarası istenmez.
       </Sub>

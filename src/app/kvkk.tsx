@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useStore } from '@/data/store';
 import { C, F } from '@/theme';
 
-const H = ({ children }: { children: ReactNode }) => <Text style={{ fontFamily: F.h, fontSize: 16, color: C.text, marginTop: 10 }}>{children}</Text>;
+const H = ({ children }: { children: ReactNode }) => <Text style={{ fontFamily: F.h, fontSize: 17, color: C.text, marginTop: 10 }}>{children}</Text>;
 const P = ({ children }: { children: ReactNode }) => <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 21, color: C.text2 }}>{children}</Text>;
 const L = ({ items }: { items: string[] }) => <View style={{ gap: 3 }}>{items.map((x) => <P key={x}>• {x}</P>)}</View>;
 
@@ -17,7 +17,7 @@ export default function Kvkk() {
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, alignItems: 'center' }}>
       <View style={{ width: '100%', maxWidth: 760, gap: 8, backgroundColor: C.white, borderRadius: 14, padding: 22, borderWidth: 1, borderColor: C.border2 }}>
         <Pressable accessibilityRole="button" onPress={back}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>← Geri</Text></Pressable>
-        <Text style={{ fontFamily: F.hBlack, fontSize: 22, color: C.text }}>Kişisel Verilerin Korunması Aydınlatma Metni</Text>
+        <Text style={{ fontFamily: F.hBlack, fontSize: 20, color: C.text }}>Kişisel Verilerin Korunması Aydınlatma Metni</Text>
         <P>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca, AKM Atletik Performans uygulamasını kullanan sporcu, üye ve velilerin kişisel verilerinin nasıl işlendiğini aşağıda açıklıyoruz.</P>
 
         <H>1. Veri sorumlusu</H>

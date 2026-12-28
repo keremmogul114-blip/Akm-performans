@@ -1,8 +1,9 @@
 // Performans takibi: haftalık toplam hacim grafiği + egzersiz bazında hacim / kuvvet / tahmini 1RM tablosu (önceki haftaya göre %).
 // Bir egzersize dokununca o egzersizin haftalık grafiği açılır.
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import { HScroll, stick } from '@/components/kit';
 import { Card, Chip, H2, Row, Sub } from '@/components/ui';
 import { e1rm, FitItem, FitLog, FitPlan, logKey, loggedWeeks, volumeOf, weekVolume } from '@/data/fitness';
 import { C, dec, F, fmt } from '@/theme';
@@ -47,9 +48,9 @@ export function FitTracker({ plan, logs }: { plan: FitPlan; logs: Map<string, Fi
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 120 }} accessible accessibilityLabel="Haftalık toplam hacim grafiği">
         {weeks.map((w, i) => (
           <View key={w} style={{ flex: 1, maxWidth: 46, alignItems: 'center', gap: 4 }}>
-            <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text3 }} numberOfLines={1}>{vols[i] >= 1000 ? `${dec(vols[i] / 1000, 1)}t` : fmt(vols[i])}</Text>
+            <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }} numberOfLines={1}>{vols[i] >= 1000 ? `${dec(vols[i] / 1000, 1)}t` : fmt(vols[i])}</Text>
             <View style={{ width: '100%', height: Math.max(4, (vols[i] / maxV) * 80), borderRadius: 4, backgroundColor: i === weeks.length - 1 ? C.green : C.emerald, opacity: i === weeks.length - 1 ? 1 : 0.55 }} />
-            <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>H{w}</Text>
+            <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>H{w}</Text>
           </View>
         ))}
       </View>
@@ -62,16 +63,16 @@ export function FitTracker({ plan, logs }: { plan: FitPlan; logs: Map<string, Fi
           {plan.days.map((x, i) => <Chip key={i} text={x.name || `${i + 1}. gün`} on={i === di} onPress={() => setDay(i)} />)}
         </View>
       )}
-      <ScrollView horizontal>
+      <HScroll table>
         <View>
           <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: C.border2, paddingVertical: 6 }}>
-            <Text style={{ width: 190, fontFamily: F.b, fontSize: 12, color: C.text3 }}>Egzersiz</Text>
+            <Text style={[{ width: 140, fontFamily: F.b, fontSize: 12, color: C.text3 }, stick(C.white)]}>Egzersiz</Text>
             {shown.map((w) => <Text key={w} style={{ width: 84, fontFamily: F.b, fontSize: 12, color: C.text3, textAlign: 'right' }}>{w}. hafta</Text>)}
           </View>
           {d.items.map((it) => (
             <Pressable key={it.id} onPress={() => setPick(it.id)} accessibilityRole="button" accessibilityLabel={`${it.exercise} grafiği`}
               style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: C.border3, paddingVertical: 7, backgroundColor: sel?.id === it.id ? C.greenLight : undefined }}>
-              <Text style={{ width: 190, fontFamily: sel?.id === it.id ? F.b : F.s, fontSize: 13, color: C.text, paddingRight: 8, paddingLeft: 4 }} numberOfLines={2}>{it.exercise}</Text>
+              <Text style={[{ width: 140, fontFamily: sel?.id === it.id ? F.b : F.s, fontSize: 13, color: C.text, paddingRight: 8, paddingLeft: 4 }, stick(sel?.id === it.id ? C.greenLight : C.white)]} numberOfLines={2}>{it.exercise}</Text>
               {shown.map((w) => {
                 const l = logs.get(logKey(w, di, it.id));
                 const pl = logs.get(logKey(weeks[weeks.indexOf(w) - 1] ?? -1, di, it.id));
@@ -88,7 +89,7 @@ export function FitTracker({ plan, logs }: { plan: FitPlan; logs: Map<string, Fi
             </Pressable>
           ))}
         </View>
-      </ScrollView>
+      </HScroll>
       <Sub>Yüzde: bir önceki kayıtlı haftaya göre değişim. Grafik için bir egzersize dokun.</Sub>
       {mode === 'e1rm' && <Sub>Tahmini 1RM (Epley): ağırlık × (1 + set başına tekrar ÷ 30). Set başına 12 tekrarın üstünde hesaplanmaz; gerçek maksimum testinin yerini tutmaz.</Sub>}
 
@@ -101,9 +102,9 @@ export function FitTracker({ plan, logs }: { plan: FitPlan; logs: Map<string, Fi
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 110 }} accessible accessibilityLabel={`${sel.exercise} haftalık ${MODE_L[mode]}`}>
               {series.map((x, i) => (
                 <View key={x.w} style={{ flex: 1, maxWidth: 46, alignItems: 'center', gap: 4 }}>
-                  <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text2 }} numberOfLines={1}>{show(mode, x.v)}</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text2 }} numberOfLines={1}>{show(mode, x.v)}</Text>
                   <View style={{ width: '100%', height: 8 + ((x.v - sMin * 0.9) / (sMax - sMin * 0.9 || 1)) * 64, borderRadius: 4, backgroundColor: i === series.length - 1 ? C.green : C.emerald, opacity: i === series.length - 1 ? 1 : 0.55 }} />
-                  <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>H{x.w}</Text>
+                  <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>H{x.w}</Text>
                 </View>
               ))}
             </View>

@@ -1,8 +1,8 @@
 // Ortak tasarım bileşenleri (UX yeniden tasarım, Faz 2): bildirim, sayı kartı, hızlı işlem, boş durum,
 // gönderilmeyi bekleyen kayıt göstergesi, bölüm sekmeleri ve adım çubuğu. Renk tek başına anlam taşımaz: her durumda ikon + metin var.
 import { Href, router } from 'expo-router';
-import { ReactNode, useEffect, useState } from 'react';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { ReactNode, Ref, useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, ScrollViewInstance, StyleProp, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
 
 import { Icon, IconName } from '@/components/Icon';
 import { subscribe } from '@/lib/offline';
@@ -112,20 +112,7 @@ export function SyncBadge() {
 /* ───────── Bölüm sekmeleri (menü bölümünün alt sayfaları) ───────── */
 export type Section = { label: string; href: string };
 export function SectionTabs({ items, current }: { items: Section[]; current: string }) {
-  return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-      {items.map((it) => {
-        const on = it.href === current;
-        return (
-          <Pressable key={it.href} accessibilityRole="tab" aria-selected={on} accessibilityLabel={it.label}
-            onPress={() => !on && router.replace(it.href as Href)}
-            style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.greenLine : 'transparent', backgroundColor: on ? C.greenLight : 'transparent' }}>
-            <Text style={{ fontFamily: F.b, fontSize: 14, color: on ? C.greenDark : C.text3 }}>{it.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
+  return <TabRow items={items.map((it) => ({ k: it.href, label: it.label }))} current={current} onPick={(k) => router.replace(k as Href)} />;
 }
 
 /* ───────── Adım çubuğu ───────── */
@@ -149,21 +136,50 @@ export function Stepper({ steps, current, onPick }: { steps: string[]; current: 
 }
 
 /* ───────── Sayfa içi sekmeler (ör. sporcu profili) ───────── */
+/** Uygulamanın tek sekme görünümü. Telefonda tek satır, yana kayar ve seçili sekme görünür kalır; geniş ekranda alt satıra iner */
 export function TabRow<K extends string>({ items, current, onPick }: { items: readonly { k: K; label: string }[]; current: K; onPick: (k: K) => void }) {
+  const wide = useWindowDimensions().width >= 900;
+  const ref = useRef<ScrollViewInstance>(null);
+  const tabs = items.map((it) => {
+    const on = it.k === current;
+    return (
+      <Pressable key={`${it.k}${on}`} accessibilityRole="tab" aria-selected={on} accessibilityLabel={it.label} onPress={() => !on && onPick(it.k)}
+        onLayout={(e) => { if (on && !wide) ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 60), animated: false }); }}
+        style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.greenLine : 'transparent', backgroundColor: on ? C.greenLight : 'transparent' }}>
+        <Text style={{ fontFamily: F.b, fontSize: 14, color: on ? C.greenDark : C.text3 }}>{it.label}</Text>
+      </Pressable>
+    );
+  });
+  if (wide) return <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 2 }}>{tabs}</View>;
+  return <HScroll innerRef={ref}><View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, paddingVertical: 2 }}>{tabs}</View></HScroll>;
+}
+
+/* ───────── Yana kayan alan: sağda devamı varsa ok gösterir; tabloda ayrıca yazar ───────── */
+export function HScroll({ children, table, innerRef, style }: { children: ReactNode; table?: boolean; innerRef?: Ref<ScrollViewInstance>; style?: StyleProp<ViewStyle> }) {
+  const [w, setW] = useState(0);
+  const [cw, setCw] = useState(0);
+  const [end, setEnd] = useState(false);
+  const more = cw > w + 8 && w > 0;
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 2 }}>
-      {items.map((it) => {
-        const on = it.k === current;
-        return (
-          <Pressable key={it.k} accessibilityRole="tab" aria-selected={on} accessibilityLabel={it.label} onPress={() => onPick(it.k)}
-            style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 10, justifyContent: 'center', borderWidth: 1, borderColor: on ? C.greenLine : 'transparent', backgroundColor: on ? C.greenLight : 'transparent' }}>
-            <Text style={{ fontFamily: F.b, fontSize: 14, color: on ? C.greenDark : C.text3 }}>{it.label}</Text>
-          </Pressable>
-        );
-      })}
+    <View style={style}>
+      {table && more ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text3, paddingHorizontal: 12, paddingVertical: 6 }}>Tablo yana kayar; öbür sütunlar için sola kaydır.</Text> : null}
+      <View>
+        <ScrollView ref={innerRef} horizontal showsHorizontalScrollIndicator={!!table} scrollEventThrottle={64}
+          onLayout={(e) => setW(e.nativeEvent.layout.width)} onContentSizeChange={(x) => setCw(x)}
+          onScroll={(e) => setEnd(e.nativeEvent.contentOffset.x + e.nativeEvent.layoutMeasurement.width >= e.nativeEvent.contentSize.width - 8)}>
+          {children}
+        </ScrollView>
+        {more && !end && !table ? (
+          <View aria-hidden pointerEvents="none" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 26, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron" size={14} color={C.text2} /></View>
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
+/** Yana kayan tabloda sabit kalan ilk sütun */
+export const stick = (bg: string): object => (Platform.OS === 'web' ? { position: 'sticky', left: 0, zIndex: 1, backgroundColor: bg } : {});
 
 /* ───────── Veri girişi akışı (Test, Tanita): aynı 4 adım ───────── */
 export const ENTRY_STEPS = ['Seç', 'Gir / yükle', 'Önizle', 'Kaydet'];
@@ -190,7 +206,7 @@ export function Fold({ title, sub, right, open: open0 = false, children }: { tit
       <Pressable accessibilityRole="button" aria-expanded={open} onPress={() => { setOpen(!open); setSeen(true); }}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: F.h, fontSize: 16, color: C.text }}>{title}</Text>
+          <Text style={{ fontFamily: F.h, fontSize: 17, color: C.text }}>{title}</Text>
           {sub ? <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 18, color: C.text3 }}>{sub}</Text> : null}
         </View>
         {right}

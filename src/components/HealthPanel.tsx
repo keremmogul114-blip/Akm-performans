@@ -58,9 +58,9 @@ export function HealthPanel({ athleteId, mode }: { athleteId: string; mode: Mode
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 110 }} accessible accessibilityLabel={`${m.l} grafiği`}>
               {vals.map((x, i) => (
                 <View key={x.day} style={{ flex: 1, maxWidth: 44, alignItems: 'center', gap: 3 }}>
-                  <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text2 }} numberOfLines={1}>{show(k, x.v)}</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text2 }} numberOfLines={1}>{show(k, x.v)}</Text>
                   <View style={{ width: '100%', height: h(x.v), borderRadius: 4, backgroundColor: i === vals.length - 1 ? C.green : C.emerald, opacity: i === vals.length - 1 ? 1 : 0.55 }} />
-                  <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{trDate(x.day).slice(0, 5)}</Text>
+                  <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{trDate(x.day).slice(0, 5)}</Text>
                 </View>
               ))}
             </View>

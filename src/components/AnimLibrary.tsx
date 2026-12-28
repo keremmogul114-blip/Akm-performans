@@ -94,7 +94,7 @@ export function AnimLibrary() {
               <Btn title="Sonraki →" style={{ flex: 1 }} onPress={() => setAt((at + 1) % list.length)} />
             </Row>
           ) : undefined}>
-          {x.tr !== x.en ? <Text style={{ fontFamily: F.b, fontSize: 16, lineHeight: 22, color: C.text }}>{x.tr}</Text> : null}
+          {x.tr !== x.en ? <Text style={{ fontFamily: F.b, fontSize: 17, lineHeight: 22, color: C.text }}>{x.tr}</Text> : null}
           <MoveAvatar key={x.id} name={x.en} />
           {x.purpose ? <Info l="Amaç ve doz">{x.purpose}</Info> : null}
           {x.pattern ? <Info l="Hareket paterni">{x.pattern}</Info> : null}

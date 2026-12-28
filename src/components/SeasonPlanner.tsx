@@ -69,14 +69,14 @@ export function SeasonPlanner({ group }: { group: string }) {
         {ps.length === 0 ? <Sub style={{ fontSize: 14 }}>Henüz dönem yok. Aşağıdan ilk dönemi ekle.</Sub> : (
           <View style={{ gap: 6 }}>
             <View style={{ height: 18 }}>
-              {months.map((m) => m >= start && <Text key={m} style={{ position: 'absolute', left: pos(m), fontFamily: F.r, fontSize: 11, color: C.text3 }}>{MONTHS[Number(m.slice(5, 7)) - 1]}</Text>)}
+              {months.map((m) => m >= start && <Text key={m} style={{ position: 'absolute', left: pos(m), fontFamily: F.r, fontSize: 12, color: C.text3 }}>{MONTHS[Number(m.slice(5, 7)) - 1]}</Text>)}
             </View>
             <View style={{ height: 40, borderRadius: 8, backgroundColor: C.border3, overflow: 'hidden' }}>
               {ps.map((p) => (
                 <Pressable key={p.id} onPress={() => edit(p)} accessibilityRole="button" accessibilityLabel={`${p.name} düzenle`}
                   style={{ position: 'absolute', left: pos(p.starts_on), width: `${((diffDays(p.starts_on, p.ends_on) + 1) / span) * 100}%`, top: 0, bottom: 0,
                     backgroundColor: KINDS[p.kind].c, borderRightWidth: 2, borderColor: C.white, justifyContent: 'center', paddingHorizontal: 4, opacity: f.id === p.id ? 1 : 0.85 }}>
-                  <Text numberOfLines={1} style={{ fontFamily: F.b, fontSize: 11, color: p.kind === 'tatil' ? C.text : C.white }}>{p.name}</Text>
+                  <Text numberOfLines={1} style={{ fontFamily: F.b, fontSize: 12, color: p.kind === 'tatil' ? C.text : C.white }}>{p.name}</Text>
                 </Pressable>
               ))}
               {today() >= start && today() <= end && <View style={{ position: 'absolute', left: pos(today()), top: 0, bottom: 0, width: 2, backgroundColor: C.text }} />}

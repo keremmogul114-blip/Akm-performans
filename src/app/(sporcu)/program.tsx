@@ -31,7 +31,7 @@ function DemoProgram() {
             <Pressable key={d.md} accessibilityRole="button" aria-selected={on} onPress={() => setDay(i)}
               style={{ width: 54, paddingVertical: 10, borderRadius: 14, alignItems: 'center', gap: 2, borderWidth: 1, borderColor: on ? C.green : C.border, backgroundColor: on ? C.green : C.white }}>
               <Text style={{ fontFamily: F.b, fontSize: 12, color: on ? C.white : C.text3 }}>{d.md}</Text>
-              <Text style={{ fontFamily: F.h, fontSize: 18, color: on ? C.white : C.text }}>{d.d}</Text>
+              <Text style={{ fontFamily: F.h, fontSize: 17, color: on ? C.white : C.text }}>{d.d}</Text>
               <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: i < TODAY_INDEX ? (on ? C.white : C.green) : 'transparent' }} />
             </Pressable>
           );

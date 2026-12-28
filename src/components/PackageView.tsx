@@ -1,6 +1,7 @@
 // Paket, kalan seans, randevular ve ödeme durumu (salt okunur): sporcu ve veli görünümü
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { EmptyState } from '@/components/kit';
 import { SlotBooking } from '@/components/SlotBooking';
 import { Card, H2, Pill, Row, Sub } from '@/components/ui';
 import { APPT_STATUS, apptTime, localDay, pkgState, tl, useClients } from '@/data/clients';
@@ -18,12 +19,12 @@ export function PackageView({ athleteId }: { athleteId: string }) {
     <>
       {err ? <Sub style={{ color: C.bad }}>{err}</Sub> : null}
       {!act ? (
-        <Card><H2>Aktif paket yok</H2><Sub style={{ fontSize: 14 }}>{pk.length ? `Son paket (${pk[0].p.name}) bitti. ` : ''}Bireysel antrenman paketi için antrenörle görüşebilirsiniz.</Sub></Card>
+        <Card><EmptyState title="Aktif paket yok" text={`${pk.length ? `Son paket (${pk[0].p.name}) bitti. ` : ''}Bireysel antrenman paketi için antrenörle görüşebilirsiniz.`} /></Card>
       ) : (
         <Card style={{ backgroundColor: C.black }}>
           <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Aktif paket</Text>
           <Text style={{ fontFamily: F.h, fontSize: 20, color: C.white }}>{act.p.name}</Text>
-          {act.s.left != null && <Text style={{ fontFamily: F.hBlack, fontSize: 40, color: C.emerald }}>{act.s.left}<Text style={{ fontFamily: F.s, fontSize: 15, color: C.onDark }}> seans kaldı</Text></Text>}
+          {act.s.left != null && <Text style={{ fontFamily: F.hBlack, fontSize: 28, color: C.emerald }}>{act.s.left}<Text style={{ fontFamily: F.s, fontSize: 15, color: C.onDark }}> seans kaldı</Text></Text>}
           {act.p.sessions_total != null && (
             <View style={{ flexDirection: 'row', gap: 3 }}>
               {Array.from({ length: act.p.sessions_total }, (_, k) => <View key={k} style={{ flex: 1, height: 8, borderRadius: 3, backgroundColor: k < act.s.used ? C.emerald : 'rgba(255,255,255,0.15)' }} />)}

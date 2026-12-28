@@ -4,13 +4,14 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, ScrollViewInstance, Text, TextInput, View } from 'react-native';
 
+import { BackBtn } from '@/components/Shell';
 import { FitTracker } from '@/components/FitTracker';
 import { AnalysisCard, RecoveryReminders, SkillGate } from '@/components/ExosDecision';
 import { ExerciseBadge, ExerciseSheet } from '@/components/ExerciseSheet';
 import { ExosRegenCard } from '@/components/ExosRegenCard';
 import { Rest, RestBar, restSec } from '@/components/RestBar';
 import { Icon } from '@/components/Icon';
-import { Fold } from '@/components/kit';
+import { EmptyState, Fold } from '@/components/kit';
 import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
 import { currentWeek, FitItem, FitLog, FitSet, itemDone, logKey, num, setPlan, todayFit, useFitPlan, volumeOf, WD } from '@/data/fitness';
 import { muscleLabel } from '@/data/exercises';
@@ -27,7 +28,7 @@ const draftKey = (plan: number, week: number, day: number) => `fitset:${plan}:${
 
 export default function Fitness() {
   const { demo, profile } = useStore();
-  const { plan, logs, setLogs, err } = useFitPlan(demo ? undefined : profile?.id);
+  const { plan, logs, setLogs, err, reload } = useFitPlan(demo ? undefined : profile?.id);
   const [week, setWeek] = useState(1);
   const [day, setDay] = useState(0);
   const [vals, setVals] = useState<Record<string, V>>({});
@@ -84,15 +85,15 @@ export default function Fitness() {
   }, [plan, week, day]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (demo) {
-    return <Screen title="Salon programım"><Card><Sub style={{ fontSize: 14 }}>Giriş yapınca antrenörünün hazırladığı salon programını burada takip edersin.</Sub></Card></Screen>;
+    return <Screen title="Salon programım" back={<BackBtn to="/program" />}><Card><Sub style={{ fontSize: 14 }}>Giriş yapınca antrenörünün hazırladığı salon programını burada takip edersin.</Sub></Card></Screen>;
   }
-  if (plan === undefined) return <Screen title="Salon programım"><ActivityIndicator color={C.green} /></Screen>;
+  if (plan === undefined) return <Screen title="Salon programım" back={<BackBtn to="/program" />}><ActivityIndicator color={C.green} /></Screen>;
   if (!plan) {
     return (
-      <Screen title="Salon programım" sub="Salon antrenmanı">
+      <Screen title="Salon programım" back={<BackBtn to="/program" />} sub="Salon antrenmanı">
         <Card>
-          <H2>{err ? 'Salon programı açılamadı' : 'Henüz salon programın yok'}</H2>
-          <Sub style={{ fontSize: 14, lineHeight: 20 }}>{err || 'Antrenörün programını hazırladığında günlerin ve egzersizlerin burada çıkacak.'}</Sub>
+          <EmptyState title={err ? 'Salon programı açılamadı' : 'Henüz salon programın yok'} text={err || 'Antrenörün programını hazırladığında günlerin ve egzersizlerin burada çıkacak.'}
+            action={err ? <Btn title="Tekrar dene" kind="ghost" onPress={() => { reload(); }} /> : <Btn title="Hocana yaz" kind="ghost" onPress={() => router.push('/mesajlar')} />} />
         </Card>
       </Screen>
     );
@@ -168,7 +169,7 @@ export default function Fitness() {
   const setOne = (id: string, k: number, p: Partial<S>) => change(id, { ...vals[id], sets: vals[id].sets.map((x, j) => (j === k ? { ...x, ...p } : x)) });
 
   return (
-    <Screen title={plan.title || 'Salon programım'} sub={`${plan.days.length} gün · ${plan.weeks} hafta`} footer={<>
+    <Screen title={plan.title || 'Salon programım'} back={<BackBtn to="/program" />} sub={`${plan.days.length} gün · ${plan.weeks} hafta`} footer={<>
       <RestBar rest={rest} onChange={setRest} />
       {d.items.length ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: C.white, borderTopWidth: 1, borderColor: C.border2 }}>
@@ -208,7 +209,7 @@ export default function Fitness() {
             <View key={it.id} style={{ paddingVertical: 12, gap: 10, borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
               <Row style={{ alignItems: 'flex-start' }}>
                 <Pressable accessibilityRole="button" aria-expanded={on} accessibilityLabel={`${it.exercise} setlerini ${on ? 'kapat' : 'aç'}`} onPress={() => { if (on) setEdit(null); setMan({ ...man, [it.id]: !on }); }} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
-                  <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text }}>{full ? '✓ ' : ''}{it.group ? `${it.group} · ` : `${i + 1}. `}{it.exercise}</Text>
+                  <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text }}>{full ? '✓ ' : ''}{it.group ? `${it.group} · ` : `${i + 1}. `}{it.exercise}</Text>
                   <Sub style={{ fontSize: 13 }}>{[muscleLabel(it.muscle), it.sets && it.reps ? `${it.sets} × ${it.reps}` : it.reps || null, it.tempo ? `tempo ${it.tempo}` : null, it.load || null, it.rest ? `${it.rest} sn dinlenme` : null].filter(Boolean).join(' · ')}</Sub>
                   <Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>{full ? 'Tamamlandı' : n ? `${n}/${v.sets.length} set yapıldı` : `${v.sets.length} set`} · {on ? 'Kapat' : 'Aç'}</Text>
                   {on && it.group ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>Süperset {it.group[0]}: aynı harfli hareketleri art arda yap, dinlenmeyi grubun sonunda ver.</Text> : null}

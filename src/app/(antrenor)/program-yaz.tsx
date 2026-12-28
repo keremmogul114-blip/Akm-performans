@@ -82,7 +82,7 @@ export default function ProgramYaz() {
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View style={{ flex: 1, gap: 2 }}>
               {p.focus ? <Text style={{ fontFamily: F.b, fontSize: 12, color: C.green }}>{p.focus}</Text> : null}
-              <H2 style={{ fontSize: 18 }}>{p.title}</H2>
+              <H2 style={{ fontSize: 17 }}>{p.title}</H2>
               <Sub>{[!p.day && p.md_label ? `${p.md_label} programı` : null, p.place, `${p.items.length} hareket`, p.target_rpe ? `hedef RPE ${p.target_rpe}` : null].filter(Boolean).join(' · ')}</Sub>
             </View>
             <Pill text={p.athlete_id ? nameOf(p.athlete_id) : allOf(p.team_group)} tone={p.athlete_id ? 'run' : 'mute'} />

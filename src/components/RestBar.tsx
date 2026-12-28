@@ -39,7 +39,7 @@ export function RestBar({ rest, onChange }: { rest: Rest | null; onChange: (r: R
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: over ? C.emerald : C.text }}>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontFamily: F.s, fontSize: 12, color: over ? C.black : C.onDark }}>{rest.name}</Text>
-        <Text accessibilityLiveRegion={over ? 'assertive' : 'none'} style={{ fontFamily: F.h, fontSize: 22, color: fg, fontVariant: ['tabular-nums'] }}>{over ? 'Süre doldu' : mm(left)}</Text>
+        <Text accessibilityLiveRegion={over ? 'assertive' : 'none'} style={{ fontFamily: F.h, fontSize: 20, color: fg, fontVariant: ['tabular-nums'] }}>{over ? 'Süre doldu' : mm(left)}</Text>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="15 saniye ekle" onPress={() => onChange({ ...rest, end: Math.max(rest.end, Date.now()) + 15000 })} style={b}>
         <Text style={{ fontFamily: F.b, fontSize: 14, color: fg }}>+15 sn</Text>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { AthletePick } from '@/components/AthletePick';
 import { ProgramLibrary } from '@/components/ProgramLibrary';
 import { Btn, Card, Chip, Field, H2, Row, Sub } from '@/components/ui';
 import { allOf } from '@/data/groups';
@@ -85,10 +86,7 @@ export function ProgramEditor({ group, day, md, aths, program, onDone, lockWho }
   return (
     <Card>
       <H2>{d.id ? 'Programı düzenle' : d.md ? `Yeni ${d.md} programı` : 'Program yaz'}</H2>
-      {!lockWho && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Chip text={allOf(group)} on={d.who === 'grup'} onPress={() => setD({ ...d, who: 'grup' })} />
-        {aths.map((a) => <Chip key={a.id} text={a.full_name} on={d.who === a.id} onPress={() => setD({ ...d, who: a.id })} />)}
-      </View>}
+      {!lockWho && <AthletePick people={aths.map((a) => ({ id: a.id, name: a.full_name }))} value={d.who === 'grup' ? null : d.who} onPick={(id) => setD({ ...d, who: id ?? 'grup' })} all={allOf(group)} />}
       {lockWho && !d.md ? <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Tarih" value={d.date} onChangeText={(t) => setD({ ...d, date: t })} placeholder="GG.AA.YYYY" /> : null}
       <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Başlık (isteğe bağlı)" value={d.title} onChangeText={(t) => setD({ ...d, title: t })} placeholder="ör. Alt vücut kuvvet + sprint" />
       <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Program" value={d.text} onChangeText={(t) => { setD({ ...d, text: t }); setMsg(''); }} placeholder={EXAMPLE} multiline autoFocus={!program}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
+import { EmptyState } from '@/components/kit';
 import { Icon } from '@/components/Icon';
 import { BackBtn } from '@/components/Shell';
 import { Card, Grid, H2, Pill, Row, Screen, Sub } from '@/components/ui';
@@ -21,8 +22,8 @@ const ZN = (v: number) => [
 function Kpi({ l, v, u }: { l: string; v: string; u?: string }) {
   return (
     <View style={{ flexBasis: '31%', flexGrow: 1, padding: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', gap: 2 }}>
-      <Text style={{ fontFamily: F.s, fontSize: 11, color: C.onDark }}>{l}</Text>
-      <Text style={{ fontFamily: F.h, fontSize: 17, color: C.white }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 11, color: C.onDark }}> {u}</Text> : null}</Text>
+      <Text style={{ fontFamily: F.s, fontSize: 12, color: C.onDark }}>{l}</Text>
+      <Text style={{ fontFamily: F.h, fontSize: 17, color: C.white }}>{v}{u ? <Text style={{ fontFamily: F.s, fontSize: 12, color: C.onDark }}> {u}</Text> : null}</Text>
     </View>
   );
 }
@@ -49,8 +50,7 @@ function RealGps() {
     <Screen title="GPS verilerim" sub="Yalnızca antrenörünün onayladığı veriler" back={<BackBtn to="/ana" />}>
       {!rows ? <ActivityIndicator color={C.green} /> : rows.length === 0 ? (
         <Card>
-          <H2>Henüz onaylı GPS verin yok</H2>
-          <Sub style={{ fontSize: 14, lineHeight: 20 }}>Antrenörün GPS raporunu yükleyip onayladığında mesafe, yüksek hızda koşu, sprint ve hız verilerin burada görünecek.</Sub>
+          <EmptyState title="Henüz onaylı GPS verin yok" text="Antrenörün GPS raporunu yükleyip onayladığında mesafe, yüksek hızda koşu, sprint ve hız verilerin burada görünecek." />
         </Card>
       ) : rows.map((r, k) => (
         <Card key={k}>
@@ -97,7 +97,7 @@ function DemoGps() {
             <Pressable key={x.id} accessibilityRole="button" aria-selected={on} onPress={() => setI(k)}
               style={{ flex: 1, maxWidth: 140, minHeight: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? C.text : C.border, backgroundColor: on ? C.text : C.white }}>
               <Text style={{ fontFamily: F.b, fontSize: 13, color: on ? C.white : C.text2 }}>{x.day}</Text>
-              <Text style={{ fontFamily: F.m, fontSize: 11, color: on ? C.white : C.text3 }}>{x.md}</Text>
+              <Text style={{ fontFamily: F.m, fontSize: 12, color: on ? C.white : C.text3 }}>{x.md}</Text>
             </Pressable>
           );
         })}
@@ -112,7 +112,7 @@ function DemoGps() {
             <Text style={{ fontFamily: F.r, fontSize: 13, color: C.onDark }}>{s.long}</Text>
           </View>
           <Row style={{ alignItems: 'baseline', gap: 6 }}>
-            <Text style={{ fontFamily: F.hBlack, fontSize: 42, color: C.white }}>{fmt(s.dist)}</Text>
+            <Text style={{ fontFamily: F.hBlack, fontSize: 28, color: C.white }}>{fmt(s.dist)}</Text>
             <Text style={{ fontFamily: F.s, fontSize: 15, color: C.onDark }}>m</Text>
           </Row>
           <Text style={{ fontFamily: F.r, fontSize: 13, color: C.white }}>
@@ -127,12 +127,12 @@ function DemoGps() {
             <Kpi l="Player Load" v={fmt(s.pl)} u="AU" />
           </View>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-            <Text style={{ fontFamily: F.r, fontSize: 11, color: C.onDark }}>
+            <Text style={{ fontFamily: F.r, fontSize: 12, color: C.onDark }}>
               High Metabolic Load: {s.hml === null ? 'bu raporda yok' : fmt(s.hml) + ' m'}
             </Text>
             <Row style={{ gap: 4 }}>
               <Icon name="check" size={13} color={C.emerald} stroke={2.6} />
-              <Text style={{ fontFamily: F.b, fontSize: 11, color: C.emerald }}>Antrenör onayladı</Text>
+              <Text style={{ fontFamily: F.b, fontSize: 12, color: C.emerald }}>Antrenör onayladı</Text>
             </Row>
           </Row>
         </View>
@@ -141,7 +141,7 @@ function DemoGps() {
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
               <H2>Hız tavanı</H2>
-              <Text style={{ fontFamily: F.h, fontSize: 18, color: C.green }}>%{pct}</Text>
+              <Text style={{ fontFamily: F.h, fontSize: 17, color: C.green }}>%{pct}</Text>
             </Row>
             <View style={{ height: 12, borderRadius: 6, backgroundColor: C.border3 }}>
               <View style={{ width: `${Math.min(pct, 100)}%`, height: 12, borderRadius: 6, backgroundColor: C.green }} />
@@ -187,7 +187,7 @@ function DemoGps() {
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 150 }} accessible accessibilityLabel="Haftalık günlük mesafe grafiği">
             {GPS_WEEK.map((w) => (
               <View key={w.d} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4, height: '100%' }}>
-                <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text2 }}>{w.off ? 'İzin' : `${w.plan ? '~' : ''}${dec(w.v / 1000)}k`}</Text>
+                <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text2 }}>{w.off ? 'İzin' : `${w.plan ? '~' : ''}${dec(w.v / 1000)}k`}</Text>
                 <View style={{
                   width: '100%', height: w.off ? 4 : Math.round((w.v / 10840) * 118), borderTopLeftRadius: 6, borderTopRightRadius: 6,
                   backgroundColor: w.off ? C.border2 : w.plan ? 'transparent' : w.match ? C.text : C.green,
@@ -199,8 +199,8 @@ function DemoGps() {
           <Row style={{ gap: 8 }}>
             {GPS_WEEK.map((w) => (
               <View key={w.d} style={{ flex: 1, alignItems: 'center' }}>
-                <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text }}>{w.md}</Text>
-                <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{w.d}</Text>
+                <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text }}>{w.md}</Text>
+                <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{w.d}</Text>
               </View>
             ))}
           </Row>

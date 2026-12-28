@@ -552,7 +552,7 @@ function Mini({ t, a, onPress, danger }: { t: string; a: string; onPress: () => 
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={a} onPress={onPress} hitSlop={4}
       style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.border2, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: F.b, fontSize: 16, color: danger ? C.bad : C.text2 }}>{t}</Text>
+      <Text style={{ fontFamily: F.b, fontSize: 17, color: danger ? C.bad : C.text2 }}>{t}</Text>
     </Pressable>
   );
 }

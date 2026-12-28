@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { AthletePick } from '@/components/AthletePick';
 import { ExcelCard } from '@/components/ExcelCard';
 import { GroupPicker } from '@/components/GroupPicker';
 import { PhaseBanner } from '@/components/PhaseBanner';
@@ -42,10 +43,7 @@ export default function Takip() {
     <Screen title="Takip" sub="Antrenman yükü ve katılım · günlük, haftalık, aylık" maxWidth={1000}>
       <GroupPicker value={group} onChange={(g) => { setGroup(g); setOne(null); }} people={people.map((p) => p.team_group)} all />
       {isTeam(group) && <PhaseBanner list={phases} />}
-      <Row style={{ flexWrap: 'wrap' }}>
-        <Chip text="Takım ortalaması" on={!one} onPress={() => setOne(null)} />
-        {inGroup.map((p) => <Chip key={p.id} text={p.full_name} on={one === p.id} onPress={() => setOne(p.id)} />)}
-      </Row>
+      <AthletePick people={inGroup.map((p) => ({ id: p.id, name: p.full_name, no: p.athlete_no, team: p.team_name }))} value={one} onPick={setOne} all="Takım ortalaması" />
       {people.length > 0 && <Tracking key={ids.join(',')} ids={ids} names={names} target={isTeam(group) ? phaseOn(phases)?.load_target ?? null : null} />}
       {people.length > 0 && Platform.OS === 'web' && <ExcelCard people={people.filter((p) => ids.includes(p.id))} label={one ? names[one] : group === 'Tümü' ? 'Tüm sporcular' : group} />}
     </Screen>

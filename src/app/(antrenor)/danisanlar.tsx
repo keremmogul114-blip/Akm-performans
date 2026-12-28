@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
+import { AthleteSearch, matchAthlete } from '@/components/AthletePick';
 import { Avatar } from '@/components/Avatar';
 import { SlotsAdmin } from '@/components/SlotsAdmin';
 import { ListBack } from '@/components/kit';
@@ -70,7 +71,7 @@ export default function Danisanlar() {
 
   // Danışan listesi: paketi olanlar önce
   const withPkg = new Set(pkgs.map((p) => p.athlete_id));
-  const list = people.filter((p) => (q ? p.name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')) : withPkg.has(p.id)));
+  const list = people.filter((p) => (q ? matchAthlete(q, p) : withPkg.has(p.id)));
   const cur = people.find((p) => p.id === sel);
 
   // Telefonda danışan ayrıntısı listenin yerine açılır
@@ -103,7 +104,7 @@ export default function Danisanlar() {
         {dayAppts.map((a) => (
           <View key={a.id} style={{ borderTopWidth: 1, borderColor: C.border3, paddingTop: 10, gap: 6 }}>
             <Row>
-              <Text style={{ fontFamily: F.h, fontSize: 16, width: 56 }}>{apptTime(a.starts_at)}</Text>
+              <Text style={{ fontFamily: F.h, fontSize: 17, width: 56 }}>{apptTime(a.starts_at)}</Text>
               <Pressable accessibilityRole="button" style={{ flex: 1, minHeight: 44, justifyContent: 'center' }} onPress={() => pick(a.athlete_id)}>
                 <Text style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>{name(a.athlete_id)}</Text>
                 <Sub>{a.minutes} dk{a.package_id ? ` · ${pkgs.find((p) => p.id === a.package_id)?.name ?? ''}` : ''}{a.note ? ` · ${a.note}` : ''}</Sub>
@@ -130,8 +131,8 @@ export default function Danisanlar() {
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
         <Card style={{ width: wide ? 340 : '100%', gap: 0, paddingVertical: 6 }}>
           <H2 style={{ marginVertical: 8 }}>Danışanlar</H2>
-          <TextInput value={q} onChangeText={setQ} placeholder="Herkesten ara (paket eklemek için)" placeholderTextColor={C.text4} accessibilityLabel="Danışan ara"
-            style={{ minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border2, paddingHorizontal: 12, fontFamily: F.r, fontSize: 16, color: C.text, marginBottom: 6 }} />
+          <Sub style={{ marginBottom: 6 }}>Paketi olmayan birine paket eklemek için de ara.</Sub>
+          <AthleteSearch value={q} onChange={setQ} style={{ marginBottom: 6 }} />
           {list.length === 0 && <Sub style={{ fontSize: 14, paddingVertical: 8 }}>{q ? 'Bulunamadı.' : 'Henüz paketi olan danışan yok. Yukarıdan ara ve paket ekle.'}</Sub>}
           {list.map((p) => {
             const act = states.filter((x) => x.p.athlete_id === p.id && !x.s.done)[0];

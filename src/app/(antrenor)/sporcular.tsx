@@ -4,6 +4,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useMode } from '@/data/mode';
 import { ALL_GROUPS, groupLabel, inGroup } from '@/data/groups';
+import { AthleteSearch, matchAthlete } from '@/components/AthletePick';
 import { ImportAthletes } from '@/components/ImportAthletes';
 import { DeletionRequests } from '@/components/DeletionRequests';
 import { GroupPicker } from '@/components/GroupPicker';
@@ -145,7 +146,7 @@ export default function Sporcular() {
 
   const shown = list.filter((a) =>
     inGroup(g, a.group, mode) &&
-    (q.trim() === '' || a.name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || String(a.no) === q.trim() || (a.team ?? '').toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))));
+    matchAthlete(q, a));
 
   const add = () => {
     if (!newName.trim()) return;
@@ -158,7 +159,7 @@ export default function Sporcular() {
       right={<Btn label="Sporcu ekle" title={wide ? (demo ? `Sporcu ekle (No ${nextNo})` : 'Sporcu ekle') : '+'} onPress={() => setAdding(!adding)} style={{ minHeight: 44, paddingHorizontal: wide ? 16 : 0, width: wide ? undefined : 44 }} />}>
       {adding && !demo && (
         <Card>
-          <Text style={{ fontFamily: F.h, fontSize: 16 }}>Sporcu nasıl eklenir?</Text>
+          <Text style={{ fontFamily: F.h, fontSize: 17 }}>Sporcu nasıl eklenir?</Text>
           <Sub style={{ fontSize: 14, lineHeight: 20 }}>Sporcu, uygulamanın giriş ekranındaki "Sporcu kaydı oluştur" ile kendisi kayıt olur ve KVKK onayını verir. Kayıt olunca bu sayfanın en üstünde "Onay bekleyen kayıtlar" bölümüne düşer; sen onaylayınca sporcu numarası sırayla verilir. Çok sporcun varsa aşağıdan Excel ile toplu ekleyebilirsin.</Sub>
           <Btn title="Kapat" kind="ghost" onPress={() => setAdding(false)} />
         </Card>
@@ -166,7 +167,7 @@ export default function Sporcular() {
       {adding && !demo && <ImportAthletes onDone={() => setReload((r) => r + 1)} />}
       {adding && demo && (
         <Card>
-          <Text style={{ fontFamily: F.h, fontSize: 16 }}>Yeni sporcu · No {nextNo}</Text>
+          <Text style={{ fontFamily: F.h, fontSize: 17 }}>Yeni sporcu · No {nextNo}</Text>
           <Field label="Ad soyad" value={newName} onChangeText={setNewName} placeholder="Örn. Emir Aydın" autoFocus />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {ALL_GROUPS.map((x) => <Chip key={x} text={groupLabel(x)} on={newGroup === x} onPress={() => setNewGroup(x)} />)}
@@ -175,10 +176,7 @@ export default function Sporcular() {
           <Row><Btn title="Ekle" onPress={add} disabled={!newName.trim()} style={{ flex: 1 }} /><Btn title="Vazgeç" kind="ghost" onPress={() => setAdding(false)} style={{ flex: 1 }} /></Row>
         </Card>
       )}
-      <Row style={{ minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14 }}>
-        <Icon name="users" size={18} color={C.text4} />
-        <TextInput value={q} onChangeText={setQ} placeholder="İsim, takım veya sporcu no ara" accessibilityLabel="Sporcu ara" placeholderTextColor={C.text4} style={{ flex: 1, fontFamily: F.m, fontSize: 15, color: C.text, minHeight: 48 }} />
-      </Row>
+      <AthleteSearch value={q} onChange={setQ} />
       <GroupPicker value={g} onChange={setG} people={list.map((a) => a.group)} all />
       {/* Arama yaparken sonuçlar hemen altta görünsün diye bildirimler gizlenir */}
       {!demo && !finding && inbox.unread.length > 0 && (

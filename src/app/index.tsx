@@ -41,7 +41,7 @@ export default function Login() {
 
   const input = {
     minHeight: 52, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)',
-    paddingHorizontal: 16, fontFamily: F.m, fontSize: 16, color: C.white,
+    paddingHorizontal: 16, fontFamily: F.m, fontSize: 17, color: C.white,
   } as const;
 
   return (

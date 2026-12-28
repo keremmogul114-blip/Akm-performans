@@ -159,7 +159,7 @@ function MatchRow({ m, onDelete }: { m: Match; onDelete: () => void }) {
         </Row>
       ) : (
         <Pressable accessibilityRole="button" accessibilityLabel="Maçı sil" onPress={() => setAsk(true)} hitSlop={8}>
-          <Text style={{ fontFamily: F.b, fontSize: 18, color: C.text4 }}>×</Text>
+          <Text style={{ fontFamily: F.b, fontSize: 17, color: C.text4 }}>×</Text>
         </Pressable>
       )}
     </Row>

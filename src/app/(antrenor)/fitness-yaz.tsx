@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { AthletePick } from '@/components/AthletePick';
 import { FitPlanEditor } from '@/components/FitPlanEditor';
 import { GroupPicker } from '@/components/GroupPicker';
 import { Card, Chip, H2, Screen, Sub } from '@/components/ui';
@@ -37,9 +38,7 @@ export default function FitnessYaz() {
       <Card>
         <H2>Üye seç</H2>
         <GroupPicker fixed="bireysel" value={group} onChange={setGroup} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {list.length === 0 ? <Sub>Bu grupta kayıtlı kişi yok.</Sub> : list.map((p) => <Chip key={p.id} text={p.name} on={who === p.id} onPress={() => setWho(p.id)} />)}
-        </View>
+        {list.length === 0 ? <Sub>Bu grupta kayıtlı kişi yok.</Sub> : <AthletePick key={group} people={list} value={who} onPick={(id) => id && setWho(id)} />}
       </Card>
 
       {who ? <FitPlanEditor key={who} who={who} name={name} /> : null}

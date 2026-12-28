@@ -3,6 +3,8 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
 import { Pressable } from 'react-native';
+import { EmptyState } from '@/components/kit';
+import { BackBtn } from '@/components/Shell';
 import { ProgressShare } from '@/components/ProgressShare';
 import { Btn, Card, Chip, Grid, H2, NormBadge, Row, Screen, Segmented, Sub, SubTabs } from '@/components/ui';
 import { TEST_TABS } from '@/data/tabs';
@@ -32,7 +34,7 @@ function LineChart({ vals, labels, lowBetter, width }: { vals: number[]; labels:
       {pts.length > 1 && <Path d={line} fill="none" stroke={C.green} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />}
       {pts.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={4.5} fill={C.white} stroke={C.green} strokeWidth={2.5} />)}
       {pts.map((p, i) => (
-        <SvgText key={`t${i}`} x={p.x} y={H - 6} fontSize={11} fontFamily="Inter_400Regular" fill={C.text4} textAnchor="middle">{labels[i]}</SvgText>
+        <SvgText key={`t${i}`} x={pts.length > 1 && i === 0 ? 0 : pts.length > 1 && i === pts.length - 1 ? width : p.x} y={H - 6} fontSize={12} fontFamily="Inter_400Regular" fill={C.text4} textAnchor={pts.length < 2 ? 'middle' : i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}>{labels[i]}</SvgText>
       ))}
     </Svg>
   );
@@ -72,14 +74,13 @@ export default function Testler() {
   const series: Series[] | null = demo ? TESTS.map((t) => ({ ...t, labels: TEST_MONTHS }))
     : real?.map((x) => ({ ...x, norm: gradeOf(norms, x.key, x.vals[x.vals.length - 1], profile?.sex, age) ?? undefined })) ?? null;
 
-  if (!series) return <Screen title="Testlerim"><ActivityIndicator color={C.green} /></Screen>;
+  if (!series) return <Screen title="Testlerim" back={<BackBtn to="/ana" />}><ActivityIndicator color={C.green} /></Screen>;
   if (series.length === 0) {
     return (
-      <Screen title="Testlerim" sub="Test sonuçların burada görünecek">
+      <Screen title="Testlerim" back={<BackBtn to="/ana" />} sub="Test sonuçların burada görünecek">
         <SubTabs items={TEST_TABS} />
         <Card>
-          <H2>Henüz test sonucun yok</H2>
-          <Sub style={{ fontSize: 14, lineHeight: 20 }}>Antrenörün test günü sonuçlarını girdiğinde gelişim grafiklerin burada çıkacak.</Sub>
+          <EmptyState title="Henüz test sonucun yok" text="Antrenörün test günü sonuçlarını girdiğinde gelişim grafiklerin burada çıkacak." action={<Btn title="Hocana yaz" kind="ghost" onPress={() => router.push('/mesajlar')} />} />
         </Card>
       </Screen>
     );
@@ -98,7 +99,7 @@ export default function Testler() {
   const improved = t.lowBetter ? diff < 0 : diff > 0;
 
   return (
-    <Screen title="Testlerim" sub={demo ? 'Son 6 ay · yaş ve cinsiyet normuna göre' : `${series.length} test · tüm ölçümler`}>
+    <Screen title="Testlerim" back={<BackBtn to="/ana" />} sub={demo ? 'Son 6 ay · yaş ve cinsiyet normuna göre' : `${series.length} test · tüm ölçümler`}>
       <SubTabs items={TEST_TABS} />
       {!demo && profile && (
         <Row style={{ flexWrap: 'wrap' }}>
@@ -116,12 +117,12 @@ export default function Testler() {
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View>
               <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>{catLabel(t.cat)}</Text>
-              <H2 style={{ fontSize: 18 }}>{t.name}</H2>
+              <H2 style={{ fontSize: 17 }}>{t.name}</H2>
             </View>
             {t.norm && <NormBadge norm={t.norm} />}
           </Row>
           <Row style={{ alignItems: 'baseline' }}>
-            <Text style={{ fontFamily: F.hBlack, fontSize: 40, color: C.text }}>{dec(last, t.dp)}</Text>
+            <Text style={{ fontFamily: F.hBlack, fontSize: 28, color: C.text }}>{dec(last, t.dp)}</Text>
             <Text style={{ fontFamily: F.s, fontSize: 15, color: C.text3 }}>{t.unit}</Text>
             {t.vals.length > 1 && (
               <Text style={{ marginLeft: 'auto', fontFamily: F.b, fontSize: 13, color: sectionOf(t.cat) === 'vucut' ? C.text3 : improved ? C.green : C.warn }}>

@@ -64,12 +64,12 @@ export function BodyMap({ sel, onSel, marks = [], width = 320 }: {
     <Svg width={width} height={width * (440 / 420)} viewBox="0 0 420 440" accessibilityLabel="Vücut haritası">
       <Figure dx={0} />
       <Figure dx={220} />
-      <SvgText x={100} y={436} fontSize={12} fill={C.text3} textAnchor="middle">ÖN</SvgText>
-      <SvgText x={320} y={436} fontSize={12} fill={C.text3} textAnchor="middle">ARKA</SvgText>
-      <SvgText x={46} y={20} fontSize={10} fill={C.text4} textAnchor="middle">SAĞ</SvgText>
-      <SvgText x={154} y={20} fontSize={10} fill={C.text4} textAnchor="middle">SOL</SvgText>
-      <SvgText x={266} y={20} fontSize={10} fill={C.text4} textAnchor="middle">SOL</SvgText>
-      <SvgText x={374} y={20} fontSize={10} fill={C.text4} textAnchor="middle">SAĞ</SvgText>
+      <SvgText x={100} y={436} fontSize={17} fill={C.text3} textAnchor="middle">ÖN</SvgText>
+      <SvgText x={320} y={436} fontSize={17} fill={C.text3} textAnchor="middle">ARKA</SvgText>
+      <SvgText x={46} y={20} fontSize={17} fill={C.text4} textAnchor="middle">SAĞ</SvgText>
+      <SvgText x={154} y={20} fontSize={17} fill={C.text4} textAnchor="middle">SOL</SvgText>
+      <SvgText x={266} y={20} fontSize={17} fill={C.text4} textAnchor="middle">SOL</SvgText>
+      <SvgText x={374} y={20} fontSize={17} fill={C.text4} textAnchor="middle">SAĞ</SvgText>
       {FRONT.map((s) => spot(s, 0))}
       {BACK.map((s) => spot(s, 220))}
     </Svg>

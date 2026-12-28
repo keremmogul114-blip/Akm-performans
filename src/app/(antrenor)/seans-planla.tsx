@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { AthleteSearch, matchAthlete } from '@/components/AthletePick';
 import { Avatar } from '@/components/Avatar';
 import { GroupPicker } from '@/components/GroupPicker';
 import { MetricTypeManager } from '@/components/MetricTypeManager';
@@ -36,7 +37,7 @@ export default function SeansPlanla() {
   useEffect(() => { if (a) setSel(a); }, [a]);
 
   if (demo) return <Screen title="Antrenman günlüğü"><Card><Sub style={{ fontSize: 14 }}>Antrenör hesabınla giriş yap.</Sub></Card></Screen>;
-  const list = people.filter((p) => (q ? p.full_name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')) : inGroup(group, p.team_group, mode) || p.id === sel));
+  const list = people.filter((p) => (q ? matchAthlete(q, { name: p.full_name, no: p.athlete_no, team: p.team_name }) : inGroup(group, p.team_group, mode) || p.id === sel));
   const cur = people.find((p) => p.id === sel);
   const athletes = people.map((p) => ({ id: p.id, name: p.full_name }));
 
@@ -54,7 +55,7 @@ export default function SeansPlanla() {
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
           <Card style={{ width: wide ? 300 : '100%', gap: 8 }}>
             <GroupPicker value={group} onChange={setGroup} people={people.map((p) => p.team_group)} all />
-            <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }} value={q} onChangeText={setQ} placeholder="Sporcu ara" accessibilityLabel="Sporcu ara" />
+            <AthleteSearch value={q} onChange={setQ} />
             <ScrollView style={wide ? { maxHeight: 560 } : undefined} contentContainerStyle={{ gap: 2 }}>
               {list.map((p) => (
                 <Pressable key={p.id} onPress={() => setSel(p.id)} accessibilityRole="button" aria-selected={p.id === sel}
@@ -70,7 +71,7 @@ export default function SeansPlanla() {
           <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : '100%', gap: 10 }}>
             {cur ? (
               <>
-                <Text style={{ fontFamily: F.h, fontSize: 18, color: C.text }}>{cur.full_name}</Text>
+                <Text style={{ fontFamily: F.h, fontSize: 17, color: C.text }}>{cur.full_name}</Text>
                 <TrainLog key={cur.id} athleteId={cur.id} role="antrenor" athletes={athletes} />
               </>
             ) : <Card><Sub style={{ fontSize: 14 }}>Günlüğünü görmek için listeden bir sporcu seç.</Sub></Card>}

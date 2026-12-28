@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { EmptyState, Fold, ListRow, Notice, QuickAction, TabRow } from '@/components/kit';
+import { EmptyState, Fold, HScroll, ListRow, Notice, QuickAction, stick, TabRow } from '@/components/kit';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Chip, Field, H2, NormBadge, Pill, Row, Screen, Segmented, Sub } from '@/components/ui';
 import { Achievements } from '@/components/Achievements';
@@ -241,18 +241,18 @@ export default function SporcuDetay() {
           <Card style={{ padding: 0, gap: 0, overflow: 'hidden' }}>
             <Row style={{ justifyContent: 'space-between', padding: 16 }}><H2>Günlük durum</H2><Sub>Son {Math.min(ws.length, 14)} giriş · 5 en iyi</Sub></Row>
             {ws.length === 0 ? <Sub style={{ paddingHorizontal: 16, paddingBottom: 16, fontSize: 14 }}>Henüz durum girişi yok.</Sub> : (
-              <ScrollView horizontal>
+              <HScroll table>
                 <View style={{ minWidth: '100%' }}>
                   <View style={{ flexDirection: 'row', backgroundColor: C.bg, paddingVertical: 8, paddingHorizontal: 12 }}>
                     {[['Tarih', 64], ['Uyku', 52], ['Enerji', 56], ['Kas', 48], ['Stres', 52], ['Mod', 48], ['Toplam', 64], ['Uyku sa', 64], ['Önceki RPE', 84]].map(([h, w]) => (
-                      <Text key={h} style={{ width: w as number, fontFamily: F.b, fontSize: 12, color: C.text3 }}>{h}</Text>
+                      <Text key={h} style={[{ width: w as number, fontFamily: F.b, fontSize: 12, color: C.text3 }, h === 'Tarih' && stick(C.bg)]}>{h}</Text>
                     ))}
                   </View>
                   {ws.slice(0, 14).map((w) => {
                     const sc = w.sleep + w.energy + w.soreness + w.stress + w.mood;
                     return (
                       <View key={w.day} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingHorizontal: 12, borderTopWidth: 1, borderColor: C.border3 }}>
-                        <Text style={{ width: 64, fontFamily: F.s, fontSize: 13 }}>{short(w.day)}</Text>
+                        <Text style={[{ width: 64, fontFamily: F.s, fontSize: 13 }, stick(C.white)]}>{short(w.day)}</Text>
                         {[[w.sleep, 52], [w.energy, 56], [w.soreness, 48], [w.stress, 52], [w.mood, 48]].map(([v, wd], i) => (
                           <View key={i} style={{ width: wd, paddingRight: 8 }}>
                             <Text style={{ fontFamily: F.b, fontSize: 13, textAlign: 'center', backgroundColor: cellBg(v), borderRadius: 6, paddingVertical: 3 }}>{v}</Text>
@@ -265,7 +265,7 @@ export default function SporcuDetay() {
                     );
                   })}
                 </View>
-              </ScrollView>
+              </HScroll>
             )}
           </Card>
           <Card>

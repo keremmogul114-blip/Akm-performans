@@ -127,7 +127,7 @@ export default function Rapor() {
           <View style={{ backgroundColor: C.black, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Image source={require('@/assets/brand/akm_white.png')} style={{ width: 96, height: 36 }} contentFit="contain" accessibilityLabel="AKM" />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: F.hBlack, fontSize: 18, color: C.white }}>Atletik performans test ve ölçüm raporu</Text>
+              <Text style={{ fontFamily: F.hBlack, fontSize: 17, color: C.white }}>Atletik performans test ve ölçüm raporu</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: 14, gap: 14, alignItems: 'center', borderBottomWidth: 3, borderColor: C.emerald }}>
@@ -190,7 +190,7 @@ export default function Rapor() {
                 <Bullets t="Gelişim alanları" items={ins.focus} color={C.warn} />
                 <Bullets t="İlk ölçüme göre değişim" items={ins.trend} color={C.text2} />
                 <Bullets t="Önerilen çalışmalar" items={ins.advice} color={C.green} />
-                <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>Bu bölüm ölçümlerden ve antrenörün girdiği normlardan otomatik oluşturulur; antrenörün yorumuyla birlikte değerlendirilmelidir.</Text>
+                <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>Bu bölüm ölçümlerden ve antrenörün girdiği normlardan otomatik oluşturulur; antrenörün yorumuyla birlikte değerlendirilmelidir.</Text>
               </View>
             </Sec>
           )}
@@ -206,7 +206,7 @@ export default function Rapor() {
                   <View nativeID="noprint" style={{ gap: 6 }}>
                     <Btn2 t={aiBusy ? 'Yazılıyor… (20-40 sn)' : ai ? 'Yorumu yeniden yaz' : 'Yapay zekâ yorumu oluştur'} onPress={aiBusy ? () => {} : makeAi} ghost={!!ai} />
                     {aiErr ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.bad }}>{aiErr}</Text> : null}
-                    <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text4 }}>Sporcunun adı gönderilmez; yalnız yaş, cinsiyet, mevki ve ölçümler. Yayınlamadan önce oku.</Text>
+                    <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text4 }}>Sporcunun adı gönderilmez; yalnız yaş, cinsiyet, mevki ve ölçümler. Yayınlamadan önce oku.</Text>
                   </View>
                 )}
               </View>
@@ -222,7 +222,7 @@ export default function Rapor() {
             </Sec>
           ) : null}
 
-          <Text style={{ padding: 12, fontFamily: F.r, fontSize: 11, color: C.text4, textAlign: 'center' }}>
+          <Text style={{ padding: 12, fontFamily: F.r, fontSize: 12, color: C.text4, textAlign: 'center' }}>
             AKM Atletik Performans · Kerem 4 Performance · Körfez / Kocaeli
           </Text>
         </View>
@@ -242,7 +242,7 @@ function Btn2({ t, onPress, ghost }: { t: string; onPress: () => void; ghost?: b
 
 const Info = ({ l, v, wide }: { l: string; v: string; wide?: boolean }) => (
   <View style={{ minWidth: wide ? 160 : 80 }}>
-    <Text style={{ fontFamily: F.b, fontSize: 11, color: C.text3 }}>{l}</Text>
+    <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>{l}</Text>
     <Text style={{ fontFamily: F.h, fontSize: 15, color: C.text }}>{v}</Text>
   </View>
 );
@@ -256,8 +256,8 @@ const Sec = ({ title, children }: { title: string; children: ReactNode }) => (
 
 const Kpi = ({ l, v, u }: { l: string; v: string; u?: string }) => (
   <View style={{ flexGrow: 1, flexBasis: 150, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 10 }}>
-    <Text style={{ fontFamily: F.r, fontSize: 11, color: C.text3 }}>{l}</Text>
-    <Text style={{ fontFamily: F.hBlack, fontSize: 22, color: C.text }}>{v}<Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}> {u}</Text></Text>
+    <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>{l}</Text>
+    <Text style={{ fontFamily: F.hBlack, fontSize: 20, color: C.text }}>{v}<Text style={{ fontFamily: F.s, fontSize: 12, color: C.text3 }}> {u}</Text></Text>
   </View>
 );
 
@@ -266,15 +266,15 @@ const Line = ({ t, v, odd, g }: { t: TestDef; v: { value: number; on: string }; 
   <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7, backgroundColor: odd ? C.bg : C.white }}>
     <Text style={{ flex: 1, fontFamily: F.r, fontSize: 13, color: C.text }}>{t.name}</Text>
     <Text style={{ width: 110, textAlign: 'right', fontFamily: F.b, fontSize: 13, color: C.text }}>{dec(v.value, t.dp)} <Text style={{ fontFamily: F.r, color: C.text3 }}>{t.unit}</Text></Text>
-    <Text style={{ width: 76, textAlign: 'right', fontFamily: F.b, fontSize: 11, color: g ? NC[g] : C.border }}>{g ?? ''}</Text>
-    <Text style={{ width: 84, textAlign: 'right', fontFamily: F.r, fontSize: 11, color: C.text4 }}>{trDate(v.on)}</Text>
+    <Text style={{ width: 76, textAlign: 'right', fontFamily: F.b, fontSize: 12, color: g ? NC[g] : C.border }}>{g ?? ''}</Text>
+    <Text style={{ width: 84, textAlign: 'right', fontFamily: F.r, fontSize: 12, color: C.text4 }}>{trDate(v.on)}</Text>
   </View>
 );
 
 const Zones = ({ head, rows }: { head: string[]; rows: string[][] }) => (
   <View style={{ padding: 10 }}>
     <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: C.border2 }}>
-      {head.map((h) => <Text key={h} style={{ flex: 1, fontFamily: F.b, fontSize: 11, color: C.text3, paddingVertical: 4 }}>{h}</Text>)}
+      {head.map((h) => <Text key={h} style={{ flex: 1, fontFamily: F.b, fontSize: 12, color: C.text3, paddingVertical: 4 }}>{h}</Text>)}
     </View>
     {rows.map((r, i) => (
       <View key={i} style={{ flexDirection: 'row', backgroundColor: i % 2 ? C.bg : C.white }}>

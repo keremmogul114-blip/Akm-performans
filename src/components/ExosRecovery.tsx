@@ -217,7 +217,7 @@ export function AtpTimer() {
       <Head t="ATP / PCr dinlenme sayacı" info="atp" />
       <Row style={{ alignItems: 'center', gap: 12 }}>
         <Btn title={el == null ? 'Dinlenmeyi başlat' : 'Durdur'} kind={el == null ? 'primary' : 'ghost'} onPress={el == null ? start : stop} />
-        {el != null ? <Text style={{ fontFamily: F.h, fontSize: 24, color: C.text }}>{mm(el)}</Text> : null}
+        {el != null ? <Text style={{ fontFamily: F.h, fontSize: 20, color: C.text }}>{mm(el)}</Text> : null}
       </Row>
       {el != null ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 15, color: st ? C.greenDark : C.text2 }}>{st ? `${st.l}: ${st.t}` : 'Yenilenme sürüyor (1. dakikaya kadar)'}</Text> : null}
       <Row style={{ flexWrap: 'wrap', gap: 6 }}>
