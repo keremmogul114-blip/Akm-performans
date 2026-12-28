@@ -4,7 +4,8 @@ import { ActivityIndicator } from 'react-native';
 
 import { Bubbles, Compose } from '@/components/Chat';
 import { ChildPicker } from '@/components/ChildPicker';
-import { EmptyState, Notice } from '@/components/kit';
+import { Notice } from '@/components/kit';
+import { NoChild } from '@/components/NoChild';
 import { Card, H2, Screen } from '@/components/ui';
 import { useChildren } from '@/data/guardian';
 import { useMessages } from '@/data/messages';
@@ -22,7 +23,7 @@ export default function VeliMesaj() {
   useEffect(() => { if (thread.length) m.markRead(thread.filter((x) => x.sender_id !== me).map((x) => x.id)); }, [sel, m.list]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!kids || !m.list) return <Screen title="İletişim"><ActivityIndicator color={C.green} /></Screen>;
-  if (!child || !me) return <Screen title="İletişim"><Card><EmptyState text="Henüz bağlı sporcu yok. Hesap sayfasından davet kodunu girin." /></Card></Screen>;
+  if (!child || !me) return <Screen title="İletişim"><NoChild /></Screen>;
   return (
     <Screen title="İletişim" sub={`Antrenörle yazışma · ${child.full_name}`}>
       <ChildPicker kids={kids} sel={sel} onSel={setSel} />

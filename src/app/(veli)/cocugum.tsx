@@ -1,20 +1,22 @@
 // Veli ana sayfası: çocuğun bu haftası, yorgunluk (CMJ), sakatlık; raporlar, ödeme ve iletişime hızlı erişim.
-import { router } from 'expo-router';
+import { Href, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Highlights } from '@/components/Highlights';
 import { ChildPicker } from '@/components/ChildPicker';
 import { CmjStatus } from '@/components/CmjPanel';
 import { HealthPanel } from '@/components/HealthPanel';
-import { QuickAction } from '@/components/kit';
+import { Notice, QuickAction } from '@/components/kit';
+import { NoChild } from '@/components/NoChild';
 import { Btn, Card, H2, Pill, Row, Screen, Sub } from '@/components/ui';
+import { apptTime, localDay, pkgState, useClients } from '@/data/clients';
 import { useCmj } from '@/data/fatigue';
 import { useChildren } from '@/data/guardian';
 import { injuryTitle, RTP, STATUS, useInjuries } from '@/data/injury';
 import { useStore } from '@/data/store';
-import { addDays, today, trDate } from '@/lib/dates';
+import { addDays, longDate, today, trDate } from '@/lib/dates';
 import { Profile, supabase } from '@/lib/supabase';
 import { C, F, num2 } from '@/theme';
 
@@ -25,8 +27,7 @@ export default function Cocugum() {
   if (!kids.length || !child) {
     return (
       <Screen title="Çocuğum">
-        <Card><H2>Henüz bağlı sporcu yok</H2><Sub style={{ fontSize: 14 }}>Çocuğunuzdan ya da antrenörden davet kodu alıp Hesap sayfasından girin.</Sub>
-          <Btn title="Kod gir" onPress={() => router.push('/veli-hesap')} /></Card>
+        <NoChild />
       </Screen>
     );
   }
@@ -57,6 +58,7 @@ function ChildView({ c }: { c: Profile }) {
 
   return (
     <>
+      <Next id={c.id} />
       <Highlights athleteId={c.id} />
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Avatar path={c.avatar_path} name={c.full_name} size={64} />
@@ -102,6 +104,31 @@ function ChildView({ c }: { c: Profile }) {
     </>
   );
 }
+
+// En çok sorulan iki şey en üstte: sıradaki randevu ve kalan seans
+function Next({ id }: { id: string }) {
+  const { data, err, reload } = useClients(id);
+  if (!data) return <Card><ActivityIndicator color={C.green} /></Card>;
+  // Okunamadıysa “randevu yok” denmez: yanlış bilgi olurdu
+  if (err) return <Notice tone="warn" title="Randevu ve paket bilgisi yüklenemedi" action={<Btn title="Tekrar dene" kind="ghost" onPress={reload} />}>İnternet bağlantınızı kontrol edin.</Notice>;
+  const now = new Date().toISOString();
+  const a = data.appts.filter((x) => x.starts_at >= now && x.status === 'planli').sort((x, y) => x.starts_at.localeCompare(y.starts_at))[0];
+  const s = data.pkgs.map((p) => pkgState(p, data.appts, data.pays)).find((x) => !x.done);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <Tile l="Sıradaki randevu" v={a ? longDate(localDay(a.starts_at)) : 'Randevu yok'} s={a ? `Saat ${apptTime(a.starts_at)}` : 'Boş saat seçmek için dokunun'} href="/odemeler" />
+      <Tile l="Kalan seans" v={!s ? 'Aktif paket yok' : s.left != null ? `${s.left} seans` : 'Seans sınırı yok'} s={s?.warn ? 'Paket bitmek üzere' : 'Paket ve ödemeler'} warn={!!s?.warn} href="/odemeler" />
+    </View>
+  );
+}
+const Tile = ({ l, v, s, href, warn }: { l: string; v: string; s: string; href: string; warn?: boolean }) => (
+  <Pressable accessibilityRole="link" accessibilityLabel={`${l}: ${v}. ${s}`} onPress={() => router.push(href as Href)}
+    style={({ pressed }) => ({ flexGrow: 1, flexBasis: '45%', minHeight: 92, padding: 14, gap: 4, borderRadius: 14, backgroundColor: C.white, borderWidth: 1, borderColor: warn ? C.warn : C.border2, opacity: pressed ? 0.8 : 1 })}>
+    <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>{l}</Text>
+    <Text style={{ fontFamily: F.h, fontSize: 18, lineHeight: 23, color: C.text }}>{v}</Text>
+    <Text style={{ fontFamily: F.r, fontSize: 13, color: warn ? C.warn : C.text3 }}>{s}</Text>
+  </Pressable>
+);
 
 const Stat = ({ l, v, warn }: { l: string; v: string; warn?: boolean }) => (
   <View>

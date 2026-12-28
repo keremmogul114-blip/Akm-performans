@@ -84,10 +84,12 @@ export function ListRow({ title, sub, tone, onPress, right }: { title: string; s
 }
 
 /* ───────── Boş durum ───────── */
-export function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
+/** Boş ekranın tek kalıbı: durum (title), neden (text), ne yapılacağı (action) */
+export function EmptyState({ title, text, action }: { title?: string; text: string; action?: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', gap: 8, paddingVertical: 14 }}>
-      <Text style={{ fontFamily: F.m, fontSize: 14, color: C.text3, textAlign: 'center' }}>{text}</Text>
+      {title ? <Text style={{ fontFamily: F.h, fontSize: 17, color: C.text, textAlign: 'center' }}>{title}</Text> : null}
+      <Text style={{ fontFamily: F.m, fontSize: 14, lineHeight: 20, color: C.text3, textAlign: 'center' }}>{text}</Text>
       {action}
     </View>
   );

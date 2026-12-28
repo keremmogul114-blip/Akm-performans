@@ -120,6 +120,18 @@ await akislar('Ekran davranışları', 8215, {
     bak('sporcu ana: bütün sayfalara menüden gidilir', !yok.length, yok.join(', '));
     return c;
   },
+  async 'veli'() {
+    const c = await cihaz(KISI.veli1), p = await c.sekme('/cocugum'), kart = p.getByRole('link', { name: /^Sıradaki randevu/ });
+    await kart.waitFor({ timeout: 20000 }); const kalan = p.getByRole('link', { name: /^Kalan seans: 10 seans/ });
+    bak('veli: sıradaki randevu ve kalan seans ilk ekranda', await ekranda(kart) && await ekranda(kalan), (await metin(p)).slice(0, 500));
+    c.ag.kural = (q) => (/appointments/.test(q.yol) && !q.yaz ? 400 : null); await c.git(p, '/cocugum');
+    bak('veli: okunamazsa “randevu yok” denmez', await gorunur(p, /Randevu ve paket bilgisi yüklenemedi/) && !/Randevu yok/.test(await metin(p))); c.ag.kural = null; c.ag.bozuk.length = 0;
+    await c.git(p, '/veli-rapor'); bak('veli: yük sözle yazar', await gorunur(p, /Son 7 günün yükü (Dengeli|Artıyor|Yoğun|Düşük|Belli değil)/));
+    const Y = 'd0000000-0000-0000-0000-0000000000e1'; sql(`insert into auth.users (id, email, raw_user_meta_data) values ('${Y}', 'bossveli@test.local', '{"full_name":"Yeni Veli"}'); set session_replication_role = replica; update profiles set role='veli', approved_at=now(), kvkk_consent_at=now() where id='${Y}'`);
+    const c2 = await cihaz(Y), p2 = await c2.sekme('/cocugum'); await gorunur(p2, /Henüz bağlı sporcu yok/, 20000);
+    for (const y of ['/cocugum', '/veli-rapor', '/odemeler', '/veli-mesaj']) { await c2.git(p2, y); await dugme(p2, 'Kod gir').click({ timeout: 15000 }); bak(`veli: ${y} sayfasından kod girmeye gidilir`, await oluncaya(() => p2.url().includes('/veli-hesap'))); }
+    return [c, c2];
+  },
   async 'günlük durum'() {
     sql(`insert into wellness (athlete_id, day, sleep, energy, soreness, stress, mood, sleep_hours, prev_rpe) values ('${S1}', (now() at time zone 'Europe/Istanbul')::date, 5,4,3,4,5, 8.5, 6)`);
     const c = await cihaz(S1), p = await c.sekme('/durum');

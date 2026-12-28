@@ -89,8 +89,8 @@ export function Tracking({ ids, names, period: p0 = 'hafta', onRaw, target }: {
         <Kpi l="Toplam yük" v={num2(cur.load)} u="AU" d={prev && !ongoing ? ch(cur.load, prev.load) : null} s={ongoing ? `${period === 'gun' ? 'Gün' : period === 'hafta' ? 'Hafta' : 'Ay'} devam ediyor · ${num2(cur.sessions)} seans tamamlandı` : undefined} />
         {tgt != null && <Kpi l="Sezon hedefi" v={`%${num2((cur.load / tgt) * 100)}`} s={`hedef ${fmt(tgt)} AU / hafta`} warn={cur.load > tgt * 1.2 || (i < bs.length - 1 && cur.load < tgt * 0.8)} />}
         <Kpi l="Seans" v={num2(cur.sessions)} s={`${num2(cur.minutes)} dk`} />
-{ongoing && <Kpi l="Akut / kronik oran" v={ac != null ? num2(ac) : '—'} s={ac == null ? 'en az 3 haftalık kayıt gerekir' : undefined} badge={ac != null ? BAND[acwrBand(ac).k] : undefined} badgeText={ac != null ? acwrBand(ac).text : undefined} />}
-        {cur.monotony != null && <Kpi l="Monotoni" v={num2(cur.monotony)} badge={cur.monotony > 2 ? BAND.artan : BAND.dengeli} badgeText={cur.monotony > 2 ? 'Günler çok benzer · Kolay gün ekle' : 'Zor ve kolay günler dengeli'} />}
+        {ongoing && <Kpi l="Son 7 günün yükü" v={ac != null ? BAND[acwrBand(ac).k].l : 'Belli değil'} s={ac != null ? `Akut / kronik oran ${num2(ac)} (son 7 gün / son 4 haftanın ortalaması)` : 'en az 3 haftalık kayıt gerekir'} badge={ac != null ? BAND[acwrBand(ac).k] : undefined} badgeText={ac != null ? acwrBand(ac).text : undefined} />}
+        {cur.monotony != null && <Kpi l="Zor ve kolay gün dağılımı" v={cur.monotony > 2 ? 'Günler çok benzer' : 'Dengeli'} s={`Monotoni ${num2(cur.monotony)}`} badge={cur.monotony > 2 ? BAND.artan : BAND.dengeli} badgeText={cur.monotony > 2 ? 'Kolay gün ekle' : 'Zor ve kolay günler dengeli'} />}
       </View>
 
       <Card style={{ gap: 10 }}>
@@ -144,8 +144,8 @@ function TeamTable({ raw, b, names }: { raw: Raw; b: Bucket; names: Record<strin
 }
 
 // Yorum rozeti renkleri; anlam metinde de yazar
-const BAND: Record<AcwrBand['k'], { fg: string; bg: string }> = {
-  dengeli: { fg: C.greenDark, bg: C.greenLight }, artan: { fg: C.warn, bg: C.warnBg }, yogun: { fg: C.bad, bg: C.badBg }, dusuk: { fg: '#1F4E79', bg: '#E8F0F8' },
+const BAND: Record<AcwrBand['k'], { l: string; fg: string; bg: string }> = {
+  dengeli: { l: 'Dengeli', fg: C.greenDark, bg: C.greenLight }, artan: { l: 'Artıyor', fg: C.warn, bg: C.warnBg }, yogun: { l: 'Yoğun', fg: C.bad, bg: C.badBg }, dusuk: { l: 'Düşük', fg: '#1F4E79', bg: '#E8F0F8' },
 };
 
 function Kpi({ l, v, u, s, d, warn, badge, badgeText }: { badge?: { fg: string; bg: string }; badgeText?: string; l: string; v: string; u?: string; s?: string; d?: number | null; warn?: boolean }) {

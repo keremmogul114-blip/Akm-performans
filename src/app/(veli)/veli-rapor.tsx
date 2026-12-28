@@ -3,8 +3,9 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { BodyCompCard } from '@/components/BodyCompCard';
 import { ChildPicker } from '@/components/ChildPicker';
-import { EmptyState, QuickAction } from '@/components/kit';
+import { QuickAction } from '@/components/kit';
 import { Tracking } from '@/components/Tracking';
+import { NoChild } from '@/components/NoChild';
 import { Card, H2, Screen } from '@/components/ui';
 import { useChildren } from '@/data/guardian';
 import { useStore } from '@/data/store';
@@ -14,7 +15,7 @@ export default function VeliRapor() {
   const { profile } = useStore();
   const { kids, sel, child, setSel } = useChildren(profile?.id);
   if (!kids) return <Screen title="Gelişim raporları"><ActivityIndicator color={C.green} /></Screen>;
-  if (!child) return <Screen title="Gelişim raporları"><Card><EmptyState text="Henüz bağlı sporcu yok. Hesap sayfasından davet kodunu girin." /></Card></Screen>;
+  if (!child) return <Screen title="Gelişim raporları"><NoChild /></Screen>;
   return (
     <Screen title="Gelişim raporları" sub={child.full_name}>
       <ChildPicker kids={kids} sel={sel} onSel={setSel} />
