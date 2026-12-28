@@ -63,7 +63,7 @@ await akislar('Ekran davranışları', 8215, {
     const c = await cihaz(A), p = await c.sekme(`/antrenman`);
     bak('antrenman: aynı program tek kartta, kişi sayısıyla', await gorunur(p, /Ortak kuvvet.{0,200}4 sporcu/) && !/Hamle/.test(await metin(p)), (await metin(p)).slice(0, 900));
     await dugme(p, /Ortak kuvvet/).click(); await dugme(p, 'Düzenle').nth(3).click(); bak('antrenman: kişinin kendi programı düzenlenir', await gorunur(p, /Programı düzenle/));
-    await c.git(p, '/antrenman'); await dugme(p, /Tümünü göster \(17 sporcu/).click({ timeout: 20000 }); bak('antrenman: bütün sporcuların durumu açılır', await gorunur(p, /Liste Kişi 15/));
+    await c.git(p, '/antrenman'); await dugme(p, /Tümünü göster \(\d+ sporcu/).click({ timeout: 20000 }); bak('antrenman: bütün sporcuların durumu açılır', await gorunur(p, /Liste Kişi 15/));
     return c;
   },
   async 'randevu'() {

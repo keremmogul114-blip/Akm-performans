@@ -121,6 +121,7 @@ let step = 0, nextAt = 0;
 const later = () => { nextAt = Date.now() + WAIT[Math.min(step++, WAIT.length - 1)] * 1000; };
 
 let flushing = false;
+let again = false; // gönderim sürerken bağlantı geri geldi: süren deneme düşerse bir kez hemen yeniden denenir
 /** Bekleyenleri sırayla gönderir. force: bekleme süresini atla ("Şimdi dene") */
 export async function flush(force = false) {
   if (flushing || (!force && Date.now() < nextAt)) return;
@@ -131,6 +132,7 @@ export async function flush(force = false) {
     if (locks) await locks.request(ad('akm-gonderim'), { ifAvailable: true }, async (l) => { if (l) await sendAll(); });
     else await sendAll();
   } catch { later(); } finally { flushing = false; set({ sending: false }); }
+  if (again) { again = false; if (state.ops.length) await flush(true); }
 }
 
 async function sendAll() {
@@ -217,7 +219,7 @@ export function startOfflineSync() {
   started = true;
   load().then(() => flush(true));
   if (web) {
-    window.addEventListener('online', () => { setStatus(true); flush(true); });
+    window.addEventListener('online', () => { again = flushing; setStatus(true); flush(true); });
     window.addEventListener('offline', () => setStatus(false));
     window.addEventListener('storage', (e) => { if (e.key === ad(KEY)) read().then((l) => { all = l; set(); }).catch(() => {}); });
   }

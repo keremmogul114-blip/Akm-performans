@@ -20,7 +20,7 @@ export function AthleteSearch({ value, onChange, autoFocus, style }: { value: st
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingHorizontal: 14 }, style]}>
       <Icon name="users" size={18} color={C.text4} />
       <TextInput value={value} onChangeText={onChange} autoFocus={autoFocus} placeholder="Ad, takım ya da no ara" placeholderTextColor={C.text4} accessibilityLabel="Sporcu ara"
-        style={{ flex: 1, minWidth: 0, minHeight: 46, fontFamily: F.m, fontSize: 17, color: C.text }} />
+        style={{ flex: 1, minWidth: 0, minHeight: 40, paddingHorizontal: 6, borderRadius: 6, fontFamily: F.m, fontSize: 17, color: C.text }} />
     </View>
   );
 }

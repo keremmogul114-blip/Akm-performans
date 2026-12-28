@@ -24,6 +24,14 @@ const TEST = {
     c.ag.kural = null; await p.evaluate(() => window.dispatchEvent(new Event('online')));
     bak('kopma: bağlantı gelince bir kez yazılır', await oluncaya(async () => say('kopma') === 1 && !(await kuyruk(p)).length), `${say('kopma')} satır`);
   },
+  async 'gönderim sürerken bağlantı'(c, p) {
+    c.ag.kural = yazma('kopuk'); await kaydet(p, 'yarida'); await yazi(p, /1 kayıt bu cihazda bekliyor/);
+    let ac, deneme = 0; const kapi = new Promise((r) => { ac = r; }), internet = () => p.evaluate(() => window.dispatchEvent(new Event('online')));
+    c.ag.ozel = async (q) => { if (q.method === 'POST' && q.yol.includes('club_logs') && ++deneme === 1) await kapi; return null; };
+    c.ag.kural = (q) => (q.yaz && q.yol.includes('club_logs') && deneme === 1 ? 'kopuk' : null);
+    await internet(); await oluncaya(() => deneme === 1); await internet(); await bekle(2000); ac(); // sayfanın öbür okumaları bitsin: kuyruğu yalnız bu bağlantı haberi uyandırsın
+    bak('yarıda: deneme sürerken gelen bağlantı kaçırılmaz, kayıt hemen ve bir kez yazılır', await oluncaya(async () => say('yarida') === 1 && !(await kuyruk(p)).length, 8000), `${say('yarida')} satır, ${deneme} deneme`);
+  },
   async '503'(c, p) {
     c.ag.kural = yazma(503); await kaydet(p, 'k503');
     bak('503: kayıt saklanır, neden yazılır', await yazi(p, /Sunucu cevap vermiyor · 1 kayıt/));
