@@ -62,7 +62,7 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
           <Text style={{ fontFamily: F.h, fontSize: 20, color: D.text }}>{s.title}</Text>
           <Text style={{ fontFamily: F.r, fontSize: 13, color: D.mute }}>
             {[trDate(s.day), selfMade ? 'Kendi seansı' : 'Antrenör planı', prog.total ? `${prog.done}/${prog.total} set` : null,
-              s.done_at ? `Tamamlandı${s.rpe ? ` · RPE ${s.rpe}` : ''}${s.minutes ? ` · ${s.minutes} dk` : ''}` : null].filter(Boolean).join('  ·  ')}
+              s.done_at ? `Tamamlandı${s.rpe ? ` · zorluk (RPE) ${s.rpe}` : ''}${s.minutes ? ` · ${s.minutes} dk` : ''}` : null].filter(Boolean).join('  ·  ')}
           </Text>
         </View>
         {role !== 'veli' && (
@@ -419,7 +419,7 @@ function FinishPanel({ s, onSave, onClose }: { s: TSession; onSave: (rpe: number
         ))}
       </View>
       <DarkInput label="Süre (dakika)" value={min} onChange={(t) => setMin(t.replace(/[^0-9]/g, '').slice(0, 3))} numeric w={140} placeholder="ör. 75" />
-      <Text style={{ fontFamily: F.r, fontSize: 12, color: D.mute }}>Süre × RPE antrenman yüküne eklenir (Takip ekranı).</Text>
+      <Text style={{ fontFamily: F.r, fontSize: 12, color: D.mute }}>Süre × zorluk, antrenman yüküne eklenir (Takip ekranı).</Text>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <DarkBtn t="Kaydet" primary on={() => onSave(rpe, num(min) && num(min)! > 0 ? Math.min(600, num(min)!) : null)} />
         {s.done_at && <DarkBtn t="Tamamlanmadı yap" on={() => onSave(null, null, true)} />}

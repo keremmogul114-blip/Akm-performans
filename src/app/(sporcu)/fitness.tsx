@@ -10,6 +10,7 @@ import { ExerciseBadge, ExerciseSheet } from '@/components/ExerciseSheet';
 import { ExosRegenCard } from '@/components/ExosRegenCard';
 import { Rest, RestBar, restSec } from '@/components/RestBar';
 import { Icon } from '@/components/Icon';
+import { Fold } from '@/components/kit';
 import { Btn, Card, Chip, H2, Row, Screen, Sub } from '@/components/ui';
 import { currentWeek, FitItem, FitLog, FitSet, itemDone, logKey, num, setPlan, todayFit, useFitPlan, volumeOf, WD } from '@/data/fitness';
 import { muscleLabel } from '@/data/exercises';
@@ -35,7 +36,9 @@ export default function Fitness() {
   const [rest, setRest] = useState<Rest | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [man, setMan] = useState<Record<string, boolean>>({}); // elle açılan ya da kapatılan hareketler
   const weeksRef = useRef<ScrollViewInstance>(null);
+  const shown = useRef('');
   const logsRef = useRef(logs); logsRef.current = logs;
 
   // Açılışta bugünün günü ve haftası (ana sayfayla aynı kaynak)
@@ -68,6 +71,7 @@ export default function Fitness() {
       }
     }
     setVals(v); setEdit(null);
+    if (shown.current !== `${week}:${day}`) { shown.current = `${week}:${day}`; setMan({}); }
     // Kaydedilmemiş girişler cihazda bekler
     AsyncStorage.getItem(draftKey(plan.id, week, day)).then((raw) => {
       if (!raw || !live) return;
@@ -111,6 +115,10 @@ export default function Fitness() {
   const free = d.items.reduce((s, it) => s + (weighted(it.id) ? 0 : volOf(it.id) ?? 0), 0);
   const doneN = d.items.filter((it) => (vals[it.id]?.t || !logOf(it.id) ? allDone(vals[it.id]) : itemDone(logOf(it.id)))).length;
 
+  // Sıradaki bitmemiş hareket açık gelir (süpersette grubun tamamı); biten hareket kapanır
+  const next = d.items.find((it) => vals[it.id] && !allDone(vals[it.id]));
+  const isOpen = (it: FitItem) => edit?.id === it.id || (man[it.id] ?? (!!next && (it.id === next.id || (!!next.group && it.group?.[0] === next.group[0] && !allDone(vals[it.id])))));
+
   const save = async (v = vals, only?: string) => {
     const list = d.items.filter((it) => v[it.id]?.t && (!only || it.id === only));
     if (!list.length) return setMsg(only ? null : { ok: false, t: touched ? 'Kaydediliyor…' : 'Önce en az bir seti işaretle.' });
@@ -126,9 +134,9 @@ export default function Fitness() {
     const { error, queued } = await write('fit_logs', 'upsert', rows, { onConflict: 'plan_id,week,day_idx,item_id', label: 'Salon programı' });
     setBusy(false);
     if (error) return setMsg({ ok: false, t: 'Kaydedilemedi; girdiklerin bu cihazda duruyor. İnterneti kontrol edip “Günü kaydet”e bas.' });
-    const next = new Map(logsRef.current);
-    for (const r of rows) next.set(logKey(r.week, r.day_idx, r.item_id), r as FitLog);
-    setLogs(next);
+    const all = new Map(logsRef.current);
+    for (const r of rows) all.set(logKey(r.week, r.day_idx, r.item_id), r as FitLog);
+    setLogs(all);
     // Bu arada yeniden değiştirilen hareket kaydedilmemiş sayılmaya devam eder
     setVals((cur) => {
       const n = Object.fromEntries(Object.entries(cur).map(([k, x]) => [k, rows.some((r) => r.item_id === k) && x === v[k] ? { ...x, t: false } : x]));
@@ -146,12 +154,12 @@ export default function Fitness() {
     // Süpersette dinlenme grubun sonunda verilir
     const nx = d.items[i + 1];
     if (!(it.group && nx?.group && nx.group[0] === it.group[0])) startRest(it);
-    if (allDone(n[it.id])) save(n, it.id); // hareket bitince kendiliğinden kaydet
+    if (allDone(n[it.id])) { setMan(({ [it.id]: _, ...m }) => m); save(n, it.id); } // hareket bitince kendiliğinden kaydet
   };
   const toggleAll = (it: FitItem) => {
     const v = vals[it.id], on = !allDone(v);
     const n = change(it.id, { ...v, sets: v.sets.map((x) => ({ ...x, d: on })) });
-    if (on) save(n, it.id);
+    if (on) { setMan(({ [it.id]: _, ...m }) => m); save(n, it.id); }
   };
   const setBase = (id: string, t: string) => {
     const v = vals[id], w = t.replace('.', ',').replace(/[^0-9,]/g, '');
@@ -160,7 +168,19 @@ export default function Fitness() {
   const setOne = (id: string, k: number, p: Partial<S>) => change(id, { ...vals[id], sets: vals[id].sets.map((x, j) => (j === k ? { ...x, ...p } : x)) });
 
   return (
-    <Screen title={plan.title || 'Salon programım'} sub={`${plan.days.length} gün · ${plan.weeks} hafta`} footer={<RestBar rest={rest} onChange={setRest} />}>
+    <Screen title={plan.title || 'Salon programım'} sub={`${plan.days.length} gün · ${plan.weeks} hafta`} footer={<>
+      <RestBar rest={rest} onChange={setRest} />
+      {d.items.length ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: C.white, borderTopWidth: 1, borderColor: C.border2 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text }}>{doneN}/{d.items.length} hareket tamam</Text>
+            {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.s, fontSize: 13, color: msg.ok ? C.green : C.bad }}>{msg.t}</Text>
+              : touched ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text2 }}>Kaydedilmemiş giriş bu cihazda saklanıyor.</Text> : null}
+          </View>
+          <Btn title={busy ? 'Kaydediliyor…' : 'Günü kaydet'} onPress={() => save()} disabled={busy || !touched} style={{ minHeight: 48 }} />
+        </View>
+      ) : null}
+    </>}>
       <ScrollView ref={weeksRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {Array.from({ length: plan.weeks }, (_, i) => i + 1).map((w) => {
           const has = plan.days.some((x, di) => x.items.some((it) => itemDone(logs.get(logKey(w, di, it.id)))));
@@ -183,17 +203,19 @@ export default function Fitness() {
           if (!v) return null;
           const p = setPlan(it), vol = volOf(it.id), full = allDone(v), sec = restSec(it.rest);
           const legacy = !v.t && logOf(it.id)?.total_reps && !logOf(it.id)?.sets?.length && !full;
-          const ed = edit?.id === it.id && v.sets[edit.i] ? edit.i : null;
+          const ed = edit?.id === it.id && v.sets[edit.i] ? edit.i : null, on = isOpen(it), n = v.sets.filter((x) => x.d).length;
           return (
             <View key={it.id} style={{ paddingVertical: 12, gap: 10, borderTopWidth: i ? 1 : 0, borderColor: C.border3 }}>
               <Row style={{ alignItems: 'flex-start' }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text }}>{it.group ? `${it.group} · ` : `${i + 1}. `}{it.exercise}</Text>
+                <Pressable accessibilityRole="button" aria-expanded={on} accessibilityLabel={`${it.exercise} setlerini ${on ? 'kapat' : 'aç'}`} onPress={() => { if (on) setEdit(null); setMan({ ...man, [it.id]: !on }); }} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
+                  <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text }}>{full ? '✓ ' : ''}{it.group ? `${it.group} · ` : `${i + 1}. `}{it.exercise}</Text>
                   <Sub style={{ fontSize: 13 }}>{[muscleLabel(it.muscle), it.sets && it.reps ? `${it.sets} × ${it.reps}` : it.reps || null, it.tempo ? `tempo ${it.tempo}` : null, it.load || null, it.rest ? `${it.rest} sn dinlenme` : null].filter(Boolean).join(' · ')}</Sub>
-                  {it.group ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>Süperset {it.group[0]}: aynı harfli hareketleri art arda yap, dinlenmeyi grubun sonunda ver.</Text> : null}
-                </View>
+                  <Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>{full ? 'Tamamlandı' : n ? `${n}/${v.sets.length} set yapıldı` : `${v.sets.length} set`} · {on ? 'Kapat' : 'Aç'}</Text>
+                  {on && it.group ? <Text style={{ fontFamily: F.r, fontSize: 12, color: C.text3 }}>Süperset {it.group[0]}: aynı harfli hareketleri art arda yap, dinlenmeyi grubun sonunda ver.</Text> : null}
+                </Pressable>
                 <ExerciseBadge it={it} day={d.items} onPress={() => setSheet(it)} />
               </Row>
+              {on ? <>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {v.sets.map((x, k) => {
                   const what = x.r || (p.reps == null ? p.label : '') || '—', own = x.w && x.w !== v.w ? `${x.w} kg` : '';
@@ -234,22 +256,22 @@ export default function Fitness() {
                   <Text style={{ fontFamily: F.h, fontSize: 17, color: vol ? C.text : C.text4 }}>{vol ? `${num2(vol)} ${weighted(it.id) ? 'kg' : 'tekrar'}` : '—'}</Text>
                 </View>
               </Row>
+              </> : null}
             </View>
           );
         })}
       </Card>
       <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Tamamlanan: {doneN}/{d.items.length} · Gün hacmi: {num2(kg)} kg{free ? ` + ${num2(free)} tekrar (ağırlıksız)` : ''}</Text>
-      <Btn title={busy ? 'Kaydediliyor…' : 'Günü kaydet'} onPress={() => save()} disabled={busy || !touched} />
-      {msg ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 14, color: msg.ok ? C.green : C.bad }}>{msg.t}</Text>
-        : touched ? <Sub style={{ fontSize: 14 }}>Kaydedilmemiş giriş var; bu cihazda saklanıyor.</Sub> : null}
       <ExosRegenCard stressor={d.stressor} title="Antrenman sonrası toparlanma" />
       <RecoveryReminders />
       <Btn title="Programı yazdır / PDF" kind="ghost" onPress={() => router.push(`/salon/${plan.athlete_id}`)} />
       <Sub>Hacim = tamamlanan her setin ağırlığı × tekrarı. Hareketin tüm setleri bitince kendiliğinden kaydedilir.</Sub>
 
-      <FitTracker plan={plan} logs={logs} />
-      <AnalysisCard athleteId={plan.athlete_id} coach={false} />
-      <SkillGate athleteId={plan.athlete_id} coach={false} />
+      <Fold title="Kuvvet takibim" sub="Haftalık hacim, ağırlık ve tahmini 1RM (tek tekrarda kaldırabileceğin en yüksek ağırlık)"><FitTracker plan={plan} logs={logs} /></Fold>
+      <Fold title="Notum, analizim ve beceri onayım" sub="Yaşam ve takvim notunu buraya yaz">
+        <AnalysisCard athleteId={plan.athlete_id} coach={false} />
+        <SkillGate athleteId={plan.athlete_id} coach={false} />
+      </Fold>
       <ExerciseSheet it={sheet} day={d?.items} onClose={() => setSheet(null)} />
     </Screen>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, Vibration, View } from 'react-native';
 
+import { Fold } from '@/components/kit';
 import { Btn, Card, Chip, Field, Pill, Row, Sub } from '@/components/ui';
 import {
   Analysis, Approval, approve, Assessment, CONTEXTS, dec2, emptyAnalysis, exCountMsg, hasStep, INFO, inverseCheck, INVERSE_MSG, kgRange,
@@ -313,7 +314,7 @@ export function AnalysisCard({ athleteId, coach = true, tests }: { athleteId: st
 export function PillarFlow({ regions }: { regions: string[] }) {
   const steps = pillarFor(regions);
   return (
-    <View style={{ gap: 8, borderWidth: 1, borderColor: C.border2, borderRadius: 10, padding: 12 }}>
+    <Fold title="Antrenman öncesi hazırlık sırası" sub={`${steps.reduce((n, s) => n + s.ex.length, 0)} hareket · tedavi programı değildir`}>
       <Title t="Pillar Prep sırası (antrenman öncesi)" k="pillar" />
       {steps.map((s) => (
         <View key={s.k} style={{ gap: 2 }}>
@@ -324,7 +325,7 @@ export function PillarFlow({ regions }: { regions: string[] }) {
       ))}
       <RecoveryReminders />
       <Sub style={{ fontSize: 12 }}>Bu bir tedavi programı değildir. Ağrı sürerse, şişlik varsa ya da yük verilemiyorsa sağlık profesyoneline başvur.</Sub>
-    </View>
+    </Fold>
   );
 }
 

@@ -98,6 +98,28 @@ await akislar('Ekran davranışları', 8215, {
     bak('dozaj: değişen dozlar ve hareket numaraları kaydedilir', await oluncaya(() => son() === '5/5/q1 /7/q2'), son());
     return c;
   },
+  async 'salon sırası'() {
+    const D = 'd0000000-0000-0000-0000-000000000012', h = (id, ad) => ({ id, muscle: 'x', exercise: ad, sets: '2', reps: '5', rest: '', weight: '20', note: '' });
+    sql(`update fit_plans set active=false where athlete_id='${D}'; insert into fit_plans (athlete_id, title, weeks, days, active) values ('${D}', 'Sıra deneme', 4, '${JSON.stringify([{ name: 'Gün 1', items: [h('s1', 'Hareket Bir'), h('s2', 'Hareket İki'), h('s3', 'Hareket Üç')] }])}', true)`);
+    const c = await cihaz(D), p = await c.sekme('/fitness'), kutu = (ad) => p.getByRole('checkbox', { name: new RegExp(`${ad} set`) });
+    await kutu('Hareket Bir').first().waitFor({ timeout: 20000 });
+    bak('salon: yalnız sıradaki hareket açık', await kutu('Hareket Bir').count() === 2 && await kutu('Hareket İki').count() === 0 && await kutu('Hareket Üç').count() === 0);
+    bak('salon: günü kaydet hep ekranda', await ekranda(dugme(p, 'Günü kaydet')));
+    await kutu('Hareket Bir').nth(0).click(); await kutu('Hareket Bir').nth(1).click();
+    bak('salon: biten kapanır, sıradaki açılır', await oluncaya(async () => await kutu('Hareket Bir').count() === 0 && await kutu('Hareket İki').count() === 2) && await gorunur(p, /1\/3 hareket tamam/));
+    bak('salon: biten hareket kendiliğinden kaydedilir', await oluncaya(() => sql(`select done||' '||total_reps from fit_logs where athlete_id='${D}' and item_id='s1'`) === 'true 10'));
+    await dugme(p, 'Hareket Üç setlerini aç').click(); await kutu('Hareket Üç').first().click(); await dugme(p, 'Günü kaydet').click();
+    bak('salon: yarım hareket de elle kaydedilir', await oluncaya(() => sql(`select done||' '||total_reps from fit_logs where athlete_id='${D}' and item_id='s3'`) === 'false 5'));
+    return c;
+  },
+  async 'sporcu ana sayfa'() {
+    const c = await cihaz(S1), p = await c.sekme('/ana'); await gorunur(p, /Her şey burada/, 20000); const m = await metin(p);
+    bak('sporcu ana: mesajlara tek yer', (m.match(/Hoca(ma|na) yaz/g) ?? []).length === 1, m.slice(0, 900));
+    await dugme(p, /Hocana yaz/).click(); bak('sporcu ana: mesaj buradan yazılır', await p.getByPlaceholder(/Sorunu, programla/).isVisible());
+    const baglar = await p.getByRole('link').evaluateAll((l) => l.map((x) => x.getAttribute('aria-label') ?? '')), yok = ['Antrenmanım', 'Antrenman günlüğüm', 'Günlük durumum', 'Ağrı', 'Randevu', 'Vücut', 'Testlerim', 'Takibim', 'Salon programım', 'Kulüp|Sağlığım'].filter((x) => !baglar.some((b) => new RegExp(`^(${x})`).test(b)));
+    bak('sporcu ana: bütün sayfalara menüden gidilir', !yok.length, yok.join(', '));
+    return c;
+  },
   async 'günlük durum'() {
     sql(`insert into wellness (athlete_id, day, sleep, energy, soreness, stress, mood, sleep_hours, prev_rpe) values ('${S1}', (now() at time zone 'Europe/Istanbul')::date, 5,4,3,4,5, 8.5, 6)`);
     const c = await cihaz(S1), p = await c.sekme('/durum');

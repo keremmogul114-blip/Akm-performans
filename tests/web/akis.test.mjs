@@ -17,7 +17,7 @@ const AKIS = {
     bak('salon: programdaki her set için kutu', await p.getByRole('checkbox', { name: /Back Squat set/ }).count() === 3);
     for (const n of [1, 2, 3]) { await set(n).click(); await bekle(150); }
     bak('salon: setler bitince kayıt yazılır', await oluncaya(() => sql(`select done and total_reps=15 from fit_logs where athlete_id='${S1}'`) === 't'), sql(`select * from fit_logs where athlete_id='${S1}'`));
-    await c.git(p, '/fitness'); await set(1).waitFor({ timeout: 20000 });
+    await c.git(p, '/fitness'); await p.getByRole('button', { name: 'Back Squat setlerini aç' }).click({ timeout: 20000 });
     bak('salon: yeniden açınca işaretler duruyor', await oluncaya(async () => await set(3).getAttribute('aria-checked') === 'true' || /✓/.test(await metin(p))));
     const v = p.getByRole('button', { name: /Back Squat: video/ }).first();
     if (await v.count()) { await v.click(); bak('salon: hareketin videosu açılır', !!(await oluncaya(async () => await p.locator('video, iframe').count() > 0, 5000))); }
@@ -101,7 +101,7 @@ const AKIS = {
     return c;
   },
   async 'günlük durum'() {
-    const c = await cihaz(S1), p = await c.sekme('/durum'); await p.getByRole('button', { name: 'Kaydet' }).first().waitFor({ timeout: 20000 });
+    const c = await cihaz(S1), p = await c.sekme('/durum'); await p.getByRole('button', { name: 'Tüm soruları yanıtla' }).first().waitFor({ timeout: 20000 });
     for (const n of ['Uyku', 'Zindelik', 'Kas', 'Stres', 'Ruh']) await p.getByRole('button', { name: new RegExp(`^${n}.*: 4$`) }).first().click();
     await p.getByRole('button', { name: 'Kaydet' }).first().click();
     bak('günlük durum: beş puan kaydedilir', await oluncaya(() => sql(`select sleep+energy+soreness+stress+mood from wellness where athlete_id='${S1}' and day > current_date - 1`) === '20'), sql(`select day,sleep,energy,soreness,stress,mood from wellness where athlete_id='${S1}'`));

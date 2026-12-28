@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { Btn, Card, Field, Row, Screen, Scale, Sub, SubTabs } from '@/components/ui';
 import { PillarFlow, RecoveryReminders } from '@/components/ExosDecision';
 import { BreathTimer, CircadianCard, NutritionIfNeeded } from '@/components/ExosRecovery';
+import { Fold } from '@/components/kit';
 import { Sheet } from '@/components/Sheet';
 import { useCmj } from '@/data/fatigue';
 import { DURUM_TABS } from '@/data/tabs';
@@ -60,7 +61,7 @@ export default function Durum() {
       </Card>
       <Row style={{ alignItems: 'flex-start' }}>
         <Field label="Uyku süresi (saat)" keyboardType="decimal-pad" placeholder="7,5" value={v.hours} onChangeText={(t) => edit({ hours: t })} />
-        <Field label="Dünkü seans RPE (1–10)" keyboardType="number-pad" placeholder="7" value={v.rpe} onChangeText={(t) => edit({ rpe: t.replace(/[^0-9]/g, '').slice(0, 2) })} />
+        <Field label="Dünkü seansın zorluğu (RPE, 1–10)" keyboardType="number-pad" placeholder="7" value={v.rpe} onChangeText={(t) => edit({ rpe: t.replace(/[^0-9]/g, '').slice(0, 2) })} />
       </Row>
       {sent ? (
         <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14, gap: 4 }}>
@@ -83,11 +84,11 @@ export default function Durum() {
         </>
       )}
       {profile && !demo ? (
-        <>
+        <Fold title="Toparlanma araçları" sub={sent && v.stress > 0 && v.stress <= 2 ? 'Stresin yüksek: beslenme ve nefes önerin burada' : 'Beslenme, nefes çalışması, gün ışığı'}>
           <NutritionIfNeeded athleteId={profile.id} stress={sent ? v.stress : undefined} />
           <BreathTimer athleteId={profile.id} />
           <CircadianCard athleteId={profile.id} />
-        </>
+        </Fold>
       ) : null}
       <Sheet open={askCmj} onClose={() => setAskCmj(false)} title="Günlük durumun kaydedildi" kicker="Sıçrama (CMJ)"
         footer={<><Btn title="Evet, CMJ ölç" onPress={() => { setAskCmj(false); router.push('/sicrama'); }} /><Btn title="Şimdilik geç" kind="ghost" onPress={() => setAskCmj(false)} /></>}>

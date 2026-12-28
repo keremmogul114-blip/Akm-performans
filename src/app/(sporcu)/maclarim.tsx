@@ -82,7 +82,7 @@ export default function Maclarim() {
       <View style={{ backgroundColor: C.greenLight, borderRadius: 14, padding: 14, gap: 4 }}>
         <Text style={{ fontFamily: F.b, fontSize: 14, color: C.greenDark }}>Nasıl ayarlanır?</Text>
         <Text style={{ fontFamily: F.r, fontSize: 13, lineHeight: 19, color: C.greenDark }}>
-          Maçtan önceki günler MD-1, MD-2…, sonraki günler MD+1, MD+2… olur. Antrenörün her MD günü için hazırladığı program (ör. maçtan önceki gün hafif, maçtan sonraki gün toparlanma) o güne kendiliğinden gelir.
+          MD, maç günü demektir. Maçtan önceki günler MD-1, MD-2…, sonraki günler MD+1, MD+2… olur. Antrenörün her MD günü için hazırladığı program (ör. maçtan önceki gün hafif, maçtan sonraki gün toparlanma) o güne kendiliğinden gelir.
         </Text>
       </View>
 

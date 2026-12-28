@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HelpButton } from '@/components/Help';
 import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
+import { Fold } from '@/components/kit';
 import { Btn, Card, H2, Pill, Row, Sub, useWide } from '@/components/ui';
 import { PROGRAM } from '@/data/mock';
 import { useAchievements } from '@/data/badges';
@@ -32,17 +33,17 @@ function Quick({ icon, title, sub, href, accent }: { icon: IconName; title: stri
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${sub}`} onPress={() => router.push(href as Href)}
       style={({ pressed }) => ({
-        flexGrow: 1, flexBasis: wide ? '30%' : '100%', minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, opacity: pressed ? 0.85 : 1,
+        flexGrow: 1, flexBasis: wide ? '30%' : '45%', minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: wide ? 12 : 10, padding: wide ? 12 : 10, borderRadius: 14, opacity: pressed ? 0.85 : 1,
         backgroundColor: accent ? C.greenLight : C.white, borderWidth: 1, borderColor: accent ? C.greenLine : C.border2,
       })}>
       <View style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: accent ? C.green : C.greenLight, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={19} color={accent ? C.white : C.green} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: F.b, fontSize: 16, color: C.text }}>{title}</Text>
-        <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{sub}</Text>
+        <Text style={{ fontFamily: F.b, fontSize: wide ? 16 : 15, color: C.text }}>{title}</Text>
+        {wide || accent ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text3 }}>{sub}</Text> : null}
       </View>
-      <Icon name="chevron" size={18} color={C.text4} />
+      {wide ? <Icon name="chevron" size={18} color={C.text4} /> : null}
     </Pressable>
   );
 }
@@ -102,7 +103,6 @@ export default function Ana() {
     for (const p of others) todo.push({ icon: 'dumbbell', t: `Bugün ayrıca: ${p.title}`, s: [`${p.items.filter((e) => w.done.has(`${p.id}:${t}:${e.id}`)).length}/${p.items.length} hareket`, p.place].filter(Boolean).join(' · '), href: '/program' });
     if (!filled && !workout && !loading) todo.push({ icon: 'pulse', t: 'Günlük durumunu gir', s: '30 saniye · antrenörün bugünkü hazır olma durumunu görsün', href: '/durum' });
     if (w.matchDays.includes(y) && !clubLogs.some((l) => l.date === y)) todo.push({ icon: 'ball', t: 'Dünkü maçını kaydet', s: 'Süre ve zorluk · yük hesabı için gerekli', href: '/kulup' });
-    if (inbox.unread.length) todo.push({ icon: 'chat', t: `${inbox.unread.length} yeni mesaj`, s: inbox.unread[inbox.unread.length - 1].body.slice(0, 60), href: '/mesajlar' });
     for (const i of (inj.list ?? []).filter((x) => x.status === 'aktif' || x.status === 'rehab')) {
       todo.push({ icon: 'plus', t: `${injuryTitle(i)} · dönüş ${i.rtp_stage}/6`, s: RTP[i.rtp_stage] + (i.coach_note ? ` · ${i.coach_note}` : ''), href: '/sakatlik' });
     }
@@ -134,7 +134,7 @@ export default function Ana() {
             </Row>
           ) : (
             <Row>
-              <Stat v={md ?? '—'} l={toMatch === 0 ? 'Maç günü' : toMatch != null ? `Maça ${toMatch} gün` : 'Maç girilmedi'} />
+              <Stat v={toMatch === 0 ? 'Bugün' : toMatch != null ? `${toMatch} gün` : '—'} l={toMatch === 0 ? 'Maç günü (MD)' : toMatch != null ? `Maça kaldı${md ? ` (${md})` : ''}` : 'Maç girilmedi'} />
               <Stat v={loading ? '…' : workout ? `${workout.done}/${workout.total}` : restLabel} l={workout || loading ? 'hareket' : 'Bugün'} />
               <Stat v={ach ? String(ach.streak) : filled ? '✓' : '—'} l={ach ? 'Gün üst üste' : 'Bugün durum'} />
             </Row>
@@ -147,11 +147,8 @@ export default function Ana() {
           {workout || loading || demo
             ? <Big icon="dumbbell" title="Bugünkü antrenmanım" sub={workout ? `${[workout.title, workout.name].filter(Boolean).join(' · ')} (${workout.total} hareket)` : demo ? 'Programını aç' : 'Yükleniyor…'} href={workout?.href ?? '/program'} accent />
             : <Big icon="dumbbell" title="Haftalık programım" sub={hasPlan ? 'Tüm günlere ve bloklara göz at' : 'Antrenörün yazınca burada açılır'} href={fit.plan ? '/fitness' : '/program'} />}
-          <Big icon="calendar" title="Antrenman günlüğüm" sub="Seanslarını ve notlarını gir" href="/gunluk" />
-          <Big icon="chat" title="Hocama yaz" sub={inbox.unread.length ? `${inbox.unread.length} yeni mesaj` : 'Soru, not, randevu'} href="/mesajlar" />
-          <Big icon="chart" title="Gelişimimi gör" sub="Testlerin ve rekorların" href="/testler" />
         </View>
-            {loading || demo ? null : workout ? (
+        {loading || demo ? null : workout ? (
               filled ? (
                 <Card style={{ backgroundColor: C.greenLight }}>
                   <Text style={{ fontFamily: F.b, fontSize: 15, color: C.greenDark }}>Günlük durumun kaydedildi · {score! >= 18 ? 'Hazır ✓' : `${score} / 25`}</Text>
@@ -184,6 +181,22 @@ export default function Ana() {
               </Pressable>
             ))}
           </Card>
+        )}
+        {!demo && me && (
+          <Fold key={inbox.unread.length ? 'yeni' : 'bos'} open={inbox.unread.length > 0} title="Hocana yaz" sub={inbox.unread.length ? `${inbox.unread.length} yeni mesaj` : 'Soru, not ya da randevu isteği'}>
+            <Row style={{ justifyContent: 'flex-end' }}>
+              <Pressable accessibilityRole="link" onPress={() => router.push('/mesajlar')} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>Tüm mesajlar{inbox.unread.length ? ` (${inbox.unread.length} yeni)` : ''} ›</Text>
+              </Pressable>
+            </Row>
+            {lastCoach ? (
+              <View style={{ backgroundColor: C.bg, borderRadius: 10, padding: 12, gap: 2 }}>
+                <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>Hocandan · {timeLabel(lastCoach.created_at)}</Text>
+                <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 21, color: C.text }} numberOfLines={4}>{lastCoach.body}</Text>
+              </View>
+            ) : null}
+            <Compose placeholder="Sorunu, programla ilgili notunu ya da randevu isteğini yaz…" onSend={(text) => inbox.send({ athlete_id: me, text })} />
+          </Fold>
         )}
         {fresh.length > 0 && (
           <Pressable accessibilityRole="link" onPress={() => router.push('/rozetler')}>
@@ -227,32 +240,15 @@ export default function Ana() {
           </>
         )}
 
-        {!demo && me && (
-          <Card>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <H2 style={{ fontSize: 17, flex: 1 }}>Hocana yaz</H2>
-              <Pressable accessibilityRole="link" onPress={() => router.push('/mesajlar')} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>Tüm mesajlar{inbox.unread.length ? ` (${inbox.unread.length} yeni)` : ''} ›</Text>
-              </Pressable>
-            </Row>
-            {lastCoach ? (
-              <View style={{ backgroundColor: C.bg, borderRadius: 10, padding: 12, gap: 2 }}>
-                <Text style={{ fontFamily: F.b, fontSize: 12, color: C.text3 }}>Hocandan · {timeLabel(lastCoach.created_at)}</Text>
-                <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 21, color: C.text }} numberOfLines={4}>{lastCoach.body}</Text>
-              </View>
-            ) : null}
-            <Compose placeholder="Sorunu, programla ilgili notunu ya da randevu isteğini yaz…" onSend={(text) => inbox.send({ athlete_id: me, text })} />
-          </Card>
-        )}
-
         <H2 style={{ fontSize: 17, marginTop: 4 }}>Her şey burada</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           <Quick icon="calendar" title="Antrenmanım" sub="Bugünkü ve haftalık program, videolar" href="/program" />
+          <Quick icon="calendar" title="Antrenman günlüğüm" sub="Seanslarını ve notlarını gir" href="/gunluk" />
           <Quick icon="pulse" title="Günlük durumum" sub={filled ? 'Bugün gönderildi ✓' : '30 sn · henüz girilmedi'} href="/durum" accent={!filled} />
           <Quick icon="plus" title="Ağrı / sakatlık bildir" sub="Nerede, ne kadar ağrıyor" href="/sakatlik" />
           <Quick icon="wallet" title="Randevu ve paketim" sub="Boş saat seç, kalan seansını gör" href="/paketim" />
           <Quick icon="heart" title="Vücut analizim" sub="Tanita: kilo, yağ, kas, su" href="/vucut" />
-          <Quick icon="chart" title="Testlerim" sub="Sonuçların ve gelişimin" href="/testler" />
+          <Quick icon="chart" title="Testlerim ve gelişimim" sub="Sonuçların, rekorların" href="/testler" />
           <Quick icon="pulse" title="Takibim" sub="Yük, katılım, haftalık özet" href="/takibim" />
           {fit.plan ? <Quick icon="dumbbell" title="Salon programım" sub={fit.plan.title || 'Ağırlıklarını gir'} href="/fitness" /> : null}
           {profile?.team_group === 'Sedanter'

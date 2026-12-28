@@ -71,7 +71,7 @@ await akislar('Programlama', 8212, {
     const c = await cihaz(A, genis), p = await c.sekme(`/program-olustur?a=${S1}`); await dugme(p, /EXOS araçları/).click({ timeout: 20000 }); await dugme(p, 'Analiz, 3P ve beceri onayını göster').click({ timeout: 20000 });
     await p.getByLabel('Antrenman yaşı').waitFor(); const an = (k) => sql(`select ${k} from exos_analysis where athlete_id='${S1}'`);
     // Sporcu, antrenörün ekranı açıkken notunu yazar
-    const c2 = await cihaz(S1), p2 = await c2.sekme('/fitness'), not = p2.getByLabel('Yaşam ve takvim notum'); await not.fill('Haftaya sınavım var', { timeout: 20000 }); await dugme(p2, 'Notumu kaydet').click(); await oluncaya(() => an('athlete_note') === 'Haftaya sınavım var');
+    const c2 = await cihaz(S1), p2 = await c2.sekme('/fitness'); await dugme(p2, /Notum, analizim/).click({ timeout: 20000 }); const not = p2.getByLabel('Yaşam ve takvim notum'); await not.fill('Haftaya sınavım var', { timeout: 20000 }); await dugme(p2, 'Notumu kaydet').click(); await oluncaya(() => an('athlete_note') === 'Haftaya sınavım var');
     await p.getByLabel('Antrenman yaşı').fill('2 yıl'); await dugme(p, 'Kuvvet').first().click(); await dugme(p, 'Analizi kaydet').click(); await oluncaya(() => an('training_age') === '2 yıl');
     bak('karar: antrenör kaydedince sporcunun yeni notu silinmez', an('athlete_note') === 'Haftaya sınavım var' && an('qualities') === '{Kuvvet}', an('exos_analysis::text'));
     await not.fill('Sınav bitti'); await dugme(p2, 'Notumu kaydet').click(); bak('karar: sporcu notunu değiştirir, antrenörünkiler durur', await oluncaya(() => an('athlete_note') === 'Sınav bitti') && an('training_age') === '2 yıl', an('exos_analysis::text'));
@@ -92,7 +92,7 @@ await akislar('Programlama', 8212, {
   },
   async 'nefes'() {
     const c = await cihaz(S1), p = await c.sekme('/durum'); const son = () => sql(`select string_agg(mode||' '||pattern||' '||seconds||' '||completed, ',' order by created_at) from breathwork_logs where athlete_id='${S1}'`);
-    await dugme(p, 'Aktivasyon 4-2-X').click({ timeout: 20000 }); bak('nefes: süre girilmeden başlamaz', await dugme(p, 'X değerini gir').isDisabled());
+    await dugme(p, /Toparlanma araçları/).click({ timeout: 20000 }); await dugme(p, 'Aktivasyon 4-2-X').click({ timeout: 20000 }); bak('nefes: süre girilmeden başlamaz', await dugme(p, 'X değerini gir').isDisabled());
     await p.getByLabel('Nefes verme süresi saniye').fill('5,5'); await dugme(p, 'Başlat (4-2-5.5)').click(); bak('nefes: adımları gösterir', await gorunur(p, /Nefes al/)); await gorunur(p, /0:02/); await dugme(p, 'Bitir').click();
     bak('nefes: süre ve düzen aynen yazılır', await oluncaya(() => /^up 4-2-5\.5 [23] false$/.test(son())), son()); bak('nefes: kaydedildiği yazar', await gorunur(p, /0:0\d kaydedildi/));
     await dugme(p, 'Kutu nefesi 4-4-4-4').click(); await p.clock.install(); await dugme(p, /Başlat/).click(); await p.clock.runFor(301000); bak('nefes: 5 dakikada kendiliğinden biter', await oluncaya(() => /box 4-4-4-4 300 true/.test(son())), son()); await p.clock.resume();

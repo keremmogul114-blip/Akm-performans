@@ -65,7 +65,7 @@ function DemoProgram() {
           </Card>
           <Row>
             <Card style={{ flex: 1, gap: 2, padding: 12 }}><Sub>Mobilite</Sub><Text style={{ fontFamily: F.b, fontSize: 15 }}>Hamstring</Text></Card>
-            <Card style={{ flex: 1, gap: 2, padding: 12 }}><Sub>Şiddet (hedef RPE)</Sub><Text style={{ fontFamily: F.b, fontSize: 15 }}>8</Text></Card>
+            <Card style={{ flex: 1, gap: 2, padding: 12 }}><Sub>Hedef zorluk (RPE, 1–10)</Sub><Text style={{ fontFamily: F.b, fontSize: 15 }}>8</Text></Card>
           </Row>
           {finished ? (
             <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14 }}>

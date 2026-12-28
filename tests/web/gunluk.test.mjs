@@ -53,7 +53,7 @@ await akislar('Antrenman günlüğü', 8203, {
     const son = () => sql(`select rpe||' '||minutes||' '||note||' '||(done_at is not null) from train_sessions where title='Sprint günü'`);
     bak('sporcu: not, zorluk, süre ve tamamlama yazılır', await oluncaya(() => son() === '7 60 Isınma iyiydi true'), son());
     bak('sporcu: set işareti yazılır', sql(`select done from train_sets where id='${id}'`) === 't');
-    await c.git(p, '/gunluk'); bak('sporcu: yeniden açınca hepsi duruyor', await gorunur(p, /Tamamlandı · RPE 7 · 60 dk/, 20000));
+    await c.git(p, '/gunluk'); bak('sporcu: yeniden açınca hepsi duruyor', await gorunur(p, /Tamamlandı · zorluk \(RPE\) 7 · 60 dk/, 20000));
     bak('sporcu: telefonda sayfa yana taşmaz', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     return c;
   },

@@ -75,7 +75,7 @@ export default function Kulup() {
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <H2>Ne kadar zorlandın?</H2>
-          {rpe > 0 && <Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>RPE {rpe} · {RPE_TXT[rpe]}</Text>}
+          {rpe > 0 && <Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>Zorluk (RPE) {rpe}/10 · {RPE_TXT[rpe]}</Text>}
         </Row>
         <Scale n={10} value={rpe} onChange={setRpe} />
         <Row style={{ justifyContent: 'space-between' }}><Sub>Çok hafif</Sub><Sub>Orta</Sub><Sub>Maksimal</Sub></Row>
@@ -102,7 +102,7 @@ export default function Kulup() {
 
       <View style={{ backgroundColor: C.black, borderRadius: 14, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View>
-          <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Antrenman yükü (süre × RPE)</Text>
+          <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Antrenman yükü (süre × zorluk)</Text>
           <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Son kayıtlar toplamı: {fmt(weekTotal)} AU</Text>
         </View>
         <Text style={{ fontFamily: F.hBlack, fontSize: 26, color: C.emerald }}>{fmt(load)} AU</Text>
@@ -118,7 +118,7 @@ export default function Kulup() {
       ) : (
         <>
           {err ? <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>{err}</Text> : null}
-          <Btn title={busy ? 'Kaydediliyor…' : ok ? 'Kaydet' : 'Süre, RPE ve hissini seç'} disabled={!ok || busy} onPress={save} />
+          <Btn title={busy ? 'Kaydediliyor…' : ok ? 'Kaydet' : 'Süre, zorluk ve hissini seç'} disabled={!ok || busy} onPress={save} />
         </>
       )}
     </Screen>
