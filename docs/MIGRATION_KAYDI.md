@@ -4,8 +4,8 @@ Canlıda uygulananların listesi `supabase/migrations/KILIT.json` dosyasındadı
 
 ## Bugünkü durum (25.12.2026)
 
-- 35 migration dosyasının tamamı canlıda uygulanmış durumda. Uygulanmayı bekleyen yok.
-- Supabase'in kendi geçmiş tablosunda yalnız 0033, 0034 ve 0035 yazıyor. 0001–0032 SQL ekranından elle çalıştırılmıştı. Bu tabloya sonradan satır **eklenmedi**: kayıt o tarihte tutulmamıştı, varmış gibi gösterilmedi.
+- 37 migration dosyasının tamamı canlıda uygulanmış durumda. Uygulanmayı bekleyen yok.
+- Supabase'in kendi geçmiş tablosunda yalnız 0033–0037 yazıyor. 0001–0032 SQL ekranından elle çalıştırılmıştı. Bu tabloya sonradan satır **eklenmedi**: kayıt o tarihte tutulmamıştı, varmış gibi gösterilmedi.
 - 0001–0032'nin uygulanmış olduğu başka yolla doğrulandı: dosyalardan kurulan boş veritabanı ile canlının şeması 1240 öğede karşılaştırıldı. Tek fark bir fonksiyon izniydi, 0034 ile giderildi.
 - Bu dosyaları canlıda **yeniden çalıştırma**.
 - Staging'de 35 dosyanın tamamı 25.12.2026'da sırayla uygulandı ve geçmişe o gün gerçekten çalıştırıldıkları için yazıldı. 0034 sonrasında yerel, staging ve canlı şemaları karşılaştırıldı: 1254 öğenin tamamı aynı (0034 ile eklenen tabloyla sayı arttı).
@@ -69,3 +69,5 @@ Veri silen komutlar (`drop table`, `drop column`, `truncate`, `delete from`) iç
 | 0033 | Salon programında bir günü bitiren sporcunun aktif paketinden 1 seans düşer | değişen tablo: appointments; fonksiyon: fit_day_to_package, fit_logs_package | yok | yedekten | kayıtlı |
 | 0034 | Faz 1A. Randevu fonksiyonlarında kesin yetki denetimi + yarım kalan kayıtların iki kez yazılmaması | yeni tablo: client_ops; fonksiyon: book_slot, cancel_booking, insert_once | yok | `geri/0034_geri.sql` | kayıtlı |
 | 0035 | Bildirim servisinin (service_role) okuma izinleri | yalnız izin: 14 tablo | yok | `geri/0035_geri.sql` | kayıtlı |
+| 0036 | Zorluk 30 dakika sonra sorulur, salon seansı kaydı | 2 tablo (fit_sessions, rpe_notices), rpe_hatirlat(), 5 dakikalık zamanlayıcı | yok | `geri/0036_geri.sql` | kayıtlı |
+| 0037 | Takım adı izni, uyku süresi yuvarlanmaz | izin: profiles.team_name; wellness.sleep_hours türü | yok (tür genişledi, değerler aynı) | `geri/0037_geri.sql` | kayıtlı |

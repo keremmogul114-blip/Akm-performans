@@ -173,5 +173,15 @@
   "ozet": "17b3e5600ed1c452",
   "staging": "2026-12-25",
   "canli": "2026-12-25"
+ },
+ "0036_zorluk_30dk.sql": {
+  "ozet": "10ace9fcf1cf3ce7",
+  "staging": "2026-12-31",
+  "canli": "2026-12-31"
+ },
+ "0037_takim_adi_uyku.sql": {
+  "ozet": "a00d6f28ab3edb4b",
+  "staging": "2026-12-31",
+  "canli": "2026-12-31"
  }
 }
