@@ -3,6 +3,8 @@ import { Href, router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ZorlukCard } from '@/components/ZorlukCard';
+import { useZorluk } from '@/data/zorluk';
 import { HelpButton } from '@/components/Help';
 import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
@@ -107,6 +109,7 @@ export default function Ana() {
       todo.push({ icon: 'plus', t: `${injuryTitle(i)} · dönüş ${i.rtp_stage}/6`, s: RTP[i.rtp_stage] + (i.coach_note ? ` · ${i.coach_note}` : ''), href: '/sakatlik' });
     }
   }
+  const zorluk = useZorluk(me);
   const fresh = ach?.prs.filter((p) => p.isNew) ?? [];
 
   return (
@@ -143,6 +146,7 @@ export default function Ana() {
       </View>
 
       <View style={{ maxWidth: 784, width: '100%', paddingHorizontal: wide ? 32 : 20, paddingTop: 16, gap: 12 }}>
+        {demo ? null : <ZorlukCard z={zorluk} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {workout || loading || demo
             ? <Big icon="dumbbell" title="Bugünkü antrenmanım" sub={workout ? `${[workout.title, workout.name].filter(Boolean).join(' · ')} (${workout.total} hareket)` : demo ? 'Programını aç' : 'Yükleniyor…'} href={workout?.href ?? '/program'} accent />

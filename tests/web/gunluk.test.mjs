@@ -49,7 +49,11 @@ await akislar('Antrenman günlüğü', 8203, {
     await yaz(z, ''); await oluncaya(() => !('time' in set(id, 'actual')));
     bak('sporcu: değeri bilerek silebilir', !('time' in set(id, 'actual'))); await yaz(z, '4,2');
     await p.getByRole('checkbox', { name: '1. set tamamlandı' }).first().click(); await p.getByLabel('Seans notu').first().fill('Isınma iyiydi'); await p.getByLabel('Seans notu').first().blur();
-    await p.getByRole('button', { name: 'Seansı tamamla' }).first().click(); await p.getByRole('button', { name: '7', exact: true }).click(); await p.getByLabel('Süre (dakika)').fill('60'); await p.getByRole('button', { name: 'Kaydet', exact: true }).click();
+    await p.getByRole('button', { name: 'Seansı tamamla' }).first().click(); await p.getByLabel('Süre (dakika)').fill('60'); await p.getByRole('button', { name: 'Kaydet', exact: true }).click();
+    await oluncaya(() => sql(`select (done_at is not null)||' '||coalesce(rpe::text,'yok') from train_sessions where title='Sprint günü'`) === 'true yok');
+    bak('sporcu: bugünün zorluğu hemen sorulmaz', sql(`select coalesce(rpe::text,'yok') from train_sessions where title='Sprint günü'`) === 'yok');
+    sql(`set session_replication_role = replica; update train_sessions set done_at=now()-interval '31 minutes' where title='Sprint günü'`);
+    await c.git(p, '/ana'); await gorunur(p, /ne kadar zordu\?.{0,80}Sprint günü/, 20000); await p.getByRole('button', { name: 'Zorluk: 7' }).click(); await p.getByRole('button', { name: 'Zorluğu kaydet' }).click();
     const son = () => sql(`select rpe||' '||minutes||' '||note||' '||(done_at is not null) from train_sessions where title='Sprint günü'`);
     bak('sporcu: not, zorluk, süre ve tamamlama yazılır', await oluncaya(() => son() === '7 60 Isınma iyiydi true'), son());
     bak('sporcu: set işareti yazılır', sql(`select done from train_sets where id='${id}'`) === 't');

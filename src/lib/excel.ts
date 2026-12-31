@@ -16,7 +16,7 @@ export async function exportExcel(people: Profile[], from: string, to: string) {
   const name = (id: string) => who.get(id)?.full_name ?? '—';
   const base = (id: string): Cell[] => [who.get(id)?.athlete_no ?? null, name(id), who.get(id)?.team_group ?? ''];
 
-  const [raw, w, logs, pc, tr, cmj, gps, appt, att, tl] = await Promise.all([
+  const [raw, w, logs, pc, tr, cmj, gps, appt, att, tl, fs] = await Promise.all([
     loadRaw(ids, addDays(to, -27) < from ? addDays(to, -27) : from, to),
     supabase.from('wellness').select('*').in('athlete_id', ids).gte('day', from).lte('day', to).order('day'),
     supabase.from('club_logs').select('*').in('athlete_id', ids).gte('day', from).lte('day', to).order('day'),
@@ -28,6 +28,7 @@ export async function exportExcel(people: Profile[], from: string, to: string) {
     supabase.from('attendance').select('athlete_id, day, session, status').in('athlete_id', ids).gte('day', from).lte('day', to).order('day'),
     supabase.from('train_sessions').select('athlete_id, day, title, source, note, rpe, minutes, done_at, train_blocks(name, position, metrics, train_sets(position, target, actual, done, added_by))')
       .in('athlete_id', ids).gte('day', from).lte('day', to).order('day'),
+    supabase.from('fit_sessions').select('athlete_id, day, title, rpe, minutes').in('athlete_id', ids).gte('day', from).lte('day', to),
   ]);
 
   const rows = perAthlete(raw, from, to, to);
@@ -50,7 +51,9 @@ export async function exportExcel(people: Profile[], from: string, to: string) {
     ...((pc.data ?? []) as unknown as P[]).map((x) => {
       const d = x.day ?? x.at.slice(0, 10), m = progMin(x.programs?.place);
       return [...base(x.athlete_id), trDate(d), `AKM programı: ${x.programs?.title ?? ''}`, m, x.rpe, x.rpe ? x.rpe * m : null, '', ''];
-    })];
+    }),
+    ...((fs.data ?? []) as { athlete_id: string; day: string; title: string; rpe: number | null; minutes: number | null }[])
+      .map((x) => [...base(x.athlete_id), trDate(x.day), x.title, x.minutes, x.rpe, x.rpe && x.minutes ? x.rpe * x.minutes : null, '', ''])];
   yuk.splice(1, yuk.length - 1, ...yuk.slice(1).sort((a, b) => String(a[3]).split('.').reverse().join('').localeCompare(String(b[3]).split('.').reverse().join(''))));
 
   type T = { athlete_id: string; test_key: string; value: number; tested_on: string };

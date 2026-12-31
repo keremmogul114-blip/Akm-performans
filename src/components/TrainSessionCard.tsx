@@ -109,7 +109,7 @@ export function TrainSessionCard({ session: s, role, types, onChange, onCopied, 
       {panel === 'edit' && <EditPanel s={s} onClose={() => setPanel(null)} onSave={async (title, day) => {
         if (!fail((await updateSession(s.id, { title, day })).error)) { onChange({ ...s, title, day }); setPanel(null); }
       }} />}
-      {panel === 'finish' && <FinishPanel s={s} onClose={() => setPanel(null)} onSave={async (rpe, minutes, undo) => {
+      {panel === 'finish' && <FinishPanel s={s} later={!coach && !s.done_at && s.day === today()} onClose={() => setPanel(null)} onSave={async (rpe, minutes, undo) => {
         const p = undo ? { done_at: null, rpe: null, minutes: null } : { done_at: s.done_at ?? new Date().toISOString(), rpe, minutes };
         if (!fail((await updateSession(s.id, p)).error)) { onChange({ ...s, ...p }); setPanel(null); }
       }} />}
@@ -404,11 +404,12 @@ function EditPanel({ s, onSave, onClose }: { s: TSession; onSave: (title: string
   );
 }
 
-function FinishPanel({ s, onSave, onClose }: { s: TSession; onSave: (rpe: number | null, min: number | null, undo?: boolean) => void; onClose: () => void }) {
+function FinishPanel({ s, later, onSave, onClose }: { s: TSession; later: boolean; onSave: (rpe: number | null, min: number | null, undo?: boolean) => void; onClose: () => void }) {
   const [rpe, setRpe] = useState<number | null>(s.rpe);
   const [min, setMin] = useState(s.minutes ? String(s.minutes) : '');
   return (
     <Panel>
+      {later ? <Text style={{ fontFamily: F.b, fontSize: 14, color: D.text }}>Zorluğunu yarım saat sonra ana sayfanda soracağız; o zaman verdiğin cevap daha doğru olur.</Text> : <>
       <Text style={{ fontFamily: F.b, fontSize: 14, color: D.text }}>Seans ne kadar zordu? (RPE 1–10)</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {Array.from({ length: 10 }, (_, i) => i + 1).map((k) => (
@@ -417,7 +418,7 @@ function FinishPanel({ s, onSave, onClose }: { s: TSession; onSave: (rpe: number
             <Text style={{ fontFamily: F.b, fontSize: 14, color: rpe === k ? C.black : D.text }}>{k}</Text>
           </Pressable>
         ))}
-      </View>
+      </View></>}
       <DarkInput label="Süre (dakika)" value={min} onChange={(t) => setMin(t.replace(/[^0-9]/g, '').slice(0, 3))} numeric w={140} placeholder="ör. 75" />
       <Text style={{ fontFamily: F.r, fontSize: 12, color: D.mute }}>Süre × zorluk, antrenman yüküne eklenir (Takip ekranı).</Text>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>

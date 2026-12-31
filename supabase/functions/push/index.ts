@@ -1,7 +1,7 @@
 // Anlık bildirim gönderici. Yalnız veritabanı tetikleyicisi ve zamanlanmış görev çağırır (x-hook-secret).
 // { type: 'message', id } → mesajın alıcılarına; { type: 'daily' } → bugün günlük durumunu girmeyen sporculara;
 // { type: 'weekly' } → pazartesi antrenörlere haftalık özet; { type: 'monthly' } → ayın 1'i velilere ve sporculara aylık rapor;
-// { type: 'packages' } → her gün: paketi bitmek üzere/biten sporcu ve velisine, özet antrenörlere.
+// { type: 'rpe', ids } → biten antrenmanın zorluğunu yazmayanlara; { type: 'packages' } → her gün: paketi bitmek üzere/biten sporcu ve velisine, özet antrenörlere.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -73,6 +73,9 @@ async function onSession(id: string) {
   return sendTo([s.athlete_id], () => ({ title: 'Yeni antrenman seansı', body: `${s.title} · ${when}. Hedefleri gör, sonuçlarını gir.`, url: '/gunluk' }));
 }
 
+// Seansı 30 dakika önce biten ama zorluğunu yazmayan sporculara (kimlere gideceğini veritabanı seçer, seans başına bir kez)
+const onRpe = (ids: unknown) => sendTo(Array.isArray(ids) ? ids.map(String) : [], () => ({ title: 'Antrenman ne kadar zordu?', body: '1–10 arası bir sayı seç, 10 saniye sürer.', url: '/ana' }));
+
 async function daily() {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
   const { data: ath } = await db.from('profiles').select('id').eq('role', 'sporcu').not('approved_at', 'is', null);
@@ -90,12 +93,13 @@ async function weekly() {
   const A = ath ?? [];
   if (!A.length) return 0;
   const ids = A.map((a) => a.id);
-  const [w, l, pc, cj, inj] = await Promise.all([
+  const [w, l, pc, cj, inj, fs] = await Promise.all([
     db.from('wellness').select('athlete_id, day, sleep, energy, soreness, stress, mood').in('athlete_id', ids).gte('day', from7).lte('day', end),
     db.from('club_logs').select('athlete_id, day, load_au').in('athlete_id', ids).gte('day', from28).lte('day', end),
     db.from('program_complete').select('athlete_id, day, rpe').in('athlete_id', ids).gte('day', from28).lte('day', end),
     db.from('cmj_checks').select('athlete_id, day, height_cm').in('athlete_id', ids).gte('day', day(49)).lte('day', end),
     db.from('injuries').select('athlete_id').in('athlete_id', ids).neq('status', 'iyilesti'),
+    db.from('fit_sessions').select('athlete_id, day, rpe, minutes').in('athlete_id', ids).gte('day', from28).lte('day', end),
   ]);
   const first = (n: string) => n.split(' ')[0];
   const tired = new Set<string>(), load = new Set<string>(), quiet: string[] = [];
@@ -113,7 +117,8 @@ async function weekly() {
     if (best && prev.length >= 3 && best < 0.9 * (prev.reduce((s, x) => s + x, 0) / prev.length)) tired.add(first(a.full_name));
     // Yük: son 7 gün / 4 haftalık ortalama > 1,5
     const L = (d0: string) => (l.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.load_au ?? 0), 0)
-      + (pc.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.rpe ?? 0) * 60, 0);
+      + (pc.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.rpe ?? 0) * 60, 0)
+      + (fs.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.rpe ?? 0) * (x.minutes ?? 0), 0);
     const acute = L(from7), chronic = L(from28) / 4;
     if (chronic > 0 && acute / chronic > 1.5) load.add(first(a.full_name));
   }
@@ -193,6 +198,6 @@ async function packages() {
 Deno.serve(async (req) => {
   if (req.headers.get('x-hook-secret') !== Deno.env.get('HOOK_SECRET')) return new Response('yetkisiz', { status: 401 });
   const p = await req.json().catch(() => ({}));
-  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'session' ? await onSession(String(p.id)) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : p.type === 'monthly' ? await monthly() : p.type === 'packages' ? await packages() : 0;
+  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'session' ? await onSession(String(p.id)) : p.type === 'rpe' ? await onRpe(p.ids) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : p.type === 'monthly' ? await monthly() : p.type === 'packages' ? await packages() : 0;
   return Response.json({ sent });
 });

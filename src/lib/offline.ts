@@ -31,7 +31,7 @@ const set = (p: Partial<State> = {}) => {
 
 const LABELS: Record<string, string> = {
   attendance: 'Yoklama', test_results: 'Test sonuçları', measurement_notes: 'Ölçüm notları', wellness: 'Günlük durum', fit_logs: 'Salon programı kaydı',
-  health_logs: 'Sağlık ölçümü', club_logs: 'Kulüp antrenmanı', program_done: 'Program', program_complete: 'Program', messages: 'Mesaj',
+  fit_sessions: 'Salon programı kaydı', health_logs: 'Sağlık ölçümü', club_logs: 'Kulüp antrenmanı', program_done: 'Program', program_complete: 'Program', messages: 'Mesaj',
   appointments: 'Randevu', payments: 'Ödeme', packages: 'Paket', programs: 'Program', cmj_checks: 'Sıçrama testi', injuries: 'Sakatlık',
   matches: 'Maç', cycle_days: 'Haftalık döngü', fit_plans: 'Salon programı', season_phases: 'Sezon planı', exercises: 'Hareket',
   'rpc/approve_athlete': 'Sporcu onayı', coach_reviews: 'Değerlendirildi işareti', coach_notes: 'Antrenör notu', fit_templates: 'Salon şablonu',

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, ScrollViewInstance, Text, TextInput, View } from 'react-native';
 
+import { BEKLE, saat, useSalonBitis } from '@/data/zorluk';
 import { BackBtn } from '@/components/Shell';
 import { FitTracker } from '@/components/FitTracker';
 import { AnalysisCard, RecoveryReminders, SkillGate } from '@/components/ExosDecision';
@@ -29,6 +30,7 @@ const draftKey = (plan: number, week: number, day: number) => `fitset:${plan}:${
 export default function Fitness() {
   const { demo, profile } = useStore();
   const { plan, logs, setLogs, err, reload } = useFitPlan(demo ? undefined : profile?.id);
+  const bitis = useSalonBitis(demo ? undefined : profile?.id, plan?.id);
   const [week, setWeek] = useState(1);
   const [day, setDay] = useState(0);
   const [vals, setVals] = useState<Record<string, V>>({});
@@ -100,6 +102,7 @@ export default function Fitness() {
   }
 
   const d = plan.days[day] ?? plan.days[0];
+  const biten = bitis.ends.get(`${week}:${day}`), gunAdi = `Salon: ${d.name || `${day + 1}. gün`}`;
   const touched = Object.values(vals).some((v) => v.t);
   const stash = (v: Record<string, V>) => {
     const t = Object.fromEntries(Object.entries(v).filter(([, x]) => x.t));
@@ -135,9 +138,12 @@ export default function Fitness() {
     const { error, queued } = await write('fit_logs', 'upsert', rows, { onConflict: 'plan_id,week,day_idx,item_id', label: 'Salon programı' });
     setBusy(false);
     if (error) return setMsg({ ok: false, t: 'Kaydedilemedi; girdiklerin bu cihazda duruyor. İnterneti kontrol edip “Günü kaydet”e bas.' });
+    const tamam = (m: Map<string, FitLog>) => d.items.every((it) => itemDone(m.get(logKey(week, day, it.id))));
+    const onceden = tamam(logsRef.current);
     const all = new Map(logsRef.current);
     for (const r of rows) all.set(logKey(r.week, r.day_idx, r.item_id), r as FitLog);
     setLogs(all);
+    if (!onceden && tamam(all) && !biten) bitis.bitir(week, day, gunAdi); // son hareket de bitti: seans kapanır
     // Bu arada yeniden değiştirilen hareket kaydedilmemiş sayılmaya devam eder
     setVals((cur) => {
       const n = Object.fromEntries(Object.entries(cur).map(([k, x]) => [k, rows.some((r) => r.item_id === k) && x === v[k] ? { ...x, t: false } : x]));
@@ -263,6 +269,14 @@ export default function Fitness() {
         })}
       </Card>
       <Text accessibilityLiveRegion="polite" style={{ fontFamily: F.b, fontSize: 15, color: C.text }}>Tamamlanan: {doneN}/{d.items.length} · Gün hacmi: {num2(kg)} kg{free ? ` + ${num2(free)} tekrar (ağırlıksız)` : ''}</Text>
+      {biten ? (
+        <Card style={{ backgroundColor: C.greenLight, gap: 6 }}>
+          <Text style={{ fontFamily: F.b, fontSize: 15, color: C.greenDark }}>Antrenman bitti{biten.rpe ? ` · zorluk ${biten.rpe}/10` : ''}</Text>
+          {biten.rpe ? null : <>
+            <Sub style={{ fontSize: 14 }}>Zorluğunu {Date.now() < new Date(biten.at).getTime() + BEKLE ? `saat ${saat(biten.at, BEKLE)} olunca ` : ''}ana sayfanda soracağız.</Sub>
+            <Btn title="Bitirmedim, geri al" kind="ghost" onPress={() => bitis.geriAl(week, day)} style={{ minHeight: 44 }} /></>}
+        </Card>
+      ) : doneN > 0 ? <Btn title="Antrenmanı bitirdim" onPress={async () => { if (touched) await save(); if (!(await bitis.bitir(week, day, gunAdi))) setMsg({ ok: false, t: 'Bitiş kaydedilemedi. Tekrar dene.' }); }} /> : null}
       <ExosRegenCard stressor={d.stressor} title="Antrenman sonrası toparlanma" />
       <RecoveryReminders />
       <Btn title="Programı yazdır / PDF" kind="ghost" onPress={() => router.push(`/salon/${plan.athlete_id}`)} />

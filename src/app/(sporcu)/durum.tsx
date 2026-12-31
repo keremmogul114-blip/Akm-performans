@@ -5,6 +5,9 @@ import { Text, View } from 'react-native';
 import { Btn, Card, Field, Row, Screen, Scale, Sub, SubTabs } from '@/components/ui';
 import { PillarFlow, RecoveryReminders } from '@/components/ExosDecision';
 import { BreathTimer, CircadianCard, NutritionIfNeeded } from '@/components/ExosRecovery';
+import { ZorlukCard } from '@/components/ZorlukCard';
+import { useZorluk } from '@/data/zorluk';
+import { addDays } from '@/lib/dates';
 import { Fold } from '@/components/kit';
 import { Sheet } from '@/components/Sheet';
 import { useCmj } from '@/data/fatigue';
@@ -21,7 +24,7 @@ const Q: { key: keyof Wellness; name: string; hint: string }[] = [
 ];
 
 export default function Durum() {
-  const { wellness, addWellness, profile, demo } = useStore();
+  const { wellness, addWellness, clubLogs, profile, demo } = useStore();
   const existing = wellness.find((w) => w.date === todayKey());
   const [v, setV] = useState<Wellness>(existing ?? { date: todayKey(), sleep: 0, energy: 0, soreness: 0, stress: 0, mood: 0, hours: '', rpe: '' });
   const [sent, setSent] = useState(!!existing);
@@ -33,9 +36,14 @@ export default function Durum() {
   const [busy, setBusy] = useState(false);
   const [askCmj, setAskCmj] = useState(false);
   const cmj = useCmj(demo ? undefined : profile?.id);
+  // Dünkü zorluk antrenmandan sonra yazıldıysa yeniden sorulmaz; yazılmadıysa seansın kendi kartı çıkar (cevap yüke de girer)
+  const z = useZorluk(demo ? undefined : profile?.id);
+  const dun = addDays(todayKey(), -1), dunku = (z.list ?? []).filter((s) => s.day === dun);
+  const dunRpe = dunku.find((s) => s.rpe != null)?.rpe ?? (demo ? null : clubLogs.find((l) => l.date === dun)?.rpe) ?? null;
+  const bekleyen = dunku.some((s) => s.rpe == null), sor = !!v.rpe || (dunRpe == null && !bekleyen);
   const send = async () => {
     setBusy(true); setErr('');
-    const e = await addWellness(v);
+    const e = await addWellness({ ...v, rpe: v.rpe || (dunRpe == null ? '' : String(dunRpe)) });
     setBusy(false);
     if (e) return setErr(e);
     setSent(true);
@@ -59,9 +67,11 @@ export default function Durum() {
         </View>
       ))}
       </Card>
+      <ZorlukCard z={z} only={(s) => s.day === dun} />
       <Row style={{ alignItems: 'flex-start' }}>
         <Field label="Uyku süresi (saat)" keyboardType="decimal-pad" placeholder="7,5" value={v.hours} onChangeText={(t) => edit({ hours: t })} />
-        <Field label="Dünkü seansın zorluğu (RPE, 1–10)" keyboardType="number-pad" placeholder="7" value={v.rpe} onChangeText={(t) => edit({ rpe: t.replace(/[^0-9]/g, '').slice(0, 2) })} />
+        {sor ? <Field label="Dünkü seansın zorluğu (RPE, 1–10)" keyboardType="number-pad" placeholder="7" value={v.rpe} onChangeText={(t) => edit({ rpe: t.replace(/[^0-9]/g, '').slice(0, 2) })} />
+          : dunRpe != null ? <View style={{ flex: 1, gap: 6 }}><Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Dünkü seansın zorluğu</Text><Text style={{ fontFamily: F.b, fontSize: 17, color: C.text }}>{dunRpe}/10 · yazılmış</Text></View> : null}
       </Row>
       {sent ? (
         <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14, gap: 4 }}>

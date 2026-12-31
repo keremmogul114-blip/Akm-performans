@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
+import { ZorlukCard } from '@/components/ZorlukCard';
+import { useZorluk } from '@/data/zorluk';
 import { ExerciseHelp, VideoButton } from '@/components/ExerciseHelp';
 import { Icon } from '@/components/Icon';
 import { Btn, Card, Choice, Field, H2, Pill, Row, Screen, Sub } from '@/components/ui';
@@ -155,7 +157,10 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
   const [mins, setMins] = useState((p.place ?? '').match(/(\d{1,3})\s*dk/i)?.[1] ?? '');
   const [busy, setBusy] = useState(false);
   const count = p.items.filter((e) => w.done.has(`${p.id}:${day}:${e.id}`)).length;
-  const completed = w.complete.has(`${p.id}:${day}`);
+  const completed = w.complete.has(`${p.id}:${day}`), bugun = day === today();
+  const { profile } = useStore();
+  const z = useZorluk(profile?.id);
+  const zor = w.complete.get(`${p.id}:${day}`) ?? z.list?.find((s) => s.k === 'p' && s.id === String(p.id) && s.day === day)?.rpe;
   return (
     <>
       <View style={{ gap: 2 }}>
@@ -209,11 +214,14 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
         </Card>
       )}
       {completed ? (
+        <>
         <View style={{ backgroundColor: C.greenLight, borderColor: C.greenLine, borderWidth: 1, borderRadius: 14, padding: 14 }}>
           <Text style={{ fontFamily: F.b, fontSize: 14, color: C.greenDark }}>
-            Antrenman tamamlandı · {count} / {p.items.length} hareket{w.complete.get(`${p.id}:${day}`) ? ` · zorluk ${w.complete.get(`${p.id}:${day}`)}/10` : ''}
+            Antrenman tamamlandı · {count} / {p.items.length} hareket{zor ? ` · zorluk ${zor}/10` : ''}
           </Text>
         </View>
+        <ZorlukCard z={z} only={(s) => s.k === 'p' && s.id === String(p.id) && s.day === day} />
+        </>
       ) : !canMark ? null : asking ? (
         <Card>
           <H2>Antrenman ne kadar zordu?</H2>
@@ -233,7 +241,9 @@ function ProgramCard({ p, day, w, canMark }: { p: P; day: string; w: ReturnType<
           </Row>
         </Card>
       ) : (
-        <Btn title="Antrenmanı tamamladım" onPress={() => setAsking(true)} />
+        // Bugünün zorluğu 30 dakika sonra sorulur; geçmiş gün hemen yazılır
+        <Btn title={busy ? 'Kaydediliyor…' : 'Antrenmanı tamamladım'} disabled={busy}
+          onPress={async () => { if (!bugun) return setAsking(true); setBusy(true); if (await w.finish(p.id, day, null)) await z.reload(); setBusy(false); }} />
       )}
     </>
   );

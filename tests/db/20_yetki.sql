@@ -114,6 +114,32 @@ select t.esit('antrenör: sporcu onaylar', format('select approve_athlete(%L)>0'
 select t.esit('antrenör: randevuyu tablo üzerinden değiştirir', format('with u as (update appointments set status=''iptal'' where id=%s returning 1) select count(*) from u', :'r2'), '1');
 reset role;
 
+-- ── Zorluk 30 dakika sonra (0036), takım adı ve uyku (0037) ──
+insert into fit_plans (id, athlete_id, title, weeks, days) overriding system value values (9361, :'S1', 'Z', 4, '[]'), (9362, :'S2', 'Z', 4, '[]');
+select t.kim(:'S1');
+select t.esit('salon seansı: sporcu kendininkini ekler', 'with u as (insert into fit_sessions (plan_id,week,day_idx,day,title,ended_at) values (9361,1,0,current_date,''Z1'',now()-interval ''31 minutes''), (9361,1,1,current_date,''Z2'',now()) returning 1) select count(*) from u', '2');
+select t.engelli('salon seansı: başkası adına eklenemez', format('insert into fit_sessions (athlete_id,plan_id,week,day_idx,day,title) values (%L,9362,1,0,current_date,''x'')', :'S2'));
+select t.engelli('salon seansı: başkasının planına eklenemez', 'insert into fit_sessions (plan_id,week,day_idx,day,title) values (9362,1,0,current_date,''x'')');
+select t.engelli('salon seansı: bitiş saati sonradan değişmez', 'update fit_sessions set ended_at=now()');
+select t.engelli('hatırlatma kaydı sporcuya kapalı', 'select * from rpe_notices');
+select t.engelli('hatırlatma sporcu tarafından çalıştırılamaz', 'select rpe_hatirlat()');
+select t.esit('takım adı: sporcu kendininkini yazar', format('with u as (update profiles set team_name=''Yeni Takım'' where id=%L returning 1) select count(*) from u', :'S1'), '1');
+select t.esit('takım adı: başkasınınki değişmez', format('with u as (update profiles set team_name=''X'' where id=%L returning 1) select count(*) from u', :'S2'), '0');
+select t.kim(:'S2');
+select t.esit('salon seansı: başka sporcu göremez', 'select count(*) from fit_sessions', '0');
+select t.kim(:'V1');
+select t.esit('salon seansı: veli çocuğununkini görür', 'select count(*) from fit_sessions', '2');
+select t.kim(:'A');
+select t.esit('salon seansı: antrenör görür', 'select count(*) from fit_sessions where athlete_id is not null and title like ''Z%''', '2');
+reset role;
+insert into vault.secrets (name, decrypted_secret) select 'hook_secret', 'deneme' where not exists (select 1 from vault.secrets where name='hook_secret');
+delete from rpe_notices; update program_complete set rpe=5 where rpe is null; update train_sessions set rpe=5 where rpe is null and done_at is not null;
+select t.esit('hatırlatma: yalnız 30 dakikası dolan seans', 'select rpe_hatirlat()', '1');
+select t.esit('hatırlatma: bildirim servisine gider', 'select body->>''type'' from net.calls order by id desc limit 1', 'rpe');
+select t.esit('hatırlatma: aynı seans ikinci kez sorulmaz', 'select rpe_hatirlat()', '0');
+select t.esit('hatırlatma: 5 dakikada bir çalışır', 'select schedule from cron.job where jobname=''zorluk-hatirlatma''', '*/5 * * * *');
+select t.esit('uyku: yuvarlanmaz', 'with u as (insert into wellness (athlete_id,day,sleep,energy,soreness,stress,mood,sleep_hours) select id,current_date-400,3,3,3,3,3,8.255 from profiles where role=''sporcu'' limit 1 returning sleep_hours) select sleep_hours from u', '8.255');
+
 -- ── Bildirim servisi (service_role): kullandığı tabloları okur, başka tabloya dokunamaz ──
 select t.esit('bildirim servisi: gereken tabloları okur', $q$select bool_and(has_table_privilege('service_role', 'public.'||x, 'select')) from unnest(array['profiles','messages','guardians','push_subscriptions','wellness','club_logs','cmj_checks','injuries','program_complete','train_sessions','packages','package_notices','appointments','payments']) x$q$, 'true');
 select t.esit('bildirim servisi: bitmiş aboneliği siler, paket uyarısını yazar', $q$select has_table_privilege('service_role','public.push_subscriptions','delete') and has_table_privilege('service_role','public.package_notices','insert')$q$, 'true');

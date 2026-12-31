@@ -158,6 +158,26 @@ await akislar('Ekran davranışları', 8215, {
     }
     return [c, c2, c3];
   },
+  async 'zorluk 30 dakika sonra'() {
+    const K = 'd0000000-0000-0000-0000-000000000013', gun = sql(`select (now() at time zone 'Europe/Istanbul')::date`), dun = sql(`select (now() at time zone 'Europe/Istanbul')::date-1`);
+    const pid = sql(`insert into programs (day, title, items, athlete_id, place) values ('${gun}', 'Sıçrama günü', '[{"id":"z1","name":"Hamle","dose":"3x8"}]', '${K}', '50 dk') returning id`).split('\n')[0];
+    const fit = sql(`insert into fit_plans (athlete_id, title, weeks, days, active) values ('${K}', 'Deneme salon', 2, '[{"name":"Gün A","items":[{"id":"f1","exercise":"Squat","sets":"1","reps":"5"}]}]', true) returning id`).split('\n')[0];
+    const c = await cihaz(K), p = await c.sekme('/program'), oku = () => sql(`select coalesce(rpe::text,'yok')||' '||coalesce(minutes::text,'yok') from program_complete where program_id=${pid}`);
+    await dugme(p, 'Antrenmanı tamamladım').click({ timeout: 20000 });
+    bak('zorluk: bitince hemen sorulmaz, saati yazar', await gorunur(p, /Zorluğunu saat \d\d:\d\d olunca/) && oku() === 'yok yok' && !/ne kadar zordu/.test(await metin(p)), oku());
+    sql(`update program_complete set at=now()-interval '31 minutes' where program_id=${pid}`); await c.git(p, '/ana');
+    bak('zorluk: 30 dakika sonra ana sayfanın üstünde sorulur', await gorunur(p, /Antrenman ne kadar zordu\?.{0,60}Sıçrama günü/, 20000) && await p.getByLabel(/Kaç dakika/).or(p.locator('input[value="50"]')).first().inputValue() === '50');
+    await dugme(p, 'Zorluk: 8').click(); await dugme(p, 'Zorluğu kaydet').click(); bak('zorluk: cevap ve süre yazılır, soru kapanır', await oluncaya(() => oku() === '8 50') && await oluncaya(async () => !/ne kadar zordu/.test(await metin(p))), oku());
+    await c.git(p, '/fitness'); await p.getByLabel('Squat tamamlandı').first().click({ timeout: 20000 });
+    const salon = () => sql(`select coalesce(rpe::text,'yok')||' '||coalesce(minutes::text,'yok') from fit_sessions where plan_id=${fit}`);
+    bak('zorluk: salon günü bitince seans kaydı oluşur', await oluncaya(() => salon() === 'yok yok') && await gorunur(p, /Antrenman bitti/), salon());
+    await dugme(p, 'Bitirmedim, geri al').click(); bak('zorluk: bitiş geri alınır', await oluncaya(() => salon() === '')); await dugme(p, 'Antrenmanı bitirdim').click(); await oluncaya(() => salon() === 'yok yok');
+    sql(`update fit_sessions set day='${dun}', ended_at=now()-interval '15 hours' where plan_id=${fit}`); await c.git(p, '/durum');
+    bak('zorluk: dünkü cevapsız seans sabah durum sayfasında sorulur', await gorunur(p, /Dünkü antrenman ne kadar zordu\?/, 20000) && await p.getByLabel('Dünkü seansın zorluğu (RPE, 1–10)').count() === 0);
+    await dugme(p, '60 dk').click(); await dugme(p, 'Zorluk: 6').click(); await dugme(p, 'Zorluğu kaydet').click(); bak('zorluk: salon cevabı yazılır, yeniden sorulmaz', await oluncaya(() => salon() === '6 60') && await gorunur(p, /6\/10 · yazılmış/), salon());
+    const c2 = await cihaz(A), p2 = await c2.sekme(`/takip?a=${K}`); bak('zorluk: iki seansın yükü antrenörün takibinde', await gorunur(p2, /(760|400|360) ?AU/, 20000), (await metin(p2)).slice(0, 700));
+    return [c, c2];
+  },
   async 'günlük durum'() {
     sql(`insert into wellness (athlete_id, day, sleep, energy, soreness, stress, mood, sleep_hours, prev_rpe) values ('${S1}', (now() at time zone 'Europe/Istanbul')::date, 5,4,3,4,5, 8.5, 6)`);
     const c = await cihaz(S1), p = await c.sekme('/durum');
