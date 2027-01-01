@@ -5,7 +5,7 @@ Canlıda uygulananların listesi `supabase/migrations/KILIT.json` dosyasındadı
 ## Bugünkü durum (25.12.2026)
 
 - 37 migration dosyasının tamamı canlıda uygulanmış durumda. Uygulanmayı bekleyen yok.
-- Supabase'in kendi geçmiş tablosunda yalnız 0033–0037 yazıyor. 0001–0032 SQL ekranından elle çalıştırılmıştı. Bu tabloya sonradan satır **eklenmedi**: kayıt o tarihte tutulmamıştı, varmış gibi gösterilmedi.
+- Supabase'in kendi geçmiş tablosunda yalnız 0033–0038 yazıyor. 0001–0032 SQL ekranından elle çalıştırılmıştı. Bu tabloya sonradan satır **eklenmedi**: kayıt o tarihte tutulmamıştı, varmış gibi gösterilmedi.
 - 0001–0032'nin uygulanmış olduğu başka yolla doğrulandı: dosyalardan kurulan boş veritabanı ile canlının şeması 1240 öğede karşılaştırıldı. Tek fark bir fonksiyon izniydi, 0034 ile giderildi.
 - Bu dosyaları canlıda **yeniden çalıştırma**.
 - Staging'de 35 dosyanın tamamı 25.12.2026'da sırayla uygulandı ve geçmişe o gün gerçekten çalıştırıldıkları için yazıldı. 0034 sonrasında yerel, staging ve canlı şemaları karşılaştırıldı: 1254 öğenin tamamı aynı (0034 ile eklenen tabloyla sayı arttı).
@@ -71,4 +71,4 @@ Veri silen komutlar (`drop table`, `drop column`, `truncate`, `delete from`) iç
 | 0035 | Bildirim servisinin (service_role) okuma izinleri | yalnız izin: 14 tablo | yok | `geri/0035_geri.sql` | kayıtlı |
 | 0036 | Zorluk 30 dakika sonra sorulur, salon seansı kaydı | 2 tablo (fit_sessions, rpe_notices), rpe_hatirlat(), 5 dakikalık zamanlayıcı | yok | `geri/0036_geri.sql` | kayıtlı |
 | 0037 | Takım adı izni, uyku süresi yuvarlanmaz | izin: profiles.team_name; wellness.sleep_hours türü | yok (tür genişledi, değerler aynı) | `geri/0037_geri.sql` | kayıtlı |
-| 0038 | Birleşik antrenman yükü, düzeltme geçmişi, çift kayıt kararı | görünüm training_loads; tablo load_edits; load_correct(), load_same(); programs.kind, train_sessions.kind | yok | `geri/0038_geri.sql` | **canlıda yok** (yalnız staging) |
+| 0038 | Birleşik antrenman yükü, düzeltme geçmişi, çift kayıt kararı | görünüm training_loads; tablo load_edits; load_correct(), load_same(); programs.kind, train_sessions.kind | yok | `geri/0038_geri.sql` | kayıtlı |
