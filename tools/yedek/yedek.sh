@@ -24,7 +24,10 @@ date -u +%FT%TZ > "$T/y/tarih"; cp "$T/sonra" "$T/y/sayilar"
 # Geri yükleme denemesi
 "$HERE/geri-yukle.sh" --yerel akm_yedek_deneme "$T/y"
 say -d akm_yedek_deneme > "$T/geri"
-paste -d ' ' "$T/once" "$T/sonra" "$T/geri" | awk -F'[= ]' '$1!=$3||$1!=$5||!(($6>=$2&&$6<=$4)||($6<=$2&&$6>=$4)){print "TUTMADI: " $0; h=1} END{exit h}' || { echo "Yedek doğrulanamadı"; exit 1; }
+# Tablolar ada göre karşılaştırılır. Kodda olup henüz canlıda olmayan yeni tablo yalnız boşsa kabul edilir
+awk -F= 'FNR==1{d++} d==1{o[$1]=$2} d==2{s[$1]=$2} d==3{g[$1]=$2}
+  END{for(t in s) if(!(t in g)||!(t in o)||!((g[t]>=o[t]&&g[t]<=s[t])||(g[t]<=o[t]&&g[t]>=s[t]))){print "TUTMADI: " t " önce=" o[t] " sonra=" s[t] " geri=" g[t]; h=1}
+    for(t in g) if(!(t in s)&&g[t]!=0){print "TUTMADI: " t " canlıda yok, geri=" g[t]; h=1} exit h}' "$T/once" "$T/sonra" "$T/geri" || { echo "Yedek doğrulanamadı"; exit 1; }
 psql -X -q -d postgres -c "drop database akm_yedek_deneme"
 # Şifrele: yalnız özel anahtarın sahibi açabilir
 G="$T/gpg"; mkdir "$G"; gpg -q --homedir "$G" --batch --import "${ANAHTAR:-$HERE/anahtar.pub.asc}"

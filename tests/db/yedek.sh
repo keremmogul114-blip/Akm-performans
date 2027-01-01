@@ -27,3 +27,11 @@ CANLI=$(sed -nE "s#.*'https://([a-z]+)\.supabase\.co' : .*#\1#p" src/lib/ortam.t
 if HEDEF_URL="postgresql://postgres.$CANLI:x@localhost/postgres" tools/yedek/geri-yukle.sh --supabase "$T/ac" >"$T/c" 2>&1; then echo "✗ canlıya yazmaya izin verdi"; exit 1; fi
 grep -q "DUR: hedef şu anki canlı" "$T/c" && echo "✓ canlı proje hedef olarak reddedildi"
 [ -n "${KAYNAK:-}" ] || { [ "$(cat "$T"/ac/dosyalar/avatars/*/*.jpg)" = 'fotograf!' ] && echo "✓ yüklenen dosya yedekte"; }
+# Kod canlıdan ileride olabilir: yeni tablo canlıda yokken de yedek alınır (1 Ocak 2027'de 0038 canlıya geçmeden main'e girince kalmıştı)
+if [ -z "${KAYNAK:-}" ]; then
+  $Q -d "$K" -c "drop table load_edits cascade" 2>/dev/null; DB_URL="$K" ANAHTAR="$T/pub.asc" tools/yedek/yedek.sh "$T/cikti2" >"$T/c" 2>&1 || { tail -5 "$T/c"; exit 1; }
+  echo "✓ canlıda henüz olmayan yeni tablo yedeği bozmuyor"
+  # Karşılaştırma gerçekten yakalıyor mu: eksik satır, eksik tablo, dolu yabancı tablo
+  dene() { printf "$1" >"$T/1"; printf "$2" >"$T/2"; awk -F= "$(sed -n "/^awk -F= 'FNR==1/,/exit h}'/p" tools/yedek/yedek.sh | sed "1s/^awk -F= '//; \$s/}'.*/}/")" "$T/1" "$T/1" "$T/2" >/dev/null; }
+  dene 'a=3\nb=1\n' 'a=3\nb=1\nc=0\n' && ! dene 'a=3\nb=1\n' 'a=2\nb=1\n' && ! dene 'a=3\nb=1\n' 'a=3\n' && ! dene 'a=3\n' 'a=3\nc=2\n' && echo "✓ eksik satır, eksik tablo ve fazladan dolu tablo yakalanıyor" || { echo "✗ yedek karşılaştırması"; exit 1; }
+fi
