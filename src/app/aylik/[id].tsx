@@ -12,6 +12,7 @@ import { useStore } from '@/data/store';
 import { groupLabel } from '@/data/groups';
 import { testByKey } from '@/data/tests';
 import { loadRaw, Raw } from '@/data/tracking';
+import { topla } from '@/data/yuk';
 import { diffDays, keyOf, today, trDate } from '@/lib/dates';
 import { PRINT_CSS } from '@/lib/printCss';
 import { Profile, supabase } from '@/lib/supabase';
@@ -79,7 +80,7 @@ export default function Aylik() {
         </View>
         {state === 'load' ? <ActivityIndicator color={C.green} /> : state === 'err' || !d ? (
           <Text style={{ fontFamily: F.s, fontSize: 15 }}>Rapor açılamadı.</Text>
-        ) : <Report d={d} cur={cur} prev={prev} partial={cur.to >= today()} />}
+        ) : <Report d={d} cur={cur} prev={prev} partial={cur.to >= today()} veli={role === 'veli'} />}
       </View>
     </ScrollView>
   );
@@ -87,7 +88,7 @@ export default function Aylik() {
 
 type M = { from: string; to: string; label: string };
 
-function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: boolean }) {
+function Report({ d, cur, prev, partial, veli }: { d: Data; cur: M; prev: M; partial: boolean; veli: boolean }) {
   const { p, raw } = d;
   const end = partial ? today() : cur.to;
   const inM = (x: string, m: M) => x >= m.from && x <= m.to;
@@ -103,15 +104,13 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
 
   // Yük
   const loadOf = (m: M) => {
-    const club = raw.club.filter((c) => inM(c.day, m)); const prog = raw.prog.filter((x) => inM(x.day, m));
+    const all = raw.loads.filter((y) => inM(y.day, m)), s = topla(all), matches = topla(all.filter((y) => y.kind === 'mac')).n;
     return {
-      load: club.reduce((s, c) => s + (c.load_au ?? 0), 0) + prog.reduce((s, x) => s + (x.rpe ?? 0) * x.min, 0),
-      sessions: club.filter((c) => c.kind !== 'Maç').length + prog.length, matches: club.filter((c) => c.kind === 'Maç').length,
-      minutes: club.reduce((s, c) => s + (c.minutes ?? 0), 0) + prog.reduce((s, x) => s + x.min, 0), prog: prog.length,
+      ...s, matches, sessions: s.n - matches, prog: topla(all.filter((y) => y.source !== 'kulup')).n,
     };
   };
   const L = loadOf(cur), PL = loadOf(prev);
-  const loadChg = PL.load > 0 && L.load > 0 ? L.load / PL.load - 1 : null;
+  const loadChg = PL.load > 0 && L.load > 0 && !L.eksik && !PL.eksik ? L.load / PL.load - 1 : null; // eksik kayıtla ay karşılaştırılmaz
 
   // Günlük durum
   const wellOf = (m: M) => {
@@ -197,12 +196,12 @@ function Report({ d, cur, prev, partial }: { d: Data; cur: M; prev: M; partial: 
         </Kpis>
       </Sec>
 
-      <Sec title="Antrenman yükü">
+      <Sec title={veli ? 'Antrenmanlar' : 'Antrenman yükü'}>
         <Kpis>
-          <Kpi l="Toplam yük" v={fmt(Math.round(L.load))} u="AU" s={loadChg != null ? `geçen aya göre ${loadChg >= 0 ? '+' : '−'}%${Math.abs(Math.round(loadChg * 100))}` : 'dakika × zorluk'} />
+          {veli ? null : <Kpi l="Toplam yük" v={fmt(Math.round(L.load))} u="AU" s={L.eksik ? `${L.eksik} antrenmanın bilgisi eksik` : loadChg != null ? `geçen aya göre ${loadChg >= 0 ? '+' : '−'}%${Math.abs(Math.round(loadChg * 100))}` : 'dakika × zorluk'} />}
           <Kpi l="Antrenman" v={String(L.sessions)} s={L.prog ? `${L.prog} bireysel program` : `geçen ay ${PL.sessions}`} />
           <Kpi l="Maç" v={String(L.matches)} s={`geçen ay ${PL.matches}`} />
-          <Kpi l="Toplam süre" v={fmt(L.minutes)} u="dk" s={L.minutes ? `≈ ${dec(L.minutes / 60, 1)} saat` : undefined} />
+          <Kpi l="Toplam süre" v={fmt(L.minutes)} u="dk" s={L.suresiz ? `${L.suresiz} antrenmanın süresi yazılmadı` : L.minutes ? `≈ ${dec(L.minutes / 60, 1)} saat` : undefined} />
         </Kpis>
       </Sec>
 

@@ -11,7 +11,7 @@ export default function Takibim() {
     <Screen title="Takibim" back={<BackBtn to="/ana" />} sub="Günlük, haftalık ve aylık yükün ve düzenin">
       {demo || !profile ? <Card><Sub style={{ fontSize: 14 }}>Giriş yapınca antrenman yükün ve düzenin burada görünür.</Sub></Card> : (
         <>
-          <Tracking ids={[profile.id]} />
+          <Tracking ids={[profile.id]} view="sporcu" />
           <Btn title="Aylık gelişim raporum" kind="ghost" onPress={() => router.push(`/aylik/${profile.id}`)} />
         </>
       )}

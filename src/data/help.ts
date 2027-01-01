@@ -500,7 +500,8 @@ export function helpFor(path: string): Help | undefined {
 export type Concept = { t: string; d: string };
 const LOAD: Concept[] = [
   { t: 'AU (yük birimi)', d: 'Antrenman süresi (dakika) × zorluk (RPE). Örnek: 60 dakika × 7 = 420 AU.' },
-  { t: 'Akut / kronik oran', d: 'Son 7 günün yükü ÷ son 4 haftanın haftalık ortalaması. 0,80–1,30 dengeli, 1,31–1,49 artan yük, 1,50 ve üstü yoğun yük.' },
+  { t: 'Akut / kronik oran', d: 'Son 7 günün yükü ÷ son 4 haftanın haftalık ortalaması. 0,80–1,30 dengeli, 1,31–1,49 artan yük, 1,50 ve üstü yoğun yük. 4 haftalık geçmiş yoksa gösterilmez. Sakatlık tahmini değildir, tek başına karar verdirmez.' },
+  { t: 'Bilgi eksik', d: 'Süresi ya da zorluğu yazılmamış antrenmanın yükü hesaplanmaz ve 0 sayılmaz. Antrenör gerçek değeri Takip ekranındaki Düzelt düğmesiyle yazabilir; eski değer geçmişte kalır.' },
   { t: 'Monotoni', d: 'Haftanın günleri birbirine ne kadar benziyor. 2’nin üstü: her gün aynı zorlukta, kolay gün az.' },
 ];
 const CMJ: Concept[] = [

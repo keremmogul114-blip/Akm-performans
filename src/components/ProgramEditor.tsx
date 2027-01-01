@@ -9,13 +9,14 @@ import { Btn, Card, Chip, Field, H2, Row, Sub } from '@/components/ui';
 import { allOf } from '@/data/groups';
 import { findEx, useLibrary } from '@/data/library';
 import { newItemId, PItem, Program } from '@/data/program';
+import { Tur, TURLER } from '@/data/yuk';
 import { parseTr, trDate } from '@/lib/dates';
 import { parseProgram, toText } from '@/lib/parseProgram';
 import { supabase } from '@/lib/supabase';
 import { C, F } from '@/theme';
 
 export type EdAth = { id: string; athlete_no: number | null; full_name: string };
-type Draft = { id?: number; md: string | null; who: string; date: string; title: string; focus: string; place: string; rpe: string; note: string; text: string };
+type Draft = { id?: number; md: string | null; who: string; date: string; title: string; focus: string; place: string; rpe: string; note: string; text: string; kind: Tur | null };
 
 const EXAMPLE = `Isınma:
 Dinamik ısınma 12 dk
@@ -37,8 +38,8 @@ export function ProgramEditor({ group, day, md, aths, program, onDone, lockWho }
 }) {
   const [d, setD] = useState<Draft>(() => program ? {
     id: program.id, md: program.day ? null : program.md_label, who: program.athlete_id ?? 'grup', date: trDate(program.day ?? day), title: program.title,
-    focus: program.focus ?? '', place: minOf(program.place ?? ''), rpe: program.target_rpe ? String(program.target_rpe) : '', note: program.note ?? '', text: toText(program.items),
-  } : { md: md ?? null, who: lockWho ?? 'grup', date: trDate(day), title: '', focus: md ?? '', place: '', rpe: '', note: '', text: '' });
+    focus: program.focus ?? '', place: minOf(program.place ?? ''), rpe: program.target_rpe ? String(program.target_rpe) : '', note: program.note ?? '', text: toText(program.items), kind: program.kind ?? null,
+  } : { md: md ?? null, who: lockWho ?? 'grup', date: trDate(day), title: '', focus: md ?? '', place: '', rpe: '', note: '', text: '', kind: null });
   const [more, setMore] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -66,7 +67,7 @@ export function ProgramEditor({ group, day, md, aths, program, onDone, lockWho }
     const title = d.title.trim() || (secs.length ? secs.slice(0, 3).join(' + ') : d.focus.trim() || 'Antrenman');
     const note = [d.note.trim(), parsed.note].filter(Boolean).join('\n') || null;
     const row = {
-      day: d.md ? null : date, md_label: d.md, title, focus: d.focus.trim() || null, place: d.place ? `${d.place} dk` : null, target_rpe: rpe, note, items: toItems(),
+      day: d.md ? null : date, md_label: d.md, title, focus: d.focus.trim() || null, place: d.place ? `${d.place} dk` : null, target_rpe: rpe, note, items: toItems(), kind: d.kind,
       team_group: d.who === 'grup' ? group : null, athlete_id: d.who === 'grup' ? null : d.who, updated_at: new Date().toISOString(),
     };
     setBusy(true);
@@ -123,6 +124,8 @@ export function ProgramEditor({ group, day, md, aths, program, onDone, lockWho }
             <View style={{ flexBasis: 100, flexGrow: 1 }}><Field label="Hedef RPE" value={d.rpe} onChangeText={(t) => setD({ ...d, rpe: t.replace(/\D/g, '').slice(0, 2) })} placeholder="1–10" keyboardType="number-pad" /></View>
             <View style={{ flexBasis: 160, flexGrow: 2 }}><Field label="Odak" value={d.focus} onChangeText={(t) => setD({ ...d, focus: t })} placeholder="ör. Kuvvet + sürat" /></View>
           </Row>
+          <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Antrenman türü (yük raporunda ayrılır)</Text>
+          <Row style={{ flexWrap: 'wrap' }}>{TURLER.map((t) => <Chip key={t.k} text={t.l} on={d.kind === t.k} onPress={() => setD({ ...d, kind: d.kind === t.k ? null : t.k })} />)}</Row>
           <Field boxStyle={{ flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} label="Sporcuya not" value={d.note} onChangeText={(t) => setD({ ...d, note: t })} placeholder="ör. Isınmayı atlama." multiline style={{ minHeight: 64, paddingTop: 12, textAlignVertical: 'top' }} />
           <ProgramLibrary current={{ title: d.title, focus: d.focus, place: d.place ? `${d.place} dk` : '', rpe: d.rpe, note: d.note, items: toItems() }}
             onLoad={(c) => setD({ ...d, title: c.title, focus: c.focus, place: minOf(c.place), rpe: c.rpe, note: c.note, text: toText(c.items) })} />

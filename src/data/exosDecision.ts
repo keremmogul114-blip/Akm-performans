@@ -222,17 +222,16 @@ export function useAnalysis(athleteId?: string | null) {
   return { a, err, reload };
 }
 
-/** Yaşam / takvim yükü: son 21 gün kulüp raporu + maç takvimi. Eşikler uygulamanın mevcut kurallarıdır. */
-export type LifeLoad = { clubN: number; clubAu: number; painN: number; matchesNext7: number; matchesLast7: number; acwr: number | null };
+/** Yaşam / takvim yükü: son 21 günün bütün antrenmanları + maç takvimi. Eşikler uygulamanın mevcut kurallarıdır. */
+export type LifeLoad = { n: number; au: number; eksik: number; painN: number; matchesNext7: number; matchesLast7: number; artis: number | null };
 export const LIFE_RULES = {
-  acwrHigh: 1.5,        // Takip ekranındaki "yük ani arttı" eşiği
   congested: 2,         // 7 gün içinde 2 ve üzeri maç = yoğun fikstür
 };
 export function lifeWarnings(l: LifeLoad) {
   const w: string[] = [];
   if (l.matchesNext7 >= LIFE_RULES.congested) w.push(`Önümüzdeki 7 günde ${l.matchesNext7} maç var: hacim ve şiddeti birlikte artırma; birini düşür.`);
   if (l.matchesLast7 >= LIFE_RULES.congested) w.push(`Son 7 günde ${l.matchesLast7} maç oynandı: toparlanmayı önceliklendir.`);
-  if (l.acwr != null && l.acwr > LIFE_RULES.acwrHigh) w.push(`Akut/kronik yük oranı ${dec2(l.acwr)}: yük ani arttı; bu hafta hacmi ya da şiddeti dengele.`);
+  if (l.artis != null) w.push(`Son 7 günün yükü son 4 haftanın üstünde (oran ${dec2(l.artis)}): bu haftanın hacmini ve şiddetini gözden geçir.`);
   if (l.painN > 0) w.push(`Son 21 günde ${l.painN} kulüp raporunda ağrı işaretlendi.`);
   return w;
 }

@@ -6,6 +6,8 @@ import { BackBtn } from '@/components/Shell';
 import { Btn, Card, Choice, Field, H2, Row, Scale, Screen, Sub, SubTabs } from '@/components/ui';
 import { KULUP_TABS } from '@/data/tabs';
 import { ClubLog, todayKey, useStore } from '@/data/store';
+import { icYuk } from '@/data/yuk';
+import { mondayOf } from '@/lib/dates';
 import { C, F, fmt } from '@/theme';
 
 const CONTENT = ['Isınma', 'Rondo', 'Pas çalışması', 'Pozisyon oyunu', 'Küçük alan oyunu', 'Taktik', 'Duran top', 'Bitiricilik / şut', 'Koşu / kondisyon', 'Sprint', 'Maç simülasyonu', 'Kaleci çalışması'];
@@ -25,8 +27,8 @@ export default function Kulup() {
   const sync = useSyncState();
 
   const min = parseInt(minutes, 10) || 0;
-  const load = min * rpe;
-  const weekTotal = clubLogs.slice(0, 6).reduce((s, c) => s + c.minutes * c.rpe, 0) + (saved ? 0 : load);
+  const load = icYuk(min, rpe);
+  const weekTotal = clubLogs.filter((c) => c.date >= mondayOf(todayKey())).reduce((s, c) => s + (icYuk(c.minutes, c.rpe) ?? 0), 0) + (saved ? 0 : load ?? 0);
   const ok = min > 0 && rpe > 0 && feel > 0;
 
   const [err, setErr] = useState('');
@@ -103,9 +105,9 @@ export default function Kulup() {
       <View style={{ backgroundColor: C.black, borderRadius: 14, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View>
           <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Antrenman yükü (süre × zorluk)</Text>
-          <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Son kayıtlar toplamı: {fmt(weekTotal)} AU</Text>
+          <Text style={{ fontFamily: F.m, fontSize: 13, color: C.onDark }}>Bu haftaki kulüp kayıtların: {fmt(weekTotal)} AU</Text>
         </View>
-        <Text style={{ fontFamily: F.hBlack, fontSize: 28, color: C.emerald }}>{fmt(load)} AU</Text>
+        <Text style={{ fontFamily: F.hBlack, fontSize: 28, color: C.emerald }}>{load == null ? '— AU' : `${fmt(load)} AU`}</Text>
       </View>
 
       {saved ? (

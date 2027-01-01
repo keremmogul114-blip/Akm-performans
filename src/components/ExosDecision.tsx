@@ -11,6 +11,8 @@ import {
   QUALITIES, RECOVERY_REMINDERS, rxPatch, rxText, SKILLS, THEMES, unapprove, useAnalysis, useApprovals, useAssessments,
 } from '@/data/exosDecision';
 import { FitDay, FitItem } from '@/data/fitness';
+import { loadYuk } from '@/data/tracking';
+import { arasi, ORAN_GUN, topla, yukArtti } from '@/data/yuk';
 import { addDays, today, trDate } from '@/lib/dates';
 import { supabase, trError } from '@/lib/supabase';
 import { C, F } from '@/theme';
@@ -247,21 +249,18 @@ export function SkillGate({ athleteId, coach = true }: { athleteId: string; coac
 
 /* ───────── Modül 4: analiz kartı ───────── */
 export async function loadLife(athleteId: string): Promise<LifeLoad> {
-  const t = today(), from21 = addDays(t, -20), from28 = addDays(t, -27);
-  const [cl, m] = await Promise.all([
-    supabase.from('club_logs').select('day, load_au, pain').eq('athlete_id', athleteId).gte('day', from28),
+  const t = today(), from21 = addDays(t, -20);
+  const [cl, yuk, m] = await Promise.all([
+    supabase.from('club_logs').select('day', { count: 'exact', head: true }).eq('athlete_id', athleteId).eq('pain', true).gte('day', from21),
+    loadYuk([athleteId], addDays(t, -ORAN_GUN), t),
     supabase.from('matches').select('match_date').eq('athlete_id', athleteId).gte('match_date', addDays(t, -7)).lte('match_date', addDays(t, 7)),
   ]);
-  const logs = ((cl.data ?? []) as { day: string; load_au: number | null; pain: boolean | null }[]);
-  const in21 = logs.filter((l) => l.day >= from21);
+  const s = topla(arasi(yuk, from21, t));
   const md = ((m.data ?? []) as { match_date: string }[]).map((x) => x.match_date);
-  const a7 = logs.filter((l) => l.day > addDays(t, -7)).reduce((s, l) => s + (l.load_au ?? 0), 0);
-  const c28 = logs.reduce((s, l) => s + (l.load_au ?? 0), 0);
-  const weeks = new Set(logs.map((l) => Math.floor((Date.parse(t) - Date.parse(l.day)) / 6048e5)));
   return {
-    clubN: in21.length, clubAu: in21.reduce((s, l) => s + (l.load_au ?? 0), 0), painN: in21.filter((l) => l.pain).length,
+    n: s.n, au: s.load, eksik: s.eksik, painN: cl.count ?? 0,
     matchesNext7: md.filter((d) => d >= t).length, matchesLast7: md.filter((d) => d < t).length,
-    acwr: c28 > 0 && weeks.size >= 3 ? a7 / (c28 / 4) : null,
+    artis: yukArtti(yuk, t),
   };
 }
 
@@ -299,7 +298,7 @@ export function AnalysisCard({ athleteId, coach = true, tests }: { athleteId: st
       {tests ? <Sub style={{ fontSize: 13 }}>Son testler: {tests}</Sub> : null}
       {coach ? <Field value={f.evaluations ?? ''} onChangeText={(t) => setF({ ...f, evaluations: t || null })} multiline placeholder="Test ve 3P özetin" accessibilityLabel="Değerlendirme özeti" /> : ro(f.evaluations)}
       <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>4. Yaşam ve takvim (Life and Schedule)</Text>
-      {life ? <Sub style={{ fontSize: 13 }}>Son 21 gün: {life.clubN} kulüp antrenmanı · {life.clubAu} AU{life.painN ? ` · ${life.painN} ağrı bildirimi` : ''} · ±7 günde {life.matchesLast7 + life.matchesNext7} maç</Sub> : null}
+      {life ? <Sub style={{ fontSize: 13 }}>Son 21 gün: {life.n} antrenman · {life.au} AU{life.eksik ? ` (${life.eksik} kaydın bilgisi eksik)` : ''}{life.painN ? ` · ${life.painN} ağrı bildirimi` : ''} · ±7 günde {life.matchesLast7 + life.matchesNext7} maç</Sub> : null}
       {warns.map((w) => <Warn key={w} t={w} />)}
       {coach ? <Field value={f.life_schedule ?? ''} onChangeText={(t) => setF({ ...f, life_schedule: t || null })} multiline placeholder="Kulüp programı, okul, yolculuk" accessibilityLabel="Yaşam ve takvim notu" /> : ro(f.life_schedule)}
       <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>Sporcunun notu</Text>

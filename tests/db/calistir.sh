@@ -10,4 +10,8 @@ if [ "${1:-9999}" = 9999 ]; then
   # Geri al, yeniden uygula: ikisi de hatasız olmalı
   $Q -d akm_yetki -f supabase/geri/0034_geri.sql -f supabase/migrations/0034_guvenlik_ve_tek_kayit.sql -f supabase/migrations/0034_guvenlik_ve_tek_kayit.sql 2>/dev/null
   echo "✓ 0034 geri alındı ve yeniden uygulandı"
+  once=$($Q -At -d akm_yetki -c "select count(*)||'/'||sum(load_au) from training_loads")
+  $Q -d akm_yetki -f supabase/geri/0038_geri.sql -f supabase/migrations/0038_birlesik_yuk.sql -f supabase/migrations/0038_birlesik_yuk.sql 2>/dev/null
+  sonra=$($Q -At -d akm_yetki -c "select count(*)||'/'||sum(load_au) from training_loads"); [ "$once" = "$sonra" ] || { echo "✗ 0038 geri alınıp uygulanınca yük değişti: $once → $sonra"; exit 1; }
+  echo "✓ 0038 geri alındı ve yeniden uygulandı, yükler aynı ($once)"
 fi

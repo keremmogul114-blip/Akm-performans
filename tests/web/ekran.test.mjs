@@ -126,7 +126,7 @@ await akislar('Ekran davranışları', 8215, {
     bak('veli: sıradaki randevu ve kalan seans ilk ekranda', await ekranda(kart) && await ekranda(kalan), (await metin(p)).slice(0, 500));
     c.ag.kural = (q) => (/appointments/.test(q.yol) && !q.yaz ? 400 : null); await c.git(p, '/cocugum');
     bak('veli: okunamazsa “randevu yok” denmez', await gorunur(p, /Randevu ve paket bilgisi yüklenemedi/) && !/Randevu yok/.test(await metin(p))); c.ag.kural = null; c.ag.bozuk.length = 0;
-    await c.git(p, '/veli-rapor'); bak('veli: yük sözle yazar', await gorunur(p, /Son 7 günün yükü (Dengeli|Artıyor|Yoğun|Düşük|Belli değil)/));
+    await c.git(p, '/veli-rapor'); bak('veli: yük sözle yazar', await gorunur(p, /Bu haftanın özeti Bu hafta/) && !/ AU|akut|RPE/i.test(await metin(p)));
     const Y = 'd0000000-0000-0000-0000-0000000000e1'; sql(`insert into auth.users (id, email, raw_user_meta_data) values ('${Y}', 'bossveli@test.local', '{"full_name":"Yeni Veli"}'); set session_replication_role = replica; update profiles set role='veli', approved_at=now(), kvkk_consent_at=now() where id='${Y}'`);
     const c2 = await cihaz(Y), p2 = await c2.sekme('/cocugum'); await gorunur(p2, /Henüz bağlı sporcu yok/, 20000);
     for (const y of ['/cocugum', '/veli-rapor', '/odemeler', '/veli-mesaj']) { await c2.git(p2, y); await dugme(p2, 'Kod gir').click({ timeout: 15000 }); bak(`veli: ${y} sayfasından kod girmeye gidilir`, await oluncaya(() => p2.url().includes('/veli-hesap'))); }

@@ -1,6 +1,6 @@
 -- Rol ve yetki testleri. Gerçek migration'larla kurulan test veritabanında çalışır; bir beklenti tutmazsa hata koduyla biter.
-create schema t; grant usage on schema t to anon, authenticated;
-create table t.sonuc (n serial, ok boolean, ad text, bilgi text); grant all on t.sonuc to anon, authenticated; grant all on sequence t.sonuc_n_seq to anon, authenticated;
+create schema t; grant usage on schema t to anon, authenticated, service_role;
+create table t.sonuc (n serial, ok boolean, ad text, bilgi text); grant all on t.sonuc to anon, authenticated, service_role; grant all on sequence t.sonuc_n_seq to anon, authenticated, service_role;
 -- kim: 'anon' ya da kullanıcı kimliği
 create function t.kim(k text) returns void language plpgsql as $$ begin
   reset role;
@@ -139,6 +139,66 @@ select t.esit('hatırlatma: bildirim servisine gider', 'select body->>''type'' f
 select t.esit('hatırlatma: aynı seans ikinci kez sorulmaz', 'select rpe_hatirlat()', '0');
 select t.esit('hatırlatma: 5 dakikada bir çalışır', 'select schedule from cron.job where jobname=''zorluk-hatirlatma''', '*/5 * * * *');
 select t.esit('uyku: yuvarlanmaz', 'with u as (insert into wellness (athlete_id,day,sleep,energy,soreness,stress,mood,sleep_hours) select id,current_date-400,3,3,3,3,3,8.255 from profiles where role=''sporcu'' limit 1 returning sleep_hours) select sleep_hours from u', '8.255');
+
+-- ── Birleşik yük (0038) ──
+reset role; set session_replication_role = replica;
+insert into programs (id, title, day, athlete_id, items, kind) overriding system value values (900, 'Yük programı', '2026-03-02', :'S1', '[]', 'saha');
+insert into program_complete (athlete_id, program_id, day, rpe, minutes, at) values (:'S1', 900, '2026-03-02', 7, 60, '2026-03-02 18:00+03');
+insert into programs (id, title, day, team_group, items) overriding system value values (901, 'Grup programı', '2026-03-07', 'Sporcu', '[]');
+insert into program_complete (athlete_id, program_id, day, rpe, minutes, at) values (:'S1', 901, '2026-03-07', 5, 60, '2026-03-07 18:00+03'), (:'S2', 901, '2026-03-07', 5, 60, '2026-03-07 18:00+03');
+insert into train_sessions (id, athlete_id, day, title, source, done_at, minutes) values ('90000000-0000-4000-8000-000000000001', :'S1', '2026-03-03', 'RPE yok', 'sporcu', '2026-03-03 18:00+03', 45), ('90000000-0000-4000-8000-000000000002', :'S1', '2026-03-03', 'Bitmedi', 'sporcu', null, 45), ('90000000-0000-4000-8000-000000000003', :'S2', '2026-03-03', 'Başkası', 'sporcu', '2026-03-03 18:00+03', 45);
+insert into club_logs (id, athlete_id, day, kind, minutes, rpe, feel) overriding system value values (9001, :'S1', '2026-03-04', 'Maç', 90, 9, 3), (9002, :'S1', '2026-03-05', 'Bireysel', 40, 5, 3), (9003, :'S1', '2026-03-05', 'Antrenman', 80, 6, 3);
+insert into fit_logs (plan_id, athlete_id, week, day_idx, item_id, done, updated_at) select id, athlete_id, 1, 0, 'i1', true, '2026-03-06 18:00+03' from fit_plans where athlete_id = :'S1' order by id limit 1;
+insert into fit_sessions (id, athlete_id, plan_id, week, day_idx, day, title, rpe, ended_at) overriding system value select 9100, athlete_id, id, 2, 0, '2026-03-05', 'Süre yok', 6, '2027-03-05 18:00+03' from fit_plans where athlete_id = :'S1' order by id limit 1;
+select plan_id||':1:0' as eski from fit_logs where athlete_id = :'S1' and updated_at = '2026-03-06 18:00+03' \gset
+set session_replication_role = origin;
+select t.kim(:'S1');
+select t.esit('yük: 60 dk × 7 = 420, tür programdan', 'select load_au||'' ''||kind||'' ''||status from training_loads where source=''program'' and day=''2026-03-02''', '420 saha tam');
+select t.esit('yük: RPE yoksa yük boş, 0 değil', 'select coalesce(load_au::text,''boş'')||'' ''||status||'' ''||minutes from training_loads where source=''gunluk'' and day=''2026-03-03''', 'boş rpe_eksik 45');
+select t.esit('yük: süre yoksa yük boş', 'select coalesce(load_au::text,''boş'')||'' ''||status||'' ''||scope from training_loads where source=''salon'' and source_id=''9100''', 'boş sure_eksik yeni');
+select t.esit('yük: maç, bireysel ve takım ayrı', 'select string_agg(kind||load_au, '','' order by source_id) from training_loads where source=''kulup'' and day between ''2026-03-04'' and ''2026-03-05''', 'mac810,bireysel200,takim480');
+select t.esit('yük: eski salon günü eksik diye görünür', format('select status||'' ''||scope||'' ''||day from training_loads where source=''salon_eski'' and source_id=%L', :'eski'), 'ikisi_eksik eski 2026-03-06');
+select t.esit('yük: sporcu yalnız kendi yükünü görür', format('select count(*) filter (where athlete_id<>%L)||''/''||(count(*)>0) from training_loads', :'S1'), '0/true');
+select t.red('yük: sporcu düzeltme fonksiyonunu kullanamaz', 'select load_correct(''kulup'',''9001'',10,1)', '42501');
+select t.red('yük: sporcu çift kayıt kararı veremez', 'select load_same(''salon'',''9100'',''kulup'',''9002'',true)', '42501');
+select t.engelli('yük: geçmişe elle yazılamaz', format('insert into load_edits (athlete_id,source,source_id,field) values (%L,''kulup'',''9001'',''rpe'')', :'S1'));
+update train_sessions set rpe = 5 where id = '90000000-0000-4000-8000-000000000001';
+select t.esit('yük: sporcunun ilk cevabı düzeltme sayılmaz', 'select count(*) from load_edits where source_id=''90000000-0000-4000-8000-000000000001''', '0');
+update train_sessions set rpe = 6 where id = '90000000-0000-4000-8000-000000000001';
+select t.esit('yük: sporcu cevabını değiştirince eskisi saklanır', 'select old_value||''>''||new_value||'' ''||(edited_by=athlete_id) from load_edits where source_id=''90000000-0000-4000-8000-000000000001''', '5>6 true');
+select t.kim('c0000000-0000-0000-0000-000000000002');
+select t.esit('yük: veli başka çocuğun yükünü ve geçmişini göremez', format('select (select count(*) from training_loads where athlete_id=%L)||''/''||(select count(*) from load_edits where athlete_id=%L)', :'S1', :'S1'), '0/0');
+select t.kim(:'V1');
+select t.esit('yük: veli çocuğunun yükünü görür', 'select sum(load_au) from training_loads where source=''kulup'' and day=''2026-03-04''', '810');
+select t.red('yük: veli düzeltemez', 'select load_correct(''kulup'',''9001'',10,1)', '42501');
+select t.kim(:'S3');
+select t.esit('yük: başka sporcu göremez', format('select count(*) from training_loads where athlete_id<>%L', :'S3'), '0');
+select t.kim('anon');
+select t.red('yük: oturumsuz görünüm kapalı', 'select count(*) from training_loads', '42501');
+select t.red('yük: oturumsuz düzeltemez', 'select load_correct(''kulup'',''9001'',10,1)', '42501');
+select t.kim(:'A');
+select load_correct('kulup', '9001', 80, null, null), load_correct('program', '900:2026-03-02:'||:'S1', null, 8, 'kardiyo'), load_correct('salon', '9100', 50), load_correct('salon_eski', :'eski', 55, 6);
+select t.esit('yük: antrenör kulüp kaydını düzeltir, yük yeniden hesaplanır', 'select minutes||'' ''||rpe||'' ''||load_au from club_logs where id=9001', '80 9 720');
+select t.esit('yük: düzeltmede eski değer ve düzelten yazılır', format('select field||old_value||''>''||new_value||'' ''||(edited_by=%L) from load_edits where source=''kulup'' and source_id=''9001''', :'A'), 'sure90>80 true');
+select t.esit('yük: tür düzeltmesi yalnız o kaydı değiştirir', 'select l.kind||''/''||p.kind||''/''||l.load_au from training_loads l, programs p where p.id=900 and l.source=''program'' and l.day=''2026-03-02''', 'kardiyo/saha/480');
+select t.esit('yük: eksik süre tamamlanınca yük çıkar', 'select load_au||'' ''||status from training_loads where source=''salon'' and source_id=''9100''', '300 tam');
+select t.esit('yük: eski salon günü gerçek değerle bir kez sayılır', 'select count(*)||'' ''||sum(load_au)||'' ''||min(scope) from training_loads where day=''2026-03-06''', '1 330 eski');
+select load_correct('program', source_id, 30, 9, 'kardiyo') from training_loads where day='2026-03-07' and athlete_id=:'S2';
+select t.esit('yük: grup programında düzeltme yalnız o sporcuya işler', 'select string_agg(load_au||kind, '','' order by athlete_id) from training_loads where day=''2026-03-07''', '300diger,270kardiyo');
+select t.esit('yük: kayıt numaraları tekil', 'select count(*)-count(distinct source||source_id) from training_loads', '0');
+select t.red('yük: sınır dışı değer reddedilir', 'select load_correct(''kulup'',''9001'',0,5)', 'Süre 1');
+select t.red('yük: olmayan kayıt', 'select load_correct(''kulup'',''123456'',60,5)', 'Kayıt bulunamadı');
+select load_same('salon', '9100', 'kulup', '9002', true);
+select t.esit('yük: "aynı antrenman" kararı kaydı silmez', 'select same_as||'' ''||load_au from training_loads where source=''salon'' and source_id=''9100''', 'kulup:9002 300');
+select t.red('yük: iki kayıt birbirini dışlayamaz', 'select load_same(''kulup'',''9002'',''salon'',''9100'',true)', 'zaten');
+select t.red('yük: başka günün kaydı aynı sayılamaz', 'select load_same(''kulup'',''9002'',''kulup'',''9001'',true)', 'aynı sporcunun');
+select load_same('salon', '9100', 'kulup', '9002', false);
+select t.esit('yük: karar geri alınır', 'select coalesce(same_as,''yok'') from training_loads where source=''salon'' and source_id=''9100''', 'yok');
+select t.engelli('yük: antrenör de geçmişi değiştiremez', 'update load_edits set new_value=''1''');
+select t.engelli('yük: antrenör de geçmişi silemez', 'delete from load_edits');
+reset role; set role service_role;
+select t.esit('yük: bildirim servisi aynı görünümü okur', 'select count(*)>0 from training_loads', 'true');
+reset role;
 
 -- ── Bildirim servisi (service_role): kullandığı tabloları okur, başka tabloya dokunamaz ──
 select t.esit('bildirim servisi: gereken tabloları okur', $q$select bool_and(has_table_privilege('service_role', 'public.'||x, 'select')) from unnest(array['profiles','messages','guardians','push_subscriptions','wellness','club_logs','cmj_checks','injuries','program_complete','train_sessions','packages','package_notices','appointments','payments']) x$q$, 'true');

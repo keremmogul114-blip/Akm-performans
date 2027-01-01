@@ -197,7 +197,7 @@ export function NutritionCard() {
 /** Yük oranı yüksek (akut/kronik > 1,5) ya da stres yüksek (1–2) ise beslenme kartını gösterir */
 export function NutritionIfNeeded({ athleteId, stress }: { athleteId: string; stress?: number }) {
   const [high, setHigh] = useState(false);
-  useEffect(() => { loadLife(athleteId).then((l) => setHigh(l.acwr != null && l.acwr > NUTRITION_RULE.acwrHigh)).catch(() => {}); }, [athleteId]);
+  useEffect(() => { loadLife(athleteId).then((l) => setHigh(l.artis != null)).catch(() => {}); }, [athleteId]);
   const stressHigh = stress != null && stress > 0 && stress <= NUTRITION_RULE.stressLow;
   return high || stressHigh ? <NutritionCard /> : null;
 }

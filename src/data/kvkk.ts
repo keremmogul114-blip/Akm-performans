@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 // Sporcuya bağlı kayıtlar (athlete_id sütunu olan tablolar)
 const ATHLETE_TABLES = [
   'wellness', 'club_logs', 'test_results', 'measurement_notes', 'cmj_checks', 'injuries', 'attendance', 'program_complete', 'program_done',
-  'programs', 'matches', 'gps_data', 'fit_plans', 'fit_logs', 'fit_sessions', 'dev_profiles', 'packages', 'appointments', 'payments', 'ai_reports', 'guardians', 'health_logs', 'health_goals', 'body_comp', 'exos_assessments', 'exos_skill_approvals', 'exos_analysis', 'breathwork_logs', 'circadian_checkins', 'ltad_profiles', 'ltad_screens', 'parent_invites',
+  'programs', 'matches', 'gps_data', 'fit_plans', 'fit_logs', 'fit_sessions', 'load_edits', 'dev_profiles', 'packages', 'appointments', 'payments', 'ai_reports', 'guardians', 'health_logs', 'health_goals', 'body_comp', 'exos_assessments', 'exos_skill_approvals', 'exos_analysis', 'breathwork_logs', 'circadian_checkins', 'ltad_profiles', 'ltad_screens', 'parent_invites',
 ];
 // Birincil anahtarı "id" olmayan tablolar: sayfalı okumada sıra sabit kalsın
 const KEYS: Record<string, string[]> = {

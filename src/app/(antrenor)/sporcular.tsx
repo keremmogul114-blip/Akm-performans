@@ -15,11 +15,13 @@ import { Btn, Card, Chip, Field, Pill, Row, Screen, Sub, useWide } from '@/compo
 import { Athlete, ATHLETES } from '@/data/mock';
 import { teamCmj } from '@/data/fatigue';
 import { todayKey, useStore } from '@/data/store';
+import { loadYuk } from '@/data/tracking';
+import { ORAN_GUN, yukArtti } from '@/data/yuk';
 import { injuryTitle } from '@/data/injury';
 import { sendReminders, useMessages } from '@/data/messages';
 import { addDays } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
-import { C, dec, F } from '@/theme';
+import { C, dec, F, num2 } from '@/theme';
 
 type Alert = { id: string; name: string; avatar: string | null; group: string; reasons: { t: string; bad?: boolean }[] };
 type Pending = { id: string; name: string; group: string; year: number | null; at: string };
@@ -77,7 +79,7 @@ export default function Sporcular() {
       const [{ data: ps }, { data: ws }, { data: logs }, { data: inj }] = await Promise.all([
         supabase.from('profiles').select('*').eq('role', 'sporcu').order('athlete_no', { ascending: false }),
         supabase.from('wellness').select('athlete_id, sleep, energy, soreness, stress, mood').eq('day', t),
-        supabase.from('club_logs').select('athlete_id, day, load_au, pain, note').gte('day', from28),
+        supabase.from('club_logs').select('athlete_id, day, pain, note').gte('day', from28),
         supabase.from('injuries').select('athlete_id, region, side, status, rtp_stage').neq('status', 'iyilesti'),
       ]);
       const INJ = (inj ?? []) as { athlete_id: string; region: string; side: string | null; status: string; rtp_stage: number }[];
@@ -87,6 +89,7 @@ export default function Sporcular() {
       const active = all.filter((p) => p.approved_at !== null);
       const cmj = await teamCmj(active.map((p) => p.id), addDays(t, -1)).catch(() => new Map());
       const L = logs ?? [];
+      const Y = await loadYuk(active.map((p) => p.id), addDays(t, -ORAN_GUN), t).catch(() => []); // okunamazsa yük uyarısı çıkmaz, öteki uyarılar kalır
       const al: Alert[] = [];
       setFilledToday((ws ?? []).filter((w) => active.some((p) => p.id === w.athlete_id)).length);
       setMissing(active.filter((p) => !(ws ?? []).some((w) => w.athlete_id === p.id)).map((p) => ({ id: p.id, name: p.full_name })));
@@ -95,9 +98,7 @@ export default function Sporcular() {
         const score = w ? w.sleep + w.energy + w.soreness + w.stress + w.mood : 0;
         const mine = L.filter((l) => l.athlete_id === p.id);
         const pain = mine.filter((l) => l.pain && l.day >= addDays(t, -1));
-        const load7 = mine.filter((l) => l.day > addDays(t, -7)).reduce((x, l) => x + l.load_au, 0);
-        const load28 = mine.reduce((x, l) => x + l.load_au, 0);
-        const acwr = load28 > 0 ? load7 / (load28 / 4) : null;
+        const artis = yukArtti(Y.filter((y) => y.athlete_id === p.id), t);
         const reasons: { t: string; bad?: boolean }[] = [];
         if (pain.length) reasons.push({ t: `Ağrı${pain[0].note ? `: ${pain[0].note}` : ''}`, bad: true });
         for (const i of INJ.filter((x) => x.athlete_id === p.id)) {
@@ -110,7 +111,7 @@ export default function Sporcular() {
         if (w && w.sleep <= 2) reasons.push({ t: 'Kötü uyku' });
         const cj = cmj.get(p.id);
         if (cj && (cj.level === 'yorgun' || cj.level === 'dikkat')) reasons.push({ t: `CMJ ${cj.level === 'yorgun' ? 'belirgin' : 'hafif'} düşüş ${dec(cj.best, 1)} cm (−%${dec(Math.abs(cj.pct ?? 0) * 100, 0)})`, bad: cj.level === 'yorgun' });
-        if (acwr != null && acwr > 1.5 && load28 >= 1000) reasons.push({ t: `Yük ani arttı (${dec(acwr, 2)})`, bad: acwr > 1.8 });
+        if (artis != null) reasons.push({ t: `Yük son 4 haftanın üstünde (oran ${num2(artis)})` });
         if (reasons.length) al.push({ id: p.id, name: p.full_name, avatar: p.avatar_path ?? null, group: p.team_group ?? '—', reasons });
         let status: Athlete['status'] = !w ? 'Durum yok' : score >= 18 ? 'Hazır' : score >= 13 ? 'Yorgun' : 'Dikkat';
         let note: string | undefined = w ? `${score}/25` : undefined;

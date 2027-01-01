@@ -26,7 +26,7 @@ export default function VeliRapor() {
           <QuickAction icon="file" label="Test ve ölçüm raporu" href={`/rapor/${child.id}`} />
         </View>
       </Card>
-      <Tracking key={`t-${child.id}`} ids={[child.id]} />
+      <Tracking key={`t-${child.id}`} ids={[child.id]} view="veli" />
       <BodyCompCard key={`b-${child.id}`} athleteId={child.id} title="Vücut analizi (Tanita)" />
     </Screen>
   );

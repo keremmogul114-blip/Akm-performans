@@ -25,7 +25,8 @@ import { useCmj } from '@/data/fatigue';
 import { currentWeek, dayVolume, FitLog, FitPlan, itemDone, logKey, loggedWeeks, useFitPlan } from '@/data/fitness';
 import { apptTime, localDay, pkgState, tl, useClients } from '@/data/clients';
 import { useBodyComp } from '@/data/bodycomp';
-import { acwr, acwrBand, dailyLoad, loadRaw, Raw } from '@/data/tracking';
+import { acwr, acwrBand, loadRaw, NEDEN, Raw } from '@/data/tracking';
+import { arasi, ORAN_GUN, topla } from '@/data/yuk';
 import { diffOf, FIELDS } from '@/lib/parseTanita';
 import { gradeOf, useNorms } from '@/data/norms';
 import { TEST_CATALOG } from '@/data/tests';
@@ -88,7 +89,7 @@ export default function SporcuDetay() {
       if (a.error || !a.data) { setErr('Sporcu bulunamadı.'); setLoading(false); return; }
       setP(a.data as Profile); setWs((b.data as W[]) ?? []); setLogs((c.data as L[]) ?? []); setTests((d.data as T[]) ?? []);
       setGps((e.data as unknown as G[]) ?? []); setPcs((f.data as unknown as PC[]) ?? []); setLoading(false);
-      setRaw(await loadRaw([id], addDays(today(), -(TREND_DAYS - 1) - 27), today()).catch(() => null));
+      setRaw(await loadRaw([id], addDays(today(), -(TREND_DAYS - 1) - ORAN_GUN), today()).catch(() => null));
     })();
   }, [id]);
 
@@ -136,8 +137,8 @@ export default function SporcuDetay() {
 
   // Yük: kulüp antrenmanı, maç ve AKM programı (dakika × RPE); Takip ekranıyla aynı hesap
   const t = today();
-  const load7 = raw ? Array.from({ length: 7 }, (_, i) => dailyLoad(raw, p.id, addDays(t, -i))).reduce((s, x) => s + x, 0) : null;
-  const ac = raw ? acwr(raw, p.id, t)?.ratio ?? null : null;
+  const son7 = raw ? topla(arasi(raw.loads, addDays(t, -6), t)) : null;
+  const oran = raw ? acwr(raw, p.id, t) : null, ac = oran?.ratio ?? null;
   const band = ac == null ? null : acwrBand(ac);
   const w7 = ws.filter((w) => w.day > addDays(t, -7));
   const wAvg = w7.length ? w7.reduce((s, w) => s + w.sleep + w.energy + w.soreness + w.stress + w.mood, 0) / w7.length : null;
@@ -160,12 +161,12 @@ export default function SporcuDetay() {
       {tab === 'ozet' && (
         <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            <Stat l="Son 7 gün yük" v={load7 == null ? '…' : `${num2(load7)} AU`} />
-            <Stat l="Yük oranı (7 / 28 gün)" v={ac == null ? '—' : num2(ac)} s={band?.text ?? (raw ? 'en az 3 haftalık kayıt gerekir' : undefined)} tone={band ? ({ yogun: 'bad', artan: 'warn', dengeli: 'ok', dusuk: undefined } as const)[band.k] : undefined} />
+            <Stat l="Son 7 gün yük" v={!son7 ? '…' : son7.n && son7.eksik === son7.n ? 'Bilgi eksik' : `${num2(son7.load)} AU`} s={son7?.eksik ? `${son7.eksik} seansın süresi ya da zorluğu eksik` : undefined} />
+            <Stat l="Yük oranı (7 / 28 gün)" v={ac == null ? '—' : num2(ac)} s={oran?.ratio != null && oran.eksik ? `${oran.eksik} kaydın bilgisi eksik, kesin değil` : band?.text ?? (oran ? NEDEN[oran.neden] : undefined)} tone={band && !oran?.eksik ? ({ yogun: 'bad', artan: 'warn', dengeli: 'ok', dusuk: undefined } as const)[band.k] : undefined} />
             <Stat l="7 gün ort. durum" v={wAvg == null ? '—' : `${num2(wAvg)} / 25`} tone={wAvg == null ? undefined : wTone(wAvg)} />
             <Stat l="Ağrı bildirimi (28 gün)" v={String(pains.length)} tone={pains.length ? 'bad' : 'ok'} />
           </View>
-          <Sub>Yük = süre × zorluk (RPE): kulüp antrenmanı, maç ve AKM programı.</Sub>
+          <Sub>Yük = süre × zorluk (RPE): bütün antrenmanlar. Eksikleri Takip ekranında tamamlayabilirsin.</Sub>
           <AthleteAlerts people={[{ id: p.id, name: p.full_name }]} />
           {pains.length ? <Notice tone="warn" action={<Btn title="Günlüğe git" kind="ghost" onPress={() => pick('gunluk')} />}>Son 28 günde {pains.length} kulüp raporunda ağrı bildirildi.</Notice> : null}
           {!p.birth_year || !p.sex ? <Notice tone="info">Doğum yılı ya da cinsiyet eksik: norm karşılaştırması yapılamaz.</Notice> : null}
@@ -433,7 +434,7 @@ function PlanProgress({ plan, logs }: { plan: FitPlan; logs: Map<string, FitLog>
 const TREND_DAYS = 28;
 function AcwrTrend({ raw, id }: { raw: Raw | null; id: string }) {
   if (!raw) return <Card><ActivityIndicator color={C.green} /></Card>;
-  const pts = Array.from({ length: TREND_DAYS }, (_, i) => addDays(today(), i - TREND_DAYS + 1)).map((on) => ({ on, v: acwr(raw, id, on)?.ratio })).filter((x): x is Pt => x.v != null);
+  const pts = Array.from({ length: TREND_DAYS }, (_, i) => addDays(today(), i - TREND_DAYS + 1)).map((on) => ({ on, v: acwr(raw, id, on).ratio })).filter((x): x is Pt => x.v != null);
   return (
     <Card>
       <H2>Akut / kronik yük oranı · son {TREND_DAYS} gün</H2>

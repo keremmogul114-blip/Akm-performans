@@ -20,6 +20,7 @@ import { loadMatches, Match, MATCH_COLS, Program, PROGRAM_COLS } from '@/data/pr
 import { KINDS, phaseOn, usePhases } from '@/data/season';
 import { useStore } from '@/data/store';
 import { loadRaw } from '@/data/tracking';
+import { arasi, topla } from '@/data/yuk';
 import { addDays, dateOf, dayShort, diffDays, keyOf, longDate, mdLabel, mondayOf, today } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import { C, F, fmt } from '@/theme';
@@ -392,8 +393,7 @@ function MonthTab({ group, day, goDay }: { group: string; day: string; goDay: (k
       const own = ids.length ? ((await supabase.from('matches').select('athlete_id, match_date').in('athlete_id', ids).gte('match_date', gridStart).lte('match_date', end)).data as Match[] ?? []) : [];
       // Haftalık yük (sporcu başına ortalama): kulüp antrenmanı + AKM programları
       const load = new Map<string, number>();
-      for (const c of raw.club) { const w = mondayOf(c.day); load.set(w, (load.get(w) ?? 0) + (c.load_au ?? 0)); }
-      for (const x of raw.prog) { const w = mondayOf(x.day); load.set(w, (load.get(w) ?? 0) + (x.rpe ?? 0) * x.min); }
+      for (let w = gridStart; w <= end; w = addDays(w, 7)) load.set(w, topla(arasi(raw.loads, w, addDays(w, 6))).load);
       if (!off) setData({ progs: (p.data as Program[]) ?? [], tpls: (t.data as Program[]) ?? [], matches: m, own, load, n: ids.length });
     })();
     return () => { off = true; };

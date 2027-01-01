@@ -110,7 +110,7 @@ function RealProgram() {
     ? resolveCycle(cyc.segs, md, { position: profile?.position, ...w.cycleCtx(sel) }) : null;
 
   return (
-    <Screen title="Antrenmanım" sub="Hareketleri işaretle, sonucunu yaz, bitince zorluğu gir"
+    <Screen title="Antrenmanım" sub="Hareketleri işaretle, sonucunu yaz; zorluğu bitişten 30 dakika sonra sorarız"
       right={<Btn title="Maçlarım" kind="ghost" onPress={() => router.push('/maclarim')} style={{ minHeight: 40, paddingHorizontal: 14 }} />}>
       <WeekNav start={start} offset={offset} setOffset={setOffset} />
       <WeekStrip start={start} sel={sel} onSel={setSel}

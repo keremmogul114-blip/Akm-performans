@@ -123,7 +123,7 @@ export const NUTRITION_CARD = [
   { l: 'Omega-3 yağ asitleri', items: ['Yağlı balık, keten tohumu, ceviz.', 'Toplam 1 g EPA ve DHA içeren günlük balık yağı desteği.'] },
   { l: 'Antioksidan kaynakları', items: ['Kiraz, avokado, pancar, koyu yeşil yapraklı sebzeler.'] },
 ];
-export const NUTRITION_RULE = { acwrHigh: 1.5, stressLow: 2 }; // uygulama kuralı: yük oranı 1,5 üstü ya da stres 1–2 (yüksek)
+export const NUTRITION_RULE = { stressLow: 2 }; // uygulama kuralı: yük artışı (yuk.ts) ya da stres 1–2 (yüksek)
 
 /* ───────── Modül 11: ATP / PCr ve aerobik katkı ───────── */
 export const ALACTIC_MAX_WORK = 20; // sn: bunun altı anaerobik alaktik

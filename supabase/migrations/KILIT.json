@@ -183,5 +183,9 @@
   "ozet": "a00d6f28ab3edb4b",
   "staging": "2026-12-31",
   "canli": "2026-12-31"
+ },
+ "0038_birlesik_yuk.sql": {
+  "ozet": "e1b51146f295f5e4",
+  "staging": "2027-01-01"
  }
 }

@@ -4,6 +4,7 @@
 // Yetki veritabanında: sporcu antrenörün hedeflerini değiştiremez, yalnız gerçekleşen değer, not ve tamamlama girer.
 import { useCallback, useEffect, useState } from 'react';
 
+import { Tur } from '@/data/yuk';
 import { supabase } from '@/lib/supabase';
 import { num2 } from '@/theme';
 
@@ -14,6 +15,7 @@ export type TBlock = { id: string; session_id: string; position: number; type_id
 export type TSession = {
   id: string; athlete_id: string; day: string; title: string; source: 'antrenor' | 'sporcu'; note: string | null; coach_note: string | null;
   done_at: string | null; rpe: number | null; minutes: number | null; created_at: string; blocks: TBlock[];
+  kind?: Tur | null; // antrenman türü (0038)
 };
 export type Template = { id: string; name: string; title: string; blocks: { name: string; type_id: string | null; metrics: Metric[]; sets: { target: Record<string, number> }[] }[] };
 
@@ -96,7 +98,7 @@ const ok = (r: { error: { message: string } | null }): Res => ({ error: r.error 
 export async function createSession(s: TSession): Promise<Res> {
   const { blocks, ...row } = s;
   const a = await supabase.from('train_sessions').insert({
-    id: row.id, athlete_id: row.athlete_id, day: row.day, title: row.title, source: row.source, note: row.note, coach_note: row.coach_note,
+    id: row.id, athlete_id: row.athlete_id, day: row.day, title: row.title, source: row.source, note: row.note, coach_note: row.coach_note, kind: row.kind ?? null,
   });
   if (a.error) return ok(a);
   if (blocks.length) {
@@ -145,7 +147,7 @@ export function cloneSession(src: Pick<TSession, 'title' | 'blocks'> | Template,
   const id = uuid();
   const by: TSet['added_by'] = source === 'antrenor' ? 'antrenor' : 'sporcu';
   return {
-    id, athlete_id: athleteId, day, title: src.title, source, note: null, coach_note: null, done_at: null, rpe: null, minutes: null,
+    id, athlete_id: athleteId, day, title: src.title, source, note: null, coach_note: null, done_at: null, rpe: null, minutes: null, kind: (src as Partial<TSession>).kind ?? null,
     created_at: new Date().toISOString(),
     blocks: src.blocks.map((b, i) => {
       const bid = uuid();

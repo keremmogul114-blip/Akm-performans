@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { yukle } from './yukle.mjs';
 
@@ -40,3 +41,54 @@ test('mesaj: yazışmalar birbirine karışmaz', () => {
   assert.equal(M.inThread(m('a', 'v'), { athlete: 'a', parent: 'v' }), true); assert.equal(M.inThread(m(null, null), 'duyuru'), true); assert.equal(M.inThread(m('a', null), 'duyuru'), false);
 });
 test('ölçüm alanları: anahtarlar tekil', () => { const k = K.TEST_CATALOG.map((x) => x.key); assert.equal(new Set(k).size, k.length); assert.equal(K.testByKey(k[0]).key, k[0]); });
+
+// ── Antrenman yükü (src/data/yuk.ts) ──
+const Y = yukle('src/data/yuk'), BUGUN = '2026-12-31'; // perşembe
+let sira = 0;
+const y = (geri, minutes, rpe, ek = {}) => ({ source: 'gunluk', source_id: String(++sira), athlete_id: 's', day: D.addDays(BUGUN, -geri), kind: 'salon', title: 'x', minutes, rpe,
+  load_au: minutes != null && rpe != null ? minutes * rpe : null, status: 'tam', scope: 'yeni', same_as: null, ...ek });
+test('yük: 60 dakika × 7 = 420 AU; eksik bilgi 0 sayılmaz', () => {
+  assert.equal(Y.icYuk(60, 7), 420); assert.equal(Y.icYuk(60, null), null); assert.equal(Y.icYuk(null, 7), null);
+  const t = Y.topla([y(0, 60, 7), y(0, 45, null), y(0, null, 5), y(0, null, null)]);
+  assert.deepEqual([t.n, t.load, t.minutes, t.eksik, t.suresiz, t.rpesiz, t.rpe], [4, 420, 105, 3, 2, 2, 6]);
+});
+test('yük: türlere göre dağılım (salon, saha, bireysel, maç)', () => {
+  const r = Y.turDagilimi([y(0, 60, 5), y(0, 50, 6, { kind: 'saha' }), y(0, 40, 4, { kind: 'bireysel' }), y(0, 90, 9, { kind: 'mac' }), y(1, 30, null)]);
+  assert.deepEqual(r.map((x) => [x.k, x.n, x.load, x.eksik]), [['salon', 2, 300, 1], ['saha', 1, 300, 0], ['bireysel', 1, 160, 0], ['mac', 1, 810, 0]]);
+});
+test('yük: "aynı antrenman" denen kayıt iki kez sayılmaz; öteki silinirse yeniden sayılır', () => {
+  const a = y(0, 60, 7), b = y(0, 60, 7, { source: 'kulup', same_as: `gunluk:${a.source_id}` });
+  assert.equal(Y.topla([a, b]).load, 420); assert.equal(Y.topla([a, b]).n, 1); assert.equal(Y.topla([b]).load, 420);
+});
+test('yük: çift kayıt adayı bulunur, karar verilince sorulmaz', () => {
+  const s = y(0, null, null), k = y(0, 60, 6, { source: 'kulup', kind: 'bireysel' }), t = y(0, 90, 6, { source: 'kulup', kind: 'takim' }), c = Y.ciftAdaylari([s, k, t]);
+  assert.equal(c.length, 1); assert.deepEqual(c[0].map(Y.kimlik), [Y.kimlik(k), Y.kimlik(s)]); // bilgisi tam olan kalır
+  assert.equal(Y.ciftAdaylari([s, k], [{ source: s.source, source_id: s.source_id, new_value: `farkli:${Y.kimlik(k)}` }]).length, 0);
+  assert.equal(Y.ciftAdaylari([y(0, 60, 5), y(1, 60, 5, { source: 'kulup', kind: 'bireysel' })]).length, 0); // başka gün
+  assert.equal(Y.ciftAdaylari([y(0, 90, 6, { source: 'kulup', kind: 'takim' }), y(0, 90, 6, { source: 'kulup', kind: 'takim' })]).length, 1); // iki kez gönderilmiş
+  assert.equal(Y.ciftAdaylari([y(0, 90, 6, { source: 'kulup', kind: 'takim' }), y(0, 60, 8, { source: 'kulup', kind: 'takim' })]).length, 0);
+});
+test('yük: hafta pazartesi başlar, geçen haftanın aynı gününe kadar kıyaslanır', () => {
+  const r = [y(3, 60, 5), y(4, 60, 9), y(7, 60, 4), y(10, 60, 1), y(6, 60, 10)]; // 28 Pzt, 27 Paz, 24 Per, 21 Pzt, 25 Cum
+  const h = Y.haftaKiyas(r, BUGUN); assert.equal(h.bu.load, 300); assert.equal(h.gecen.load, 300); assert.equal(h.degisim, 0);
+  assert.equal(Y.haftaKiyas([...r, y(0, 60, null)], BUGUN).degisim, null);
+});
+test('yük: oran için 28 günlük geçmiş ve 3 hafta kayıt gerekir', () => {
+  assert.equal(Y.yukOrani([y(0, 60, 7)], BUGUN).neden, 'gecmis'); assert.equal(Y.yukOrani([], BUGUN).ratio, null);
+  assert.equal(Y.yukOrani([y(0, 60, 5), y(8, 60, 5), y(15, 60, 5), y(22, 60, 5)], BUGUN).neden, 'gecmis'); // ilk dört hafta dolmadı
+  assert.equal(Y.yukOrani([y(0, 60, 5), y(27, 60, 5)], BUGUN).neden, 'haftalar');
+  const dort = [y(0, 60, 5), y(8, 60, 5), y(15, 60, 5), y(27, 60, 5)]; assert.equal(Y.yukOrani(dort, BUGUN).ratio, 1);
+  assert.equal(Y.yukOrani([y(40, 60, 5), ...dort.slice(0, 3)], BUGUN).neden, ''); // geçmiş daha eskiden gelebilir
+});
+test('yük: artış uyarısı eksik kayıt varken verilmez', () => {
+  const r = [y(0, 90, 9), y(8, 60, 3), y(15, 60, 3), y(27, 60, 3)]; assert.ok(Y.yukArtti(r, BUGUN) > 1.5); assert.equal(Y.yukArtti([...r, y(2, 60, null)], BUGUN), null);
+  assert.equal(Y.yukArtti([y(0, 90, 9)], BUGUN), null);
+});
+test('yük: veli cümlesi sade, teknik terim yok', () => {
+  const c = Y.haftaCumlesi([y(0, 70, 7), y(1, 70, 7), y(2, 70, 7), y(7, 70, 6), y(8, 70, 6), y(9, 70, 6)], BUGUN);
+  assert.equal(c, 'Bu hafta 3 antrenman, toplam 210 dakika. Geçen haftanın aynı günlerinden biraz daha yoğun.'); assert.doesNotMatch(c, /AU|RPE|oran/);
+  assert.match(Y.haftaCumlesi([y(0, 60, null)], BUGUN), /karşılaştırılmadı/); assert.match(Y.haftaCumlesi([], BUGUN), /henüz/);
+});
+test('yük: bildirim servisi aynı hesap dosyasını kullanır', () => {
+  assert.equal(readFileSync('src/data/yuk.ts', 'utf8'), readFileSync('supabase/functions/push/yuk.ts', 'utf8'), 'cp src/data/yuk.ts supabase/functions/push/yuk.ts');
+});

@@ -5,6 +5,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
+import { ORAN_GUN, type Yuk, YUK_COLS, yukArtti } from './yuk.ts';
+
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT')!, Deno.env.get('VAPID_PUBLIC_KEY')!, Deno.env.get('VAPID_PRIVATE_KEY')!);
 
@@ -85,21 +87,30 @@ async function daily() {
   return sendTo(to, () => ({ title: 'Günaydın 💪', body: 'Bugünkü durumunu 30 saniyede gir: uyku, enerji, ağrı.', url: '/durum' }));
 }
 
+// Yük kayıtları: uygulamayla aynı görünüm ve aynı hesap (yuk.ts, src/data/yuk.ts'nin birebir kopyası)
+async function yukler(ids: string[], from: string, to: string): Promise<Yuk[]> {
+  const out: Yuk[] = [];
+  for (;;) {
+    const { data, error } = await db.from('training_loads').select(YUK_COLS).in('athlete_id', ids).gte('day', from).lte('day', to).order('day').order('source').order('source_id').range(out.length, out.length + 999);
+    if (error || !data) return []; // okunamazsa yük uyarısı çıkmaz
+    out.push(...(data as unknown as Yuk[]));
+    if (data.length < 1000) return out;
+  }
+}
+
 // Pazartesi özeti: geçen 7 gün; yorgunluk, yük artışı, veri girmeyenler → antrenörlere
 async function weekly() {
   const day = (n: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(Date.now() - n * 86400000));
-  const from7 = day(7), from28 = day(28), end = day(1);
+  const from7 = day(7), end = day(1);
   const { data: ath } = await db.from('profiles').select('id, full_name').eq('role', 'sporcu').not('approved_at', 'is', null);
   const A = ath ?? [];
   if (!A.length) return 0;
   const ids = A.map((a) => a.id);
-  const [w, l, pc, cj, inj, fs] = await Promise.all([
+  const [w, l, cj, inj] = await Promise.all([
     db.from('wellness').select('athlete_id, day, sleep, energy, soreness, stress, mood').in('athlete_id', ids).gte('day', from7).lte('day', end),
-    db.from('club_logs').select('athlete_id, day, load_au').in('athlete_id', ids).gte('day', from28).lte('day', end),
-    db.from('program_complete').select('athlete_id, day, rpe').in('athlete_id', ids).gte('day', from28).lte('day', end),
+    yukler(ids, day(1 + ORAN_GUN), end),
     db.from('cmj_checks').select('athlete_id, day, height_cm').in('athlete_id', ids).gte('day', day(49)).lte('day', end),
     db.from('injuries').select('athlete_id').in('athlete_id', ids).neq('status', 'iyilesti'),
-    db.from('fit_sessions').select('athlete_id, day, rpe, minutes').in('athlete_id', ids).gte('day', from28).lte('day', end),
   ]);
   const first = (n: string) => n.split(' ')[0];
   const tired = new Set<string>(), load = new Set<string>(), quiet: string[] = [];
@@ -115,18 +126,13 @@ async function weekly() {
     for (const x of c.filter((x) => x.day < from7)) byDay.set(x.day, Math.max(byDay.get(x.day) ?? 0, Number(x.height_cm)));
     const prev = [...byDay.values()].slice(-6);
     if (best && prev.length >= 3 && best < 0.9 * (prev.reduce((s, x) => s + x, 0) / prev.length)) tired.add(first(a.full_name));
-    // Yük: son 7 gün / 4 haftalık ortalama > 1,5
-    const L = (d0: string) => (l.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.load_au ?? 0), 0)
-      + (pc.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.rpe ?? 0) * 60, 0)
-      + (fs.data ?? []).filter((x) => x.athlete_id === a.id && x.day >= d0).reduce((s, x) => s + (x.rpe ?? 0) * (x.minutes ?? 0), 0);
-    const acute = L(from7), chronic = L(from28) / 4;
-    if (chronic > 0 && acute / chronic > 1.5) load.add(first(a.full_name));
+    if (yukArtti(l.filter((x) => x.athlete_id === a.id), end) != null) load.add(first(a.full_name));
   }
   const injured = new Set((inj.data ?? []).map((x) => x.athlete_id)).size;
   const list = (s: Iterable<string>) => { const a = [...s]; return a.slice(0, 4).join(', ') + (a.length > 4 ? ` +${a.length - 4}` : ''); };
   const parts = [
     tired.size ? `Yorgun: ${list(tired)}` : 'Yorgun sporcu yok',
-    load.size ? `Yükü ani arttı: ${list(load)}` : '',
+    load.size ? `Yükü son 4 haftanın üstünde: ${list(load)}` : '',
     quiet.length ? `Veri girmeyen: ${list(quiet)}` : '',
     injured ? `${injured} aktif sakatlık` : '',
   ].filter(Boolean);

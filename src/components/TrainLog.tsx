@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/kit';
 import { DARK as D, DarkBtn, DarkInput, Role, TrainSessionCard } from '@/components/TrainSessionCard';
 import { Card, Chip, Row, Sub } from '@/components/ui';
 import { cloneSession, createSession, deleteTemplate, MetricType, newBlock, TSession, useMetricTypes, useSessions, useTemplates, uuid } from '@/data/trainlog';
+import { Tur, TURLER } from '@/data/yuk';
 import { addDays, parseTr, today, trDate } from '@/lib/dates';
 import { C, F } from '@/theme';
 
@@ -69,6 +70,7 @@ function NewSession({ role, types, templates, athleteId, onCreated, onClose, onD
   const [day, setDay] = useState(trDate(today()));
   const [typeId, setTypeId] = useState<string | null>(null);
   const [n, setN] = useState(4);
+  const [kind, setKind] = useState<Tur | null>(null);
   const [tplId, setTplId] = useState<string | null>(null);
   const [e, setE] = useState('');
   const [busy, setBusy] = useState(false);
@@ -79,12 +81,12 @@ function NewSession({ role, types, templates, athleteId, onCreated, onClose, onD
     if (!d) return setE('Tarihi GG.AA.YYYY yaz.');
     const source = coach ? 'antrenor' : 'sporcu';
     let s: TSession;
-    if (tp) s = { ...cloneSession(tp, athleteId, d, source), title: title.trim() || tp.title };
+    if (tp) s = { ...cloneSession(tp, athleteId, d, source), title: title.trim() || tp.title, kind };
     else {
       if (!title.trim()) return setE('Seans adı yaz (ör. Speed Endurance).');
       const id = uuid();
       const t = types.find((x) => x.id === typeId);
-      s = { id, athlete_id: athleteId, day: d, title: title.trim().slice(0, 80), source, note: null, coach_note: null, done_at: null, rpe: null, minutes: null,
+      s = { id, athlete_id: athleteId, day: d, title: title.trim().slice(0, 80), source, note: null, coach_note: null, kind, done_at: null, rpe: null, minutes: null,
         created_at: new Date().toISOString(), blocks: t ? [newBlock(id, t, 0, n, coach ? 'antrenor' : 'sporcu')] : [] };
     }
     setBusy(true);
@@ -122,6 +124,10 @@ function NewSession({ role, types, templates, athleteId, onCreated, onClose, onD
       <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
         <DarkInput label="Seans adı" value={title} onChange={setTitle} placeholder={tp ? tp.title : 'ör. Speed Endurance'} />
         <DarkInput label="Tarih" value={day} onChange={setDay} placeholder="GG.AA.YYYY" w={130} />
+      </View>
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontFamily: F.s, fontSize: 12, color: D.mute }}>Antrenman türü (isteğe bağlı)</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{TURLER.map((t) => chip(kind === t.k, t.l, () => setKind(kind === t.k ? null : t.k), t.k))}</View>
       </View>
       {!tp && (
         <View style={{ gap: 6 }}>

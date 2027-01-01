@@ -3,12 +3,14 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { addDays, diffDays, mdLabel } from '@/lib/dates';
 import { TEAM_ENABLED } from '@/data/mode';
+import { Tur } from '@/data/yuk';
 import { supabase } from '@/lib/supabase';
 
 export type PItem = { id: string; name: string; target?: string; dose?: string; video?: string };
 export type Program = {
   id: number; day: string | null; md_label: string | null; team_group: string | null; athlete_id: string | null;
   title: string; focus: string | null; place: string | null; target_rpe: number | null; note: string | null; items: PItem[];
+  kind?: Tur | null; // antrenman türü (0038)
 };
 export type Match = {
   id: number; team_group: string | null; athlete_id: string | null; match_date: string; opponent: string | null; home: boolean | null;
@@ -19,7 +21,7 @@ export const GROUPS = ['Sporcu', 'Sedanter'];
 export const MD_LABELS = ['MD-5', 'MD-4', 'MD-3', 'MD-2', 'MD-1', 'MD', 'MD+1', 'MD+2', 'MD+3'];
 // '*': 0008 çalıştırılmamışsa da (squad / low_minutes yoksa) sorgu bozulmasın
 export const MATCH_COLS = '*';
-export const PROGRAM_COLS = 'id, day, md_label, team_group, athlete_id, title, focus, place, target_rpe, note, items';
+export const PROGRAM_COLS = 'id, day, md_label, team_group, athlete_id, title, focus, place, target_rpe, note, items, kind';
 
 // Grup maçları (antrenörün girdiği). athleteId verilirse sporcunun kendi maçları da eklenir.
 // Takım kapalıyken grup maçı yok sayılır: MD yalnız maçı girilen sporcunun takvimini değiştirir.

@@ -71,3 +71,4 @@ Veri silen komutlar (`drop table`, `drop column`, `truncate`, `delete from`) iç
 | 0035 | Bildirim servisinin (service_role) okuma izinleri | yalnız izin: 14 tablo | yok | `geri/0035_geri.sql` | kayıtlı |
 | 0036 | Zorluk 30 dakika sonra sorulur, salon seansı kaydı | 2 tablo (fit_sessions, rpe_notices), rpe_hatirlat(), 5 dakikalık zamanlayıcı | yok | `geri/0036_geri.sql` | kayıtlı |
 | 0037 | Takım adı izni, uyku süresi yuvarlanmaz | izin: profiles.team_name; wellness.sleep_hours türü | yok (tür genişledi, değerler aynı) | `geri/0037_geri.sql` | kayıtlı |
+| 0038 | Birleşik antrenman yükü, düzeltme geçmişi, çift kayıt kararı | görünüm training_loads; tablo load_edits; load_correct(), load_same(); programs.kind, train_sessions.kind | yok | `geri/0038_geri.sql` | **canlıda yok** (yalnız staging) |
