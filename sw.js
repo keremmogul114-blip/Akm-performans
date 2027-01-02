@@ -2,7 +2,7 @@
 // 1) Uygulama dosyalarını saklar; internet yokken de uygulama açılır (sayfa: önce ağ, yoksa kayıtlı kopya; dosyalar: önce kayıtlı kopya).
 // 2) Gelen bildirimi gösterir, dokununca uygulamayı ilgili sayfada açar.
 // Veriler burada değil, uygulamanın içinde (src/lib/netcache.ts) kullanıcıya göre saklanır.
-const VERSION = '102c27d6db63'; // yayında derleme kimliğiyle değişir (tools/add-pwa.py)
+const VERSION = '520983e0956a'; // yayında derleme kimliğiyle değişir (tools/add-pwa.py)
 // Test sürümü canlının alt klasöründedir (…/staging/). İki sürüm birbirinin dosyalarına dokunmaz.
 const TEST = self.registration.scope + 'staging/';
 const PREFIX = self.registration.scope.endsWith('/staging/') ? 'akm-test-kabuk-' : 'akm-kabuk-';
