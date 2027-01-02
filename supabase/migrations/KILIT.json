@@ -188,5 +188,10 @@
   "ozet": "e1b51146f295f5e4",
   "staging": "2027-01-01",
   "canli": "2027-01-01"
+ },
+ "0039_bildirim_ve_bitmeyen_salon.sql": {
+  "ozet": "0575953ab9ae150b",
+  "staging": "2027-01-02",
+  "canli": "2027-01-02"
  }
 }
