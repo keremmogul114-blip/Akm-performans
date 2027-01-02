@@ -61,7 +61,12 @@ await akislar('Antrenman yükü', 8231, {
     sql(`insert into auth.users (id, email, raw_user_meta_data) values ('${K}', 'artan@test.local', '{"full_name":"Artan Kişi"}'), ('${L}', 'yeni@test.local', '{"full_name":"Başlayan Kişi"}'); set session_replication_role = replica;
       update profiles set role='sporcu', approved_at=now() where id in ('${K}', '${L}'); insert into push_subscriptions (user_id, endpoint, p256dh, auth) values ('${A}', 'https://deneme/antrenor', 'x', 'y');
       ${kulup(K, 2, 'Antrenman', 120, 9)} ${kulup(K, 10, 'Antrenman', 40, 3)} ${kulup(K, 17, 'Antrenman', 40, 3)} ${kulup(K, 29, 'Antrenman', 40, 3)} ${kulup(L, 2, 'Antrenman', 120, 9)}`);
-    const f = await fonksiyon('push', 8239), r = await f.istek({ type: 'weekly' }, { 'x-hook-secret': 'deneme' }), b = globalThis.bildirimler[0]?.body ?? '';
-    bak('bildirim: yükü artan yazılır, yeni başlayan için yanlış uyarı yok', r.s === 200 && /Yükü son 4 haftanın üstünde: Artan(?!.*Başlayan.*·)/.test(b.split(' · ').find((x) => /Yükü/.test(x)) ?? ''), `${r.s} ${b}`); f.kapat(); return [];
+    const f = await fonksiyon('push', 8239), kayit = () => sql(`select coalesce(sent::text,'-')||' '||(finished_at is not null)||' '||(error is not null) from push_runs where type='weekly'`);
+    sql('revoke select on wellness from service_role'); const h = await f.istek({ type: 'weekly' }, { 'x-hook-secret': 'deneme' }); sql('grant select on wellness to service_role');
+    bak('bildirim: veri okunamazsa yanlış özet gitmez, hata kaydedilir', h.s === 500 && !globalThis.bildirimler.length && kayit() === '- true true', `${h.s} ${kayit()}`); sql(`delete from push_runs`);
+    const r = await f.istek({ type: 'weekly' }, { 'x-hook-secret': 'deneme' }), b = globalThis.bildirimler[0]?.body ?? '';
+    bak('bildirim: yükü artan yazılır, yeni başlayan için yanlış uyarı yok', r.s === 200 && /Yükü son 4 haftanın üstünde: Artan(?!.*Başlayan.*·)/.test(b.split(' · ').find((x) => /Yükü/.test(x)) ?? ''), `${r.s} ${b}`);
+    const i = await f.istek({ type: 'weekly' }, { 'x-hook-secret': 'deneme' }); bak('bildirim: aynı gün ikinci çağrı yeniden göndermez', i.g.tekrar === true && globalThis.bildirimler.length === 1 && kayit() === '1 true false', `${JSON.stringify(i)} ${kayit()}`);
+    const c = await cihaz(A), p = await c.sekme('/hesap'); bak('bildirim: antrenör son özetin sonucunu Hesap sayfasında görür', await gorunur(p, /Son haftalık özet: .{5,20} · gönderildi/), (await metin(p)).slice(0, 500)); f.kapat(); return c;
   },
 });

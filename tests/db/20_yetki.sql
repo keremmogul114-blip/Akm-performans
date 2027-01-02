@@ -140,6 +140,17 @@ select t.esit('hatırlatma: aynı seans ikinci kez sorulmaz', 'select rpe_hatirl
 select t.esit('hatırlatma: 5 dakikada bir çalışır', 'select schedule from cron.job where jobname=''zorluk-hatirlatma''', '*/5 * * * *');
 select t.esit('uyku: yuvarlanmaz', 'with u as (insert into wellness (athlete_id,day,sleep,energy,soreness,stress,mood,sleep_hours) select id,current_date-400,3,3,3,3,3,8.255 from profiles where role=''sporcu'' limit 1 returning sleep_hours) select sleep_hours from u', '8.255');
 
+-- ── Bitmeyen salon günü ve bildirim kaydı (0039) ──
+reset role; set session_replication_role = replica;
+insert into fit_logs (plan_id, athlete_id, week, day_idx, item_id, done, updated_at) select id, athlete_id, w, 1, 'i1', true, now() - g * interval '1 day' from (select * from fit_plans where athlete_id = :'S1' order by id limit 1) p, (values (40, 2), (41, 0)) x(w, g);
+set session_replication_role = origin;
+select t.kim(:'S1');
+select t.esit('salon: bitirilmeyen gün ertesi gün eksik görünür, bugünkü beklenir', 'select string_agg(split_part(source_id,'':'',2)||'' ''||status||'' ''||coalesce(load_au::text,''boş''), '','') from training_loads where source=''salon_eski'' and split_part(source_id,'':'',2) in (''40'',''41'')', '40 ikisi_eksik boş');
+select t.esit('bildirim: sporcu gönderim kaydını göremez', 'select count(*) from push_runs', '0');
+select t.red('bildirim: sporcu gönderim kaydı yazamaz', 'insert into push_runs (key,type) values (''x'',''weekly'')', '42501');
+select t.kim(:'A');
+select t.red('bildirim: antrenör de kaydı değiştiremez', 'update push_runs set sent=9', '42501');
+reset role; delete from fit_logs where week in (40, 41);
 -- ── Birleşik yük (0038) ──
 reset role; set session_replication_role = replica;
 insert into programs (id, title, day, athlete_id, items, kind) overriding system value values (900, 'Yük programı', '2026-03-02', :'S1', '[]', 'saha');
@@ -197,6 +208,8 @@ select t.esit('yük: karar geri alınır', 'select coalesce(same_as,''yok'') fro
 select t.engelli('yük: antrenör de geçmişi değiştiremez', 'update load_edits set new_value=''1''');
 select t.engelli('yük: antrenör de geçmişi silemez', 'delete from load_edits');
 reset role; set role service_role;
+select t.esit('bildirim: servis gönderim kaydı yazar', 'with x as (insert into push_runs (key,type) values (''weekly:test'',''weekly'') returning 1) select count(*) from x', '1');
+select t.red('bildirim: aynı gönderim ikinci kez başlamaz', 'insert into push_runs (key,type) values (''weekly:test'',''weekly'')', '23505');
 select t.esit('yük: bildirim servisi aynı görünümü okur', 'select count(*)>0 from training_loads', 'true');
 reset role;
 

@@ -83,7 +83,7 @@ function Item({ i, coach, onChange }: { i: Injury; coach?: boolean; onChange: ()
       )}
       {i.note ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.text2 }}>Sporcu: {i.note}</Text> : null}
       {i.coach_note && !edit ? <Text style={{ fontFamily: F.r, fontSize: 13, color: C.greenDark }}>Antrenör: {i.coach_note}</Text> : null}
-      {coach && !edit && <Pressable accessibilityRole="button" onPress={() => setEdit(true)}><Text style={{ fontFamily: F.b, fontSize: 13, color: C.green }}>Durumu güncelle</Text></Pressable>}
+      {coach && !edit && <Pressable accessibilityRole="button" onPress={() => setEdit(true)} style={{ minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' }}><Text style={{ fontFamily: F.b, fontSize: 14, color: C.green }}>Durumu güncelle</Text></Pressable>}
       {coach && edit && (
         <View style={{ gap: 8, backgroundColor: C.bg, borderRadius: 10, padding: 10 }}>
           <Row style={{ flexWrap: 'wrap' }}>

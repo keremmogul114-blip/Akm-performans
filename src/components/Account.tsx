@@ -40,7 +40,15 @@ function PushCard({ coach, parent }: { coach: boolean; parent?: boolean }) {
   const [st, setSt] = useState<PushState>('yok');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [son, setSon] = useState<string | null>(null);
   useEffect(() => { pushState().then(setSt).catch(() => setSt('yok')); }, []);
+  useEffect(() => {
+    if (coach) supabase.from('push_runs').select('started_at, finished_at, sent, error').eq('type', 'weekly').order('started_at', { ascending: false }).limit(1).maybeSingle().then(({ data: r }) => {
+      if (!r) return;
+      const t = new Date(r.started_at), ne = r.error ? 'hazırlanamadı' : r.finished_at ? (r.sent ? 'gönderildi' : 'gönderilecek açık cihaz yoktu') : Date.now() - t.getTime() > 120000 ? 'yarıda kaldı' : 'gönderiliyor';
+      setSon(`Son haftalık özet: ${t.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${ne}`);
+    });
+  }, [coach]);
   if (st === 'yok') return null;
   const on = async () => {
     setBusy(true); setMsg(null);
@@ -56,6 +64,7 @@ function PushCard({ coach, parent }: { coach: boolean; parent?: boolean }) {
       {st === 'engelli' && <Text style={{ fontFamily: F.s, fontSize: 14, color: C.bad }}>Bildirim izni bu tarayıcıda engellenmiş. Tarayıcı/site ayarlarından izin ver.</Text>}
       {st === 'kapali' && <Btn title={busy ? 'Açılıyor…' : 'Bildirimleri aç'} onPress={on} disabled={busy} />}
       {st === 'acik' && <Btn title={busy ? 'Kapatılıyor…' : 'Bildirimleri kapat'} kind="ghost" onPress={off} disabled={busy} />}
+      {son ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>{son}</Text> : null}
       {msg ? <Text style={{ fontFamily: F.s, fontSize: 13, color: C.text2 }}>{msg}</Text> : null}
     </Card>
   );

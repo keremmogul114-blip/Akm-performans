@@ -32,13 +32,13 @@ export function WeekStrip({ start, sel, onSel, label, mark }: {
 export function WeekNav({ start, setOffset, offset }: { start: string; offset: number; setOffset: (n: number) => void }) {
   return (
     <Row style={{ justifyContent: 'space-between' }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Önceki hafta" onPress={() => setOffset(offset - 1)} hitSlop={8} style={{ padding: 6 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Önceki hafta" onPress={() => setOffset(offset - 1)} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="back" size={20} color={C.text2} />
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={() => setOffset(0)} disabled={offset === 0}>
+      <Pressable accessibilityRole="button" onPress={() => setOffset(0)} disabled={offset === 0} style={{ minHeight: 44, justifyContent: 'center' }}>
         <Text style={{ fontFamily: F.b, fontSize: 14, color: C.text2 }}>{trDate(start).slice(0, 5)} – {trDate(addDays(start, 6))}{offset !== 0 ? '  ·  bu haftaya dön' : ''}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Sonraki hafta" onPress={() => setOffset(offset + 1)} hitSlop={8} style={{ padding: 6 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Sonraki hafta" onPress={() => setOffset(offset + 1)} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="chevron" size={20} color={C.text2} />
       </Pressable>
     </Row>

@@ -33,6 +33,12 @@ async function sendTo(userIds: string[], note: (role: string) => Note) {
   return sent;
 }
 
+// Okunamayan veriyle bildirim gönderilmez: eksik bilgi "veri girmedi" gibi görünürdü
+function oku<T>(r: { data: T | null; error: { message: string } | null }): T {
+  if (r.error || r.data == null) throw new Error(`okunamadı: ${r.error?.message ?? 'boş cevap'}`);
+  return r.data;
+}
+
 const short = (t: string) => (t.length > 120 ? t.slice(0, 117) + '…' : t);
 
 async function onMessage(id: number) {
@@ -80,10 +86,9 @@ const onRpe = (ids: unknown) => sendTo(Array.isArray(ids) ? ids.map(String) : []
 
 async function daily() {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
-  const { data: ath } = await db.from('profiles').select('id').eq('role', 'sporcu').not('approved_at', 'is', null);
-  const { data: done } = await db.from('wellness').select('athlete_id').eq('day', today);
-  const filled = new Set((done ?? []).map((d) => d.athlete_id));
-  const to = (ath ?? []).map((a) => a.id).filter((x) => !filled.has(x));
+  const ath = oku(await db.from('profiles').select('id').eq('role', 'sporcu').not('approved_at', 'is', null));
+  const filled = new Set(oku(await db.from('wellness').select('athlete_id').eq('day', today)).map((d) => d.athlete_id));
+  const to = ath.map((a) => a.id).filter((x) => !filled.has(x));
   return sendTo(to, () => ({ title: 'Günaydın 💪', body: 'Bugünkü durumunu 30 saniyede gir: uyku, enerji, ağrı.', url: '/durum' }));
 }
 
@@ -92,9 +97,9 @@ async function yukler(ids: string[], from: string, to: string): Promise<Yuk[]> {
   const out: Yuk[] = [];
   for (;;) {
     const { data, error } = await db.from('training_loads').select(YUK_COLS).in('athlete_id', ids).gte('day', from).lte('day', to).order('day').order('source').order('source_id').range(out.length, out.length + 999);
-    if (error || !data) return []; // okunamazsa yük uyarısı çıkmaz
-    out.push(...(data as unknown as Yuk[]));
-    if (data.length < 1000) return out;
+    const d = oku({ data, error });
+    out.push(...(d as unknown as Yuk[]));
+    if (d.length < 1000) return out;
   }
 }
 
@@ -102,8 +107,7 @@ async function yukler(ids: string[], from: string, to: string): Promise<Yuk[]> {
 async function weekly() {
   const day = (n: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(Date.now() - n * 86400000));
   const from7 = day(7), end = day(1);
-  const { data: ath } = await db.from('profiles').select('id, full_name').eq('role', 'sporcu').not('approved_at', 'is', null);
-  const A = ath ?? [];
+  const A = oku(await db.from('profiles').select('id, full_name').eq('role', 'sporcu').not('approved_at', 'is', null));
   if (!A.length) return 0;
   const ids = A.map((a) => a.id);
   const [w, l, cj, inj] = await Promise.all([
@@ -112,15 +116,16 @@ async function weekly() {
     db.from('cmj_checks').select('athlete_id, day, height_cm').in('athlete_id', ids).gte('day', day(49)).lte('day', end),
     db.from('injuries').select('athlete_id').in('athlete_id', ids).neq('status', 'iyilesti'),
   ]);
+  const W = oku(w), CJ = oku(cj), INJ = oku(inj);
   const first = (n: string) => n.split(' ')[0];
   const tired = new Set<string>(), load = new Set<string>(), quiet: string[] = [];
   for (const a of A) {
-    const ws = (w.data ?? []).filter((x) => x.athlete_id === a.id);
+    const ws = W.filter((x) => x.athlete_id === a.id);
     if (ws.length <= 2) quiet.push(first(a.full_name));
     const low = ws.filter((x) => x.sleep + x.energy + x.soreness + x.stress + x.mood < 13).length;
     if (low >= 2) tired.add(first(a.full_name));
     // CMJ: son 7 günün en iyisi, önceki günlerin ortalamasının %10 altındaysa
-    const c = (cj.data ?? []).filter((x) => x.athlete_id === a.id);
+    const c = CJ.filter((x) => x.athlete_id === a.id);
     const best = Math.max(0, ...c.filter((x) => x.day >= from7).map((x) => Number(x.height_cm)));
     const byDay = new Map<string, number>();
     for (const x of c.filter((x) => x.day < from7)) byDay.set(x.day, Math.max(byDay.get(x.day) ?? 0, Number(x.height_cm)));
@@ -128,7 +133,7 @@ async function weekly() {
     if (best && prev.length >= 3 && best < 0.9 * (prev.reduce((s, x) => s + x, 0) / prev.length)) tired.add(first(a.full_name));
     if (yukArtti(l.filter((x) => x.athlete_id === a.id), end) != null) load.add(first(a.full_name));
   }
-  const injured = new Set((inj.data ?? []).map((x) => x.athlete_id)).size;
+  const injured = new Set(INJ.map((x) => x.athlete_id)).size;
   const list = (s: Iterable<string>) => { const a = [...s]; return a.slice(0, 4).join(', ') + (a.length > 4 ? ` +${a.length - 4}` : ''); };
   const parts = [
     tired.size ? `Yorgun: ${list(tired)}` : 'Yorgun sporcu yok',
@@ -201,9 +206,29 @@ async function packages() {
   return sentN;
 }
 
+// Zamanlanmış gönderim günde bir kez çalışır: ikinci çağrı gönderilmez, sonuç push_runs tablosuna yazılır
+const ZAMANLI: Record<string, () => Promise<number>> = { daily, weekly, monthly, packages };
+async function zamanli(type: string) {
+  const key = `${type}:${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date())}`;
+  const { error } = await db.from('push_runs').insert({ key, type });
+  if (error?.code === '23505') return Response.json({ sent: 0, tekrar: true });
+  if (error) console.error('push_runs', error.message); // kayıt tutulamasa da bildirim gider
+  const bitir = (v: { sent?: number; error?: string }) => db.from('push_runs').update({ ...v, finished_at: new Date().toISOString() }).eq('key', key);
+  try {
+    const sent = await ZAMANLI[type]();
+    await bitir({ sent });
+    return Response.json({ sent });
+  } catch (e) {
+    console.error(type, (e as Error).message);
+    await bitir({ error: (e as Error).message.slice(0, 300) });
+    return Response.json({ hata: true }, { status: 500 });
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.headers.get('x-hook-secret') !== Deno.env.get('HOOK_SECRET')) return new Response('yetkisiz', { status: 401 });
   const p = await req.json().catch(() => ({}));
-  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'session' ? await onSession(String(p.id)) : p.type === 'rpe' ? await onRpe(p.ids) : p.type === 'daily' ? await daily() : p.type === 'weekly' ? await weekly() : p.type === 'monthly' ? await monthly() : p.type === 'packages' ? await packages() : 0;
+  if (Object.hasOwn(ZAMANLI, String(p.type))) return zamanli(p.type);
+  const sent = p.type === 'message' ? await onMessage(Number(p.id)) : p.type === 'session' ? await onSession(String(p.id)) : p.type === 'rpe' ? await onRpe(p.ids) : 0;
   return Response.json({ sent });
 });
